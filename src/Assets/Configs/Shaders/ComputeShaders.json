@@ -1,0 +1,18 @@
+{
+    "shaders": [
+        {
+            "key": "pointLightCompute",
+            "path": "LightingPass/PointLightComputePixelShader.cso",
+            "entry": "CS",
+            "type": "ps_5_0",
+            "compiled": true
+        },
+        {
+            "key": "spotLightCompute",
+            "path": "LightingPass/SpotLightComputePixelShader.cso",
+            "entry": "CS",
+            "type": "ps_5_0",
+            "compiled": true
+        }
+    ]
+}

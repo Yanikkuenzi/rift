@@ -1,13 +1,13 @@
 ﻿using System;
 
-namespace GameLab
+namespace Rift
 {
     public static class Program
     {
         [STAThread]
         static void Main()
         {
-            using var game = new GameLabGame();
+            using var game = new Rift();
             game.Run();
         }
     }

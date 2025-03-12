@@ -1,0 +1,17 @@
+{
+    "models": [
+        {
+            "key": "fire",
+            "path": "Fire.obj"
+        },
+        {
+            "key": "plane",
+            "path": "Plane.obj"
+        },
+        {
+            "key": "cube",
+            "path": "Cube.obj"
+        }
+
+    ]
+}

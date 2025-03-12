@@ -1,0 +1,55 @@
+{
+    "InputLayouts": [
+        {
+            "Key": "basicMat",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0
+                },
+                {
+                    "SemanticName": "NORMAL",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 12,
+                    "Slot": 0
+                }
+            ]
+        },
+        {
+            "Key": "ImGui",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32_Float",
+                    "Offset": 8,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "COLOR",
+                    "SemanticIndex": 0,
+                    "Format": "R8G8B8A8_UNorm",
+                    "Offset": 16,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,32 @@
+{
+    "shaders": [
+        {
+            "key": "debug",
+            "path": "Debug/FullScreenQuadVertexShader.cso",
+            "entry": "VS",
+            "type": "vs_5_0",
+            "compiled": true
+        },
+        {
+            "key": "basicMat",
+            "path": "MaterialPass/BasicMaterialVertexShader.cso",
+            "entry": "VS",
+            "type": "vs_5_0",
+            "compiled": true
+        },
+        {
+            "key": "pointLight",
+            "path": "LightingPass/FullscreenQuadLightVertexShader.cso",
+            "entry": "VS",
+            "type": "vs_5_0",
+            "compiled": true
+        },
+        {
+            "key": "ImGui",
+            "path": "UI/ImGuiVertexShader.cso",
+            "entry": "VS",
+            "type": "vs_5_0",
+            "compiled": true
+        }
+    ]
+}
