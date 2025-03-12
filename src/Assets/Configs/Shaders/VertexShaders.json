@@ -2,7 +2,7 @@
     "shaders": [
         {
             "key": "debug",
-            "path": "Debug/FullScreenQuadVertexShader.cso",
+            "path": "Base/FullScreenQuadVertexShader.cso",
             "entry": "VS",
             "type": "vs_5_0",
             "compiled": true

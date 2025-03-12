@@ -2,7 +2,7 @@
     "shaders": [
         {
             "key": "debug",
-            "path": "Debug/FullScreenQuadPixelShader.cso",
+            "path": "Base/FullScreenQuadPixelShader.cso",
             "entry": "PS",
             "type": "ps_5_0",
             "compiled": true
