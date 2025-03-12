@@ -53,6 +53,7 @@ public class Rift : Game
     protected override void Initialize()
     {
 
+        
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 1080;
@@ -142,13 +143,7 @@ public class Rift : Game
         entity2.Attach(transformComponent2);
         entity2.Attach(renderInstanceComponent);
 
-        //PointLightComponent pl = new PointLightComponent(
-        //                new Vector3(0.0f, 2.0f, 0.0f),
-        //                new Vector3(1.0f, 1.0f, 1.0f),
-        //        1.0f,
-        //                4.0f);
-        //var entity3 = _world.CreateEntity();
-        //entity3.Attach(pl);
+
 
         PointLightComponent pl2 = new PointLightComponent(
                         new Vector3(0.0f, 1.0f, 1.0f),
@@ -216,11 +211,11 @@ public class Rift : Game
         };
 
 
-
-
-        // **2. Create Device & SwapChain (1:1 with SharpDX)**
+ try{
         using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false))
         {
+
+       
             D3D11.D3D11CreateDevice(
                 null, // Default adapter
                 DriverType.Hardware,
@@ -228,40 +223,23 @@ public class Rift : Game
                 new[] { FeatureLevel.Level_11_1 },
                 out ID3D11Device device
             );
-
+                
             IDXGISwapChain1 swapChain = factory.CreateSwapChainForHwnd(device, Window.Handle, swapChainDesc);
 
-            // **3. Retrieve Device Context**
             ID3D11DeviceContext context = device.ImmediateContext;
 
-
+            _dx11Params = new DX11Params(device, swapChain, height, width);
 
             // **5. Create GBuffer**
             _gBuffer = new GBuffer(device,
                 width,
                 height);
 
-            // **6. Store references**
-            _dx11Params = new DX11Params(device, swapChain, height, width);
-
-            // **7. Set Viewport**
-            _dx11Params.Context.RSSetViewport(0, 0, swapChainDesc.Width, swapChainDesc.Height, 0.0f, 1.0f);
-
-            // **8. Create Rasterizer State (1:1 with SharpDX)**
-            RasterizerDescription rasterDesc = new RasterizerDescription
-            {
-                CullMode = CullMode.Back,  // Back-face culling (like SharpDX)
-                FillMode = FillMode.Solid, // Normal rendering mode (not wireframe)
-            };
-
-            ID3D11RasterizerState rasterizerState = _dx11Params.Device.CreateRasterizerState(rasterDesc);
-            _dx11Params.Context.RSSetState(rasterizerState);
-
-
-            {
-                Console.WriteLine("Failed to switch to fullscreen mode.");
-            }
-
+      
+        }
+          }catch (Exception ex)
+        {
+            Console.WriteLine($"Ignored external exception: {ex.Message}");
         }
     }
 }

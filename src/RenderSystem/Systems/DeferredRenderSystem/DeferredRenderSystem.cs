@@ -5,15 +5,13 @@ using Microsoft.Xna.Framework;
 
 using Vortice.Direct3D11;
 using Color4 = Vortice.Mathematics.Color4;
-using DepthStencilClearFlags = Vortice.Direct3D11.DepthStencilClearFlags;
-using PresentFlags = Vortice.DXGI.PresentFlags;
+
 using PrimitiveTopology = Vortice.Direct3D.PrimitiveTopology;
 
 using Rift.RenderSystem.Buffers;
 using Rift.RenderSystem.Utils;
 using Rift.Loaders;
 using MonoGame.Extended.ECS;
-using System.Runtime.CompilerServices;
 using Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass;
 using Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass;
 
@@ -28,11 +26,10 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
 
         private ID3D11VertexShader _fullscreenQuadVertexShader;
         private ID3D11PixelShader _fullscreenQuadPixelShader;
-        private ID3D11BlendState _blendState;
 
         private ShaderLoader _shaderLoader;
 
-        public DynamicInstancedRenderSystem DynamicInstancedRenderSystem;
+        public MaterialPassRenderSystem MaterialPassRenderSystem;
 
 
         public LightPassRenderSystem LightPassRenderSystem;
@@ -52,10 +49,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
             _fullscreenQuadVertexShader = shaderLoader.GetVertexShader("debug");
             _fullscreenQuadPixelShader = shaderLoader.GetPixelShader("debug");
 
-            LightPassRenderSystem = new LightPassRenderSystem(gBuffer, dx11Params, shaderLoader, worldBuilder);
 
-            DynamicInstancedRenderSystem = new DynamicInstancedRenderSystem(dx11Params, cameraBuffer, gBuffer);
-            worldBuilder.AddSystem(DynamicInstancedRenderSystem);
+            LightPassRenderSystem = new LightPassRenderSystem(gBuffer, dx11Params, shaderLoader, worldBuilder);
+            MaterialPassRenderSystem = new MaterialPassRenderSystem(gBuffer, cameraBuffer, dx11Params, shaderLoader, worldBuilder);
 
         }
 
@@ -67,37 +63,20 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
 
         public void Draw(GameTime gameTime)
         {
-            _dx11Params.Context.ClearRenderTargetView(_dx11Params.BackBufferRTV, new Color4(0, 0, 0, 0));
-            _dx11Params.Context.ClearRenderTargetView(_gBuffer.AlbedoRTV, new Color4(0, 0, 0, 0));
-            _dx11Params.Context.ClearRenderTargetView(_gBuffer.NormalRoughnessMetallicRTV, new Color4(0, 0, 0, 0));
-            _dx11Params.Context.ClearRenderTargetView(_gBuffer.EmissiveAORTV, new Color4(0, 0, 0, 0));
-            _dx11Params.Context.ClearRenderTargetView(_gBuffer.PositionRTV, new Color4(0, 0, 0, 0));
-            _dx11Params.Context.ClearDepthStencilView(_gBuffer.DepthStencil, DepthStencilClearFlags.Depth, 1.0f, 0);
-
-            // **Step 2: Bind GBuffer for Writing**
-            _dx11Params.Context.OMSetRenderTargets(new ID3D11RenderTargetView[]
-            {
-                        _gBuffer.AlbedoRTV,
-                        _gBuffer.NormalRoughnessMetallicRTV,
-                        // _gBuffer.EmissiveAORTV,
-                        _gBuffer.PositionRTV
-            }, _gBuffer.DepthStencil);
-
+           
             _camera.UpdateCameraBuffer(_dx11Params.Context);
 
-            DynamicInstancedRenderSystem.Draw(gameTime);
-            //DrawDebug();
+            MaterialPassRenderSystem.Draw(gameTime);
 
             LightPassRenderSystem.Draw(gameTime);
 
         }
 
 
+       
+
         private void DrawDebug()
         {
-
-          
-
             _dx11Params.Context.OMSetRenderTargets(_dx11Params.BackBufferRTV);
             _dx11Params.Context.ClearRenderTargetView(_dx11Params.BackBufferRTV, new Color4(0, 0, 0, 0));  // Transparent
             _dx11Params.Context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);

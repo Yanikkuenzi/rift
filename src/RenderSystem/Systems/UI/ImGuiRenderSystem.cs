@@ -208,7 +208,7 @@ namespace Rift.RenderSystem.Systems.UI
 
             blendDesc.RenderTarget[0] = new RenderTargetBlendDescription
             {
-                BlendEnable= true,
+                BlendEnable = true,
                 SourceBlend = Blend.SourceAlpha,
                 DestinationBlend = Blend.InverseSourceAlpha,
                 BlendOperation = BlendOperation.Add,
@@ -300,11 +300,9 @@ namespace Rift.RenderSystem.Systems.UI
             ctx.DSSetShader(null);
             ctx.CSSetShader(null);
 
-            //ctx.OMSetBlendState(_blendState);
-
-
-            //ctx.OMSetDepthStencilState(_depthStencilState);
-            //ctx.RSSetState(_rasterizerState);
+            ctx.OMSetBlendState(_blendState);
+            ctx.OMSetDepthStencilState(_depthStencilState);
+            ctx.RSSetState(_rasterizerState);
         }
 
 
