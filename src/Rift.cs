@@ -207,22 +207,53 @@ public class Rift : Game
             Scaling = Scaling.Stretch,
             SwapEffect = SwapEffect.FlipDiscard,
             AlphaMode = AlphaMode.Ignore,
-            Flags = SwapChainFlags.AllowModeSwitch
+            Flags = SwapChainFlags.None
         };
 
 
  try{
         using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false))
         {
+            IDXGIAdapter1 adapter = null;
+            Console.WriteLine("Enumerating adapters:");
 
-       
-            D3D11.D3D11CreateDevice(
-                null, // Default adapter
-                DriverType.Hardware,
-                DeviceCreationFlags.BgraSupport | DeviceCreationFlags.Debug,
-                new[] { FeatureLevel.Level_11_1 },
-                out ID3D11Device device
+            for (uint i = 0; factory.EnumAdapters1(i, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
+            {
+                var desc = tempAdapter.Description1;
+                Console.WriteLine($"Adapter {i}: {desc.Description}");
+                adapter = tempAdapter;
+                break;
+            }
+
+            if (adapter == null)
+            {
+                Console.WriteLine("No hardware adapter found, falling back to default");
+            }
+
+            FeatureLevel[] featureLevels = new[] 
+            {
+                FeatureLevel.Level_11_1,
+                FeatureLevel.Level_11_0,
+                FeatureLevel.Level_10_1,
+                FeatureLevel.Level_10_0
+            };
+
+            ID3D11Device device = null;
+
+            var result = D3D11.D3D11CreateDevice(
+                adapter,
+                adapter == null ? DriverType.Hardware : DriverType.Unknown,
+                DeviceCreationFlags.BgraSupport, 
+                featureLevels,
+                out device
             );
+
+            if (result.Failure || device == null)
+            {
+                throw new InvalidOperationException("Could not create Direct3D11 device");
+            }
+
+            Console.WriteLine($"Device created successfully with feature level: {device.FeatureLevel}");
                 
             IDXGISwapChain1 swapChain = factory.CreateSwapChainForHwnd(device, Window.Handle, swapChainDesc);
 
