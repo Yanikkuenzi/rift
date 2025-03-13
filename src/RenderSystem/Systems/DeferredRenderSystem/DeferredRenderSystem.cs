@@ -67,6 +67,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
             _camera.UpdateCameraBuffer(_dx11Params.Context);
 
             MaterialPassRenderSystem.Draw(gameTime);
+            // DrawDebug();
 
             LightPassRenderSystem.Draw(gameTime);
 

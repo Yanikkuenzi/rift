@@ -11,7 +11,6 @@ using Vortice.Direct3D11;
 using Vortice.DXGI;
 using Vortice.Direct3D;
 using ImGuiNET;
-using Stateless;
 
 
 using CullMode = Vortice.Direct3D11.CullMode;
@@ -25,6 +24,8 @@ using Rift.Components.Render;
 using Rift.RenderSystem.Systems.UI;
 using Rift.RenderSystem.Systems.DeferredRenderSystem;
 using Rift.RenderSystem;
+using MonoGame.Extended.Input;
+using SharpDX.XInput;
 
 namespace Rift;
 
@@ -35,6 +36,8 @@ public class Rift : Game
     private DX11Params _dx11Params;
     private CameraBuffer _camera;
     private World _world;
+
+    private MovementSystemManager _movementSystem;
 
     private FullPassRenderer _renderSystem;
     public Rift()
@@ -78,6 +81,8 @@ public class Rift : Game
 
         _renderSystem = new FullPassRenderer(_dx11Params, shaderLoader, worldBuilder, _gBuffer, _camera);
 
+        _movementSystem = new MovementSystemManager(worldBuilder);
+
         _world = worldBuilder.Build();
         Components.Add(_world);
 
@@ -115,7 +120,6 @@ public class Rift : Game
         plane.Attach(planeTransformComponent);
         plane.Attach(planeRenderInstanceComponent);
 
-
         // Create shared render instance component
         RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent
         {
@@ -135,14 +139,25 @@ public class Rift : Game
                         new Vector3(0.5f)
         );
 
+        MovementComponent movementComponent= new MovementComponent(5f);
+        KeyboardControllerComponent keyboardControllerComponent= new KeyboardControllerComponent();
         // Create entities
         var entity1 = _world.CreateEntity();
         entity1.Attach(transformComponent1);
         entity1.Attach(renderInstanceComponent);
+        entity1.Attach(movementComponent);
+        entity1.Attach(keyboardControllerComponent);
+
+        
+        MovementComponent movementComponent2= new MovementComponent(5f);
+        GamepadControllerComponent gamepadControllerComponent= new GamepadControllerComponent();
+        // Create entities
 
         var entity2 = _world.CreateEntity();
         entity2.Attach(transformComponent2);
         entity2.Attach(renderInstanceComponent);
+        entity2.Attach(movementComponent2);
+        entity2.Attach(gamepadControllerComponent);
 
 
 
@@ -173,11 +188,10 @@ public class Rift : Game
 
     protected override void Update(GameTime gameTime)
     {
-        float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        KeyboardExtended.Update();
 
-        _camera.UpdateCamera(deltaTime); // Update camera position based on input
+        _movementSystem.Update(gameTime);
         _renderSystem.Update(gameTime);
-        _world.Update(gameTime);
         base.Update(gameTime);
     }
 
