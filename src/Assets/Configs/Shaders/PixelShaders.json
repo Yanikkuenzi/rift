@@ -1,0 +1,39 @@
+{
+    "shaders": [
+        {
+            "key": "debug",
+            "path": "Base/FullScreenQuadPixelShader.cso",
+            "entry": "PS",
+            "type": "ps_5_0",
+            "compiled": true
+        },
+        {
+            "key": "basicMat",
+            "path": "MaterialPass/BasicMaterialPixelShader.cso",
+            "entry": "PS",
+            "type": "ps_5_0",
+            "compiled": true
+        },
+        {
+            "key": "pointLight",
+            "path": "LightingPass/PointLightPixelShader.cso",
+            "entry": "PS",
+            "type": "ps_5_0",
+            "compiled": true
+        },
+        {
+            "key": "combine",
+            "path": "LightingPass/PixelShaderCombine.cso",
+            "entry": "PS",
+            "type": "ps_5_0",
+            "compiled": true
+        },
+        {
+            "key": "ImGui",
+            "path": "UI/ImGuiPixelShader.cso",
+            "entry": "PS",
+            "type": "ps_5_0",
+            "compiled": true
+        }
+    ]
+}

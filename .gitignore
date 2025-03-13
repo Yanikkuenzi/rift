@@ -5,7 +5,6 @@
 #Visual Studio files
 *.pidb
 *.userprefs
-*.[Oo]bj
 *.exe
 *.pdb
 *.user
@@ -64,3 +63,6 @@ monodroid*.msi
 
 artifacts/
 .vs/
+
+#imgui generated file
+imgui.ini

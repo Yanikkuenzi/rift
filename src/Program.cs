@@ -1,13 +1,20 @@
 ﻿using System;
+using System.Runtime.InteropServices;
 
-namespace GameLab
+namespace Rift
 {
     public static class Program
     {
+
+         [DllImport("user32.dll")]
+         private static extern bool SetProcessDPIAware();
+
+
         [STAThread]
         static void Main()
         {
-            using var game = new GameLabGame();
+            SetProcessDPIAware();
+            using var game = new Rift();
             game.Run();
         }
     }
