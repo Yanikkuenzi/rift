@@ -63,3 +63,6 @@ monodroid*.msi
 
 artifacts/
 .vs/
+
+#imgui generated file
+imgui.ini
