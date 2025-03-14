@@ -1,0 +1,2 @@
+namespace Rift.Components.FiniteStateMachines
+{}

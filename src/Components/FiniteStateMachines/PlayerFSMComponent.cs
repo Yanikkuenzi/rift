@@ -1,0 +1,165 @@
+using System;
+using Microsoft.Xna.Framework;
+using Stateless;
+using Rift.Input;
+using Rift.Config;
+
+namespace Rift.Components.FiniteStateMachines
+{
+    public enum PlayerState { Idle, Walking, Dashing, Stunned }
+    public enum PlayerTrigger { StartWalk, StopWalk, StartDash, StopDash, StartStunn, StopStunn }
+   
+    public class PlayerStateMachineComponent : StateMachineComponent<PlayerState, PlayerTrigger>
+    {
+        // is player carrying flag
+        private bool _isCarrying;
+        
+        // getter
+        public bool IsCarrying => _isCarrying;
+        
+        private event Action<bool> _onCarryingChanged;
+        public event Action<bool> OnCarryingChanged
+        {
+            add { _onCarryingChanged += value; } 
+            remove { _onCarryingChanged -= value; }
+        }
+        
+        private double _dashTimer;
+        private double _stunTimer;
+        
+        // player reference
+        public Enums.Players Player { get; private set; }
+        
+        public PlayerStateMachineComponent(Enums.Players player) : base(PlayerState.Idle)
+        {
+            Player = player;
+            
+            // all state transitions
+            _stateMachine.Configure(PlayerState.Idle)
+                .Permit(PlayerTrigger.StartWalk, PlayerState.Walking)
+                .Permit(PlayerTrigger.StartDash, PlayerState.Dashing)
+                .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
+                .OnEntry(() => Console.WriteLine($"Player {Player}: Entered Idle state"));
+               
+            _stateMachine.Configure(PlayerState.Walking)
+                .Permit(PlayerTrigger.StopWalk, PlayerState.Idle)
+                .Permit(PlayerTrigger.StartDash, PlayerState.Dashing)
+                .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
+                .OnEntry(() => Console.WriteLine($"Player {Player}: Entered Walking state"));
+               
+            _stateMachine.Configure(PlayerState.Dashing)
+                .Permit(PlayerTrigger.StopDash, PlayerState.Idle)
+                .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
+                .OnEntry(() => Console.WriteLine($"Player {Player}: Entered Dahsing state"));
+               
+            _stateMachine.Configure(PlayerState.Stunned)
+                .Permit(PlayerTrigger.StopStunn, PlayerState.Idle)
+                .OnEntry(() => {
+                    Console.WriteLine($"Player {Player}: Entered Stunned state");
+                    DropItem(); // Forced drop when stunned
+                });
+        }
+        
+        // toggle carrying state
+        public void PickupItem()
+        {
+            if (CanPickupItem())
+            {
+                _isCarrying = true;
+                _onCarryingChanged?.Invoke(true);
+                Console.WriteLine($"Player {Player}: now carrying an item");
+            }
+        }
+        
+        public void DropItem()
+        {
+            if (_isCarrying)
+            {
+                _isCarrying = false;
+                _onCarryingChanged?.Invoke(false);
+                Console.WriteLine($"Player {Player}: dropped the item");
+            }
+        }
+        
+        private bool CanPickupItem()
+        {
+            // already carrying or stunned
+            if (_isCarrying || CurrentState == PlayerState.Stunned)
+                return false;
+                
+            return true;
+        }
+        
+        public float GetMovementSpeed()
+        {
+            float baseSpeed = GameConfig.Player.BaseMovementSpeed;
+            
+            // modify speed based on state
+            switch (CurrentState)
+            {
+                case PlayerState.Walking:
+                    baseSpeed = GameConfig.Player.BaseMovementSpeed;
+                    break;
+                case PlayerState.Dashing:
+                    baseSpeed = GameConfig.Player.DashSpeed;
+                    break;
+                case PlayerState.Stunned:
+                    baseSpeed = 0.0f;
+                    break;
+            }
+            
+            if (_isCarrying) //penalty : player slightly slower when carrying item
+            {
+                baseSpeed *= GameConfig.Player.CarryingSpeedMultiplier;
+            }
+            
+            return baseSpeed;
+        }
+        
+        public void UpdateState(InputState inputState, GameTime gameTime)
+        {
+            switch (CurrentState)
+            {
+                case PlayerState.Idle:
+                    if (inputState.MovementDirection != Vector2.Zero)
+                    {
+                        Fire(PlayerTrigger.StartWalk);
+                    }
+                    else if (inputState.IsDashPressed)
+                    {
+                        Fire(PlayerTrigger.StartDash);
+                    }
+                    break;
+                   
+                case PlayerState.Walking:
+                    if (inputState.IsDashPressed)
+                    {
+                        Fire(PlayerTrigger.StartDash);
+                    }
+                    else if (inputState.MovementDirection == Vector2.Zero)
+                    {
+                        Fire(PlayerTrigger.StopWalk);
+                    }
+                    break;
+                    
+                case PlayerState.Dashing:
+                    _dashTimer += gameTime.ElapsedGameTime.TotalSeconds;
+                    if (_dashTimer >= GameConfig.Player.DashDuration)
+                    {
+                        _dashTimer = 0;
+                        Fire(PlayerTrigger.StopDash);
+                    }
+                    break;
+                    
+                case PlayerState.Stunned:
+                    _stunTimer += gameTime.ElapsedGameTime.TotalSeconds;
+                    if (_stunTimer >= GameConfig.Player.StunDuration)
+                    {
+                        _stunTimer = 0;
+                        Fire(PlayerTrigger.StopStunn);
+                    }
+                    break;
+            }
+        }
+    }
+}
