@@ -73,6 +73,25 @@ namespace Rift.Loaders
             return vertices;
         }
 
+        public VertexData2[] GetVertexData2(string key)
+        {
+
+            if (!_models.TryGetValue(key, out Mesh mesh))
+                throw new KeyNotFoundException($"Model key '{key}' not found.");
+            var texturcoodinates = mesh.TextureCoordinateChannels[0].ToArray();
+            var vertices = new VertexData2[mesh.VertexCount];
+            for (int i = 0; i < mesh.VertexCount; i++)
+            {   
+                vertices[i] = new VertexData2
+                {
+                    Position = new Vector3(mesh.Vertices[i].X, mesh.Vertices[i].Y, mesh.Vertices[i].Z),
+                    TexCoord = new Vector2(texturcoodinates[i].X, texturcoodinates[i].Y)
+                };
+            }
+
+            return vertices;
+        }
+
         public uint[] GetIndices(string key)
         {
             if (!_models.TryGetValue(key, out Mesh mesh))

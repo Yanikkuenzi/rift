@@ -1,0 +1,9 @@
+{
+    "Textures":[
+        {
+            "Key": "TextureDebug",
+            "Path": "debug.dds",
+            "Type": "dds"
+        }
+    ]
+}

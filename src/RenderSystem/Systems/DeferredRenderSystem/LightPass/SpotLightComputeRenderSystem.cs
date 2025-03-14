@@ -18,26 +18,23 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
     public class SpotLightComputeRenderSystem : EntityDrawSystem
     {
         private DX11Params _dx11Params;
-        private GBuffer _gBuffer;
         private ComponentMapper<SpotLightComponent> _lightMapper;
 
         private ID3D11ComputeShader _computeShader;
 
         private StructuredBuffer<SpotLightData> _lightBuffer;
 
-
         private ID3D11UnorderedAccessView _outputUAV;
         private ID3D11Texture2D _outputTexture;
         public ID3D11ShaderResourceView _outputSRV;
 
-        private ShaderLoader _shaderLoader;
+        private AssetLoader _assetLoader;
 
-        public SpotLightComputeRenderSystem(DX11Params dx11Params, GBuffer gBuffer, ShaderLoader shaderLoader)
+        public SpotLightComputeRenderSystem(DX11Params dx11Params, AssetLoader assetLoader)
             : base(Aspect.All(typeof(SpotLightComponent)))
         {
             _dx11Params = dx11Params;
-            _gBuffer = gBuffer;
-            _shaderLoader = shaderLoader;
+            _assetLoader = assetLoader;
         }
 
         public override void Initialize(IComponentMapperService mapperService)
@@ -45,7 +42,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             _lightMapper = mapperService.GetMapper<SpotLightComponent>();
 
             // Load Compute Shader
-            _computeShader = _shaderLoader.GetComputeShader("spotLightCompute");
+            _computeShader = _assetLoader.GetComputeShader("spotLightCompute");
 
             // Initialize Buffers
             InitializeLightBuffer();

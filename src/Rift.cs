@@ -10,22 +10,14 @@ using System;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
 using Vortice.Direct3D;
-using ImGuiNET;
-
-
-using CullMode = Vortice.Direct3D11.CullMode;
-using FillMode = Vortice.Direct3D11.FillMode;
 using Vector3 = System.Numerics.Vector3;
 using Matrix = System.Numerics.Matrix4x4;
 using System.IO;
-using Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass;
 using Rift.Components;
 using Rift.Components.Render;
-using Rift.RenderSystem.Systems.UI;
-using Rift.RenderSystem.Systems.DeferredRenderSystem;
+
 using Rift.RenderSystem;
 using MonoGame.Extended.Input;
-using SharpDX.XInput;
 
 namespace Rift;
 
@@ -38,7 +30,6 @@ public class Rift : Game
     private World _world;
 
     private MovementSystemManager _movementSystem;
-
     private FullPassRenderer _renderSystem;
     public Rift()
     {
@@ -68,9 +59,8 @@ public class Rift : Game
         InitializeDirectX();
 
         string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
-        ShaderLoader shaderLoader = new ShaderLoader(_dx11Params.Device, projectDirectory);
 
-        ModelLoader modelLoader = new ModelLoader(projectDirectory);
+        AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
 
         WorldBuilder worldBuilder = new WorldBuilder();
 
@@ -79,7 +69,7 @@ public class Rift : Game
                         (uint)GraphicsDevice.PresentationParameters.BackBufferHeight);
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
 
-        _renderSystem = new FullPassRenderer(_dx11Params, shaderLoader, worldBuilder, _gBuffer, _camera);
+        _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
 
         _movementSystem = new MovementSystemManager(worldBuilder);
 
@@ -89,19 +79,17 @@ public class Rift : Game
 
         // Create shared render component
         RenderComponent renderComponent = new RenderComponent(
-                        modelLoader,
                         "cube",
-                        shaderLoader,
                         "basicMat",
-                        _dx11Params.Device
+                        _dx11Params.Device,
+                        assetLoader
         );
 
         RenderComponent planeRenderComponent = new RenderComponent(
-                modelLoader,
                 "plane",
-                shaderLoader,
                 "basicMat",
-                _dx11Params.Device
+                _dx11Params.Device,
+                assetLoader
         );
 
 

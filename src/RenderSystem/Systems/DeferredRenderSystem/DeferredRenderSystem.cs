@@ -27,7 +27,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
         private ID3D11VertexShader _fullscreenQuadVertexShader;
         private ID3D11PixelShader _fullscreenQuadPixelShader;
 
-        private ShaderLoader _shaderLoader;
+        private AssetLoader _assetLoader;
 
         public MaterialPassRenderSystem MaterialPassRenderSystem;
 
@@ -37,21 +37,21 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
                         DX11Params dx11Params,
                         CameraBuffer cameraBuffer,
                         GBuffer gBuffer,
-                        ShaderLoader shaderLoader,
-                        WorldBuilder worldBuilder
+                        WorldBuilder worldBuilder,
+                        AssetLoader assetLoader
                         )
         {
             _dx11Params = dx11Params;
             _camera = cameraBuffer;
             _gBuffer = gBuffer;
-            _shaderLoader = shaderLoader;
+            _assetLoader = assetLoader;
 
-            _fullscreenQuadVertexShader = shaderLoader.GetVertexShader("debug");
-            _fullscreenQuadPixelShader = shaderLoader.GetPixelShader("debug");
+            _fullscreenQuadVertexShader = _assetLoader.GetVertexShader("debug");
+            _fullscreenQuadPixelShader = _assetLoader.GetPixelShader("debug");
 
 
-            LightPassRenderSystem = new LightPassRenderSystem(gBuffer, dx11Params, shaderLoader, worldBuilder);
-            MaterialPassRenderSystem = new MaterialPassRenderSystem(gBuffer, cameraBuffer, dx11Params, shaderLoader, worldBuilder);
+            LightPassRenderSystem = new LightPassRenderSystem(gBuffer, dx11Params, worldBuilder, _assetLoader);
+            MaterialPassRenderSystem = new MaterialPassRenderSystem(gBuffer, cameraBuffer, dx11Params, worldBuilder, _assetLoader);
 
         }
 

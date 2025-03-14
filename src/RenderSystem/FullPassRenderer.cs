@@ -22,11 +22,14 @@ namespace Rift.RenderSystem
         private DeferredRenderSystem _deferredRenderSystem;
         private UIRenderSystem _uiRenderSystem;
 
-        public FullPassRenderer(DX11Params dX11Params, ShaderLoader shaderLoader, WorldBuilder worldBuilder, GBuffer gBuffer, CameraBuffer cameraBuffer)
+        private TextureRenderSystem _textureRenderer;
+
+        public FullPassRenderer(DX11Params dX11Params, WorldBuilder worldBuilder, GBuffer gBuffer, CameraBuffer cameraBuffer, AssetLoader assetLoader)
         {
             _dx11Params = dX11Params;
-            _deferredRenderSystem = new DeferredRenderSystem(dX11Params, cameraBuffer, gBuffer, shaderLoader, worldBuilder);
-            _uiRenderSystem = new UIRenderSystem(dX11Params, shaderLoader);
+            _deferredRenderSystem = new DeferredRenderSystem(dX11Params, cameraBuffer, gBuffer, worldBuilder, assetLoader);
+            _uiRenderSystem = new UIRenderSystem(dX11Params, assetLoader);
+            _textureRenderer = new TextureRenderSystem(dX11Params, cameraBuffer, assetLoader);
         }
 
         public void Update(GameTime gameTime)
@@ -35,8 +38,10 @@ namespace Rift.RenderSystem
         }
         public void Draw(GameTime gameTime)
         {
+        
             _deferredRenderSystem.Draw(gameTime);
             _uiRenderSystem.Draw();
+            // _textureRenderer.Draw();
             _dx11Params.SwapChain.Present(1, PresentFlags.None);
         }
     }

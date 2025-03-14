@@ -27,6 +27,13 @@
             "entry": "VS",
             "type": "vs_5_0",
             "compiled": true
+        },
+        {
+            "key": "TextureDebug",
+            "path": "Texture/DebugTextureVS.cso",
+            "entry": "VS",
+            "type": "vs_5_0",
+            "compiled": true
         }
     ]
 }

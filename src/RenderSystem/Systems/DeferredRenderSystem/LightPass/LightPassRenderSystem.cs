@@ -14,10 +14,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
         private GBuffer _gBuffer;
         private DX11Params _dx11Params;
-
-        private ID3D11UnorderedAccessView _accumulationUAV;
         private ID3D11Texture2D _accumulationTexture;
-        private ShaderLoader _shaderLoader;
+        private AssetLoader _assetLoader;
 
         private SpotLightComputeRenderSystem _spotLightComputeRenderSystem;
         private PointLightComputeRenderSystem _pointLightComputeRenderSystem;
@@ -25,27 +23,26 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         private ID3D11VertexShader _fullscreenQuadVertexShader;
         private ID3D11PixelShader _combinePixelShader;
 
-
         private ID3D11BlendState _blendState;
         private ID3D11RasterizerState _rasterState;
         private ID3D11DepthStencilState _depthStencilState;
         private ID3D11SamplerState _samplerState;
 
         public LightPassRenderSystem(
-            GBuffer gBuffer, DX11Params dx11Params, ShaderLoader shaderLoader, WorldBuilder worldBuilder)
+            GBuffer gBuffer, DX11Params dx11Params, WorldBuilder worldBuilder, AssetLoader assetLoader)
         {
             _gBuffer = gBuffer;
             _dx11Params = dx11Params;
-            _shaderLoader = shaderLoader;
+            _assetLoader = assetLoader;
 
-            _combinePixelShader = _shaderLoader.GetPixelShader("combine");
-            _fullscreenQuadVertexShader = _shaderLoader.GetVertexShader("debug");
+            _combinePixelShader = _assetLoader.GetPixelShader("combine");
+            _fullscreenQuadVertexShader = _assetLoader.GetVertexShader("debug");
 
             InitializeAccumulationBuffer();
             InitRenderStates();
 
-            _pointLightComputeRenderSystem = new PointLightComputeRenderSystem(dx11Params, gBuffer, shaderLoader);
-            _spotLightComputeRenderSystem = new SpotLightComputeRenderSystem(dx11Params, gBuffer, shaderLoader );
+            _pointLightComputeRenderSystem = new PointLightComputeRenderSystem(dx11Params, _assetLoader);
+            _spotLightComputeRenderSystem = new SpotLightComputeRenderSystem(dx11Params, _assetLoader );
 
             worldBuilder.AddSystem(_pointLightComputeRenderSystem);
             worldBuilder.AddSystem(_spotLightComputeRenderSystem);
@@ -124,7 +121,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             };
 
             _accumulationTexture = _dx11Params.Device.CreateTexture2D(texDesc);
-            _accumulationUAV = _dx11Params.Device.CreateUnorderedAccessView(_accumulationTexture);
         }
 
 

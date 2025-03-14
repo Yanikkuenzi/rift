@@ -15,4 +15,19 @@ namespace Rift.RenderSystem.Utils
             Normal = normal;
         }
     }
+
+
+        public struct VertexData2
+    {
+        public Vector3 Position;
+        public Vector2 TexCoord;
+        public VertexData2() { }
+
+        public VertexData2(Vector3 position, Vector2 texCoord)
+        {
+            Position = position;
+            TexCoord = texCoord;
+        }
+    
+}
 }

@@ -14,7 +14,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
         private GBuffer _gBuffer;
         private DX11Params _dx11Params;
-        private ShaderLoader _shaderLoader;
+        private AssetLoader _assetLoader;
         private CameraBuffer _cameraBuffer;
         private  DynamicInstancedRenderSystem _instancedRenderSystem;
 
@@ -24,11 +24,11 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
         private ID3D11SamplerState _samplerState;
 
         public MaterialPassRenderSystem(
-            GBuffer gBuffer, CameraBuffer cameraBuffer, DX11Params dx11Params, ShaderLoader shaderLoader, WorldBuilder worldBuilder)
+            GBuffer gBuffer, CameraBuffer cameraBuffer, DX11Params dx11Params,  WorldBuilder worldBuilder, AssetLoader assetLoader)
         {
             _gBuffer = gBuffer;
             _dx11Params = dx11Params;
-            _shaderLoader = shaderLoader;
+            _assetLoader = assetLoader;
             _cameraBuffer = cameraBuffer;
             
             InitRenderStates();

@@ -34,6 +34,13 @@
             "entry": "PS",
             "type": "ps_5_0",
             "compiled": true
+        },
+        {
+            "key": "TextureDebug",
+            "path": "Texture/DebugTexturePS.cso",
+            "entry": "PS",
+            "type": "ps_5_0",
+            "compiled": true
         }
     ]
 }

@@ -20,20 +20,20 @@ namespace Rift.Components.Render
         public ID3D11PixelShader PixelShader;
         public uint IndexCount;
 
-        public RenderComponent(ModelLoader modelLoader, string modelName, ShaderLoader shaderLoader, string shaderName, ID3D11Device device)
+        public RenderComponent(string modelName, string shaderName, ID3D11Device device, AssetLoader assetLoader)
         {
 
-            var vertices = modelLoader.GetVertexData(modelName);
-            var indices = modelLoader.GetIndices(modelName);
+            var vertices = assetLoader.GetVertexData(modelName);
+            var indices = assetLoader.GetIndices(modelName);
 
             IndexCount = (uint)indices.Length;
             VertexBuffer = device.CreateBuffer(vertices, BindFlags.VertexBuffer, ResourceUsage.Default);
             IndexBuffer = device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
 
 
-            VertexShader = shaderLoader.GetVertexShader(shaderName);
-            PixelShader = shaderLoader.GetPixelShader(shaderName);
-            InputLayout = shaderLoader.GetInputLayout(shaderName);
+            VertexShader = assetLoader.GetVertexShader(shaderName);
+            PixelShader = assetLoader.GetPixelShader(shaderName);
+            InputLayout = assetLoader.GetInputLayout(shaderName);
 
         }
 
