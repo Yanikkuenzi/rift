@@ -1,9 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using MonoGame.Extended.ECS;
 using Rift.RenderSystem.Buffers;
-using Rift.RenderSystem.Systems;
 using Rift.RenderSystem.Utils;
 using Rift.Loaders;
 using System;
@@ -18,6 +16,7 @@ using Rift.Components.Render;
 
 using Rift.RenderSystem;
 using MonoGame.Extended.Input;
+using Rift.Backend;
 
 namespace Rift;
 
@@ -31,6 +30,7 @@ public class Rift : Game
 
     private MovementSystemManager _movementSystem;
     private FullPassRenderer _renderSystem;
+
     public Rift()
     {
         _graphics = new GraphicsDeviceManager(this)
@@ -55,7 +55,6 @@ public class Rift : Game
 
         _graphics.ApplyChanges();
         // base.Initialize();
-
         InitializeDirectX();
 
         string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
@@ -184,7 +183,8 @@ public class Rift : Game
     }
 
     protected override void Draw(GameTime gameTime)
-    {
+    {   
+        SuppressDraw();
         _renderSystem.Draw(gameTime);
     }
 
