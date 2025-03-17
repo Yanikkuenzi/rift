@@ -1,18 +1,14 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using MonoGame.Extended.ECS;
 using Rift.RenderSystem.Buffers;
-using Rift.RenderSystem.Systems;
 using Rift.RenderSystem.Utils;
 using Rift.Loaders;
 using System;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
 using Vortice.Direct3D;
-using ImGuiNET;
-using Stateless;
-
+using Rift.Input;
 
 using CullMode = Vortice.Direct3D11.CullMode;
 using FillMode = Vortice.Direct3D11.FillMode;
@@ -24,7 +20,9 @@ using Rift.Components;
 using Rift.Components.Render;
 using Rift.RenderSystem.Systems.UI;
 using Rift.RenderSystem.Systems.DeferredRenderSystem;
+using Rift.UpdateSystem.Systems;
 using Rift.RenderSystem;
+using Rift.Components.FiniteStateMachines;
 
 namespace Rift;
 
@@ -35,6 +33,7 @@ public class Rift : Game
     private DX11Params _dx11Params;
     private CameraBuffer _camera;
     private World _world;
+    private InputManager _inputManager;
 
     private FullPassRenderer _renderSystem;
     public Rift()
@@ -48,19 +47,18 @@ public class Rift : Game
         Content.RootDirectory = "Content";
         IsFixedTimeStep = false;
         IsMouseVisible = true;
-
     }
 
     protected override void Initialize()
     {
-
-        
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 1080;
 
         _graphics.ApplyChanges();
-        // base.Initialize();
+        
+        // Initialize input manager
+        _inputManager = new InputManager();
 
         InitializeDirectX();
 
@@ -77,6 +75,9 @@ public class Rift : Game
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
 
         _renderSystem = new FullPassRenderer(_dx11Params, shaderLoader, worldBuilder, _gBuffer, _camera);
+
+        // Add the player system with input manager
+        worldBuilder.AddSystem(new PlayerSystem(_inputManager));
 
         _world = worldBuilder.Build();
         Components.Add(_world);
@@ -101,9 +102,9 @@ public class Rift : Game
 
 
         TransformComponent planeTransformComponent = new TransformComponent(
-                       new Vector3(0f, .0f, 0.0f),
+                       new Vector3(1f, .0f, 0.0f),
                        Matrix.Identity,
-                       new Vector3(7f)
+                       new Vector3(50.0f)
         );
 
         RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
@@ -135,6 +136,34 @@ public class Rift : Game
                         new Vector3(0.5f)
         );
 
+        TransformComponent transformComponent3 = new TransformComponent(
+                        new Vector3(2.0f, 0.25f, 0.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+
+        TransformComponent transformComponent4 = new TransformComponent(
+                        new Vector3(2.0f, 0.25f, 2.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+
+        CharacterComponent characterComponent1 = new CharacterComponent(
+            Enums.Players.Player1,
+            "igor",
+            1
+        );
+
+        CharacterComponent characterComponent2 = new CharacterComponent(
+            Enums.Players.Player2,
+            "agua",
+            1
+        );
+
+        // Create player state machines
+        PlayerStateMachineComponent stateMachine1 = new PlayerStateMachineComponent(Enums.Players.Player1);
+        PlayerStateMachineComponent stateMachine2 = new PlayerStateMachineComponent(Enums.Players.Player2);
+
         // Create entities
         var entity1 = _world.CreateEntity();
         entity1.Attach(transformComponent1);
@@ -144,7 +173,19 @@ public class Rift : Game
         entity2.Attach(transformComponent2);
         entity2.Attach(renderInstanceComponent);
 
+        // Create player 1 entity with state machine
+        var entity_player_1 = _world.CreateEntity();
+        entity_player_1.Attach(transformComponent3);
+        entity_player_1.Attach(renderInstanceComponent);
+        entity_player_1.Attach(characterComponent1);
+        entity_player_1.Attach(stateMachine1);
 
+        // Create player 2 entity with state machine
+        var entity_player_2 = _world.CreateEntity();
+        entity_player_2.Attach(transformComponent4);
+        entity_player_2.Attach(renderInstanceComponent);
+        entity_player_2.Attach(characterComponent2);
+        entity_player_2.Attach(stateMachine2);
 
         PointLightComponent pl2 = new PointLightComponent(
                         new Vector3(0.0f, 1.0f, 1.0f),
@@ -167,12 +208,13 @@ public class Rift : Game
 
         var entity5 = _world.CreateEntity();
         entity5.Attach(sp);
-
-
     }
 
     protected override void Update(GameTime gameTime)
     {
+        // Update input manager first
+        _inputManager.Update(gameTime);
+        
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         _camera.UpdateCamera(deltaTime); // Update camera position based on input
@@ -189,8 +231,6 @@ public class Rift : Game
     private void InitializeDirectX()
     {
         Console.WriteLine("Initializing DirectX...");
-
-
 
         uint width = (uint)GraphicsDevice.PresentationParameters.BackBufferWidth;
         uint height = (uint)GraphicsDevice.PresentationParameters.BackBufferHeight;
@@ -211,65 +251,64 @@ public class Rift : Game
             Flags = SwapChainFlags.None
         };
 
-
- try{
-        using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false))
+        try
         {
-            IDXGIAdapter1 adapter = null;
-            Console.WriteLine("Enumerating adapters:");
-
-            for (uint i = 0; factory.EnumAdapters1(i, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
+            using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false))
             {
-                var desc = tempAdapter.Description1;
-                Console.WriteLine($"Adapter {i}: {desc.Description}");
-                adapter = tempAdapter;
-                break;
-            }
+                IDXGIAdapter1 adapter = null;
+                Console.WriteLine("Enumerating adapters:");
 
-            if (adapter == null)
-            {
-                Console.WriteLine("No hardware adapter found, falling back to default");
-            }
+                for (uint i = 0; factory.EnumAdapters1(i, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
+                {
+                    var desc = tempAdapter.Description1;
+                    Console.WriteLine($"Adapter {i}: {desc.Description}");
+                    adapter = tempAdapter;
+                    break;
+                }
 
-            FeatureLevel[] featureLevels = new[] 
-            {
+                if (adapter == null)
+                {
+                    Console.WriteLine("No hardware adapter found, falling back to default");
+                }
+
+                FeatureLevel[] featureLevels = new[]
+                {
                 FeatureLevel.Level_11_1,
                 FeatureLevel.Level_11_0,
                 FeatureLevel.Level_10_1,
                 FeatureLevel.Level_10_0
             };
 
-            ID3D11Device device = null;
+                ID3D11Device device = null;
 
-            var result = D3D11.D3D11CreateDevice(
-                adapter,
-                adapter == null ? DriverType.Hardware : DriverType.Unknown,
-                DeviceCreationFlags.BgraSupport, 
-                featureLevels,
-                out device
-            );
+                var result = D3D11.D3D11CreateDevice(
+                    adapter,
+                    adapter == null ? DriverType.Hardware : DriverType.Unknown,
+                    DeviceCreationFlags.BgraSupport,
+                    featureLevels,
+                    out device
+                );
 
-            if (result.Failure || device == null)
-            {
-                throw new InvalidOperationException("Could not create Direct3D11 device");
+                if (result.Failure || device == null)
+                {
+                    throw new InvalidOperationException("Could not create Direct3D11 device");
+                }
+
+                Console.WriteLine($"Device created successfully with feature level: {device.FeatureLevel}");
+
+                IDXGISwapChain1 swapChain = factory.CreateSwapChainForHwnd(device, Window.Handle, swapChainDesc);
+
+                ID3D11DeviceContext context = device.ImmediateContext;
+
+                _dx11Params = new DX11Params(device, swapChain, height, width);
+
+                // **5. Create GBuffer**
+                _gBuffer = new GBuffer(device,
+                    width,
+                    height);
             }
-
-            Console.WriteLine($"Device created successfully with feature level: {device.FeatureLevel}");
-                
-            IDXGISwapChain1 swapChain = factory.CreateSwapChainForHwnd(device, Window.Handle, swapChainDesc);
-
-            ID3D11DeviceContext context = device.ImmediateContext;
-
-            _dx11Params = new DX11Params(device, swapChain, height, width);
-
-            // **5. Create GBuffer**
-            _gBuffer = new GBuffer(device,
-                width,
-                height);
-
-      
         }
-          }catch (Exception ex)
+        catch (Exception ex)
         {
             Console.WriteLine($"Ignored external exception: {ex.Message}");
         }

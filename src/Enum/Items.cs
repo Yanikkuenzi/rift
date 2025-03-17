@@ -1,0 +1,2 @@
+//Yanik
+namespace Rift.Enums {}

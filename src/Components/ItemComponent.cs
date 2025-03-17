@@ -1,0 +1,3 @@
+// Yanik
+namespace Rift.Components
+{}
