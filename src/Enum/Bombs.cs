@@ -1,0 +1,2 @@
+//Maddie 
+namespace Rift.Enums {}
