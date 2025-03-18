@@ -11,6 +11,10 @@
         {
             "key": "cube",
             "path": "Cube.obj"
+        },
+        {
+            "key": "map",
+            "path": "mapground.obj"
         }
 
     ]

@@ -92,29 +92,29 @@ public class Rift : Game
                         _dx11Params.Device
         );
 
-        RenderComponent planeRenderComponent = new RenderComponent(
+        RenderComponent mapRenderComponent = new RenderComponent(
                 modelLoader,
-                "plane",
+                "map",
                 shaderLoader,
                 "basicMat",
                 _dx11Params.Device
         );
 
 
-        TransformComponent planeTransformComponent = new TransformComponent(
-                       new Vector3(1f, .0f, 0.0f),
+        TransformComponent mapTransformComponent = new TransformComponent(
+                       new Vector3(0f, .0f, 0.0f),
                        Matrix.Identity,
-                       new Vector3(50.0f)
+                       new Vector3(0.1f)
         );
 
-        RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
+        RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent
         {
-            RenderData = planeRenderComponent
+            RenderData = mapRenderComponent
         };
 
         var plane = _world.CreateEntity();
-        plane.Attach(planeTransformComponent);
-        plane.Attach(planeRenderInstanceComponent);
+        plane.Attach(mapTransformComponent);
+        plane.Attach(mapRenderInstanceComponent);
 
 
         // Create shared render instance component
