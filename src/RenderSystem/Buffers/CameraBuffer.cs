@@ -7,9 +7,9 @@ namespace Rift.RenderSystem.Buffers
 {
     public class CameraBuffer : IDisposable
     {
-        private Matrix4x4 _worldMatrix;
-        private Matrix4x4 _viewMatrix;
-        private Matrix4x4 _projectionMatrix;
+        public Matrix4x4 _worldMatrix;
+        public Matrix4x4 _viewMatrix;
+        public Matrix4x4 _projectionMatrix;
         private Vector3 _cameraPosition = new Vector3(5, 5, 5); // Initial position
         private Vector3 _cameraTarget = new Vector3(0, 0, 0);   // Looking at origin
         private Vector3 _cameraUp = Vector3.UnitY;              // Up direction
@@ -49,12 +49,12 @@ namespace Rift.RenderSystem.Buffers
         }
 
        
-        // private void InitializeCameraMatrices(float aspectRatio)
-        // {
-        //    _worldMatrix = Matrix4x4.Identity;
-        //    _viewMatrix = Matrix4x4.CreateLookAt(new Vector3(5, 5, 5), new Vector3(0, 0, 0), new Vector3(0, 1, 0));
-        //    _projectionMatrix = Matrix4x4.CreatePerspectiveFieldOfView((float)Math.PI / 4.0f, aspectRatio, 0.1f, 100f);
-        // }
+        private void InitializeCameraMatrices(float aspectRatio)
+        {
+           _worldMatrix = Matrix4x4.Identity;
+           _viewMatrix = Matrix4x4.CreateLookAt(new Vector3(5f, 5, 5), new Vector3(0, 0, 0), new Vector3(0, 1, 0));
+           _projectionMatrix = Matrix4x4.CreatePerspectiveFieldOfView((float)Math.PI / 4.0f, aspectRatio, 0.1f, 100f);
+        }
 
 //         private void InitializeCameraMatrices(float aspectRatio)
 // {
@@ -71,25 +71,25 @@ namespace Rift.RenderSystem.Buffers
 //     _viewMatrix = Matrix4x4.Identity;
 // }
 
-        private void InitializeCameraMatrices(float aspectRatio)
-        {
-            _worldMatrix = Matrix4x4.Identity;
+        // private void InitializeCameraMatrices(float aspectRatio)
+        // {
+        //     _worldMatrix = Matrix4x4.Identity;
 
-            // Define the camera position & target
-            _viewMatrix = Matrix4x4.CreateLookAt(
-                new Vector3(5, 5, 5), // Position (e.g., above looking down)
-                new Vector3(0, 0, 0),  // Target (looking at origin)
-                new Vector3(0, 1, 0)  // Up direction
-            );
+        //     // Define the camera position & target
+        //     _viewMatrix = Matrix4x4.CreateLookAt(
+        //         new Vector3(5, 5, 5), // Position (e.g., above looking down)
+        //         new Vector3(0, 0, 0),  // Target (looking at origin)
+        //         new Vector3(0, 1, 0)  // Up direction
+        //     );
 
-            // Define the orthographic projection parameters
-            float orthoWidth = 10.0f;  // Width of the visible area
-            float orthoHeight = orthoWidth / aspectRatio; // Maintain aspect ratio
-            float nearClip = 0.1f;
-            float farClip = 100f;
+        //     // Define the orthographic projection parameters
+        //     float orthoWidth = 10.0f;  // Width of the visible area
+        //     float orthoHeight = orthoWidth / aspectRatio; // Maintain aspect ratio
+        //     float nearClip = 0.1f;
+        //     float farClip = 100f;
 
-            _projectionMatrix = Matrix4x4.CreateOrthographic(orthoWidth, orthoHeight, nearClip, farClip);
-        }
+        //     _projectionMatrix = Matrix4x4.CreateOrthographic(orthoWidth, orthoHeight, nearClip, farClip);
+        // }
 
         public void Dispose()
         {

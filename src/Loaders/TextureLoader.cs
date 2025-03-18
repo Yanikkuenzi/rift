@@ -93,7 +93,7 @@ public class TextureLoader
             Height = (uint)metadata.Height,
             MipLevels = (uint)metadata.MipLevels,
             ArraySize = (uint)metadata.ArraySize,
-            Format = Format.BC7_UNorm,
+            Format = (Format)metadata.Format,
             SampleDescription = new SampleDescription(1, 0),
             Usage = ResourceUsage.Default,
             BindFlags = BindFlags.ShaderResource,

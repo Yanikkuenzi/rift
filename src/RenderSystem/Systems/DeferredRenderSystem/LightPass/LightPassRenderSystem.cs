@@ -23,6 +23,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         private ID3D11VertexShader _fullscreenQuadVertexShader;
         private ID3D11PixelShader _combinePixelShader;
 
+        private AmbientLightRenderSystem _ambientLightRenderSystem;
+
         private ID3D11BlendState _blendState;
         private ID3D11RasterizerState _rasterState;
         private ID3D11DepthStencilState _depthStencilState;
@@ -43,6 +45,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
             _pointLightComputeRenderSystem = new PointLightComputeRenderSystem(dx11Params, _assetLoader);
             _spotLightComputeRenderSystem = new SpotLightComputeRenderSystem(dx11Params, _assetLoader );
+            _ambientLightRenderSystem = new AmbientLightRenderSystem(dx11Params, _assetLoader);
 
             worldBuilder.AddSystem(_pointLightComputeRenderSystem);
             worldBuilder.AddSystem(_spotLightComputeRenderSystem);
@@ -59,21 +62,26 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
             EndCompute();
 
-            BeginDraw();
+           
             _dx11Params.Context.OMSetRenderTargets(new ID3D11RenderTargetView[]
             {
                 _dx11Params.BackBufferRTV
             }, _gBuffer.DepthStencil);
 
-
+            BeginDraw();
             _dx11Params.Context.PSSetShaderResource(0, _gBuffer.AlbedoSRV);
             _dx11Params.Context.PSSetShaderResource(1, _pointLightComputeRenderSystem._outputSRV);
             _dx11Params.Context.PSSetShaderResource(2, _spotLightComputeRenderSystem._outputSRV);
 
-            _dx11Params.Context.VSSetShader(_fullscreenQuadVertexShader);
-            _dx11Params.Context.PSSetShader(_combinePixelShader);
 
-            _dx11Params.Context.Draw(3, 0);
+            _ambientLightRenderSystem.Draw();
+
+            // BeginDraw();
+
+            // _dx11Params.Context.VSSetShader(_fullscreenQuadVertexShader);
+            // _dx11Params.Context.PSSetShader(_combinePixelShader);
+
+            // _dx11Params.Context.Draw(3, 0);
 
         }
 

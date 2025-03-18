@@ -7,6 +7,8 @@ using Rift.RenderSystem.Utils;
 using System.Runtime.InteropServices; // Your DDSLoader class
 using Rift.Loaders;
 using Rift.RenderSystem.Buffers;
+
+namespace Rift.RenderSystem;
 public class TextureRenderSystem
 {
     private DX11Params _dx11Params;
@@ -15,13 +17,13 @@ public class TextureRenderSystem
     private ID3D11InputLayout _inputLayout;
     private ID3D11Buffer _vertexBuffer;
     private ID3D11Buffer _indexBuffer;
-    private ID3D11SamplerState _samplerState;
     private ID3D11ShaderResourceView _textureSRV;
     private CameraBuffer _cameraBuffer;
-
     private ID3D11BlendState _blendState;
     private ID3D11RasterizerState _rasterizerState; 
     private ID3D11DepthStencilState _depthStencilState;
+    private ID3D11SamplerState _samplerState;
+
     private uint _indexCount = 6; // 2 Triangles for a full-screen quad
 
 
@@ -41,13 +43,13 @@ public class TextureRenderSystem
 
   
         // 🔥 **Define a Full-Screen Quad (Two Triangles)**
- VerTexData[] vertexData =
-    {
-        new VerTexData(new Vector3( 1,  1, 0), new Vector2(1, 0)),  // Top-right
-        new VerTexData(new Vector3(-1,  1, 0), new Vector2(0, 0)),  // Top-left
-        new VerTexData(new Vector3(-1, -1, 0), new Vector2(0, 1)),  // Bottom-left
-        new VerTexData(new Vector3( 1, -1, 0), new Vector2(1, 1)),  // Bottom-right
-    };
+    VertexData5[] VertexData5 =
+        {
+            new VertexData5(new Vector3( 1,  1, 0), new Vector2(1, 0)),  // Top-right
+            new VertexData5(new Vector3(-1,  1, 0), new Vector2(0, 0)),  // Top-left
+            new VertexData5(new Vector3(-1, -1, 0), new Vector2(0, 1)),  // Bottom-left
+            new VertexData5(new Vector3( 1, -1, 0), new Vector2(1, 1)),  // Bottom-right
+        };
 
         
 
@@ -56,11 +58,11 @@ public class TextureRenderSystem
   private void CreateBuffers()
     {
 
-        //  var vertices = _modelLoader.GetVertexData2("plane");
+        //  var vertices = _modelLoader.GetVertexData52("plane");
         //     var indices = _modelLoader.GetIndices("plane");
 
         //     _indexCount = (uint)indices.Length;
-            _vertexBuffer = _dx11Params.Device.CreateBuffer(vertexData, BindFlags.VertexBuffer, ResourceUsage.Default);
+            _vertexBuffer = _dx11Params.Device.CreateBuffer(VertexData5, BindFlags.VertexBuffer, ResourceUsage.Default);
             _indexBuffer = _dx11Params.Device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
 
     }
@@ -74,7 +76,7 @@ public class TextureRenderSystem
         _cameraBuffer.UpdateCameraBuffer(_dx11Params.Context);
         // 🔥 **Set Pipeline States**
          _dx11Params.Context.IASetInputLayout(_inputLayout);
-         _dx11Params.Context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VerTexData>());
+         _dx11Params.Context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData5>());
          _dx11Params.Context.IASetIndexBuffer(_indexBuffer, Format.R32_UInt, 0);
          _dx11Params.Context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
          _dx11Params.Context.VSSetShader(_vertexShader);
@@ -168,14 +170,5 @@ public class TextureRenderSystem
         _samplerState = _dx11Params.Device.CreateSamplerState(samplerDesc);
     }
 
-    [StructLayout(layoutKind: LayoutKind.Sequential, Pack = 1)]
-    private struct VerTexData{
-        public Vector3 Position;
-        public Vector2 TexCoord;
-
-        public VerTexData(Vector3 position, Vector2 texCoord){
-            Position = position;
-            TexCoord = texCoord;
-        }
-    }
+   
 }

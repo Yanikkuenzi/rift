@@ -41,6 +41,20 @@
             "entry": "PS",
             "type": "ps_5_0",
             "compiled": true
+        },
+        {
+            "key": "CubeMap",
+            "path": "Texture/DebugCubeMapPixel.cso",
+            "entry": "PS",
+            "type": "ps_5_0",
+            "compiled": true
+        },
+        {
+            "key": "ambient",
+            "path": "LightingPass/AmbientLightPixelShader.cso",
+            "entry": "PS",
+            "type": "ps_5_0",
+            "compiled": true
         }
     ]
 }

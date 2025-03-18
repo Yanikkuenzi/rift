@@ -23,6 +23,7 @@ namespace Rift.RenderSystem
         private UIRenderSystem _uiRenderSystem;
 
         private TextureRenderSystem _textureRenderer;
+        private SkyBoxRenderSystem _skyBoxRenderSystem;
 
         public FullPassRenderer(DX11Params dX11Params, WorldBuilder worldBuilder, GBuffer gBuffer, CameraBuffer cameraBuffer, AssetLoader assetLoader)
         {
@@ -30,6 +31,7 @@ namespace Rift.RenderSystem
             _deferredRenderSystem = new DeferredRenderSystem(dX11Params, cameraBuffer, gBuffer, worldBuilder, assetLoader);
             _uiRenderSystem = new UIRenderSystem(dX11Params, assetLoader);
             _textureRenderer = new TextureRenderSystem(dX11Params, cameraBuffer, assetLoader);
+            _skyBoxRenderSystem = new SkyBoxRenderSystem(dX11Params, cameraBuffer, assetLoader);
         }
 
         public void Update(GameTime gameTime)
@@ -40,8 +42,9 @@ namespace Rift.RenderSystem
         {
         
             _deferredRenderSystem.Draw(gameTime);
-            _uiRenderSystem.Draw();
+            // _uiRenderSystem.Draw();
             // _textureRenderer.Draw();
+            // _skyBoxRenderSystem.Draw();
             _dx11Params.SwapChain.Present(1, PresentFlags.None);
         }
     }

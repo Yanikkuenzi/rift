@@ -73,6 +73,43 @@
                     "StepRate": 0
                 }
             ]
+        },
+        {
+            "Key": "CubeMap",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },
+        {
+            "Key": "ambient",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32_Float",
+                    "Offset": 12,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
         }
     ]
 }

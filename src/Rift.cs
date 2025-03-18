@@ -158,17 +158,17 @@ public class Rift : Game
         entity4.Attach(pl2);
 
 
-        SpotLightComponent sp = new SpotLightComponent(
-            new Vector3(0.0f, 5.0f, 0.0f),
-             new Vector3(0.0f, -1.0f, 0.0f),
-              new Vector3(0.0f, 1.0f, 0.0f),
-              0.866f,
-              6,
-              1.0f
-            );
+        // SpotLightComponent sp = new SpotLightComponent(
+        //     new Vector3(0.0f, 5.0f, 0.0f),
+        //      new Vector3(0.0f, -1.0f, 0.0f),
+        //       new Vector3(0.0f, 1.0f, 0.0f),
+        //       0.866f,
+        //       6,
+        //       1.0f
+        //     );
 
-        var entity5 = _world.CreateEntity();
-        entity5.Attach(sp);
+        // var entity5 = _world.CreateEntity();
+        // entity5.Attach(sp);
 
 
     }

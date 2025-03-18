@@ -54,16 +54,27 @@ namespace Rift.Loaders
             }
         }
 
-        public VertexData[] GetVertexData(string key)
+        public Vector3[] GetVertices(string key){
+            if (!_models.TryGetValue(key, out Mesh mesh))
+                throw new KeyNotFoundException($"Model key '{key}' not found.");
+            Vector3[] vertices = new Vector3[mesh.VertexCount];
+
+            for (int i = 0; i < mesh.VertexCount; i++){
+                vertices[i] = new Vector3(mesh.Vertices[i].X, mesh.Vertices[i].Y, mesh.Vertices[i].Z );
+            }
+            return vertices;
+        }
+
+        public VertexData6[] GetVertexData(string key)
         {
 
             if (!_models.TryGetValue(key, out Mesh mesh))
                 throw new KeyNotFoundException($"Model key '{key}' not found.");
 
-            var vertices = new VertexData[mesh.VertexCount];
+            var vertices = new VertexData6[mesh.VertexCount];
             for (int i = 0; i < mesh.VertexCount; i++)
             {
-                vertices[i] = new VertexData
+                vertices[i] = new VertexData6
                 {
                     Position = new Vector3(mesh.Vertices[i].X, mesh.Vertices[i].Y, mesh.Vertices[i].Z),
                     Normal = new Vector3(-mesh.Normals[i].X, -mesh.Normals[i].Y, -mesh.Normals[i].Z)
@@ -73,16 +84,16 @@ namespace Rift.Loaders
             return vertices;
         }
 
-        public VertexData2[] GetVertexData2(string key)
+        public VertexData5[] GetVertexData2(string key)
         {
 
             if (!_models.TryGetValue(key, out Mesh mesh))
                 throw new KeyNotFoundException($"Model key '{key}' not found.");
             var texturcoodinates = mesh.TextureCoordinateChannels[0].ToArray();
-            var vertices = new VertexData2[mesh.VertexCount];
+            var vertices = new VertexData5[mesh.VertexCount];
             for (int i = 0; i < mesh.VertexCount; i++)
             {   
-                vertices[i] = new VertexData2
+                vertices[i] = new VertexData5
                 {
                     Position = new Vector3(mesh.Vertices[i].X, mesh.Vertices[i].Y, mesh.Vertices[i].Z),
                     TexCoord = new Vector2(texturcoodinates[i].X, texturcoodinates[i].Y)
@@ -91,6 +102,7 @@ namespace Rift.Loaders
 
             return vertices;
         }
+
 
         public uint[] GetIndices(string key)
         {
@@ -111,6 +123,15 @@ namespace Rift.Loaders
         {
             public string Key { get; set; }
             public string Path { get; set; }
+
+        }
+
+        private struct VertexDataDescription{
+            uint Vertices;
+            uint Normals;
+            uint TexCoords;
+            uint Tangents;
+            uint BitTangents;
 
         }
 

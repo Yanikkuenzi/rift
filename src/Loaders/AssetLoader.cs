@@ -1,3 +1,4 @@
+using System.Numerics;
 using Rift.Loaders;
 using Rift.RenderSystem.Utils;
 using Vortice.Direct3D11;
@@ -26,7 +27,8 @@ public class AssetLoader{
 
     public ID3D11ShaderResourceView GetTextureShaderResourceView(string key) => _textureLoader.GetTextureShaderResourceView(key);
 
-    public VertexData[] GetVertexData(string key) => _modelLoader.GetVertexData(key);
-    public VertexData2[] GetVertexData2s(string key) => _modelLoader.GetVertexData2(key);
+    public Vector3 [] GetVertices(string key) => _modelLoader.GetVertices(key);
+    public VertexData6[] GetVertexData(string key) => _modelLoader.GetVertexData(key);
+    public VertexData5[] GetVertexData2s(string key) => _modelLoader.GetVertexData2(key);
     public uint[] GetIndices(string key) => _modelLoader.GetIndices(key);
 }
