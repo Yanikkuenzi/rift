@@ -87,9 +87,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             InitStates();
 
             DirectionalLightData globalDirectionalLight = new DirectionalLightData(
-                new Vector3(0.0f, -1.0f, 0.0f),  // Light pointing downward (like the sun)
+                new Vector3(0.0f, -1.0f, -0.5f),  // Light pointing downward (like the sun)
                 new Vector3(1.0f, 1.0f, 0.8f),   // Slightly yellowish sunlight
-                1.5f                              // Intensity
+                0.3f                              // Intensity
             );
 
             _dx11Params.Context.UpdateSubresource(globalDirectionalLight, _directionalLightBuffer);
@@ -126,6 +126,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             _dx11Params.Context.VSSetShader(_vertexShader);
             _dx11Params.Context.PSSetShader(_pixelShader);
             _dx11Params.Context.DrawIndexed(6, 0, 0);
+
 
         }
 
