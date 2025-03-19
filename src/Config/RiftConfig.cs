@@ -14,8 +14,11 @@ namespace Rift.Config
         }
         
         
-        public static class Items
-        {}
+        public static class Item
+        {
+            // Number of seconds an item stays on the map before it disappears
+            public const float ItemDuration = 30.0f;
+        }
         
         public static class Input
         {
