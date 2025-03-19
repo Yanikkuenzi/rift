@@ -15,8 +15,9 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<CharacterComponent> _characterMapper;
         private ComponentMapper<PlayerStateMachineComponent> _stateMachineMapper;
         
+        // TODO: include reference to item carried by the player
+        
         private InputManager _inputManager;
-
         public PlayerSystem(InputManager inputManager) 
             : base(Aspect.All(typeof(CharacterComponent), typeof(TransformComponent), typeof(PlayerStateMachineComponent)))
         {
@@ -47,8 +48,9 @@ namespace Rift.UpdateSystem.Systems
                 {
                     if (stateMachine.IsCarrying)
                         stateMachine.DropItem();
-                    else
+                    else {
                         stateMachine.PickupItem();
+                    }
                 }
                 
                 stateMachine.UpdateState(inputState, gameTime);
