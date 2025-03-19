@@ -17,7 +17,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
         private AssetLoader _assetLoader;
         private CameraBuffer _cameraBuffer;
         private  DynamicInstancedRenderSystem _instancedRenderSystem;
-
+        private MaterialInstanceRenderSystem _materialInstanceRenderSystem;
         private ID3D11BlendState _blendState;
         private ID3D11RasterizerState _rasterState;
         private ID3D11DepthStencilState _depthStencilState;
@@ -34,9 +34,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             InitRenderStates();
 
             _instancedRenderSystem = new DynamicInstancedRenderSystem(dx11Params, _cameraBuffer, gBuffer);
-
+            _materialInstanceRenderSystem = new MaterialInstanceRenderSystem(dx11Params,_cameraBuffer, gBuffer);
             worldBuilder.AddSystem(_instancedRenderSystem);
-
+            worldBuilder.AddSystem(_materialInstanceRenderSystem);
 
         }
 
@@ -45,15 +45,17 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
            
             BeginDraw();
 
-            _instancedRenderSystem.Draw(gameTime);
+            // _instancedRenderSystem.Draw(gameTime);
+            _materialInstanceRenderSystem.Draw(gameTime);
 
         }
 
          private void BeginDraw(){
-            _dx11Params.Context.ClearRenderTargetView(_dx11Params.BackBufferRTV, new Color4(0, 0, 0, 0));
+            _dx11Params.Context.ClearRenderTargetView(_dx11Params.BackBufferRTV, new Color4(0.0f, 0, 0, 0.0f));
             _dx11Params.Context.ClearRenderTargetView(_gBuffer.AlbedoRTV, new Color4(0, 0, 0, 0));
             _dx11Params.Context.ClearRenderTargetView(_gBuffer.NormalRoughnessMetallicRTV, new Color4(0, 0, 0, 0));
             _dx11Params.Context.ClearRenderTargetView(_gBuffer.EmissiveAORTV, new Color4(0, 0, 0, 0));
+            _dx11Params.Context.ClearRenderTargetView(_gBuffer.SpecularRTV, new Color4(0, 0, 0, 0));
             _dx11Params.Context.ClearRenderTargetView(_gBuffer.PositionRTV, new Color4(0, 0, 0, 0));
             _dx11Params.Context.ClearDepthStencilView(_gBuffer.DepthStencil, DepthStencilClearFlags.Depth, 1.0f, 0);
 
@@ -64,7 +66,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             {
                         _gBuffer.AlbedoRTV,
                         _gBuffer.NormalRoughnessMetallicRTV,
-                        // _gBuffer.EmissiveAORTV,
+                        _gBuffer.SpecularRTV,
+                        _gBuffer.EmissiveAORTV,
                         _gBuffer.PositionRTV
             }, _gBuffer.DepthStencil);
 
@@ -92,7 +95,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             };
 
 
-            for (int i = 0; i < 3; i++)  
+            for (int i = 0; i < 5; i++)  
             {
                 blendDesc.RenderTarget[i] = new RenderTargetBlendDescription
                 {

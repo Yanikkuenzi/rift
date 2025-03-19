@@ -55,6 +55,20 @@
             "entry": "PS",
             "type": "ps_5_0",
             "compiled": true
+        },
+        {
+            "key": "MatBlinn",
+            "path": "Test/BlinnPhongMatPixelShader.cso",
+            "entry": "PS",
+            "type": "ps_5_0",
+            "compiled": true
+        },
+        {
+            "key": "LightBlinn",
+            "path": "Test/BlinnPhongLightPixelShader.cso",
+            "entry": "PS",
+            "type": "ps_5_0",
+            "compiled": true
         }
     ]
 }

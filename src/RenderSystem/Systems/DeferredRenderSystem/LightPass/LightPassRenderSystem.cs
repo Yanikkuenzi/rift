@@ -24,6 +24,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         private ID3D11PixelShader _combinePixelShader;
 
         private AmbientLightRenderSystem _ambientLightRenderSystem;
+        private TestLightRenderSystem _testLightRenderSystem;
 
         private ID3D11BlendState _blendState;
         private ID3D11RasterizerState _rasterState;
@@ -46,9 +47,11 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             _pointLightComputeRenderSystem = new PointLightComputeRenderSystem(dx11Params, _assetLoader);
             _spotLightComputeRenderSystem = new SpotLightComputeRenderSystem(dx11Params, _assetLoader );
             _ambientLightRenderSystem = new AmbientLightRenderSystem(dx11Params, _assetLoader);
+            _testLightRenderSystem = new TestLightRenderSystem(dx11Params, _assetLoader);
 
             worldBuilder.AddSystem(_pointLightComputeRenderSystem);
             worldBuilder.AddSystem(_spotLightComputeRenderSystem);
+            worldBuilder.AddSystem(_testLightRenderSystem);
 
 
         }
@@ -69,12 +72,21 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             }, _gBuffer.DepthStencil);
 
             BeginDraw();
+            // _dx11Params.Context.PSSetShaderResource(0, _gBuffer.AlbedoSRV);
+            // _dx11Params.Context.PSSetShaderResource(1, _pointLightComputeRenderSystem._outputSRV);
+            // _dx11Params.Context.PSSetShaderResource(2, _spotLightComputeRenderSystem._outputSRV);
+
+
+            // _ambientLightRenderSystem.Draw();
+
+
             _dx11Params.Context.PSSetShaderResource(0, _gBuffer.AlbedoSRV);
-            _dx11Params.Context.PSSetShaderResource(1, _pointLightComputeRenderSystem._outputSRV);
-            _dx11Params.Context.PSSetShaderResource(2, _spotLightComputeRenderSystem._outputSRV);
+            _dx11Params.Context.PSSetShaderResource(1, _gBuffer.NormalRoughnessMetallicSRV);
+            _dx11Params.Context.PSSetShaderResource(2, _gBuffer.SpecularSRV);
+            _dx11Params.Context.PSSetShaderResource(3, _gBuffer.EmissiveAOSRV);
+            _dx11Params.Context.PSSetShaderResource(4, _gBuffer.PositionSRV);
 
-
-            _ambientLightRenderSystem.Draw();
+            _testLightRenderSystem.Draw(gameTime);
 
             // BeginDraw();
 

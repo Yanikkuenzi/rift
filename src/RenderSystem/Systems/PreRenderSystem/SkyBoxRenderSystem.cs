@@ -47,6 +47,10 @@ public class SkyBoxRenderSystem{
         _vertexShader = assetLoader.GetVertexShader("CubeMap");
         _pixelShader = assetLoader.GetPixelShader("CubeMap");
         _inputLayout = assetLoader.GetInputLayout("CubeMap");
+        
+        _vertexBuffer = assetLoader.GetVertexBuffer("cube");
+        _indexBuffer = assetLoader.GetIndexBuffer("cube");
+        _indexCount = assetLoader.GetIndexCount("cube");
 
     }
 
@@ -57,7 +61,7 @@ public class SkyBoxRenderSystem{
         _cameraBuffer.UpdateCameraBuffer(_dx11Params.Context);
         // 🔥 **Set Pipeline States**
          _dx11Params.Context.IASetInputLayout(_inputLayout);
-         _dx11Params.Context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<Vector3>());
+         _dx11Params.Context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData>());
          _dx11Params.Context.IASetIndexBuffer(_indexBuffer, Format.R32_UInt, 0);
          _dx11Params.Context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
          _dx11Params.Context.VSSetShader(_vertexShader);
@@ -161,12 +165,6 @@ public class SkyBoxRenderSystem{
 
      private void CreateBuffers()
     {
-        Vector3[] vertices = _assetLoader.GetVertices("cube");
-        uint [] indices = _assetLoader.GetIndices("cube");
-        _indexCount = (uint) indices.Length;
-
-         _vertexBuffer = _dx11Params.Device.CreateBuffer(vertices, BindFlags.VertexBuffer, ResourceUsage.Default);
-        _indexBuffer = _dx11Params.Device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
 
         var bufferDesc = new BufferDescription
         {

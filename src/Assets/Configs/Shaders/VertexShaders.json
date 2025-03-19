@@ -48,6 +48,20 @@
             "entry": "VS",
             "type": "vs_5_0",
             "compiled": true
+        },
+        {
+            "key": "MatBlinn",
+            "path": "Test/BlinnPhongMatVertexShader.cso",
+            "entry": "VS",
+            "type": "vs_5_0",
+            "compiled": true
+        },
+        {
+            "key": "LightBlinn",
+            "path": "Test/BlinnPhongLightVertexShader.cso",
+            "entry": "VS",
+            "type": "vs_5_0",
+            "compiled": true
         }
     ]
 }

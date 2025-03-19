@@ -75,7 +75,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                     // **Set pipeline state**
                     _dx11Params.Context.IASetInputLayout(renderData.InputLayout);
                     _dx11Params.Context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-                    _dx11Params.Context.IASetVertexBuffer(0, renderData.VertexBuffer, sizeof(float) * 6);
+                    _dx11Params.Context.IASetVertexBuffer(0, renderData.VertexBuffer,  (uint)Marshal.SizeOf<VertexData>());
+
                     _dx11Params.Context.IASetIndexBuffer(renderData.IndexBuffer, Format.R32_UInt, 0);
 
                     // **Set shaders**

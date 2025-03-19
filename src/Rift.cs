@@ -75,21 +75,45 @@ public class Rift : Game
         _world = worldBuilder.Build();
         Components.Add(_world);
 
+        MaterialData debugBlueMaterial = new MaterialData
+        {
+            Albedo = new Vector3(0.0f, 0.0f, 1.0f), // Blue color
+            Opacity = 1.0f, // Fully opaque
+            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
+            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
+            Shininess = 32.0f, // Moderate shininess
+            AmbientOcclusion = 1.0f, // No occlusion
+            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
+        };
+
 
         // Create shared render component
         RenderComponent renderComponent = new RenderComponent(
                         "cube",
-                        "basicMat",
-                        _dx11Params.Device,
+                        "MatBlinn",
                         assetLoader
         );
 
+        renderComponent.setMaterial(debugBlueMaterial);
+
+         MaterialData planeBlueMaterial = new MaterialData
+        {
+            Albedo = new Vector3(1.0f, 0.0f, 0.0f), // Blue color
+            Opacity = 1.0f, // Fully opaque
+            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
+            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
+            Shininess = 32.0f, // Moderate shininess
+            AmbientOcclusion = 1.0f, // No occlusion
+            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
+        };
+
         RenderComponent planeRenderComponent = new RenderComponent(
                 "plane",
-                "basicMat",
-                _dx11Params.Device,
+                "MatBlinn",
                 assetLoader
         );
+
+        planeRenderComponent.setMaterial(planeBlueMaterial);
 
 
         TransformComponent planeTransformComponent = new TransformComponent(
@@ -149,10 +173,10 @@ public class Rift : Game
 
 
         PointLightComponent pl2 = new PointLightComponent(
-                        new Vector3(0.0f, 1.0f, 1.0f),
+                        new Vector3(0.0f, 2.0f, 1.0f),
                         new Vector3(1.0f, 1.0f, 1.0f),
                         1.0f,
-                        4.0f);
+                        9.0f);
 
         var entity4 = _world.CreateEntity();
         entity4.Attach(pl2);

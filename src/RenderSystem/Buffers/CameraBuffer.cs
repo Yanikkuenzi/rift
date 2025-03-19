@@ -10,7 +10,7 @@ namespace Rift.RenderSystem.Buffers
         public Matrix4x4 _worldMatrix;
         public Matrix4x4 _viewMatrix;
         public Matrix4x4 _projectionMatrix;
-        private Vector3 _cameraPosition = new Vector3(5, 5, 5); // Initial position
+        public Vector3 _cameraPosition = new Vector3(5, 5, 5); // Initial position
         private Vector3 _cameraTarget = new Vector3(0, 0, 0);   // Looking at origin
         private Vector3 _cameraUp = Vector3.UnitY;              // Up direction
         private float _cameraSpeed = 10.0f;                      // Movement speed

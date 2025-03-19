@@ -49,9 +49,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
             _fullscreenQuadVertexShader = _assetLoader.GetVertexShader("debug");
             _fullscreenQuadPixelShader = _assetLoader.GetPixelShader("debug");
 
-
-            LightPassRenderSystem = new LightPassRenderSystem(gBuffer, dx11Params, worldBuilder, _assetLoader);
             MaterialPassRenderSystem = new MaterialPassRenderSystem(gBuffer, cameraBuffer, dx11Params, worldBuilder, _assetLoader);
+            LightPassRenderSystem = new LightPassRenderSystem(gBuffer, dx11Params, worldBuilder, _assetLoader);
 
         }
 
@@ -67,23 +66,20 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
             _camera.UpdateCameraBuffer(_dx11Params.Context);
 
             MaterialPassRenderSystem.Draw(gameTime);
-            // DrawDebug();
 
             LightPassRenderSystem.Draw(gameTime);
 
         }
 
 
-       
-
         private void DrawDebug()
         {
             _dx11Params.Context.OMSetRenderTargets(_dx11Params.BackBufferRTV);
             _dx11Params.Context.ClearRenderTargetView(_dx11Params.BackBufferRTV, new Color4(0, 0, 0, 0));  // Transparent
             _dx11Params.Context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-            _dx11Params.Context.PSSetShaderResource(1, _gBuffer.AlbedoSRV);
-            _dx11Params.Context.PSSetShaderResource(0, _gBuffer.NormalRoughnessMetallicSRV);
-            _dx11Params.Context.PSSetShaderResource(2, _gBuffer.PositionSRV);
+            _dx11Params.Context.PSSetShaderResource(2, _gBuffer.AlbedoSRV);
+            _dx11Params.Context.PSSetShaderResource(1, _gBuffer.NormalRoughnessMetallicSRV);
+            _dx11Params.Context.PSSetShaderResource(0, _gBuffer.EmissiveAOSRV);
             _dx11Params.Context.VSSetShader(_fullscreenQuadVertexShader);
             _dx11Params.Context.PSSetShader(_fullscreenQuadPixelShader);
             _dx11Params.Context.Draw(3, 0);

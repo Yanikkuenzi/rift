@@ -1,5 +1,5 @@
 namespace Rift.Shapes;
 
-public static class FullScreenQuad{
+public class FullScreenQuad{
 
 }
