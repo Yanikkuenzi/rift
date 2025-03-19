@@ -6,7 +6,7 @@ namespace Rift.Components
     {
         public Enums.ItemTypes ItemType { get; private set; }
 
-        public ItemComponent(Enums.ItemTypes itemType, string name, int value)
+        public ItemComponent(Enums.ItemTypes itemType)
         {
             ItemType = itemType;
         }

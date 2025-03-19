@@ -78,6 +78,7 @@ public class Rift : Game
 
         // Add the player system with input manager
         worldBuilder.AddSystem(new PlayerSystem(_inputManager));
+        worldBuilder.AddSystem(new ItemSystem());
 
         _world = worldBuilder.Build();
         Components.Add(_world);
@@ -208,6 +209,22 @@ public class Rift : Game
 
         var entity5 = _world.CreateEntity();
         entity5.Attach(sp);
+        
+        // Create an item
+        ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
+        TransformComponent itemTransform = new TransformComponent(
+                        new Vector3(0.0f, 0.25f, 1.0f),
+                        Matrix.Identity,
+                        new Vector3(0.1f)
+        );
+        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.Coal);
+        
+        Entity item = _world.CreateEntity();
+        item.Attach(itemTransform);
+        item.Attach(itemComponent);
+        item.Attach(itemFSM);
+        item.Attach(renderInstanceComponent);
+
     }
 
     protected override void Update(GameTime gameTime)

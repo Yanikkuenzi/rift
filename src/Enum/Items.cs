@@ -1,4 +1,3 @@
-//Yanik
 namespace Rift.Enums {
     public enum ItemTypes {
         Coal,
