@@ -78,6 +78,8 @@ public class Rift : Game
 
         // Add the player system with input manager
         worldBuilder.AddSystem(new PlayerSystem(_inputManager));
+        // Add forge system
+        worldBuilder.AddSystem(new ForgeSystem());
 
         _world = worldBuilder.Build();
         Components.Add(_world);
@@ -148,6 +150,30 @@ public class Rift : Game
                         new Vector3(0.25f)
         );
 
+        TransformComponent transformComponentForge1 = new TransformComponent(
+                        new Vector3(3.0f, 0.5f, 0.0f),
+                        Matrix.Identity,
+                        new Vector3(0.75f)
+        );
+
+        TransformComponent transformComponentForge2 = new TransformComponent(
+                        new Vector3(-3.0f, 0.5f, 0.0f),
+                        Matrix.Identity,
+                        new Vector3(0.75f)
+        );
+
+        TransformComponent transformComponentForge3 = new TransformComponent(
+                        new Vector3(0.5f, 3.0f, 0.0f),
+                        Matrix.Identity,
+                        new Vector3(0.75f)
+        );
+
+        TransformComponent transformComponentForge4 = new TransformComponent(
+                        new Vector3(0.5f, -3.0f, 0.0f),
+                        Matrix.Identity,
+                        new Vector3(0.75f)
+        );
+
         CharacterComponent characterComponent1 = new CharacterComponent(
             Enums.Players.Player1,
             "igor",
@@ -160,9 +186,22 @@ public class Rift : Game
             1
         );
 
+        // Create forge components
+        ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge);
+        ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BasicForge);
+        ForgeComponent forgeComponent3 = new ForgeComponent(Enums.ForgeTypes.BombForge);
+        ForgeComponent forgeComponent4 = new ForgeComponent(Enums.ForgeTypes.BombForge);
+
+
         // Create player state machines
         PlayerStateMachineComponent stateMachine1 = new PlayerStateMachineComponent(Enums.Players.Player1);
         PlayerStateMachineComponent stateMachine2 = new PlayerStateMachineComponent(Enums.Players.Player2);
+
+        // Create forge fsm
+        ForgeStateMachineComponent forgeFSM1 = new ForgeStateMachineComponent(Enums.ForgeTypes.BasicForge);
+        ForgeStateMachineComponent forgeFSM2 = new ForgeStateMachineComponent(Enums.ForgeTypes.BasicForge);
+        ForgeStateMachineComponent forgeFSM3 = new ForgeStateMachineComponent(Enums.ForgeTypes.BombForge);
+        ForgeStateMachineComponent forgeFSM4 = new ForgeStateMachineComponent(Enums.ForgeTypes.BombForge);
 
         // Create entities
         var entity1 = _world.CreateEntity();
@@ -208,6 +247,31 @@ public class Rift : Game
 
         var entity5 = _world.CreateEntity();
         entity5.Attach(sp);
+
+        // Create forge entities
+        var entityForge1 = _world.CreateEntity();
+        entityForge1.Attach(transformComponentForge1);
+        entityForge1.Attach(renderInstanceComponent);
+        entityForge1.Attach(forgeComponent1);
+        entity1.Attach(forgeFSM1);
+
+        var entityForge2 = _world.CreateEntity();
+        entityForge2.Attach(transformComponentForge2);
+        entityForge2.Attach(renderInstanceComponent);
+        entityForge2.Attach(forgeComponent2);
+        entity1.Attach(forgeFSM2);
+
+        var entityForge3 = _world.CreateEntity();
+        entityForge3.Attach(transformComponentForge3);
+        entityForge3.Attach(renderInstanceComponent);
+        entityForge3.Attach(forgeComponent3);
+        entity1.Attach(forgeFSM3);
+
+        var entityForge4 = _world.CreateEntity();
+        entityForge4.Attach(transformComponentForge4);
+        entityForge4.Attach(renderInstanceComponent);
+        entityForge4.Attach(forgeComponent4);
+        entity1.Attach(forgeFSM4);
     }
 
     protected override void Update(GameTime gameTime)

@@ -12,6 +12,14 @@ namespace Rift.Config
             public const float DashSpeed = 5.0f;
             public const float CarryingSpeedMultiplier = 0.7f;
         }
+
+        public static class Forge
+        {
+            public const float heatDuration = 30.0f;
+
+            // for now 1 simple value, might add new ones depending on items
+            public const float craftingDuration = 10.0f;
+        }
         
         
         public static class Items
