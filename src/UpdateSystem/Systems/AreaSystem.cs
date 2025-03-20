@@ -10,6 +10,8 @@ using Rift.Input;
 using Rift.Components.Render;
 using System;
 using SharpDX;
+using System.Diagnostics;
+using System.Linq;
 //Aimen
 namespace Rift.UpdateSystem.Systems
 {
@@ -20,6 +22,9 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<MapComponent> _mapMapper;
         private RenderInstanceComponent _itemsInstanceComponent;
         private RenderInstanceComponent _monkeyInstanceComponent;
+        public RenderInstanceComponent _icoRenderInstanceComponent;
+
+        private double lastSpawnTime = 0;
 
         public AreaSystem()
                     : base(Aspect.One(typeof(AreaComponent), typeof(MapComponent)))
@@ -53,17 +58,20 @@ namespace Rift.UpdateSystem.Systems
 
                 _itemsInstanceComponent = map._itemsInstanceComponent;
                 _monkeyInstanceComponent = map._monkeyInstanceComponent;
+                _icoRenderInstanceComponent = map._icoRenderInstanceComponent;
             }
 
-            if (gameTime.TotalGameTime.TotalSeconds % 10 == 0)
+
+            double currentTime = gameTime.TotalGameTime.TotalSeconds;
+
+            if (currentTime - lastSpawnTime >= 2)
             {
-                SpawnItems(min, max, random);
+                SpawnItems(random);
+                lastSpawnTime = currentTime;
             }
-
-
         }
 
-        private void SpawnItems(float min, float max, Random random)
+        private void SpawnItems(Random random)
         {
 
             for (int i = 0; i < ActiveEntities.Count; i++)
@@ -76,29 +84,14 @@ namespace Rift.UpdateSystem.Systems
                     continue;
                 }
 
-                double spawnChance = random.NextDouble();
-                if (spawnChance > 0.5)
-                {
-                    continue;
-                }
-
 
                 if (area._area == Enums.Areas.Fire)
                 {
-                    float x = random.NextFloat(min, max);
-                    float y = random.NextFloat(min, max);
-                    float z = random.NextFloat(min, max);
-
-                    TransformComponent transformComponent1 = new TransformComponent(
-                        new Vector3(x, y, z),
-                        Matrix.Identity,
-                        new Vector3(0.5f)
-                    );
-
-                    Entity newItem = area._world.CreateEntity();
-                    newItem.Attach(transformComponent1);
-                    newItem.Attach(_monkeyInstanceComponent);
-
+                    float max = 0.0f;
+                    float min = -2.0f;
+                    SpawnItem(Enums.ItemTypes.Coal, min, max, area, random, 0.5f);
+                    SpawnItem(Enums.ItemTypes.Iron, min, max, area, random, 0.5f);
+                    SpawnItem(Enums.ItemTypes.CrystalWeak, min, max, area, random, 0.5f);
                 }
                 else if (area._area == Enums.Areas.Water)
                 {
@@ -106,21 +99,56 @@ namespace Rift.UpdateSystem.Systems
                 }
                 else if (area._area == Enums.Areas.Middle)
                 {
-                    float x = random.NextFloat(min, max);
-                    float y = random.NextFloat(min, max);
-                    float z = random.NextFloat(min, max);
+                    float max = 2.0f;
+                    float min = 0.0f;
+                    SpawnItem(Enums.ItemTypes.Coal, min, max, area, random, 0.5f);
+                    SpawnItem(Enums.ItemTypes.Iron, min, max, area, random, 0.5f);
+                    SpawnItem(Enums.ItemTypes.CrystalWeak, min, max, area, random, 0.5f);
 
-                    TransformComponent transformComponent1 = new TransformComponent(
-                        new Vector3(x, y, z),
-                        Matrix.Identity,
-                        new Vector3(0.5f)
-                    );
-
-                    Entity newItem = area._world.CreateEntity();
-                    newItem.Attach(transformComponent1);
-                    newItem.Attach(_itemsInstanceComponent);
                 }
             }
+        }
+
+        private void SpawnItem(Enums.ItemTypes itemType, float min, float max, AreaComponent area, Random random, float chance)
+        {
+            double spawnChance = random.NextDouble();
+            if (spawnChance > chance)
+            {
+                return;
+            }
+
+            float x = random.NextFloat(-2.0f, 2.0f);
+            float y = random.NextFloat(min, max);
+
+            ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
+            ItemComponent itemComponent = new ItemComponent(itemType);
+            TransformComponent transformComponent1 = new TransformComponent(
+                    new Vector3(x, 0.25f, y),
+                    Matrix.Identity,
+                    new Vector3(0.1f)
+                );
+
+            Entity newItem = area._world.CreateEntity();
+            newItem.Attach(transformComponent1);
+            newItem.Attach(itemComponent);
+            newItem.Attach(itemFSM);
+
+            switch (itemType)
+            {
+                case Enums.ItemTypes.Coal:
+                    newItem.Attach(_itemsInstanceComponent);
+                    break;
+                case Enums.ItemTypes.Iron:
+                    newItem.Attach(_monkeyInstanceComponent);
+                    break;
+                case Enums.ItemTypes.CrystalWeak:
+                    newItem.Attach(_icoRenderInstanceComponent);
+                    break;
+                default:
+                    break;
+            }
+
+            area._items.Append(itemComponent);
         }
     }
 }

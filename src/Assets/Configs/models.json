@@ -23,6 +23,10 @@
     {
       "key": "monkey",
       "path": "monkey.obj"
+    },
+    {
+      "key": "ico",
+      "path": "Ico.obj"
     }
   ]
 }

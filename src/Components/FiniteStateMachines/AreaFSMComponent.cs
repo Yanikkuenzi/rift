@@ -6,8 +6,8 @@ using Rift.Config;
 
 namespace Rift.Components.FiniteStateMachines
 {
-    public enum AreaState { Default }
-    public enum AreaTrigger { }
+    public enum AreaState { Default, Blocked }
+    public enum AreaTrigger { BombDetonated, BlockExpire }
 
     public class AreaStateMachineComponent : StateMachineComponent<AreaState, AreaTrigger>
     {

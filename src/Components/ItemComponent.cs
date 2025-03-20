@@ -2,7 +2,7 @@
 
 namespace Rift.Components
 {
-    class ItemComponent
+    public class ItemComponent
     {
         public Enums.ItemTypes ItemType { get; private set; }
 

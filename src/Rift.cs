@@ -121,6 +121,14 @@ public class Rift : Game
                         _dx11Params.Device
         );
 
+        RenderComponent renderIcoComponent = new RenderComponent(
+                        modelLoader,
+                        "ico",
+                        shaderLoader,
+                        "basicMat",
+                        _dx11Params.Device
+        );
+
 
 
         // Create map 
@@ -136,16 +144,22 @@ public class Rift : Game
             RenderData = renderMonkeyComponent
         };
 
+        RenderInstanceComponent icoRenderInstanceComponent = new RenderInstanceComponent
+        {
+            RenderData = renderIcoComponent
+        };
+
         MapComponent mapComponent = new MapComponent(
             _world,
             itemsRenderInstanceComponent,
-            monkeyRenderInstanceComponent
+            monkeyRenderInstanceComponent,
+            icoRenderInstanceComponent
         );
 
         TransformComponent mapTransformComponent = new TransformComponent(
                        new Vector3(0f, .0f, 0.0f),
                        Matrix.Identity,
-                       new Vector3(0.1f)
+                       new Vector3(1f)
         );
 
         RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent
