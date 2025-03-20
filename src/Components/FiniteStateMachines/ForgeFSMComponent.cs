@@ -56,7 +56,7 @@ namespace Rift.Components.FiniteStateMachines
                 .OnEntry(() => Console.WriteLine($"Forge {Forge}: Entered Full state"));
         }
 
-        public void UpdateState(InputState inputState, GameTime gameTime, bool IsCoalBufferEmpty, bool IsItemBufferFull, bool IsOutputBufferFull)
+        public void UpdateState(GameTime gameTime, bool IsCoalBufferEmpty, bool IsItemBufferFull, bool IsOutputBufferFull)
         {
             switch(CurrentState)
             {

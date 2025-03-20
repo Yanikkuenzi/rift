@@ -25,15 +25,6 @@ namespace Rift.UpdateSystem.Systems
         }
 
 
-        public bool HasItemCombination(Enums.ItemTypes type1, Enums.ItemTypes type2)
-        {
-            if (buffer.Count != 2) return false;
-
-            var types = buffer.Select(item => item.ItemType).ToList();
-            return types.Contains(type1) && types.Contains(type2);
-        }
-
-
         public override void Update(GameTime gameTime)
         {
             foreach (var entity in ActiveEntities)
@@ -66,13 +57,13 @@ namespace Rift.UpdateSystem.Systems
                         if (forge.HasItemCombination(Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.Iron))
                         {
                             ItemComponent craftedItem = new ItemComponent(Enums.ItemTypes.OrbSmall);
-                            forge.AddToItemBuffer(craftedItem);
+                            forge.AddToOutputBuffer(craftedItem);
                         }
 
                         if (forge.HasItemCombination(Enums.ItemTypes.CrystalStrong, Enums.ItemTypes.Iron))
                         {
                             ItemComponent craftedItem = new ItemComponent(Enums.ItemTypes.OrbLarge);
-                            forge.AddToItemBuffer(craftedItem);
+                            forge.AddToOutputBuffer(craftedItem);
                         }
                     }
 
@@ -85,7 +76,7 @@ namespace Rift.UpdateSystem.Systems
                     //         forge.AddToItemBuffer(craftedItem);
                     //     }
 
-                    //     if (forge.HasItemCombination(Enums.ItemTypes.CrystalStrong, Enums.ItemTypes.Iron))
+                    //     if (forge.HasItemCombination(Enums.ItemTypes.CrystalStrong, Enums.ItemTypes.Diamond))
                     //     {
                     //         ItemComponent craftedItem = new ItemComponent(Enums.ItemTypes.OrbLarge);
                     //         forge.AddToItemBuffer(craftedItem);
