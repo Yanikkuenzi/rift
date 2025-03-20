@@ -1,3 +1,11 @@
 //Aimen
 
-namespace Rift.Enums {}
+namespace Rift.Enums
+{
+    public enum Areas
+    {
+        Fire,
+        Water,
+        Middle
+    }
+}

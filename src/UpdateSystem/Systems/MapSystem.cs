@@ -11,8 +11,8 @@ namespace Rift.UpdateSystem.Systems
     public class MapSystem : EntityUpdateSystem
     {
 
-        public MapSystem(InputManager inputManager)
-                    : base(Aspect.All(typeof(CharacterComponent), typeof(TransformComponent), typeof(PlayerStateMachineComponent)))
+        public MapSystem()
+                    : base(Aspect.All(typeof(MapComponent)))
         {
         }
 

@@ -1,17 +1,21 @@
-// Aimen
+using MonoGame.Extended.ECS;
+using Rift.Components.Render;
+
 namespace Rift.Components
 {
     public class MapComponent
     {
-        public string Name { get; private set; }
-        public Enums.Players Player { get; private set; }
-        public int Speed { get; private set; }
+        public World _world;
+        public RenderInstanceComponent _itemsInstanceComponent;
+        public RenderInstanceComponent _monkeyInstanceComponent;
 
-        public MapComponent(Enums.Players player, string name, int speed)
+
+        public MapComponent(World world, RenderInstanceComponent itemsInstanceComponent, RenderInstanceComponent monkeyInstanceComponent)
         {
-            Player = player;
-            Name = name;
-            Speed = speed;
+            _world = world;
+            _itemsInstanceComponent = itemsInstanceComponent;
+            _monkeyInstanceComponent = monkeyInstanceComponent;
         }
+
     }
 }

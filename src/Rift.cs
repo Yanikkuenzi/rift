@@ -56,7 +56,7 @@ public class Rift : Game
         _graphics.PreferredBackBufferHeight = 1080;
 
         _graphics.ApplyChanges();
-        
+
         // Initialize input manager
         _inputManager = new InputManager();
 
@@ -76,10 +76,14 @@ public class Rift : Game
 
         _renderSystem = new FullPassRenderer(_dx11Params, shaderLoader, worldBuilder, _gBuffer, _camera);
 
+
         // Add the player system with input manager
         worldBuilder.AddSystem(new PlayerSystem(_inputManager));
+        worldBuilder.AddSystem(new MapSystem());
+        worldBuilder.AddSystem(new AreaSystem());
 
         _world = worldBuilder.Build();
+
         Components.Add(_world);
 
 
@@ -87,6 +91,14 @@ public class Rift : Game
         RenderComponent renderComponent = new RenderComponent(
                         modelLoader,
                         "cube",
+                        shaderLoader,
+                        "basicMat",
+                        _dx11Params.Device
+        );
+
+        RenderComponent renderDonutComponent = new RenderComponent(
+                        modelLoader,
+                        "donut",
                         shaderLoader,
                         "basicMat",
                         _dx11Params.Device
@@ -100,6 +112,34 @@ public class Rift : Game
                 _dx11Params.Device
         );
 
+        RenderComponent renderMonkeyComponent = new RenderComponent(
+                        modelLoader,
+                        "monkey",
+                        shaderLoader,
+                        "basicMat",
+                        _dx11Params.Device
+        );
+
+
+
+        // Create map 
+        MapStateMachineComponent mapStateMachine = new MapStateMachineComponent();
+
+        RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent
+        {
+            RenderData = renderDonutComponent
+        };
+
+        RenderInstanceComponent monkeyRenderInstanceComponent = new RenderInstanceComponent
+        {
+            RenderData = renderMonkeyComponent
+        };
+
+        MapComponent mapComponent = new MapComponent(
+            _world,
+            itemsRenderInstanceComponent,
+            monkeyRenderInstanceComponent
+        );
 
         TransformComponent mapTransformComponent = new TransformComponent(
                        new Vector3(0f, .0f, 0.0f),
@@ -115,6 +155,23 @@ public class Rift : Game
         var plane = _world.CreateEntity();
         plane.Attach(mapTransformComponent);
         plane.Attach(mapRenderInstanceComponent);
+        plane.Attach(mapComponent);
+        plane.Attach(mapStateMachine);
+
+
+        AreaComponent fireArea = new AreaComponent(Enums.Areas.Fire, _world);
+        AreaComponent waterArea = new AreaComponent(Enums.Areas.Water, _world);
+        AreaComponent middleArea = new AreaComponent(Enums.Areas.Middle, _world);
+
+
+        var fire = _world.CreateEntity();
+        fire.Attach(fireArea);
+
+        var water = _world.CreateEntity();
+        water.Attach(waterArea);
+
+        var middle = _world.CreateEntity();
+        middle.Attach(middleArea);
 
 
         // Create shared render instance component
@@ -164,15 +221,6 @@ public class Rift : Game
         PlayerStateMachineComponent stateMachine1 = new PlayerStateMachineComponent(Enums.Players.Player1);
         PlayerStateMachineComponent stateMachine2 = new PlayerStateMachineComponent(Enums.Players.Player2);
 
-        // Create entities
-        var entity1 = _world.CreateEntity();
-        entity1.Attach(transformComponent1);
-        entity1.Attach(renderInstanceComponent);
-
-        var entity2 = _world.CreateEntity();
-        entity2.Attach(transformComponent2);
-        entity2.Attach(renderInstanceComponent);
-
         // Create player 1 entity with state machine
         var entity_player_1 = _world.CreateEntity();
         entity_player_1.Attach(transformComponent3);
@@ -214,7 +262,7 @@ public class Rift : Game
     {
         // Update input manager first
         _inputManager.Update(gameTime);
-        
+
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         _camera.UpdateCamera(deltaTime); // Update camera position based on input
