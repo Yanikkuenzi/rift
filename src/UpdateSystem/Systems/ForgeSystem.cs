@@ -44,7 +44,11 @@ namespace Rift.UpdateSystem.Systems
 
                 // ADD PLAYER INTERACTION
 
-                stateMachine.UpdateState(gameTime);
+                bool coalBufferEmpty = forge.IsCoalBufferEmpty();
+                bool itemBufferFull =  forge.IsItemBufferFull();
+                bool outputBufferFull = forge.IsOutputBufferFull();
+
+                stateMachine.UpdateState(gameTime, coalBufferEmpty, itemBufferFull, outputBufferFull);
 
                 if (stateMachine.CurrentState == ForgeState.Warm && stateMachine._tookCoal)
                 {

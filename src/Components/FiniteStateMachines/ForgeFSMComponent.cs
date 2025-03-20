@@ -20,9 +20,9 @@ namespace Rift.Components.FiniteStateMachines
         private double _craftingTimer;
 
         // flag to check if coal was taken from buffer
-        private bool _tookCoal;
+        public bool _tookCoal;
 
-        public bool tookCoal => _tookCoal;
+        //public bool tookCoal => _tookCoal;
 
         // Forge reference
         public Enums.ForgeTypes Forge {get; private set;}
