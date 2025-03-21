@@ -25,7 +25,7 @@ public class MovementSystemManager {
         _dynamicBodyPhysicsUpdateSystem = new DynamicBodyPhysicsUpdateSystem(_physicsSimulation);
         _dynamicBodyTransformUpdateSystem = new DynamicBodyTransformUpdateSystem(physicsSimulation);
         _colorUpdateSystem = new ColorUpdateSystem(physicsSimulation);
-        _playerFSMUpdateSystem = new PlayerFSMUpdateSystem();
+        _playerFSMUpdateSystem = new PlayerFSMUpdateSystem(physicsSimulation);
         worldBuilder.AddSystem(_inputMovementUpdateSystem);
         worldBuilder.AddSystem(_movementUpdateSystem);
         worldBuilder.AddSystem(_transformUpdateSystem);
@@ -52,7 +52,6 @@ public class MovementSystemManager {
         if (deltaTime > 0){
             _physicsSimulation.PhysicsSim.Timestep(deltaTime);
         }
-
 
         _dynamicBodyTransformUpdateSystem.Update(gameTime);
         _transformUpdateSystem.Update(gameTime);

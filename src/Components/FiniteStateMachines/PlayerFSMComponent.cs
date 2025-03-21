@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Stateless;
 using Rift.Config;
 using Rift.Enums;
+using MonoGame.Extended.ECS;
 
 
 // There are many bugs here, I will fix them once merged probabily 
@@ -30,9 +31,10 @@ namespace Rift.Components.FiniteStateMachines
         private double _stunTimer;
         
         // player reference
-        public Enums.Players Player { get; private set; }
+        // public Enums.Players Player { get; private set; }
+        public CharacterComponent Player { get; private set; }
         
-        public PlayerStateMachineComponent(Enums.Players player) : base(PlayerState.Idle)
+        public PlayerStateMachineComponent(CharacterComponent player) : base(PlayerState.Idle)
         {
             Player = player;
             
@@ -41,35 +43,36 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(PlayerTrigger.StartWalk, PlayerState.Walking)
                 .Permit(PlayerTrigger.StartDash, PlayerState.Dashing)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
-                .OnEntry(() => Console.WriteLine($"Player {Player}: Entered Idle state"));
+                .OnEntry(() => Console.WriteLine($"Player {Player.Name}: Entered Idle state"));
                
             _stateMachine.Configure(PlayerState.Walking)
                 .Permit(PlayerTrigger.StopWalk, PlayerState.Idle)
                 .Permit(PlayerTrigger.StartDash, PlayerState.Dashing)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
-                .OnEntry(() => Console.WriteLine($"Player {Player}: Entered Walking state"));
+                .OnEntry(() => Console.WriteLine($"Player {Player.Name}: Entered Walking state"));
                
             _stateMachine.Configure(PlayerState.Dashing)
                 .Permit(PlayerTrigger.StopDash, PlayerState.Idle)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
-                .OnEntry(() => Console.WriteLine($"Player {Player}: Entered Dahsing state"));
+                .OnEntry(() => Console.WriteLine($"Player {Player.Name}: Entered Dahsing state"));
                
             _stateMachine.Configure(PlayerState.Stunned)
                 .Permit(PlayerTrigger.StopStunn, PlayerState.Idle)
                 .OnEntry(() => {
-                    Console.WriteLine($"Player {Player}: Entered Stunned state");
+                    Console.WriteLine($"Player {Player.Name}: Entered Stunned state");
                     DropItem(); // Forced drop when stunned
                 });
         }
         
         // toggle carrying state
-        public void PickupItem()
+        public void PickupItem(int item)
         {
             if (CanPickupItem())
             {
+                Player.Item = item;
                 _isCarrying = true;
                 _onCarryingChanged?.Invoke(true);
-                Console.WriteLine($"Player {Player}: now carrying an item");
+                Console.WriteLine($"Player {Player.Name}: now carrying an item");
             }
         }
         
@@ -77,9 +80,10 @@ namespace Rift.Components.FiniteStateMachines
         {
             if (_isCarrying)
             {
+                Player.Item = -1;
                 _isCarrying = false;
                 _onCarryingChanged?.Invoke(false);
-                Console.WriteLine($"Player {Player}: dropped the item");
+                Console.WriteLine($"Player {Player.Name}: dropped the item");
             }
         }
         

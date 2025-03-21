@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using MonoGame.Extended.ECS;
 using Rift.Components.FiniteStateMachines;
 namespace Rift.Components;
 
@@ -22,12 +23,15 @@ public abstract class BaseControllerComponent{
         movementComponent.Velocity = Direction * movementComponent.Speed;
     }
 
-    public void Update(PlayerStateMachineComponent stateMachine){
-        if (WasInteractPressed){
-            if (stateMachine.IsCarrying)
-            stateMachine.DropItem();
-                    else
-            stateMachine.PickupItem();
+    public void Update(PlayerStateMachineComponent stateMachine, int item){
+        // TODO: fix issue with interaction using keyboard
+        if (WasInteractPressed) {
+            Console.WriteLine($"Trying to interact with item {item}");
+            if (stateMachine.IsCarrying) {
+                stateMachine.DropItem();
+            } else {
+                if (item != -1) stateMachine.PickupItem(item);
+            }
         }
     }
     public void Reset(){

@@ -77,6 +77,7 @@ public class Rift : Game
         string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
 
         AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
+
         _physicsSimulation = new PhysicsSimulation();
 
         WorldBuilder worldBuilder = new WorldBuilder();
@@ -173,20 +174,30 @@ public class Rift : Game
                         new Vector3(0.5f)
         );
 
-        MovementComponent movementComponent= new MovementComponent(5f);
+        MovementComponent movementComponent1 = new MovementComponent(5f);
         KeyboardControllerComponent keyboardControllerComponent= new KeyboardControllerComponent();
+        CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1,
+            "Fi'ya",
+            1
+        );
+
         // Create entities
         var entity1 = _world.CreateEntity();
         entity1.Attach(transformComponent1);
         entity1.Attach(renderInstanceComponent);
-        entity1.Attach(movementComponent);
+        entity1.Attach(movementComponent1);
         entity1.Attach(keyboardControllerComponent);
+        entity1.Attach(characterComponent1);
 
         RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent,assetLoader.GetMaterialIndex("Red"));
 
         
-        MovementComponent movementComponent2= new MovementComponent(5f);
-        GamepadControllerComponent gamepadControllerComponent= new GamepadControllerComponent();
+        MovementComponent movementComponent2 = new MovementComponent(5f);
+        GamepadControllerComponent gamepadControllerComponent = new GamepadControllerComponent();
+        CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2,
+            "Woo'a",
+            1
+        );
         // Create entities
 
         var entity2 = _world.CreateEntity();
@@ -194,6 +205,7 @@ public class Rift : Game
         entity2.Attach(renderInstanceComponent2);
         entity2.Attach(movementComponent2);
         entity2.Attach(gamepadControllerComponent);
+        entity2.Attach(characterComponent2);
 
 
 
@@ -206,48 +218,30 @@ public class Rift : Game
         var entity4 = _world.CreateEntity();
         entity4.Attach(pl2);
 
-        // SpotLightComponent sp = new SpotLightComponent(
-        //     new Vector3(0.0f, 5.0f, 0.0f),
-        //      new Vector3(0.0f, -1.0f, 0.0f),
-        //       new Vector3(0.0f, 1.0f, 0.0f),
-        //       0.866f,
-        //       6,
-        //       1.0f
-        //     );
-
-        // var entity5 = _world.CreateEntity();
-        // entity5.Attach(sp);
-
         TransformComponent itemTransformComponent = new TransformComponent(
-                        new Vector3(-2f, 2f, 0.0f),
+                        new Vector3(-2f, 0.25f, 1.0f),
                         Matrix.Identity,
-                        new Vector3(0.5f)
+                        new Vector3(0.25f)
         );
         ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
         ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.Coal);
 
-        RenderComponent renderDonutComponent = new RenderComponent(
-            modelLoader,
-            "donut",
-            shaderLoader,
-            "basicMat",
-            _dx11Params.Device
-            );
-
-
         RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent
         {
-            RenderData = renderDonutComponent
+            RenderData = renderComponent
         };
+
+        MovementComponent itemMovementComponent = new MovementComponent(0f);
 
         Entity newItem =_world.CreateEntity();
         newItem.Attach(itemTransformComponent);
         newItem.Attach(itemComponent);
         newItem.Attach(itemFSM);
         newItem.Attach(itemsRenderInstanceComponent);
+        newItem.Attach(itemMovementComponent);
         
-        var stateMachinePlayer1 = new PlayerStateMachineComponent(Enums.Players.Player1);
-        var stateMachinePlayer2 = new PlayerStateMachineComponent(Enums.Players.Player2);
+        var stateMachinePlayer1 = new PlayerStateMachineComponent(characterComponent1);
+        var stateMachinePlayer2 = new PlayerStateMachineComponent(characterComponent2);
 
         Capsule characterCapsule = new Capsule(1.0f, 2.0f); // Height 2, radius 1
         Box groundBox = new Box(14, 1, 14);
@@ -258,9 +252,11 @@ public class Rift : Game
         _physicsSimulation.AddShape("wall", wall);
 
         _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
-        _physicsSimulation.AddStaticEntity(entity2, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
+        _physicsSimulation.AddStaticEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
 
         _physicsSimulation.AddDynamicEntity(entity1, "character",  new Vector3(-0.5f, .5f, 0.0f), false);
+        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), false);
+
         entity1.Attach(stateMachinePlayer1);
         entity2.Attach(stateMachinePlayer2);
     }

@@ -2,6 +2,8 @@ using System;
 using System.CodeDom;
 using System.ComponentModel;
 using System.Numerics;
+using System.Security.Cryptography.Xml;
+using System.Threading.Tasks.Dataflow;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
 using MonoGame.Extended.ECS.Systems;
@@ -16,12 +18,16 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<KeyboardControllerComponent> _keyboardControllerMapper;
         private ComponentMapper<GamepadControllerComponent> _gamepadControllerMapper;
         private ComponentMapper<MovementComponent> _movementMapper;
+        private ComponentMapper<TransformComponent> _transformMapper;
         private ComponentMapper<PlayerStateMachineComponent> _stateMachineMapper;
+        private ComponentMapper<ItemComponent> _itemMapper;
+        private PhysicsSimulation _physicsSimulation;
         
 
-        public PlayerFSMUpdateSystem() 
+        public PlayerFSMUpdateSystem(PhysicsSimulation physicsSimulation) 
             : base(Aspect.All(typeof(MovementComponent), typeof(PlayerStateMachineComponent)).One(typeof(KeyboardControllerComponent), typeof(GamepadControllerComponent)))
         {
+            _physicsSimulation = physicsSimulation;
         }
 
         public override void Initialize(IComponentMapperService mapperService)
@@ -30,6 +36,8 @@ namespace Rift.UpdateSystem.Systems
             _stateMachineMapper = mapperService.GetMapper<PlayerStateMachineComponent>();
             _keyboardControllerMapper = mapperService.GetMapper<KeyboardControllerComponent>();
             _gamepadControllerMapper = mapperService.GetMapper<GamepadControllerComponent>();
+            _transformMapper = mapperService.GetMapper<TransformComponent>();
+            _itemMapper = mapperService.GetMapper<ItemComponent>();
         }
 
         public override void Update(GameTime gameTime)
@@ -61,11 +69,24 @@ namespace Rift.UpdateSystem.Systems
         private void UpdateStates(GameTime gameTime, int entity, BaseControllerComponent controller){
                 var stateMachine = _stateMachineMapper.Get(entity);
                 var movement = _movementMapper.Get(entity);
-                // update the velocity 
+                var transform = _transformMapper.Get(entity);
+                
+                int closeItem = -1;
+                
+                // Compute close item that can be picked up
+                // TODO: pick closest item instead of arbitrary one in the sphere
+                var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 4f);
+                foreach (var nearbyEntity in entities){
+                    if(_itemMapper.Has(nearbyEntity.entityId)){
+                        closeItem = nearbyEntity.entityId;
+                        break;
+                     }
+                }
 
+                // update the velocity 
                 controller.Update();
                 controller.Update(movement);
-                controller.Update(stateMachine);
+                controller.Update(stateMachine, closeItem);
                 stateMachine.UpdateState(controller, gameTime);
                 stateMachine.Update(movement);
         }
