@@ -217,6 +217,34 @@ public class Rift : Game
 
         // var entity5 = _world.CreateEntity();
         // entity5.Attach(sp);
+
+        TransformComponent itemTransformComponent = new TransformComponent(
+                        new Vector3(-2f, 2f, 0.0f),
+                        Matrix.Identity,
+                        new Vector3(0.5f)
+        );
+        ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
+        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.Coal);
+
+        RenderComponent renderDonutComponent = new RenderComponent(
+            modelLoader,
+            "donut",
+            shaderLoader,
+            "basicMat",
+            _dx11Params.Device
+            );
+
+
+        RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent
+        {
+            RenderData = renderDonutComponent
+        };
+
+        Entity newItem =_world.CreateEntity();
+        newItem.Attach(itemTransformComponent);
+        newItem.Attach(itemComponent);
+        newItem.Attach(itemFSM);
+        newItem.Attach(itemsRenderInstanceComponent);
         
         var stateMachinePlayer1 = new PlayerStateMachineComponent(Enums.Players.Player1);
         var stateMachinePlayer2 = new PlayerStateMachineComponent(Enums.Players.Player2);
