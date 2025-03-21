@@ -1,0 +1,2 @@
+// Leroy
+namespace Rift.Component;

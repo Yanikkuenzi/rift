@@ -4,6 +4,8 @@ using Stateless;
 using Rift.Config;
 using Rift.Enums;
 
+
+// There are many bugs here, I will fix them once merged probabily 
 namespace Rift.Components.FiniteStateMachines
 {
     public enum PlayerState { Idle, Walking, Dashing, Stunned }
