@@ -1,62 +1,46 @@
-using System;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
-using MonoGame.Extended.Input;
 
 using Vector3 = System.Numerics.Vector3;
 namespace Rift.Components;
 
+
 public class GamepadControllerComponent : BaseControllerComponent
 {
+    private PlayerIndex _playerIndex;
+    private GamePadState _previousState;
 
-    private Keys Up;
-    private Keys Down;
-    private Keys Left;
-    private Keys Right;
-
-    public GamepadControllerComponent(Keys up, Keys down, Keys left, Keys right){
-        this.Up = up;
-        this.Down = down;
-        this.Left = left;
-        this.Right = right;
-    }
-
-    public GamepadControllerComponent(){
-        this.Up = Keys.I;
-        this.Down = Keys.K;
-        this.Left = Keys.J;
-        this.Right = Keys.L;
-    }
-
-    public override void Update(MovementComponent movementComponent)
+    public GamepadControllerComponent(PlayerIndex playerIndex = PlayerIndex.One) : base()
     {
-
-        if (movementComponent == null){
-            Console.WriteLine("No movement component detected");
-            return;
-        }
-
-        KeyboardStateExtended keyboardState = KeyboardExtended.GetState();
-        Vector3 direction = Vector3.Zero;
-
-        if (keyboardState.IsKeyDown(Up)){
-            direction.X -= 1;
-        }
-        if (keyboardState.IsKeyDown(Down)){
-            direction.X += 1;
-        }
-        if (keyboardState.IsKeyDown(Left)){
-            direction.Z += 1;
-        }
-        if(keyboardState.IsKeyDown(Right)){
-            direction.Z -= 1;
-        }
-
-        if (direction != Vector3.Zero){
-            Vector3.Normalize(direction);
-        }
-
-        movementComponent.Velocity = direction * movementComponent.Speed;
+        _playerIndex = playerIndex;
+        _previousState = GamePad.GetState(_playerIndex);
     }
 
-   
+    public override void Update()
+    {
+        base.Reset();
+
+        GamePadState state = GamePad.GetState(_playerIndex);
+
+        if (!state.IsConnected)
+            return;
+
+        Vector2 leftStick = state.ThumbSticks.Left;
+        // Flip Y axis for typical movement (up = -1 becomes up = +1)
+        Direction.X = -leftStick.Y;
+        Direction.Z = leftStick.X;
+
+        if (Direction != Vector3.Zero)
+        {
+            Direction = Vector3.Normalize(Direction);
+        }
+
+        // Example buttons, feel free to customize:
+        IsDashPressed = state.IsButtonDown(Buttons.RightShoulder);
+        IsInteractPressed = state.IsButtonDown(Buttons.A);
+        WasInteractPressed = _previousState.IsButtonUp(Buttons.A) && state.IsButtonDown(Buttons.A);
+
+        _previousState = state;
+    }
 }
+

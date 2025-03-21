@@ -3,7 +3,7 @@ using BepuPhysics;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
 using Rift;
-
+using Rift.UpdateSystem.Systems;
 
 // Manages all the movement systems. This class ensures that the systems are updated in the correct order.
 public class MovementSystemManager {
@@ -13,7 +13,7 @@ public class MovementSystemManager {
 
     private DynamicBodyTransformUpdateSystem _dynamicBodyTransformUpdateSystem;
     private DynamicBodyPhysicsUpdateSystem _dynamicBodyPhysicsUpdateSystem;
-
+    private PlayerFSMUpdateSystem _playerFSMUpdateSystem;
     private ColorUpdateSystem _colorUpdateSystem;
 
     private PhysicsSimulation _physicsSimulation;
@@ -25,12 +25,14 @@ public class MovementSystemManager {
         _dynamicBodyPhysicsUpdateSystem = new DynamicBodyPhysicsUpdateSystem(_physicsSimulation);
         _dynamicBodyTransformUpdateSystem = new DynamicBodyTransformUpdateSystem(physicsSimulation);
         _colorUpdateSystem = new ColorUpdateSystem(physicsSimulation);
+        _playerFSMUpdateSystem = new PlayerFSMUpdateSystem();
         worldBuilder.AddSystem(_inputMovementUpdateSystem);
         worldBuilder.AddSystem(_movementUpdateSystem);
         worldBuilder.AddSystem(_transformUpdateSystem);
         worldBuilder.AddSystem(_dynamicBodyPhysicsUpdateSystem);
         worldBuilder.AddSystem(_dynamicBodyTransformUpdateSystem);
         worldBuilder.AddSystem(_colorUpdateSystem);
+        worldBuilder.AddSystem(_playerFSMUpdateSystem);
     }
 
     public void Update(GameTime gameTime){
@@ -38,7 +40,7 @@ public class MovementSystemManager {
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         // takes user input and gives base velocity
-        _inputMovementUpdateSystem.Update(gameTime);
+        _playerFSMUpdateSystem.Update(gameTime);
 
         // add logic to further change the velocity of the character here: 
         // - physics (knockback from bomb)
@@ -53,7 +55,7 @@ public class MovementSystemManager {
 
 
         _dynamicBodyTransformUpdateSystem.Update(gameTime);
-
+        _transformUpdateSystem.Update(gameTime);
         _colorUpdateSystem.Update(gameTime);
     }
 }

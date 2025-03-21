@@ -1,6 +1,4 @@
-using System;
-using System.Numerics;
-using Microsoft.Xna.Framework;
+
 using Microsoft.Xna.Framework.Input;
 using MonoGame.Extended.Input;
 
@@ -15,50 +13,54 @@ public class KeyboardControllerComponent : BaseControllerComponent
     private Keys Left;
     private Keys Right;
 
-    public KeyboardControllerComponent(Keys up, Keys down, Keys left, Keys right){
+    private Keys Dash;
+    private Keys Interact;
+
+    public KeyboardControllerComponent(Keys up, Keys down, Keys left, Keys right) : base(){
+
         this.Up = up;
         this.Down = down;
         this.Left = left;
         this.Right = right;
+        this.Dash = Keys.LeftShift;
+        this.Interact = Keys.Space;
     }
 
-    public KeyboardControllerComponent(){
+    public KeyboardControllerComponent(): base(){
         this.Up = Keys.W;
         this.Down = Keys.S;
         this.Left = Keys.A;
         this.Right = Keys.D;
+        this.Dash = Keys.LeftShift;
+        this.Interact = Keys.Space;
     }
 
-    public override void Update(MovementComponent movementComponent)
-    {
 
-        if (movementComponent == null){
-            Console.WriteLine("No movement component detected");
-            return;
-        }
+    public override void Update()
+    {
+        base.Reset();
 
         KeyboardStateExtended keyboardState = KeyboardExtended.GetState();
-        Vector3 direction = Vector3.Zero;
-
+        
         if (keyboardState.IsKeyDown(Up)){
-            direction.X -= 1;
+            Direction.X -= 1;
         }
         if (keyboardState.IsKeyDown(Down)){
-            direction.X += 1;
+            Direction.X += 1;
         }
         if (keyboardState.IsKeyDown(Left)){
-            direction.Z += 1;
+            Direction.Z += 1;
         }
         if(keyboardState.IsKeyDown(Right)){
-            direction.Z -= 1;
+            Direction.Z -= 1;
         }
 
-        if (direction != Vector3.Zero){
-            Vector3.Normalize(direction);
+        if (Direction != Vector3.Zero){
+            Vector3.Normalize(Direction);
         }
 
-        movementComponent.Velocity = direction * movementComponent.Speed;
+        IsDashPressed = keyboardState.IsKeyDown(Dash);
+        IsInteractPressed = keyboardState.IsKeyDown(Interact);
+        WasInteractPressed = keyboardState.WasKeyPressed(Interact);
     }
-
-   
 }

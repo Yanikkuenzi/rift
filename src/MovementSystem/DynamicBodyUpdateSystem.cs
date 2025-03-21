@@ -39,7 +39,6 @@ public class DynamicBodyTransformUpdateSystem : EntityUpdateSystem
 
         transform.Position = bodyReference.Pose.Position;
         transform.Rotation = bodyReference.Pose.Orientation;
-        transform.Update();
     
         }
     }
