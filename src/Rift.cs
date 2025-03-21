@@ -141,10 +141,10 @@ public class Rift : Game
         );
 
         RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
-        {
-            RenderData = planeRenderComponent,
-            MaterialIndex = assetLoader.GetMaterialIndex("Blue")
-        };
+        (
+            planeRenderComponent,
+            assetLoader.GetMaterialIndex("Blue")
+        );
 
         var plane = _world.CreateEntity();
         plane.Attach(planeTransformComponent);
@@ -152,11 +152,11 @@ public class Rift : Game
 
         // Create shared render instance component
         RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent
-        {
-            RenderData = renderComponent,
-            MaterialIndex = assetLoader.GetMaterialIndex("Green")
+        (
+           renderComponent,
+            assetLoader.GetMaterialIndex("Green")
 
-        };
+        );
 
         // Create transform components for instances
         TransformComponent transformComponent1 = new TransformComponent(
@@ -180,12 +180,7 @@ public class Rift : Game
         entity1.Attach(movementComponent);
         entity1.Attach(keyboardControllerComponent);
 
-         RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent
-        {
-            RenderData = renderComponent,
-            MaterialIndex = assetLoader.GetMaterialIndex("Red")
-
-        };
+        RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent,assetLoader.GetMaterialIndex("Red"));
 
         
         MovementComponent movementComponent2= new MovementComponent(5f);

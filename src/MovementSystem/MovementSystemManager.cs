@@ -14,6 +14,8 @@ public class MovementSystemManager {
     private DynamicBodyTransformUpdateSystem _dynamicBodyTransformUpdateSystem;
     private DynamicBodyPhysicsUpdateSystem _dynamicBodyPhysicsUpdateSystem;
 
+    private ColorUpdateSystem _colorUpdateSystem;
+
     private PhysicsSimulation _physicsSimulation;
     public MovementSystemManager(WorldBuilder worldBuilder, PhysicsSimulation physicsSimulation){
         _physicsSimulation = physicsSimulation;
@@ -22,12 +24,13 @@ public class MovementSystemManager {
         _transformUpdateSystem = new TransformUpdateSystem();
         _dynamicBodyPhysicsUpdateSystem = new DynamicBodyPhysicsUpdateSystem(_physicsSimulation);
         _dynamicBodyTransformUpdateSystem = new DynamicBodyTransformUpdateSystem(physicsSimulation);
-
+        _colorUpdateSystem = new ColorUpdateSystem(physicsSimulation);
         worldBuilder.AddSystem(_inputMovementUpdateSystem);
         worldBuilder.AddSystem(_movementUpdateSystem);
         worldBuilder.AddSystem(_transformUpdateSystem);
         worldBuilder.AddSystem(_dynamicBodyPhysicsUpdateSystem);
         worldBuilder.AddSystem(_dynamicBodyTransformUpdateSystem);
+        worldBuilder.AddSystem(_colorUpdateSystem);
     }
 
     public void Update(GameTime gameTime){
@@ -50,5 +53,7 @@ public class MovementSystemManager {
 
 
         _dynamicBodyTransformUpdateSystem.Update(gameTime);
+
+        _colorUpdateSystem.Update(gameTime);
     }
 }

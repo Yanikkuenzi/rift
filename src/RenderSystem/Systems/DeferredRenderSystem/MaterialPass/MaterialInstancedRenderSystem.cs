@@ -71,7 +71,13 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
 
                     var instances = renderGroup.Select(e => _transformMapper.Get(e).WorldMatrix).ToArray();
-                    var materials = renderGroup.Select(e => _instanceMapper.Get(e).MaterialIndex).ToArray();
+                    var materials = renderGroup.Select(e => _instanceMapper.Get(e).CurrentMaterialIndex).ToArray();
+                    renderGroup.Select(entity =>
+                                {
+                                    var instance = _instanceMapper.Get(entity);
+                                    instance.reset(); // Custom method
+                                    return true; // dummy return to satisfy Select
+                                }).ToArray();
 
 
                     int instanceCount = instances.Length;
