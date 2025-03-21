@@ -43,8 +43,6 @@ namespace Rift.UpdateSystem.Systems
                 bool isKeyboard = _keyboardControllerMapper.Has(entity);
                 bool isGamePad = _gamepadControllerMapper.Has(entity);
 
-             
-
                 if (!isKeyboard && !isGamePad)
                     throw new NullReferenceException("No keyboard or gamepad found");
 

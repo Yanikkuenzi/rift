@@ -218,7 +218,8 @@ public class Rift : Game
         // var entity5 = _world.CreateEntity();
         // entity5.Attach(sp);
         
-        var stateMachine = new PlayerStateMachineComponent(Enums.Players.Player1);
+        var stateMachinePlayer1 = new PlayerStateMachineComponent(Enums.Players.Player1);
+        var stateMachinePlayer2 = new PlayerStateMachineComponent(Enums.Players.Player2);
 
         Capsule characterCapsule = new Capsule(1.0f, 2.0f); // Height 2, radius 1
         Box groundBox = new Box(14, 1, 14);
@@ -232,7 +233,8 @@ public class Rift : Game
         _physicsSimulation.AddStaticEntity(entity2, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
 
         _physicsSimulation.AddDynamicEntity(entity1, "character",  new Vector3(-0.5f, .5f, 0.0f), false);
-        entity1.Attach(stateMachine);
+        entity1.Attach(stateMachinePlayer1);
+        entity2.Attach(stateMachinePlayer2);
     }
 
     protected override void Update(GameTime gameTime)
