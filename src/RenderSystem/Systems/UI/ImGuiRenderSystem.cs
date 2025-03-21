@@ -22,7 +22,7 @@ namespace Rift.RenderSystem.Systems.UI
         const int VertexConstantBufferSize = 16 * 4;
 
         DX11Params _dx11Params;
-        ShaderLoader _shaderLoader;
+        AssetLoader _assetLoader;
         readonly BACKUP_DX11_STATE old = new BACKUP_DX11_STATE();
 
         ID3D11VertexShader _vertexShader;
@@ -45,11 +45,11 @@ namespace Rift.RenderSystem.Systems.UI
         private readonly Dictionary<IntPtr, ID3D11ShaderResourceView> textureResources = new Dictionary<IntPtr, ID3D11ShaderResourceView>();
 
 
-        public ImGuiRenderSystem(DX11Params dx11Params, ShaderLoader shaderLoader)
+        public ImGuiRenderSystem(DX11Params dx11Params, AssetLoader assetLoader)
         {
 
             _dx11Params = dx11Params;
-            _shaderLoader = shaderLoader;
+            _assetLoader = assetLoader;
 
             var io = ImGui.GetIO();
             io.BackendFlags |= ImGuiBackendFlags.RendererHasVtxOffset;
@@ -177,9 +177,9 @@ namespace Rift.RenderSystem.Systems.UI
 
         private void Init()
         {
-            _vertexShader = _shaderLoader.GetVertexShader("ImGui");
-            _pixelShader = _shaderLoader.GetPixelShader("ImGui");
-            _inputLayout = _shaderLoader.GetInputLayout("ImGui");
+            _vertexShader = _assetLoader.GetVertexShader("ImGui");
+            _pixelShader = _assetLoader.GetPixelShader("ImGui");
+            _inputLayout = _assetLoader.GetInputLayout("ImGui");
             InitConstantBuffer();
             InitBlendState();
             InitRasterizerState();

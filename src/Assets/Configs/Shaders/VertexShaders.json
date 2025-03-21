@@ -27,6 +27,41 @@
             "entry": "VS",
             "type": "vs_5_0",
             "compiled": true
+        },
+        {
+            "key": "TextureDebug",
+            "path": "Texture/DebugTextureVS.cso",
+            "entry": "VS",
+            "type": "vs_5_0",
+            "compiled": true
+        },
+        {
+            "key": "CubeMap",
+            "path": "Texture/DebugCubeMapVertex.cso",
+            "entry": "VS",
+            "type": "vs_5_0",
+            "compiled": true
+        },
+        {
+            "key": "ambient",
+            "path": "LightingPass/AmbientLightVertexShader.cso",
+            "entry": "VS",
+            "type": "vs_5_0",
+            "compiled": true
+        },
+        {
+            "key": "MatBlinn",
+            "path": "Test/BlinnPhongMatVertexShader.cso",
+            "entry": "VS",
+            "type": "vs_5_0",
+            "compiled": true
+        },
+        {
+            "key": "LightBlinn",
+            "path": "Test/BlinnPhongLightVertexShader.cso",
+            "entry": "VS",
+            "type": "vs_5_0",
+            "compiled": true
         }
     ]
 }

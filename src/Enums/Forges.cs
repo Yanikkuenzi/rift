@@ -1,0 +1,2 @@
+// Samuel
+namespace Rift.Enums;

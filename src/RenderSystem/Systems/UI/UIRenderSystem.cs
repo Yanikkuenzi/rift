@@ -13,20 +13,20 @@ namespace Rift.RenderSystem.Systems.UI
     class UIRenderSystem
     {
         private DX11Params _dx11Params;
-        private ShaderLoader _shaderLoader;
+        private AssetLoader _assetLoader;
 
         private ImGuiRenderSystem _imGuiRenderSystem;
         private ImGuiInputHandler _imGuiInputHandler;
         private IntPtr _imGuiContext;
 
-        public UIRenderSystem(DX11Params dX11Params, ShaderLoader shaderLoader)
+        public UIRenderSystem(DX11Params dX11Params, AssetLoader assetLoader)
         {
             _dx11Params = dX11Params;
-            _shaderLoader = shaderLoader;
+            _assetLoader = assetLoader;
             _imGuiContext = ImGui.CreateContext();
             ImGui.SetCurrentContext(_imGuiContext);
 
-            _imGuiRenderSystem = new ImGuiRenderSystem(_dx11Params, _shaderLoader);
+            _imGuiRenderSystem = new ImGuiRenderSystem(_dx11Params, _assetLoader);
             _imGuiInputHandler = new ImGuiInputHandler();
 
             ImGui.GetIO().DisplaySize = new System.Numerics.Vector2(_dx11Params.Width, _dx11Params.Height);

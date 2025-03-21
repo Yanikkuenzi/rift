@@ -26,6 +26,8 @@ void UpdateKeyboardInputs()
         KeyboardState keyboardState = Keyboard.GetState();
 
         // Control & Function Keys
+
+        
         io.AddKeyEvent(ImGuiKey.Tab, keyboardState.IsKeyDown(Keys.Tab));
         io.AddKeyEvent(ImGuiKey.LeftArrow, keyboardState.IsKeyDown(Keys.Left));
         io.AddKeyEvent(ImGuiKey.RightArrow, keyboardState.IsKeyDown(Keys.Right));

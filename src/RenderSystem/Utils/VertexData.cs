@@ -1,18 +1,32 @@
 ﻿using System.Numerics;
+using System.Runtime.InteropServices;
 
 
 namespace Rift.RenderSystem.Utils
 {
-    public struct VertexData
+    
+        public struct VertexData5
     {
         public Vector3 Position;
-        public Vector3 Normal;
-        public VertexData() { }
+        public Vector2 TexCoord;
+        public VertexData5() { }
 
-        public VertexData(Vector3 position, Vector3 normal)
+        public VertexData5(Vector3 position, Vector2 texCoord)
         {
             Position = position;
-            Normal = normal;
+            TexCoord = texCoord;
         }
     }
+
+
+    [StructLayout(LayoutKind.Explicit, Size = 80)]
+    public struct VertexData
+    {
+    [FieldOffset(0)] public Vector3 Vertex;
+    [FieldOffset(16)] public Vector3 Normal;
+    [FieldOffset(32)] public Vector3 TexCoords;
+    [FieldOffset(48)] public Vector3 Tangent;
+    [FieldOffset(64)] public Vector3 BiTangent;
+}
+
 }

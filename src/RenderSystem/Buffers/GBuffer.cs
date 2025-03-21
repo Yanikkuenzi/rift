@@ -18,11 +18,19 @@ namespace Rift.RenderSystem.Buffers
         public ID3D11RenderTargetView PositionRTV { get; private set; }
         public ID3D11ShaderResourceView PositionSRV { get; private set; }
 
+
+        public ID3D11RenderTargetView SpecularRTV { get; private set; }
+        public ID3D11ShaderResourceView SpecularSRV { get; private set; }
+
         public ID3D11DepthStencilView DepthStencil { get; private set; }
 
         private ID3D11Texture2D _albedoTexture;
         private ID3D11Texture2D _normalRoughnessMetallicTexture;
         private ID3D11Texture2D _emissiveAOTexture;
+
+        private ID3D11Texture2D _specularTexture;
+
+
         private ID3D11Texture2D _positionTexture;
         private ID3D11Texture2D _depthStencilBuffer;
 
@@ -60,6 +68,11 @@ namespace Rift.RenderSystem.Buffers
             _positionTexture = device.CreateTexture2D(positionDesc);
             PositionRTV = device.CreateRenderTargetView(_positionTexture);
             PositionSRV = device.CreateShaderResourceView(_positionTexture);
+
+             var specularDesc = normalRoughnessMetallicDesc;
+            _specularTexture = device.CreateTexture2D(specularDesc);
+            SpecularRTV = device.CreateRenderTargetView(_specularTexture);
+            SpecularSRV = device.CreateShaderResourceView(_specularTexture);
 
             var depthDesc = new Texture2DDescription
             {
