@@ -13,7 +13,6 @@ namespace Rift;
 public class ColorUpdateSystem : EntityUpdateSystem
 {
     private ComponentMapper<TransformComponent> _transformMapper;
-    private ComponentMapper<PhysicsComponent> _physicsMapper;
     private ComponentMapper<RenderInstanceComponent> _renderInstanceMapper;
     private PhysicsSimulation _physicsSimulation;
 
@@ -26,7 +25,6 @@ public class ColorUpdateSystem : EntityUpdateSystem
     public override void Initialize(IComponentMapperService mapperService)
     {
         _transformMapper = mapperService.GetMapper<TransformComponent>();
-        _physicsMapper = mapperService.GetMapper<PhysicsComponent>();
         _renderInstanceMapper = mapperService.GetMapper<RenderInstanceComponent>();
     }
 
@@ -36,7 +34,7 @@ public class ColorUpdateSystem : EntityUpdateSystem
         foreach (var entity in ActiveEntities)
         {
         var transform = _transformMapper.Get(entity);
-        var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 5f);
+        var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f);
             foreach (var nearbyEntity in entities){
                 if (nearbyEntity.entityId == entity) continue;
 

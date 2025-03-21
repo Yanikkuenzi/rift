@@ -41,9 +41,9 @@ public class DynamicBodyPhysicsUpdateSystem : EntityUpdateSystem
     // Get the latest physics body reference
     var bodyHandle = physics.Body.Handle;
 
-    var bodyReference = _physicsSimulation.Simulation.Bodies.GetBodyReference(bodyHandle);
+    var bodyReference = _physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
 
-    _physicsSimulation.Simulation.Awakener.AwakenBody(bodyHandle);
+    _physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
 
     Vector3 desiredVelocity = movement.Velocity;
 

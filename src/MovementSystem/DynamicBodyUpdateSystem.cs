@@ -11,8 +11,7 @@ namespace Rift;
 public class DynamicBodyTransformUpdateSystem : EntityUpdateSystem
 {
     private ComponentMapper<TransformComponent> _transformMapper;
-    private ComponentMapper<MovementComponent> _characterMapper;
-    private ComponentMapper<PhysicsComponent> _physicsMapper;
+    private ComponentMapper<DynamicPhysicsComponent> _physicsMapper;
     private PhysicsSimulation _physicsSimulation;
 
     public DynamicBodyTransformUpdateSystem(PhysicsSimulation physicsSimulation)
@@ -24,7 +23,7 @@ public class DynamicBodyTransformUpdateSystem : EntityUpdateSystem
     public override void Initialize(IComponentMapperService mapperService)
     {
         _transformMapper = mapperService.GetMapper<TransformComponent>();
-        _physicsMapper = mapperService.GetMapper<PhysicsComponent>();
+        _physicsMapper = mapperService.GetMapper<DynamicPhysicsComponent>();
     }
 
     public override void Update(GameTime gameTime)
@@ -36,7 +35,7 @@ public class DynamicBodyTransformUpdateSystem : EntityUpdateSystem
         var physics = _physicsMapper.Get(entity);
 
         var bodyHandle = physics.Body.Handle;
-        var bodyReference = _physicsSimulation.Simulation.Bodies.GetBodyReference(bodyHandle);
+        var bodyReference = _physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
 
         transform.Position = bodyReference.Pose.Position;
         transform.Rotation = bodyReference.Pose.Orientation;

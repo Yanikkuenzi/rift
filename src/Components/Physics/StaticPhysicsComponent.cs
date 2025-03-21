@@ -18,6 +18,6 @@ public class StaticPhysicsComponent
       public StaticPhysicsComponent(PhysicsSimulation simulation, StaticHandle handle)
     {
         physicsSimulation = simulation;
-        Body = physicsSimulation.Simulation.Statics[handle];
+        Body = physicsSimulation.PhysicsSim.Statics[handle];
     }
 }

@@ -226,10 +226,10 @@ public class Rift : Game
         _physicsSimulation.AddShape("groundBox", groundBox);
         _physicsSimulation.AddShape("wall", wall);
 
-        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity);
-        _physicsSimulation.AddStaticEntity(entity2, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity);
+        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
+        _physicsSimulation.AddStaticEntity(entity2, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
 
-        _physicsSimulation.AddDynamicEntity(entity1, "character",  new Vector3(-0.5f, .5f, 0.0f));
+        _physicsSimulation.AddDynamicEntity(entity1, "character",  new Vector3(-0.5f, .5f, 0.0f), false);
 
     }
 

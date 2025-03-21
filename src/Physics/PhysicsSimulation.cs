@@ -15,7 +15,7 @@ using System.Windows.Forms.Design;
 
 public class PhysicsSimulation{
 
-    public Simulation Simulation;
+    public Simulation PhysicsSim;
     private BufferPool _bufferPool;
 
     private CustomPoseIntegratorCallbacks _customPoseIntegratorCallbacks;
@@ -27,18 +27,24 @@ public class PhysicsSimulation{
     private BiDictionary<StaticHandle, int> _staticBodyToEntityMap = new BiDictionary<StaticHandle, int>();
     private Dictionary<string, TypedIndex> _shapeIndexCache = new Dictionary<string, TypedIndex>();
 
+    public CollidableProperty<bool> IsSensor;
     // private World _world;
     public PhysicsSimulation(){
-        _customNarrowPhaseCallbacks = new CustomNarrowPhaseCallbacks();
+
+       
+        IsSensor =  new CollidableProperty<bool>();
+
+        _customNarrowPhaseCallbacks = new CustomNarrowPhaseCallbacks(IsSensor);
         _customPoseIntegratorCallbacks = new CustomPoseIntegratorCallbacks(new Vector3(0.0f, -9.81f, 0.0f));
         _bufferPool = new BufferPool();
 
-        Simulation = Simulation.Create(
+        PhysicsSim = Simulation.Create(
             _bufferPool, 
             _customNarrowPhaseCallbacks, 
             _customPoseIntegratorCallbacks,             
             new SolveDescription(8, 1) // Number of solver iterations
         );
+       
 
     }
 
@@ -49,11 +55,11 @@ public class PhysicsSimulation{
 
     public void AddShape<T>(string key, T shape) where T : unmanaged, IShape
     {
-        _shapeIndexCache[key] = Simulation.Shapes.Add(shape);
+        _shapeIndexCache[key] = PhysicsSim.Shapes.Add(shape);
     }
 
 
-    public void AddDynamicEntity(Entity entity, string shapeKey, Vector3 startPosition)
+    public void AddDynamicEntity(Entity entity, string shapeKey, Vector3 startPosition,  bool isSensor)
     {
         if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
         {
@@ -68,18 +74,18 @@ public class PhysicsSimulation{
             new BodyActivityDescription(0.01f)
         );
 
-        BodyHandle handle = Simulation.Bodies.Add(bodyDescription);
+        BodyHandle handle = PhysicsSim.Bodies.Add(bodyDescription);
         _dynamicBodyToEntityMap.Add(handle, entity.Id);
+       
+
         DynamicPhysicsComponent component = new DynamicPhysicsComponent(this, handle);
         entity.Attach(component);
 
-        PhysicsComponent testComp = new PhysicsComponent(this, handle);
-
-        entity.Attach(testComp);
+        IsSensor[handle] = isSensor;
 
     }
 
-    public void AddKinematicEntity(Entity entity, string shapeKey, Vector3 startPosition){
+    public void AddKinematicEntity(Entity entity, string shapeKey, Vector3 startPosition, bool isSensor){
         if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
         {
             throw new Exception($"Shape '{shapeKey}' not found in cache!");
@@ -91,15 +97,17 @@ public class PhysicsSimulation{
             new BodyActivityDescription(0.01f)
         );
 
-         BodyHandle handle = Simulation.Bodies.Add(bodyDescription);
+         BodyHandle handle = PhysicsSim.Bodies.Add(bodyDescription);
 
         _kinematicBodyToEntityMap.Add(handle, entity.Id);
+
+        IsSensor[handle] = isSensor;
 
         KinematicPhysicsComponent component = new KinematicPhysicsComponent(this, handle);
         entity.Attach(component);
     }
 
-    public void AddStaticEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation){
+    public void AddStaticEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation, bool isSensor){
         if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
         {
             throw new Exception($"Shape '{shapeKey}' not found in cache!");
@@ -111,9 +119,12 @@ public class PhysicsSimulation{
             shapeIndex
         );
 
-        StaticHandle handle = Simulation.Statics.Add(staticBodyDescription);
+        StaticHandle handle = PhysicsSim.Statics.Add(staticBodyDescription);
 
         _staticBodyToEntityMap.Add(handle, entity.Id);
+
+        IsSensor[handle] = isSensor;
+
 
         StaticPhysicsComponent component = new StaticPhysicsComponent(this, handle);
         entity.Attach(component);
@@ -122,20 +133,20 @@ public class PhysicsSimulation{
 
     public bool RemoveKinematicPhysicsEntity(BodyHandle handle)
     {
-        Simulation.Bodies.Remove(handle);
+        PhysicsSim.Bodies.Remove(handle);
         bool result =_kinematicBodyToEntityMap.RemoveByKey(handle);
         return result;
     }
 
     public bool RemoveDynamicPhysicsEntity(BodyHandle handle)
     {
-        Simulation.Bodies.Remove(handle);
+        PhysicsSim.Bodies.Remove(handle);
         bool result = _dynamicBodyToEntityMap.RemoveByKey(handle);
         return result;
     }
 
     public bool RemoveStaticPhysicsEntity(StaticHandle handle){
-         Simulation.Statics.Remove(handle);
+         PhysicsSim.Statics.Remove(handle);
         bool result = _staticBodyToEntityMap.RemoveByKey(handle);
         return result;
     }
@@ -172,8 +183,8 @@ public class PhysicsSimulation{
         position + new Vector3(radius)
     );
 
-    var collector = new NearbyEntityCollector(_kinematicBodyToEntityMap, _dynamicBodyToEntityMap, _staticBodyToEntityMap, result, Simulation);
-    Simulation.BroadPhase.GetOverlaps(searchBounds, ref collector);
+    var collector = new NearbyEntityCollector(_kinematicBodyToEntityMap, _dynamicBodyToEntityMap, _staticBodyToEntityMap, result, PhysicsSim);
+    PhysicsSim.BroadPhase.GetOverlaps(searchBounds, ref collector);
 
     return result.OrderBy(tuple => Vector3.DistanceSquared(position, tuple.position)).ToList();
 }

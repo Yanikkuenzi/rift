@@ -48,7 +48,7 @@ public class MovementSystemManager {
         _dynamicBodyPhysicsUpdateSystem.Update(gameTime);
 
         if (deltaTime > 0){
-            _physicsSimulation.Simulation.Timestep(deltaTime);
+            _physicsSimulation.PhysicsSim.Timestep(deltaTime);
         }
 
 
