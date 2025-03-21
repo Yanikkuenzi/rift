@@ -11,7 +11,8 @@ public class MovementSystemManager {
     private MovementUpdateSystem _movementUpdateSystem;
     private TransformUpdateSystem _transformUpdateSystem;
 
-    private PhysicsUpdateSystem _physicsUpdateSystem;
+    private DynamicBodyTransformUpdateSystem _dynamicBodyTransformUpdateSystem;
+    private DynamicBodyPhysicsUpdateSystem _dynamicBodyPhysicsUpdateSystem;
 
     private PhysicsSimulation _physicsSimulation;
     public MovementSystemManager(WorldBuilder worldBuilder, PhysicsSimulation physicsSimulation){
@@ -19,15 +20,20 @@ public class MovementSystemManager {
         _inputMovementUpdateSystem = new InputMovementUpdateSystem();
         _movementUpdateSystem = new MovementUpdateSystem();
         _transformUpdateSystem = new TransformUpdateSystem();
-        _physicsUpdateSystem = new PhysicsUpdateSystem(_physicsSimulation);
+        _dynamicBodyPhysicsUpdateSystem = new DynamicBodyPhysicsUpdateSystem(_physicsSimulation);
+        _dynamicBodyTransformUpdateSystem = new DynamicBodyTransformUpdateSystem(physicsSimulation);
 
         worldBuilder.AddSystem(_inputMovementUpdateSystem);
         worldBuilder.AddSystem(_movementUpdateSystem);
         worldBuilder.AddSystem(_transformUpdateSystem);
-        worldBuilder.AddSystem(_physicsUpdateSystem);
+        worldBuilder.AddSystem(_dynamicBodyPhysicsUpdateSystem);
+        worldBuilder.AddSystem(_dynamicBodyTransformUpdateSystem);
     }
 
     public void Update(GameTime gameTime){
+
+        float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
         // takes user input and gives base velocity
         _inputMovementUpdateSystem.Update(gameTime);
 
@@ -36,11 +42,13 @@ public class MovementSystemManager {
         // - input dampening
         // - acceleration etc
         
-        _physicsUpdateSystem.Update(gameTime);
-        // updates position of character based on the velocity of movementcomponent
-        //_movementUpdateSystem.Update(gameTime);
+        _dynamicBodyPhysicsUpdateSystem.Update(gameTime);
 
-        // updates the world matrix (maybe call this in draw instead?)
-        //_transformUpdateSystem.Update(gameTime);
+        if (deltaTime > 0){
+            _physicsSimulation.Simulation.Timestep(deltaTime);
+        }
+
+
+        _dynamicBodyTransformUpdateSystem.Update(gameTime);
     }
 }

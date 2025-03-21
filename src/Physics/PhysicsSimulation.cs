@@ -63,7 +63,7 @@ public class PhysicsSimulation{
         // Create a dynamic body using the preloaded shape
         BodyDescription bodyDescription = BodyDescription.CreateDynamic(
             startPosition,
-            new BodyInertia { InverseMass = 5.0f }, // Mass settings
+            new BodyInertia { InverseMass = 1.0f }, // Mass settings
             new CollidableDescription(shapeIndex, 0.1f),
             new BodyActivityDescription(0.01f)
         );

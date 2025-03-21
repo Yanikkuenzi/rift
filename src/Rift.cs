@@ -225,11 +225,15 @@ public class Rift : Game
 
         Capsule characterCapsule = new Capsule(1.0f, 2.0f); // Height 2, radius 1
         Box groundBox = new Box(14, 1, 14);
+        Box wall = new Box(0.5f, 0.5f, 0.5f);
 
         _physicsSimulation.AddShape("character", characterCapsule);
         _physicsSimulation.AddShape("groundBox", groundBox);
+        _physicsSimulation.AddShape("wall", wall);
 
         _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity);
+        _physicsSimulation.AddStaticEntity(entity2, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity);
+
         _physicsSimulation.AddDynamicEntity(entity1, "character",  new Vector3(-0.5f, .5f, 0.0f));
 
     }
