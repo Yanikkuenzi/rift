@@ -3,4 +3,7 @@ using Rift.Components.FiniteStateMachines;
 using Rift.Input;
 
 //Leroy
-namespace Rift.UpdateSystem.Systems {}
+namespace Rift.UpdateSystem.Systems {
+
+    
+}
