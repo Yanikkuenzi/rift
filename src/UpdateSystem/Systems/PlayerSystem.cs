@@ -1,7 +1,3 @@
-using System.Numerics;
-using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Input;

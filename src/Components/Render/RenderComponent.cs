@@ -1,17 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using Assimp;
+﻿
 using Vortice.Direct3D11;
-using Vortice.DXGI;
-using System.Numerics;
-using Matrix4x4 = System.Numerics.Matrix4x4;
 using Rift.RenderSystem.Utils;
 using Rift.Loaders;
 
 namespace Rift.Components.Render
 {
-    public class RenderComponent : IDisposable
+    public class RenderComponent 
     {
         public ID3D11Buffer VertexBuffer;
         public ID3D11Buffer IndexBuffer;
@@ -20,30 +14,32 @@ namespace Rift.Components.Render
         public ID3D11PixelShader PixelShader;
         public uint IndexCount;
 
-        public RenderComponent(ModelLoader modelLoader, string modelName, ShaderLoader shaderLoader, string shaderName, ID3D11Device device)
+
+
+        public MaterialData Material;
+
+        public bool HasMaterial {get; private set;} = false;
+
+
+
+
+        public RenderComponent(string modelName, string shaderName, AssetLoader assetLoader)
         {
 
-            var vertices = modelLoader.GetVertexData(modelName);
-            var indices = modelLoader.GetIndices(modelName);
 
-            IndexCount = (uint)indices.Length;
-            VertexBuffer = device.CreateBuffer(vertices, BindFlags.VertexBuffer, ResourceUsage.Default);
-            IndexBuffer = device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
+            IndexCount = assetLoader.GetIndexCount(modelName);
+            VertexBuffer = assetLoader.GetVertexBuffer(modelName);
+            IndexBuffer = assetLoader.GetIndexBuffer(modelName);
 
-
-            VertexShader = shaderLoader.GetVertexShader(shaderName);
-            PixelShader = shaderLoader.GetPixelShader(shaderName);
-            InputLayout = shaderLoader.GetInputLayout(shaderName);
+            VertexShader = assetLoader.GetVertexShader(shaderName);
+            PixelShader = assetLoader.GetPixelShader(shaderName);
+            InputLayout = assetLoader.GetInputLayout(shaderName);
 
         }
 
-        public void Dispose()
-        {
-            VertexBuffer?.Dispose();
-            IndexBuffer?.Dispose();
-            InputLayout?.Dispose();
-            VertexShader?.Dispose();
-            PixelShader?.Dispose();
+        public void setMaterial( MaterialData material){
+            Material = material;
+            HasMaterial = true;
         }
     }
 }

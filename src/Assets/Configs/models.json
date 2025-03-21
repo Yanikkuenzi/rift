@@ -1,32 +1,21 @@
 {
-  "models": [
-    {
-      "key": "fire",
-      "path": "Fire.obj"
-    },
-    {
-      "key": "plane",
-      "path": "Plane.obj"
-    },
-    {
-      "key": "cube",
-      "path": "Cube.obj"
-    },
-    {
-      "key": "map",
-      "path": "mapground.obj"
-    },
-    {
-      "key": "donut",
-      "path": "donut.obj"
-    },
-    {
-      "key": "monkey",
-      "path": "monkey.obj"
-    },
-    {
-      "key": "ico",
-      "path": "Ico.obj"
-    }
-  ]
+    "models": [
+        {
+            "key": "fire",
+            "path": "Fire.obj"
+        },
+        {
+            "key": "plane",
+            "path": "Plane_Old.obj"
+        },
+        {
+            "key": "cube",
+            "path": "Cube.obj"
+        },
+        {
+            "key": "map",
+            "path": "mapground.obj"
+        }
+
+    ]
 }

@@ -1,0 +1,15 @@
+{
+    "Textures":[
+        {
+            "Key": "TextureDebug",
+            "Path": "debug.dds",
+            "Type": "dds"
+        }, 
+        {
+            "Key": "CubeMap",
+            "Path": "debugTextureCube.dds",
+            "Type": "dds"
+        }
+        
+    ]
+}

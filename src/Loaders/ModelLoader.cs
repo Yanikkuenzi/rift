@@ -5,17 +5,30 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
+using Vortice.Direct3D11;
+using System.Runtime.CompilerServices;
+using System.Windows.Forms;
 
 namespace Rift.Loaders
 {
     public class ModelLoader
     {
-
+        
+        private readonly ID3D11Device _device;
         private readonly Dictionary<string, Mesh> _models = new Dictionary<string, Mesh>();
 
+        private readonly Dictionary<string, ID3D11Buffer> _vertexBuffers = new Dictionary<string, ID3D11Buffer>();
+        private readonly Dictionary<string, ID3D11Buffer> _indexBuffers = new Dictionary<string, ID3D11Buffer>();
+        private readonly Dictionary<string, uint> _indexCounts = new Dictionary<string, uint>();
+
+        private readonly Dictionary<string, Vector3[]> _meshVertices = new Dictionary<string, Vector3[]>();
+        private readonly Dictionary<string, int[]> _meshIndices = new Dictionary<string,int[]>();
+
+
         private string _projectDirectory;
-        public ModelLoader(string projectDirectory)
+        public ModelLoader(ID3D11Device device, string projectDirectory)
         {
+            _device = device;
             _projectDirectory = projectDirectory;
             LoadModelsFromConfig();
         }
@@ -39,11 +52,37 @@ namespace Rift.Loaders
 
                 try
                 {
+                    PostProcessSteps ppostPostProcessFlags = ParsePostProcessSteps(model.PostProcess);
+
                     var scene = importer.ImportFile(modelPath,
                           PostProcessSteps.Triangulate | PostProcessSteps.JoinIdenticalVertices |
-                          PostProcessSteps.GenerateSmoothNormals | PostProcessSteps.FlipWindingOrder);
+                          PostProcessSteps.GenerateNormals | PostProcessSteps.FlipWindingOrder | PostProcessSteps.CalculateTangentSpace);
 
                     Mesh mesh = scene.Meshes[0];
+
+                    VertexData[] vertices = GetVertexData(mesh);
+                    uint [] indices = mesh.GetUnsignedIndices();
+                    uint indexCount = (uint) indices.Length;
+
+                    _vertexBuffers[model.Key] = _device.CreateBuffer(vertices, BindFlags.VertexBuffer, ResourceUsage.Default);
+                    _indexBuffers[model.Key] = _device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
+                    _indexCounts[model.Key] = indexCount;
+
+                    List<Vector3> vertexList = new List<Vector3>();
+                    foreach (Vector3D vertex in mesh.Vertices){
+                        vertexList.Add(ToNumerics(vertex));
+                    }
+                    List<int> indexList = new List<int>();
+
+                    foreach (var face in mesh.Faces){
+                        indexList.Add(face.Indices[0]);
+                        indexList.Add(face.Indices[1]);
+                        indexList.Add(face.Indices[2]);
+                    }
+
+                    _meshVertices[model.Key] = vertexList.ToArray();
+                    _meshIndices[model.Key] = indexList.ToArray();
+
                     _models[model.Key] = mesh;
                     Console.WriteLine($"Model '{model.Key}' loaded successfully.");
                 }
@@ -54,31 +93,105 @@ namespace Rift.Loaders
             }
         }
 
-        public VertexData[] GetVertexData(string key)
+        private static PostProcessSteps ParsePostProcessSteps(List<string> steps)
         {
+            if (steps == null) return PostProcessSteps.None;
 
-            if (!_models.TryGetValue(key, out Mesh mesh))
-                throw new KeyNotFoundException($"Model key '{key}' not found.");
+            PostProcessSteps flags = PostProcessSteps.None;
 
-            var vertices = new VertexData[mesh.VertexCount];
-            for (int i = 0; i < mesh.VertexCount; i++)
+            foreach (string step in steps)
             {
-                vertices[i] = new VertexData
+                if (Enum.TryParse(step, out PostProcessSteps parsedStep))
                 {
-                    Position = new Vector3(mesh.Vertices[i].X, mesh.Vertices[i].Y, mesh.Vertices[i].Z),
-                    Normal = new Vector3(-mesh.Normals[i].X, -mesh.Normals[i].Y, -mesh.Normals[i].Z)
-                };
+                    flags |= parsedStep; // Bitwise OR to combine flags
+                }
+                else
+                {
+                    Console.WriteLine($"Warning: Unknown PostProcessStep '{step}'");
+                }
             }
 
-            return vertices;
+            return flags;
         }
 
-        public uint[] GetIndices(string key)
-        {
-            if (!_models.TryGetValue(key, out Mesh mesh))
-                throw new KeyNotFoundException($"Model key '{key}' not found.");
-            return mesh.GetUnsignedIndices();
 
+
+        private static VertexData[] GetVertexData(Mesh mesh, int TexCoordIndex = 0)
+        {
+            int vertexCount = mesh.VertexCount;
+            bool hasTangents = mesh.HasTangentBasis;
+            bool hasNormals = mesh.HasNormals;
+            bool hasTexCoords = mesh.HasTextureCoords(TexCoordIndex);
+
+            var vertexData = new VertexData[vertexCount];
+
+            // Get references to Assimp data only if they exist (avoids repeated indexing)
+            var tangents = hasTangents ? mesh.Tangents.ToArray() : null;
+            var bitangents = hasTangents ? mesh.BiTangents.ToArray() : null;
+            var normals = hasNormals ? mesh.Normals.ToArray() : null;
+            var texCoords = hasTexCoords ? mesh.TextureCoordinateChannels[TexCoordIndex].ToArray() : null;
+            var vertices = mesh.Vertices.ToArray(); // Always required
+
+            // Process in a single pass
+            for (int i = 0; i < vertexCount; i++)
+            {
+                ref VertexData data = ref vertexData[i]; // Use ref to avoid extra copies
+
+                data.Vertex = ToNumerics(vertices[i]);
+
+                if (hasNormals) data.Normal = Vector3.Normalize(new Vector3(-mesh.Normals[i].X, -mesh.Normals[i].Y, -mesh.Normals[i].Z));
+                if (hasTexCoords) data.TexCoords = ToNumerics(texCoords[i]);
+                if (hasTangents)
+                {
+                    data.Tangent = ToNumerics(tangents[i]);
+                    data.BiTangent = ToNumerics(bitangents[i]);
+                }
+            }
+
+            return vertexData;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static Vector3 ToNumerics(Vector3D vec) => new Vector3(vec.X, vec.Y, vec.Z);
+
+       
+        public ID3D11Buffer GetVertexBuffer(string key){
+            
+            if (!_vertexBuffers.TryGetValue(key, out ID3D11Buffer buffer))
+                throw new KeyNotFoundException($"Vertex buffer key '{key}' not found.");
+
+            return buffer;
+        }
+
+        public ID3D11Buffer GetIndexBuffer(string key){
+            
+            if (!_indexBuffers.TryGetValue(key, out ID3D11Buffer buffer))
+                throw new KeyNotFoundException($"Vertex buffer key '{key}' not found.");
+
+            return buffer;
+        }
+
+        public uint GetIndexCount(string key){
+             
+            if (!_indexCounts.TryGetValue(key, out uint count))
+                throw new KeyNotFoundException($"Vertex buffer key '{key}' not found.");
+
+            return count;
+        }
+
+        public int[] GetFaceIndices(string key){
+            
+            if (!_meshIndices.TryGetValue(key, out int[] indices))
+                throw new KeyNotFoundException($"Face index array key '{key}' not found.");
+
+            return indices;
+        }
+
+        public Vector3[] GetVertices(string key){
+            if (!_meshVertices.TryGetValue(key, out Vector3[] vertices))
+                throw new KeyNotFoundException($"Vertex array key '{key}' not found.");
+
+            return vertices;
         }
 
 
@@ -92,6 +205,8 @@ namespace Rift.Loaders
         {
             public string Key { get; set; }
             public string Path { get; set; }
+
+            public List<string> PostProcess { get; set; }
 
         }
 
