@@ -1,0 +1,66 @@
+{
+    "Materials": [
+      {
+        "Key": "RedMetal",
+        "Data": {
+          "Albedo": { "X": 1.0, "Y": 0.0, "Z": 0.0 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.8, "Y": 0.8, "Z": 0.8 },
+          "Shininess": 64.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.0, "Y": 0.0, "Z": 0.0 }
+        }
+      },
+      {
+        "Key": "BluePlastic",
+        "Data": {
+          "Albedo": { "X": 0.0, "Y": 0.0, "Z": 1.0 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.1, "Y": 0.1, "Z": 0.1 }
+        }
+      },
+      {
+        "Key": "Red",
+        "Data": {
+          "Albedo": { "X": 1.0, "Y": 0.0, "Z": 0.0 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.1, "Y": 0.1, "Z": 0.1 }
+        }
+      },
+      {
+        "Key": "Green",
+        "Data": {
+          "Albedo": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.1, "Y": 0.1, "Z": 0.1 }
+        }
+      },
+      {
+        "Key": "Blue",
+        "Data": {
+          "Albedo": { "X": 0.0, "Y": 0.0, "Z": 1.0 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.1, "Y": 0.1, "Z": 0.1 }
+        }
+      }
+      
+    ]
+  }
+  

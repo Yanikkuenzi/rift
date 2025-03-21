@@ -31,6 +31,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
         private StructuredBuffer<Matrix4x4> _instanceBuffer;
 
+        private StructuredBuffer<int> _instanceMaterialBuffer;
+
         private ID3D11Buffer _constantBuffer;
 
         public MaterialInstanceRenderSystem(
@@ -65,10 +67,13 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                 foreach (var renderGroup in renderGroups)
                 {
                     RenderComponent renderData = renderGroup.Key;
-                    if (!renderData.HasMaterial) continue;
+
 
 
                     var instances = renderGroup.Select(e => _transformMapper.Get(e).WorldMatrix).ToArray();
+                    var materials = renderGroup.Select(e => _instanceMapper.Get(e).MaterialIndex).ToArray();
+
+
                     int instanceCount = instances.Length;
 
                     if (instanceCount == 0)
@@ -76,10 +81,11 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
                     // **Update instance buffer**
                     _instanceBuffer.UpdateBuffer(instances);
-                    UpdateMaterial(ref renderData.Material);
+                    _instanceMaterialBuffer.UpdateBuffer(materials);
 
                     // **Bind instance buffer as Shader Resource**
                     _instanceBuffer.VSSetShaderResource(0);
+                    _instanceMaterialBuffer.PSSetShaderResource(2);
                     // **Set pipeline state**
                     _dx11Params.Context.IASetInputLayout(renderData.InputLayout);
                     _dx11Params.Context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
@@ -92,7 +98,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                     _dx11Params.Context.PSSetShader(renderData.PixelShader);
 
                     _dx11Params.Context.VSSetConstantBuffer(0, _camera.ConstantBuffer);
-                    _dx11Params.Context.PSSetConstantBuffer(1, _constantBuffer);
 
                     // **Render all instances**
                     _dx11Params.Context.DrawIndexedInstanced(renderData.IndexCount, (uint)instanceCount, 0, 0, 0);
@@ -128,6 +133,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
             _instanceBuffer = new StructuredBuffer<Matrix4x4>(instanceBufferDesc,
                 srvDesc, _dx11Params, maxInstances);
+
+            _instanceMaterialBuffer = new StructuredBuffer<int>(instanceBufferDesc, srvDesc, _dx11Params, maxInstances);
         }
 
 

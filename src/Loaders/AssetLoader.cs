@@ -10,10 +10,13 @@ public class AssetLoader{
     private ShaderLoader _shaderLoader;
     private TextureLoader _textureLoader;
 
+    private MaterialLoader _materialLoader;
+
     public AssetLoader(DX11Params dx11Params, string rootDirectory){
         _shaderLoader = new ShaderLoader(dx11Params.Device, rootDirectory);
         _modelLoader = new ModelLoader(dx11Params.Device, rootDirectory);
         _textureLoader = new TextureLoader(dx11Params.Device, rootDirectory);
+        _materialLoader = new MaterialLoader(dx11Params, rootDirectory);
     }
 
     public ID3D11VertexShader GetVertexShader(string key) => _shaderLoader.GetVertexShader(key);
@@ -30,5 +33,9 @@ public class AssetLoader{
     public ID3D11Buffer GetVertexBuffer(string key) => _modelLoader.GetVertexBuffer(key);
     public ID3D11Buffer GetIndexBuffer(string key) => _modelLoader.GetIndexBuffer(key);
     public uint GetIndexCount(string key) => _modelLoader.GetIndexCount(key);
+    public int[] GetFaceIndices(string key) => _modelLoader.GetFaceIndices(key);
+    public Vector3[] GetVertices(string key) => _modelLoader.GetVertices(key);
 
+    public ID3D11ShaderResourceView GetMaterialBuffer() => _materialLoader.GetMaterialBuffer();
+    public int GetMaterialIndex(string key) => _materialLoader.GetMaterialIndex(key);
 }

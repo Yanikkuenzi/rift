@@ -76,6 +76,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             _dx11Params.Context.OMSetDepthStencilState(_depthStencilState);
             _dx11Params.Context.RSSetState(_rasterState);
             _dx11Params.Context.PSSetSamplers(0, new[] { _samplerState });
+            _dx11Params.Context.PSSetShaderResource(1, _assetLoader.GetMaterialBuffer());
         }
 
         private void InitRenderStates(){

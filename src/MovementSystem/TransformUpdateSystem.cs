@@ -23,10 +23,12 @@ public class TransformUpdateSystem : EntityUpdateSystem
 
     public override void Update(GameTime gameTime)
     {
+    
 
         foreach (var entity in ActiveEntities){
             TransformComponent transform = _transformMapper.Get(entity);
             transform.Update();
         }
     }
+
 }

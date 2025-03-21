@@ -1,0 +1,210 @@
+using System.Collections.Generic;
+using BepuPhysics;
+using MonoGame.Extended.ECS;
+using Rift.Physics;
+using System.Numerics;
+using BepuUtilities.Memory;
+using BepuPhysics.Collidables;
+using System;
+using BepuUtilities;
+using System.Linq;
+using Rift;
+using System.Reflection.Metadata;
+using System.CodeDom.Compiler;
+using System.Windows.Forms.Design;
+
+public class PhysicsSimulation{
+
+    public Simulation Simulation;
+    private BufferPool _bufferPool;
+
+    private CustomPoseIntegratorCallbacks _customPoseIntegratorCallbacks;
+    private CustomNarrowPhaseCallbacks _customNarrowPhaseCallbacks;
+
+
+    private BiDictionary<BodyHandle, int> _kinematicBodyToEntityMap = new BiDictionary<BodyHandle, int>();
+    private BiDictionary<BodyHandle, int> _dynamicBodyToEntityMap = new BiDictionary<BodyHandle, int>();
+    private BiDictionary<StaticHandle, int> _staticBodyToEntityMap = new BiDictionary<StaticHandle, int>();
+    private Dictionary<string, TypedIndex> _shapeIndexCache = new Dictionary<string, TypedIndex>();
+
+    // private World _world;
+    public PhysicsSimulation(){
+        _customNarrowPhaseCallbacks = new CustomNarrowPhaseCallbacks();
+        _customPoseIntegratorCallbacks = new CustomPoseIntegratorCallbacks(new Vector3(0.0f, -9.81f, 0.0f));
+        _bufferPool = new BufferPool();
+
+        Simulation = Simulation.Create(
+            _bufferPool, 
+            _customNarrowPhaseCallbacks, 
+            _customPoseIntegratorCallbacks,             
+            new SolveDescription(8, 1) // Number of solver iterations
+        );
+
+    }
+
+    
+
+
+
+
+    public void AddShape<T>(string key, T shape) where T : unmanaged, IShape
+    {
+        _shapeIndexCache[key] = Simulation.Shapes.Add(shape);
+    }
+
+
+    public void AddDynamicEntity(Entity entity, string shapeKey, Vector3 startPosition)
+    {
+        if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
+        {
+            throw new Exception($"Shape '{shapeKey}' not found in cache!");
+        }
+
+        // Create a dynamic body using the preloaded shape
+        BodyDescription bodyDescription = BodyDescription.CreateDynamic(
+            startPosition,
+            new BodyInertia { InverseMass = 5.0f }, // Mass settings
+            new CollidableDescription(shapeIndex, 0.1f),
+            new BodyActivityDescription(0.01f)
+        );
+
+        BodyHandle handle = Simulation.Bodies.Add(bodyDescription);
+        _dynamicBodyToEntityMap.Add(handle, entity.Id);
+        DynamicPhysicsComponent component = new DynamicPhysicsComponent(this, handle);
+        entity.Attach(component);
+
+        PhysicsComponent testComp = new PhysicsComponent(this, handle);
+
+        entity.Attach(testComp);
+
+    }
+
+    public void AddKinematicEntity(Entity entity, string shapeKey, Vector3 startPosition){
+        if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
+        {
+            throw new Exception($"Shape '{shapeKey}' not found in cache!");
+        }
+
+         BodyDescription bodyDescription = BodyDescription.CreateKinematic(
+            startPosition,
+            new CollidableDescription(shapeIndex, 0.1f),
+            new BodyActivityDescription(0.01f)
+        );
+
+         BodyHandle handle = Simulation.Bodies.Add(bodyDescription);
+
+        _kinematicBodyToEntityMap.Add(handle, entity.Id);
+
+        KinematicPhysicsComponent component = new KinematicPhysicsComponent(this, handle);
+        entity.Attach(component);
+    }
+
+    public void AddStaticEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation){
+        if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
+        {
+            throw new Exception($"Shape '{shapeKey}' not found in cache!");
+        }
+
+        StaticDescription staticBodyDescription = new StaticDescription(
+            startPosition,
+            startRotation,
+            shapeIndex
+        );
+
+        StaticHandle handle = Simulation.Statics.Add(staticBodyDescription);
+
+        _staticBodyToEntityMap.Add(handle, entity.Id);
+
+        StaticPhysicsComponent component = new StaticPhysicsComponent(this, handle);
+        entity.Attach(component);
+
+    }
+
+    public bool RemoveKinematicPhysicsEntity(BodyHandle handle)
+    {
+        Simulation.Bodies.Remove(handle);
+        bool result =_kinematicBodyToEntityMap.RemoveByKey(handle);
+        return result;
+    }
+
+    public bool RemoveDynamicPhysicsEntity(BodyHandle handle)
+    {
+        Simulation.Bodies.Remove(handle);
+        bool result = _dynamicBodyToEntityMap.RemoveByKey(handle);
+        return result;
+    }
+
+    public bool RemoveStaticPhysicsEntity(StaticHandle handle){
+         Simulation.Statics.Remove(handle);
+        bool result = _staticBodyToEntityMap.RemoveByKey(handle);
+        return result;
+    }
+
+    // public bool DestroyKinematicsPhysicsEntity(BodyHandle handle){
+    //     if (!_kinematicBodyToEntityMap.TryGetByKey(handle, out int entityId)) return false;
+    //     _world.DestroyEntity(entityId);
+
+    //     return RemoveKinematicPhysicsEntity(handle);
+    // }
+
+
+  
+    // public bool DestroyDynamicPhysicsEntity(BodyHandle handle){
+    //     if (!_dynamicBodyToEntityMap.TryGetByKey(handle, out int entityId)) return false;
+    //     _world.DestroyEntity(entityId);
+    //     return RemoveDynamicPhysicsEntity(handle);
+    // }
+
+
+    //  public bool DestroyStaticPhysicsEntity(StaticHandle handle){
+    //     if (!_staticBodyToEntityMap.TryGetByKey(handle, out int entityId)) return false;
+    //     _world.DestroyEntity(entityId);
+    //     return RemoveStaticPhysicsEntity(handle);
+    // }
+
+
+    public List<(int entityId, Vector3 position)> GetAllNearbyEntitiesBBox(Vector3 position, float radius)
+{
+    List<(int entityId, Vector3 position)> result = new();
+
+    BoundingBox searchBounds = new BoundingBox(
+        position - new Vector3(radius),
+        position + new Vector3(radius)
+    );
+
+    var collector = new NearbyEntityCollector(_kinematicBodyToEntityMap, _dynamicBodyToEntityMap, _staticBodyToEntityMap, result, Simulation);
+    Simulation.BroadPhase.GetOverlaps(searchBounds, ref collector);
+
+    return result.OrderBy(tuple => Vector3.DistanceSquared(position, tuple.position)).ToList();
+}
+
+
+public List<(int entityId, Vector3 position)> GetAllNearbyEntitiesSphere(Vector3 position, float radius)
+{
+    return GetAllNearbyEntitiesBBox(position, radius)
+        .Where(tuple => Vector3.DistanceSquared(position, tuple.position) < radius * radius)
+        .ToList();
+}
+
+public List<(int entityId, Vector3 position)> GetEntitiesInCone(Vector3 position, Vector3 forward, float coneAngle, float maxDistance)
+{
+
+    List<(int entityId, Vector3 position)> visibleEntities = GetAllNearbyEntitiesBBox(position, maxDistance);
+
+    float cosConeAngle = MathF.Cos(coneAngle);
+
+    return visibleEntities
+        .Where(tuple =>
+        {
+            Vector3 entityPos = tuple.position;
+            Vector3 toEntity = Vector3.Normalize(entityPos - position);
+            float dot = Vector3.Dot(forward, toEntity); // Check if inside cone
+
+            return dot >= cosConeAngle; // Entity is within cone
+        })
+        .OrderBy(tuple => Vector3.DistanceSquared(position, tuple.position)) // Sort by closest
+        .ToList();
+}
+
+
+}

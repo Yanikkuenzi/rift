@@ -21,6 +21,9 @@ namespace Rift.Loaders
         private readonly Dictionary<string, ID3D11Buffer> _indexBuffers = new Dictionary<string, ID3D11Buffer>();
         private readonly Dictionary<string, uint> _indexCounts = new Dictionary<string, uint>();
 
+        private readonly Dictionary<string, Vector3[]> _meshVertices = new Dictionary<string, Vector3[]>();
+        private readonly Dictionary<string, int[]> _meshIndices = new Dictionary<string,int[]>();
+
 
         private string _projectDirectory;
         public ModelLoader(ID3D11Device device, string projectDirectory)
@@ -65,7 +68,20 @@ namespace Rift.Loaders
                     _indexBuffers[model.Key] = _device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
                     _indexCounts[model.Key] = indexCount;
 
+                    List<Vector3> vertexList = new List<Vector3>();
+                    foreach (Vector3D vertex in mesh.Vertices){
+                        vertexList.Add(ToNumerics(vertex));
+                    }
+                    List<int> indexList = new List<int>();
 
+                    foreach (var face in mesh.Faces){
+                        indexList.Add(face.Indices[0]);
+                        indexList.Add(face.Indices[1]);
+                        indexList.Add(face.Indices[2]);
+                    }
+
+                    _meshVertices[model.Key] = vertexList.ToArray();
+                    _meshIndices[model.Key] = indexList.ToArray();
 
                     _models[model.Key] = mesh;
                     Console.WriteLine($"Model '{model.Key}' loaded successfully.");
@@ -162,6 +178,22 @@ namespace Rift.Loaders
 
             return count;
         }
+
+        public int[] GetFaceIndices(string key){
+            
+            if (!_meshIndices.TryGetValue(key, out int[] indices))
+                throw new KeyNotFoundException($"Face index array key '{key}' not found.");
+
+            return indices;
+        }
+
+        public Vector3[] GetVertices(string key){
+            if (!_meshVertices.TryGetValue(key, out Vector3[] vertices))
+                throw new KeyNotFoundException($"Vertex array key '{key}' not found.");
+
+            return vertices;
+        }
+
 
         private class ModelConfig
         {

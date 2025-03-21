@@ -17,6 +17,15 @@ using Rift.Components.Render;
 using Rift.RenderSystem;
 using MonoGame.Extended.Input;
 using Rift.Backend;
+using BepuPhysics.Collidables;
+using BepuPhysics;
+using BepuUtilities.Memory;
+using BepuPhysics.CollisionDetection;
+using Rift.Physics;
+using System.Collections.Generic;
+using System.Numerics;
+
+using Quaternion = System.Numerics.Quaternion;
 
 namespace Rift;
 
@@ -31,6 +40,11 @@ public class Rift : Game
     private MovementSystemManager _movementSystem;
     private FullPassRenderer _renderSystem;
 
+    private PhysicsSimulation _physicsSimulation;
+
+
+
+
     public Rift()
     {
         _graphics = new GraphicsDeviceManager(this)
@@ -44,6 +58,8 @@ public class Rift : Game
         IsMouseVisible = true;
 
     }
+
+
 
     protected override void Initialize()
     {
@@ -60,6 +76,7 @@ public class Rift : Game
         string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
 
         AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
+        _physicsSimulation = new PhysicsSimulation();
 
         WorldBuilder worldBuilder = new WorldBuilder();
 
@@ -70,10 +87,11 @@ public class Rift : Game
 
         _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
 
-        _movementSystem = new MovementSystemManager(worldBuilder);
+        _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
 
         _world = worldBuilder.Build();
         Components.Add(_world);
+
 
         MaterialData debugBlueMaterial = new MaterialData
         {
@@ -124,7 +142,8 @@ public class Rift : Game
 
         RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
         {
-            RenderData = planeRenderComponent
+            RenderData = planeRenderComponent,
+            MaterialIndex = assetLoader.GetMaterialIndex("Blue")
         };
 
         var plane = _world.CreateEntity();
@@ -134,7 +153,9 @@ public class Rift : Game
         // Create shared render instance component
         RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent
         {
-            RenderData = renderComponent
+            RenderData = renderComponent,
+            MaterialIndex = assetLoader.GetMaterialIndex("Green")
+
         };
 
         // Create transform components for instances
@@ -159,6 +180,13 @@ public class Rift : Game
         entity1.Attach(movementComponent);
         entity1.Attach(keyboardControllerComponent);
 
+         RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent
+        {
+            RenderData = renderComponent,
+            MaterialIndex = assetLoader.GetMaterialIndex("Red")
+
+        };
+
         
         MovementComponent movementComponent2= new MovementComponent(5f);
         GamepadControllerComponent gamepadControllerComponent= new GamepadControllerComponent();
@@ -166,7 +194,7 @@ public class Rift : Game
 
         var entity2 = _world.CreateEntity();
         entity2.Attach(transformComponent2);
-        entity2.Attach(renderInstanceComponent);
+        entity2.Attach(renderInstanceComponent2);
         entity2.Attach(movementComponent2);
         entity2.Attach(gamepadControllerComponent);
 
@@ -181,7 +209,6 @@ public class Rift : Game
         var entity4 = _world.CreateEntity();
         entity4.Attach(pl2);
 
-
         // SpotLightComponent sp = new SpotLightComponent(
         //     new Vector3(0.0f, 5.0f, 0.0f),
         //      new Vector3(0.0f, -1.0f, 0.0f),
@@ -193,7 +220,17 @@ public class Rift : Game
 
         // var entity5 = _world.CreateEntity();
         // entity5.Attach(sp);
+        
+        
 
+        Capsule characterCapsule = new Capsule(1.0f, 2.0f); // Height 2, radius 1
+        Box groundBox = new Box(14, 1, 14);
+
+        _physicsSimulation.AddShape("character", characterCapsule);
+        _physicsSimulation.AddShape("groundBox", groundBox);
+
+        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity);
+        _physicsSimulation.AddDynamicEntity(entity1, "character",  new Vector3(-0.5f, .5f, 0.0f));
 
     }
 

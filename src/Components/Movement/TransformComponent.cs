@@ -23,5 +23,10 @@ namespace Rift.Components
         public void Update(){
             WorldMatrix = Matrix4x4.Transpose(Matrix4x4.CreateScale(Scale) * Matrix4x4.CreateFromQuaternion(Rotation) * Matrix4x4.CreateTranslation(Position));
         }
+
+        public void Update(Vector3 position){
+            Position = position;
+            Update();
+        }
     }
 }
