@@ -65,4 +65,4 @@ artifacts/
 .vs/
 
 #imgui generated file
-imgui.ini
+*.ini
