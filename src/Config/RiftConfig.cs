@@ -1,8 +1,11 @@
 //Our file that groups all config constants
+
 namespace Rift.Config
 {
     public static class GameConfig
-    {
+    {   
+
+        public const float Epsilon = 1e-5f;
         public static class Player
         {
             public const float DashDuration = 0.5f;

@@ -1,9 +1,11 @@
 using System;
 using Microsoft.Xna.Framework;
 using Stateless;
-using Rift.Input;
 using Rift.Config;
+using Rift.Enums;
 
+
+// There are many bugs here, I will fix them once merged probabily 
 namespace Rift.Components.FiniteStateMachines
 {
     public enum PlayerState { Idle, Walking, Dashing, Stunned }
@@ -116,27 +118,27 @@ namespace Rift.Components.FiniteStateMachines
             return baseSpeed;
         }
         
-        public void UpdateState(InputState inputState, GameTime gameTime)
-        {
+
+        public void UpdateState(BaseControllerComponent controllerComponent, GameTime gameTime){
             switch (CurrentState)
             {
                 case PlayerState.Idle:
-                    if (inputState.MovementDirection != Vector2.Zero)
+                    if (controllerComponent.Direction.LengthSquared() >= GameConfig.Epsilon)
                     {
                         Fire(PlayerTrigger.StartWalk);
                     }
-                    else if (inputState.IsDashPressed)
+                    else if (controllerComponent.IsDashPressed)
                     {
                         Fire(PlayerTrigger.StartDash);
                     }
                     break;
                    
                 case PlayerState.Walking:
-                    if (inputState.IsDashPressed)
+                    if (controllerComponent.IsDashPressed)
                     {
                         Fire(PlayerTrigger.StartDash);
                     }
-                    else if (inputState.MovementDirection == Vector2.Zero)
+                    else if (controllerComponent.Direction.LengthSquared() < GameConfig.Epsilon)
                     {
                         Fire(PlayerTrigger.StopWalk);
                     }
@@ -161,5 +163,11 @@ namespace Rift.Components.FiniteStateMachines
                     break;
             }
         }
+
+        public void Update(MovementComponent movementComponent){
+            movementComponent.Speed = GetMovementSpeed();
+        }
+       
+        
     }
 }

@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+﻿﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.ECS;
 using Rift.RenderSystem.Buffers;
@@ -8,20 +8,24 @@ using System;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
 using Vortice.Direct3D;
-using Rift.Input;
-
-using CullMode = Vortice.Direct3D11.CullMode;
-using FillMode = Vortice.Direct3D11.FillMode;
 using Vector3 = System.Numerics.Vector3;
 using Matrix = System.Numerics.Matrix4x4;
 using System.IO;
-using Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass;
 using Rift.Components;
 using Rift.Components.Render;
-using Rift.RenderSystem.Systems.UI;
-using Rift.RenderSystem.Systems.DeferredRenderSystem;
-using Rift.UpdateSystem.Systems;
+
 using Rift.RenderSystem;
+using MonoGame.Extended.Input;
+using Rift.Backend;
+using BepuPhysics.Collidables;
+using BepuPhysics;
+using BepuUtilities.Memory;
+using BepuPhysics.CollisionDetection;
+using Rift.Physics;
+using System.Collections.Generic;
+using System.Numerics;
+
+using Quaternion = System.Numerics.Quaternion;
 using Rift.Components.FiniteStateMachines;
 
 namespace Rift;
@@ -33,9 +37,15 @@ public class Rift : Game
     private DX11Params _dx11Params;
     private CameraBuffer _camera;
     private World _world;
-    private InputManager _inputManager;
 
+    private MovementSystemManager _movementSystem;
     private FullPassRenderer _renderSystem;
+
+    private PhysicsSimulation _physicsSimulation;
+
+
+
+
     public Rift()
     {
         _graphics = new GraphicsDeviceManager(this)
@@ -47,25 +57,27 @@ public class Rift : Game
         Content.RootDirectory = "Content";
         IsFixedTimeStep = false;
         IsMouseVisible = true;
+
     }
+
+
 
     protected override void Initialize()
     {
+
+        
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 1080;
 
         _graphics.ApplyChanges();
-        
-        // Initialize input manager
-        _inputManager = new InputManager();
-
+        // base.Initialize();
         InitializeDirectX();
 
         string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
-        ShaderLoader shaderLoader = new ShaderLoader(_dx11Params.Device, projectDirectory);
 
-        ModelLoader modelLoader = new ModelLoader(projectDirectory);
+        AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
+        _physicsSimulation = new PhysicsSimulation();
 
         WorldBuilder worldBuilder = new WorldBuilder();
 
@@ -74,54 +86,78 @@ public class Rift : Game
                         (uint)GraphicsDevice.PresentationParameters.BackBufferHeight);
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
 
-        _renderSystem = new FullPassRenderer(_dx11Params, shaderLoader, worldBuilder, _gBuffer, _camera);
+        _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
 
-        // Add the player system with input manager
-        worldBuilder.AddSystem(new PlayerSystem(_inputManager));
+        _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
 
         _world = worldBuilder.Build();
         Components.Add(_world);
 
 
-        // Create shared render component
-        RenderComponent renderComponent = new RenderComponent(
-                        modelLoader,
-                        "cube",
-                        shaderLoader,
-                        "basicMat",
-                        _dx11Params.Device
-        );
-
-        RenderComponent mapRenderComponent = new RenderComponent(
-                modelLoader,
-                "map",
-                shaderLoader,
-                "basicMat",
-                _dx11Params.Device
-        );
-
-
-        TransformComponent mapTransformComponent = new TransformComponent(
-                       new Vector3(0f, .0f, 0.0f),
-                       Matrix.Identity,
-                       new Vector3(0.1f)
-        );
-
-        RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent
+        MaterialData debugBlueMaterial = new MaterialData
         {
-            RenderData = mapRenderComponent
+            Albedo = new Vector3(0.0f, 0.0f, 1.0f), // Blue color
+            Opacity = 1.0f, // Fully opaque
+            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
+            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
+            Shininess = 32.0f, // Moderate shininess
+            AmbientOcclusion = 1.0f, // No occlusion
+            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
         };
 
-        var plane = _world.CreateEntity();
-        plane.Attach(mapTransformComponent);
-        plane.Attach(mapRenderInstanceComponent);
 
+        // Create shared render component
+        RenderComponent renderComponent = new RenderComponent(
+                        "cube",
+                        "MatBlinn",
+                        assetLoader
+        );
+
+        renderComponent.setMaterial(debugBlueMaterial);
+
+         MaterialData planeBlueMaterial = new MaterialData
+        {
+            Albedo = new Vector3(1.0f, 0.0f, 0.0f), // Blue color
+            Opacity = 1.0f, // Fully opaque
+            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
+            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
+            Shininess = 32.0f, // Moderate shininess
+            AmbientOcclusion = 1.0f, // No occlusion
+            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
+        };
+
+        RenderComponent planeRenderComponent = new RenderComponent(
+                "plane",
+                "MatBlinn",
+                assetLoader
+        );
+
+        planeRenderComponent.setMaterial(planeBlueMaterial);
+
+
+        TransformComponent planeTransformComponent = new TransformComponent(
+                       new Vector3(0f, .0f, 0.0f),
+                       Matrix.Identity,
+                       new Vector3(7f)
+        );
+
+        RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
+        (
+            planeRenderComponent,
+            assetLoader.GetMaterialIndex("Blue")
+        );
+
+        var plane = _world.CreateEntity();
+        plane.Attach(planeTransformComponent);
+        plane.Attach(planeRenderInstanceComponent);
 
         // Create shared render instance component
         RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent
-        {
-            RenderData = renderComponent
-        };
+        (
+           renderComponent,
+            assetLoader.GetMaterialIndex("Green")
+
+        );
 
         // Create transform components for instances
         TransformComponent transformComponent1 = new TransformComponent(
@@ -136,101 +172,88 @@ public class Rift : Game
                         new Vector3(0.5f)
         );
 
-        TransformComponent transformComponent3 = new TransformComponent(
-                        new Vector3(2.0f, 0.25f, 0.0f),
-                        Matrix.Identity,
-                        new Vector3(0.25f)
-        );
-
-        TransformComponent transformComponent4 = new TransformComponent(
-                        new Vector3(2.0f, 0.25f, 2.0f),
-                        Matrix.Identity,
-                        new Vector3(0.25f)
-        );
-
-        CharacterComponent characterComponent1 = new CharacterComponent(
-            Enums.Players.Player1,
-            "igor",
-            1
-        );
-
-        CharacterComponent characterComponent2 = new CharacterComponent(
-            Enums.Players.Player2,
-            "agua",
-            1
-        );
-
-        // Create player state machines
-        PlayerStateMachineComponent stateMachine1 = new PlayerStateMachineComponent(Enums.Players.Player1);
-        PlayerStateMachineComponent stateMachine2 = new PlayerStateMachineComponent(Enums.Players.Player2);
-
+        MovementComponent movementComponent= new MovementComponent(5f);
+        KeyboardControllerComponent keyboardControllerComponent= new KeyboardControllerComponent();
         // Create entities
         var entity1 = _world.CreateEntity();
         entity1.Attach(transformComponent1);
         entity1.Attach(renderInstanceComponent);
+        entity1.Attach(movementComponent);
+        entity1.Attach(keyboardControllerComponent);
+
+        RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent,assetLoader.GetMaterialIndex("Red"));
+
+        
+        MovementComponent movementComponent2= new MovementComponent(5f);
+        GamepadControllerComponent gamepadControllerComponent= new GamepadControllerComponent();
+        // Create entities
 
         var entity2 = _world.CreateEntity();
         entity2.Attach(transformComponent2);
-        entity2.Attach(renderInstanceComponent);
+        entity2.Attach(renderInstanceComponent2);
+        entity2.Attach(movementComponent2);
+        entity2.Attach(gamepadControllerComponent);
 
-        // Create player 1 entity with state machine
-        var entity_player_1 = _world.CreateEntity();
-        entity_player_1.Attach(transformComponent3);
-        entity_player_1.Attach(renderInstanceComponent);
-        entity_player_1.Attach(characterComponent1);
-        entity_player_1.Attach(stateMachine1);
 
-        // Create player 2 entity with state machine
-        var entity_player_2 = _world.CreateEntity();
-        entity_player_2.Attach(transformComponent4);
-        entity_player_2.Attach(renderInstanceComponent);
-        entity_player_2.Attach(characterComponent2);
-        entity_player_2.Attach(stateMachine2);
 
         PointLightComponent pl2 = new PointLightComponent(
-                        new Vector3(0.0f, 1.0f, 1.0f),
+                        new Vector3(0.0f, 2.0f, 1.0f),
                         new Vector3(1.0f, 1.0f, 1.0f),
                         1.0f,
-                        4.0f);
+                        9.0f);
 
         var entity4 = _world.CreateEntity();
         entity4.Attach(pl2);
 
+        // SpotLightComponent sp = new SpotLightComponent(
+        //     new Vector3(0.0f, 5.0f, 0.0f),
+        //      new Vector3(0.0f, -1.0f, 0.0f),
+        //       new Vector3(0.0f, 1.0f, 0.0f),
+        //       0.866f,
+        //       6,
+        //       1.0f
+        //     );
 
-        SpotLightComponent sp = new SpotLightComponent(
-            new Vector3(0.0f, 5.0f, 0.0f),
-             new Vector3(0.0f, -1.0f, 0.0f),
-              new Vector3(0.0f, 1.0f, 0.0f),
-              0.866f,
-              6,
-              1.0f
-            );
+        // var entity5 = _world.CreateEntity();
+        // entity5.Attach(sp);
+        
+        var stateMachine = new PlayerStateMachineComponent(Enums.Players.Player1);
 
-        var entity5 = _world.CreateEntity();
-        entity5.Attach(sp);
+        Capsule characterCapsule = new Capsule(1.0f, 2.0f); // Height 2, radius 1
+        Box groundBox = new Box(14, 1, 14);
+        Box wall = new Box(0.5f, 0.5f, 0.5f);
+
+        _physicsSimulation.AddShape("character", characterCapsule);
+        _physicsSimulation.AddShape("groundBox", groundBox);
+        _physicsSimulation.AddShape("wall", wall);
+
+        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
+        _physicsSimulation.AddStaticEntity(entity2, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
+
+        _physicsSimulation.AddDynamicEntity(entity1, "character",  new Vector3(-0.5f, .5f, 0.0f), false);
+        entity1.Attach(stateMachine);
     }
 
     protected override void Update(GameTime gameTime)
     {
-        // Update input manager first
-        _inputManager.Update(gameTime);
-        
-        float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        KeyboardExtended.Update();
 
-        _camera.UpdateCamera(deltaTime); // Update camera position based on input
+        _movementSystem.Update(gameTime);
         _renderSystem.Update(gameTime);
-        _world.Update(gameTime);
         base.Update(gameTime);
     }
 
     protected override void Draw(GameTime gameTime)
-    {
+    {   
+        SuppressDraw();
         _renderSystem.Draw(gameTime);
     }
 
     private void InitializeDirectX()
     {
         Console.WriteLine("Initializing DirectX...");
+
+
 
         uint width = (uint)GraphicsDevice.PresentationParameters.BackBufferWidth;
         uint height = (uint)GraphicsDevice.PresentationParameters.BackBufferHeight;
@@ -251,64 +274,65 @@ public class Rift : Game
             Flags = SwapChainFlags.None
         };
 
-        try
+
+ try{
+        using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false))
         {
-            using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false))
+            IDXGIAdapter1 adapter = null;
+            Console.WriteLine("Enumerating adapters:");
+
+            for (uint i = 0; factory.EnumAdapters1(i, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
             {
-                IDXGIAdapter1 adapter = null;
-                Console.WriteLine("Enumerating adapters:");
+                var desc = tempAdapter.Description1;
+                Console.WriteLine($"Adapter {i}: {desc.Description}");
+                adapter = tempAdapter;
+                break;
+            }
 
-                for (uint i = 0; factory.EnumAdapters1(i, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
-                {
-                    var desc = tempAdapter.Description1;
-                    Console.WriteLine($"Adapter {i}: {desc.Description}");
-                    adapter = tempAdapter;
-                    break;
-                }
+            if (adapter == null)
+            {
+                Console.WriteLine("No hardware adapter found, falling back to default");
+            }
 
-                if (adapter == null)
-                {
-                    Console.WriteLine("No hardware adapter found, falling back to default");
-                }
-
-                FeatureLevel[] featureLevels = new[]
-                {
+            FeatureLevel[] featureLevels = new[] 
+            {
                 FeatureLevel.Level_11_1,
                 FeatureLevel.Level_11_0,
                 FeatureLevel.Level_10_1,
                 FeatureLevel.Level_10_0
             };
 
-                ID3D11Device device = null;
+            ID3D11Device device = null;
 
-                var result = D3D11.D3D11CreateDevice(
-                    adapter,
-                    adapter == null ? DriverType.Hardware : DriverType.Unknown,
-                    DeviceCreationFlags.BgraSupport,
-                    featureLevels,
-                    out device
-                );
+            var result = D3D11.D3D11CreateDevice(
+                adapter,
+                adapter == null ? DriverType.Hardware : DriverType.Unknown,
+                DeviceCreationFlags.BgraSupport, 
+                featureLevels,
+                out device
+            );
 
-                if (result.Failure || device == null)
-                {
-                    throw new InvalidOperationException("Could not create Direct3D11 device");
-                }
-
-                Console.WriteLine($"Device created successfully with feature level: {device.FeatureLevel}");
-
-                IDXGISwapChain1 swapChain = factory.CreateSwapChainForHwnd(device, Window.Handle, swapChainDesc);
-
-                ID3D11DeviceContext context = device.ImmediateContext;
-
-                _dx11Params = new DX11Params(device, swapChain, height, width);
-
-                // **5. Create GBuffer**
-                _gBuffer = new GBuffer(device,
-                    width,
-                    height);
+            if (result.Failure || device == null)
+            {
+                throw new InvalidOperationException("Could not create Direct3D11 device");
             }
+
+            Console.WriteLine($"Device created successfully with feature level: {device.FeatureLevel}");
+                
+            IDXGISwapChain1 swapChain = factory.CreateSwapChainForHwnd(device, Window.Handle, swapChainDesc);
+
+            ID3D11DeviceContext context = device.ImmediateContext;
+
+            _dx11Params = new DX11Params(device, swapChain, height, width);
+
+            // **5. Create GBuffer**
+            _gBuffer = new GBuffer(device,
+                width,
+                height);
+
+      
         }
-        catch (Exception ex)
+          }catch (Exception ex)
         {
             Console.WriteLine($"Ignored external exception: {ex.Message}");
         }

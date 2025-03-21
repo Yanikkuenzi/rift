@@ -1,3 +1,0 @@
-//Aimen
-
-namespace Rift.Enums;
