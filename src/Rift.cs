@@ -48,8 +48,12 @@ public class Rift : Game
         IsFixedTimeStep = false;
         IsMouseVisible = true;
     }
+     protected override void Initialize()
+    {
+        LeroyInitialize();
+    }
 
-    protected override void Initialize()
+    protected void LeroyInitialize()
     {
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
