@@ -8,11 +8,11 @@ namespace Rift.Config
         public const float Epsilon = 1e-5f;
         public static class Player
         {
-            public const float DashDuration = 0.5f;
+            public const float DashDuration = 2f;
             public const float StunDuration = 1.5f;
             
             public const float BaseMovementSpeed = 2.0f;
-            public const float DashSpeed = 5.0f;
+            public const float DashSpeed = 1.0f;
             public const float CarryingSpeedMultiplier = 0.7f;
         }
 

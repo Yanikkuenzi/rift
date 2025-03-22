@@ -10,7 +10,7 @@ using System.Numerics;
 using Quaterion = System.Numerics.Quaternion;
 using System;
 using Quaternion = System.Numerics.Quaternion;
-
+using Rift.Config;
 namespace Rift;
 public class DynamicBodyPhysicsUpdateSystem : EntityUpdateSystem
 {
@@ -49,19 +49,33 @@ public class DynamicBodyPhysicsUpdateSystem : EntityUpdateSystem
 
     _physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
 
-    Vector3 desiredVelocity = movement.Velocity;
+    if (!movement.isDashing){
+        Vector3 desiredVelocity = movement.Velocity;
 
-    Vector3 currentVelocity = bodyReference.Velocity.Linear;
-    Vector3 horizontalCurrent = new Vector3(currentVelocity.X, 0, currentVelocity.Z);
-    Vector3 horizontalTarget = new Vector3(desiredVelocity.X, 0, desiredVelocity.Z);
+        Vector3 currentVelocity = bodyReference.Velocity.Linear;
+        Vector3 horizontalCurrent = new Vector3(currentVelocity.X, 0, currentVelocity.Z);
+        Vector3 horizontalTarget = new Vector3(desiredVelocity.X, 0, desiredVelocity.Z);
 
-    Vector3 correction = horizontalTarget - horizontalCurrent;
-    Vector3 impulse = correction * bodyReference.LocalInertia.InverseMass;
+        Vector3 correction = horizontalTarget - horizontalCurrent;
+        Vector3 impulse = correction * bodyReference.LocalInertia.InverseMass;
 
-    bodyReference.ApplyLinearImpulse(impulse);
+        bodyReference.ApplyLinearImpulse(impulse);
+    }else{
+        Vector3 desiredVelocity = movement.Velocity;
+
+        Vector3 currentVelocity = bodyReference.Velocity.Linear;
+        Vector3 horizontalCurrent = new Vector3(currentVelocity.X, 0, currentVelocity.Z);
+        Vector3 horizontalTarget = new Vector3(transform.Forward.X, 0, transform.Forward.Z) * movement.Speed;
+
+        Vector3 correction = horizontalTarget - horizontalCurrent;
+        Vector3 impulse = correction * bodyReference.LocalInertia.InverseMass;
+
+        bodyReference.ApplyLinearImpulse(impulse);
+    }
+  
 
 // Only rotate if there's some movement
-    if (movement.Velocity.LengthSquared() > 0.001f)
+    if (movement.Velocity.LengthSquared() > GameConfig.Epsilon)
     {
         // Flatten velocity to XZ plane and normalize
         Vector3 moveDirection = Vector3.Normalize(new Vector3(movement.Velocity.X, 0, movement.Velocity.Z));

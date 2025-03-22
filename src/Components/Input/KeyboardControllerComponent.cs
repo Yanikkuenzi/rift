@@ -71,6 +71,7 @@ public class KeyboardControllerComponent : BaseControllerComponent
         IsDashPressed = CurrentState.IsKeyDown(Dash);
         IsInteractPressed = CurrentState.IsKeyDown(Interact);
         WasInteractPressed = CurrentState.IsKeyDown(Interact) && !PreviousState.IsKeyDown(Interact);
+        WasDashPressed = CurrentState.IsKeyDown(Dash) && !PreviousState.IsKeyDown(Dash);
         PreviousState = CurrentState;
     }
 }

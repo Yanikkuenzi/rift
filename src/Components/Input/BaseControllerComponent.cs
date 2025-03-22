@@ -11,6 +11,8 @@ public abstract class BaseControllerComponent{
     public bool IsDashPressed { get; set; } = false;
     public bool IsInteractPressed { get; set; } = false;
     public bool WasInteractPressed { get; set; } = false;
+
+    public bool WasDashPressed {get; set;} = false;
     public abstract void Update();
     public BaseControllerComponent(){}
 
@@ -26,7 +28,6 @@ public abstract class BaseControllerComponent{
 
     public void Update(PlayerStateMachineComponent stateMachine, int item,
                        ComponentMapper<ItemStateMachineComponent> itemFSMMapper) {
-        // TODO: fix issue with interaction using keyboard
         if (WasInteractPressed) {
             // Console.WriteLine($"Trying to interact with item {item}");
             if (stateMachine.IsCarrying) {
@@ -48,5 +49,6 @@ public abstract class BaseControllerComponent{
         IsDashPressed = false;
         IsInteractPressed = false;
         WasInteractPressed = false;
+        WasDashPressed = false;
     }
 }

@@ -38,7 +38,6 @@ public class DynamicBodyTransformUpdateSystem : EntityUpdateSystem
         var bodyReference = _physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
 
         transform.Position = bodyReference.Pose.Position;
-        // transform.Rotation = bodyReference.Pose.Orientation;
     
         }
     }

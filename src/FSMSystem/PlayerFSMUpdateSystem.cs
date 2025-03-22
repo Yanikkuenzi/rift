@@ -85,11 +85,15 @@ namespace Rift.UpdateSystem.Systems
                      }
                 }
 
-                // update the velocity 
+                // Update Controller State
                 controller.Update();
+                // Update direction of movement component
                 controller.Update(movement);
+                // Update add item if interact to character
                 controller.Update(stateMachine, closeItem, _itemFSMMapper);
+                // Update statemachine depending on controller
                 stateMachine.UpdateState(controller, gameTime);
+                // Update movementcomponent depending on controller
                 stateMachine.Update(movement);
         }
     }

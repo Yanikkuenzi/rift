@@ -133,14 +133,14 @@ namespace Rift.Components.FiniteStateMachines
                     {
                         Fire(PlayerTrigger.StartWalk);
                     }
-                    else if (controllerComponent.IsDashPressed)
-                    {
-                        Fire(PlayerTrigger.StartDash);
-                    }
+                    // else if (controllerComponent.IsDashPressed)
+                    // {
+                    //     Fire(PlayerTrigger.StartDash);
+                    // }
                     break;
                    
                 case PlayerState.Walking:
-                    if (controllerComponent.IsDashPressed)
+                    if (controllerComponent.WasDashPressed)
                     {
                         Fire(PlayerTrigger.StartDash);
                     }
@@ -172,6 +172,11 @@ namespace Rift.Components.FiniteStateMachines
 
         public void Update(MovementComponent movementComponent){
             movementComponent.Speed = GetMovementSpeed();
+            if (CurrentState == PlayerState.Dashing){
+                movementComponent.isDashing = true;
+            }else{
+                movementComponent.isDashing = false;
+            }
         }
        
         
