@@ -38,54 +38,48 @@ public class DynamicBodyPhysicsUpdateSystem : EntityUpdateSystem
 
     foreach (var entity in ActiveEntities)
     {
-    var transform = _transformMapper.Get(entity);
-    var movement = _movementMapper.Get(entity);
-    var physics = _physicsMapper.Get(entity);
 
-    // Get the latest physics body reference
-    var bodyHandle = physics.Body.Handle;
+        var movement = _movementMapper.Get(entity);
+    
+        var transform = _transformMapper.Get(entity);
+        var physics = _physicsMapper.Get(entity);
 
-    var bodyReference = _physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
+        var bodyHandle = physics.Body.Handle;
 
-    _physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
-
-    if (!movement.isDashing){
-        Vector3 desiredVelocity = movement.Velocity;
+        var bodyReference = _physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
+        _physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
 
         Vector3 currentVelocity = bodyReference.Velocity.Linear;
         Vector3 horizontalCurrent = new Vector3(currentVelocity.X, 0, currentVelocity.Z);
-        Vector3 horizontalTarget = new Vector3(desiredVelocity.X, 0, desiredVelocity.Z);
+        Vector3 horizontalTarget;
+        Vector3 desiredVelocity;
+
+        if (!movement.isDashing){
+            desiredVelocity = movement.Velocity;
+        }else{
+            desiredVelocity = transform.Forward * movement.Speed;
+        }
+
+        horizontalTarget = new Vector3(desiredVelocity.X, 0, desiredVelocity.Z);
+
 
         Vector3 correction = horizontalTarget - horizontalCurrent;
         Vector3 impulse = correction * bodyReference.LocalInertia.InverseMass;
 
         bodyReference.ApplyLinearImpulse(impulse);
-    }else{
-        Vector3 desiredVelocity = movement.Velocity;
+        if (movement.Velocity.LengthSquared() > GameConfig.Epsilon && !movement.isDashing){
+        {
+            // Flatten velocity to XZ plane and normalize
+            Vector3 moveDirection = Vector3.Normalize(new Vector3(movement.Velocity.X, 0, movement.Velocity.Z));
+            
+            Quaternion targetRotation = TransformComponent.LookRotation(moveDirection, Vector3.UnitY);
 
-        Vector3 currentVelocity = bodyReference.Velocity.Linear;
-        Vector3 horizontalCurrent = new Vector3(currentVelocity.X, 0, currentVelocity.Z);
-        Vector3 horizontalTarget = new Vector3(transform.Forward.X, 0, transform.Forward.Z) * movement.Speed;
+            // Smoothly interpolate toward target rotation
+            float rotationSpeed = 10f; // adjust for snappiness
+            transform.Rotation = Quaternion.Slerp(transform.Rotation, targetRotation, rotationSpeed * deltaTime);
+        }
 
-        Vector3 correction = horizontalTarget - horizontalCurrent;
-        Vector3 impulse = correction * bodyReference.LocalInertia.InverseMass;
-
-        bodyReference.ApplyLinearImpulse(impulse);
-    }
-  
-
-// Only rotate if there's some movement
-    if (movement.Velocity.LengthSquared() > GameConfig.Epsilon)
-    {
-        // Flatten velocity to XZ plane and normalize
-        Vector3 moveDirection = Vector3.Normalize(new Vector3(movement.Velocity.X, 0, movement.Velocity.Z));
-        
-        Quaternion targetRotation = TransformComponent.LookRotation(moveDirection, Vector3.UnitY);
-
-        // Smoothly interpolate toward target rotation
-        float rotationSpeed = 10f; // adjust for snappiness
-        transform.Rotation = Quaternion.Slerp(transform.Rotation, targetRotation, rotationSpeed * deltaTime);
-    }
+        }   
     }
     }
 

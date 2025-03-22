@@ -10,7 +10,7 @@ using MonoGame.Extended.ECS;
 namespace Rift.Components.FiniteStateMachines
 {
     public enum PlayerState { Idle, Walking, Dashing, Stunned }
-    public enum PlayerTrigger { StartWalk, StopWalk, StartDash, StopDash, StartStunn, StopStunn }
+    public enum PlayerTrigger { StartWalk, StopWalk, StartDash, StopDash, StopDashIdle, StartStunn, StopStunn }
    
     public class PlayerStateMachineComponent : StateMachineComponent<PlayerState, PlayerTrigger>
     {
@@ -54,7 +54,8 @@ namespace Rift.Components.FiniteStateMachines
                 .OnEntry(() => Console.WriteLine($"Player {Player.Name}: Entered Walking state"));
                
             _stateMachine.Configure(PlayerState.Dashing)
-                .Permit(PlayerTrigger.StopDash, PlayerState.Idle)
+                .Permit(PlayerTrigger.StopDashIdle, PlayerState.Idle)
+                .Permit(PlayerTrigger.StopDash, PlayerState.Walking)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
                 .OnEntry(() => Console.WriteLine($"Player {Player.Name}: Entered Dahsing state"));
                
@@ -155,7 +156,11 @@ namespace Rift.Components.FiniteStateMachines
                     if (_dashTimer >= GameConfig.Player.DashDuration)
                     {
                         _dashTimer = 0;
-                        Fire(PlayerTrigger.StopDash);
+                        if (controllerComponent.Direction.LengthSquared() >= GameConfig.Epsilon){
+                            Fire(PlayerTrigger.StopDash);
+                        }else{
+                            Fire(PlayerTrigger.StopDashIdle);
+                        }
                     }
                     break;
                     
