@@ -28,6 +28,7 @@ using System.Numerics;
 using Quaternion = System.Numerics.Quaternion;
 using Rift.Components.FiniteStateMachines;
 using Rift.UpdateSystem.Systems;
+using Rift.Config;
 
 namespace Rift;
 
@@ -66,9 +67,9 @@ public class Rift : Game
 
     protected override void Initialize()
     {
-        InitializeBruce();
+        InitializeAimen();
     }
-    
+
 
     protected override void Update(GameTime gameTime)
     {
@@ -81,7 +82,7 @@ public class Rift : Game
     }
 
     protected override void Draw(GameTime gameTime)
-    {   
+    {
         SuppressDraw();
         _renderSystem.Draw(gameTime);
     }
@@ -112,64 +113,66 @@ public class Rift : Game
         };
 
 
- try{
-        using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false))
+        try
         {
-            IDXGIAdapter1 adapter = null;
-            Console.WriteLine("Enumerating adapters:");
-
-            for (uint i = 0; factory.EnumAdapters1(i, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
+            using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false))
             {
-                var desc = tempAdapter.Description1;
-                Console.WriteLine($"Adapter {i}: {desc.Description}");
-                adapter = tempAdapter;
-                break;
-            }
+                IDXGIAdapter1 adapter = null;
+                Console.WriteLine("Enumerating adapters:");
 
-            if (adapter == null)
-            {
-                Console.WriteLine("No hardware adapter found, falling back to default");
-            }
+                for (uint i = 0; factory.EnumAdapters1(i, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
+                {
+                    var desc = tempAdapter.Description1;
+                    Console.WriteLine($"Adapter {i}: {desc.Description}");
+                    adapter = tempAdapter;
+                    break;
+                }
 
-            FeatureLevel[] featureLevels = new[] 
-            {
+                if (adapter == null)
+                {
+                    Console.WriteLine("No hardware adapter found, falling back to default");
+                }
+
+                FeatureLevel[] featureLevels = new[]
+                {
                 FeatureLevel.Level_11_1,
                 FeatureLevel.Level_11_0,
                 FeatureLevel.Level_10_1,
                 FeatureLevel.Level_10_0
             };
 
-            ID3D11Device device = null;
+                ID3D11Device device = null;
 
-            var result = D3D11.D3D11CreateDevice(
-                adapter,
-                adapter == null ? DriverType.Hardware : DriverType.Unknown,
-                DeviceCreationFlags.BgraSupport, 
-                featureLevels,
-                out device
-            );
+                var result = D3D11.D3D11CreateDevice(
+                    adapter,
+                    adapter == null ? DriverType.Hardware : DriverType.Unknown,
+                    DeviceCreationFlags.BgraSupport,
+                    featureLevels,
+                    out device
+                );
 
-            if (result.Failure || device == null)
-            {
-                throw new InvalidOperationException("Could not create Direct3D11 device");
+                if (result.Failure || device == null)
+                {
+                    throw new InvalidOperationException("Could not create Direct3D11 device");
+                }
+
+                Console.WriteLine($"Device created successfully with feature level: {device.FeatureLevel}");
+
+                IDXGISwapChain1 swapChain = factory.CreateSwapChainForHwnd(device, Window.Handle, swapChainDesc);
+
+                ID3D11DeviceContext context = device.ImmediateContext;
+
+                _dx11Params = new DX11Params(device, swapChain, height, width);
+
+                // **5. Create GBuffer**
+                _gBuffer = new GBuffer(device,
+                    width,
+                    height);
+
+
             }
-
-            Console.WriteLine($"Device created successfully with feature level: {device.FeatureLevel}");
-                
-            IDXGISwapChain1 swapChain = factory.CreateSwapChainForHwnd(device, Window.Handle, swapChainDesc);
-
-            ID3D11DeviceContext context = device.ImmediateContext;
-
-            _dx11Params = new DX11Params(device, swapChain, height, width);
-
-            // **5. Create GBuffer**
-            _gBuffer = new GBuffer(device,
-                width,
-                height);
-
-      
         }
-          }catch (Exception ex)
+        catch (Exception ex)
         {
             Console.WriteLine($"Ignored external exception: {ex.Message}");
         }
@@ -389,6 +392,33 @@ public class Rift : Game
         AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
         _physicsSimulation = new PhysicsSimulation();
 
+
+        // ------------------------ COLOR FOR DEBUGGING ------------------------
+
+        MaterialData debugBlueMaterial = new MaterialData
+        {
+            Albedo = new Vector3(0.0f, 0.0f, 1.0f), // Blue color
+            Opacity = 1.0f, // Fully opaque
+            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
+            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
+            Shininess = 32.0f, // Moderate shininess
+            AmbientOcclusion = 1.0f, // No occlusion
+            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
+        };
+
+        MaterialData planeBlueMaterial = new MaterialData
+        {
+            Albedo = new Vector3(1.0f, 0.0f, 0.0f), // Blue color
+            Opacity = 1.0f, // Fully opaque
+            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
+            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
+            Shininess = 32.0f, // Moderate shininess
+            AmbientOcclusion = 1.0f, // No occlusion
+            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
+        };
+
+        // ------------------------------------------------------------------------
+
         WorldBuilder worldBuilder = new WorldBuilder();
 
         _gBuffer = new GBuffer(_dx11Params.Device,
@@ -405,9 +435,7 @@ public class Rift : Game
 
         _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
 
-
         _world = worldBuilder.Build();
-
         Components.Add(_world);
 
 
@@ -417,12 +445,6 @@ public class Rift : Game
                         "donut",
                         "basicMat",
                         assetLoader
-        );
-
-        RenderComponent mapRenderComponent = new RenderComponent(
-                "map",
-                "basicMat",
-                assetLoader
         );
 
         RenderComponent renderMonkeyComponent = new RenderComponent(
@@ -443,59 +465,153 @@ public class Rift : Game
                  assetLoader
          );
 
-        RenderComponent planeRenderComponent = new RenderComponent(
+        RenderComponent mapRenderComponent = new RenderComponent(
                 "plane",
                 "MatBlinn",
                 assetLoader
         );
 
-        // Create map 
-        MapStateMachineComponent mapStateMachine = new MapStateMachineComponent();
+        mapRenderComponent.setMaterial(planeBlueMaterial);
+
+        renderComponent.setMaterial(debugBlueMaterial);
+        renderDonutComponent.setMaterial(debugBlueMaterial);
+        renderMonkeyComponent.setMaterial(debugBlueMaterial);
+        renderIcoComponent.setMaterial(debugBlueMaterial);
+
 
         RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent
-        {
-            RenderData = renderDonutComponent
-        };
+        (
+            renderDonutComponent,
+            assetLoader.GetMaterialIndex("Red")
+        );
 
         RenderInstanceComponent monkeyRenderInstanceComponent = new RenderInstanceComponent
-        {
-            RenderData = renderMonkeyComponent
-        };
+        (
+            renderMonkeyComponent,
+            assetLoader.GetMaterialIndex("Red")
+        );
 
         RenderInstanceComponent icoRenderInstanceComponent = new RenderInstanceComponent
-        {
-            RenderData = renderIcoComponent
-        };
+        (
+            renderIcoComponent,
+            assetLoader.GetMaterialIndex("Red")
+        );
+
+        RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent
+       (
+           mapRenderComponent,
+           assetLoader.GetMaterialIndex("Blue")
+       );
+
+        RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent
+       (
+          renderComponent,
+           assetLoader.GetMaterialIndex("Green")
+       );
+
+        RenderInstanceComponent renderInstance2Component = new RenderInstanceComponent
+       (
+          renderComponent,
+           assetLoader.GetMaterialIndex("Red")
+       );
+
+        RenderInstanceComponent renderInstance3Component = new RenderInstanceComponent
+        (
+           renderComponent,
+            assetLoader.GetMaterialIndex("RedMetal")
+        );
+
+        RenderInstanceComponent renderInstance4Component = new RenderInstanceComponent
+       (
+          renderComponent,
+           assetLoader.GetMaterialIndex("RedMetal")
+       );
+
+        // ----------------------------------- Create map -----------------------------------
+        MapStateMachineComponent mapStateMachine = new MapStateMachineComponent();
+
 
         MapComponent mapComponent = new MapComponent(
             _world,
+            _physicsSimulation,
             itemsRenderInstanceComponent,
             monkeyRenderInstanceComponent,
             icoRenderInstanceComponent
         );
 
+
         TransformComponent mapTransformComponent = new TransformComponent(
-                       new Vector3(0f, .0f, 0.0f),
+                       new Vector3(0f, 0f, 0f),
                        Matrix.Identity,
-                       new Vector3(1f)
+                       new Vector3(1, 1f, 1)
         );
 
-        RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent();
-        MaterialData debugBlueMaterial = new MaterialData
-        {
-            Albedo = new Vector3(0.0f, 0.0f, 1.0f), // Blue color
-            Opacity = 1.0f, // Fully opaque
-            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
-            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
-            Shininess = 32.0f, // Moderate shininess
-            AmbientOcclusion = 1.0f, // No occlusion
-            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
-        };
+        TransformComponent upperWallTransformComponent = new TransformComponent(
+                          new Vector3(GameConfig.Map.WIDTH, 0f, 0f),
+                          Matrix.Identity,
+                          new Vector3(0.1f, 1f, GameConfig.Map.LENGTH)
+        );
 
-        AreaComponent fireArea = new AreaComponent(Enums.Areas.Fire, _world);
-        AreaComponent waterArea = new AreaComponent(Enums.Areas.Water, _world);
-        AreaComponent middleArea = new AreaComponent(Enums.Areas.Middle, _world);
+        TransformComponent lowerWallTransformComponent = new TransformComponent(
+                          new Vector3(-GameConfig.Map.WIDTH, 0f, 0f),
+                          Matrix.Identity,
+                          new Vector3(0.1f, 1f, GameConfig.Map.LENGTH)
+        );
 
+        TransformComponent rightWallTransformComponent = new TransformComponent(
+                          new Vector3(0f, 0f, -GameConfig.Map.LENGTH),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Map.WIDTH, 1f, 0.1f)
+        );
+
+        TransformComponent leftWallTransformComponent = new TransformComponent(
+                          new Vector3(0f, 0f, GameConfig.Map.LENGTH),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Map.WIDTH, 1f, 0.1f)
+        );
+
+        TransformComponent waterRiverTransformComponent = new TransformComponent(
+                          new Vector3(0f, 0f, GameConfig.Map.RIVERS),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Map.WIDTH, 2f, 0.5f)
+        );
+
+        TransformComponent lavaRiverTranformComponent = new TransformComponent(
+                                new Vector3(0f, 0f, -GameConfig.Map.RIVERS),
+                                Matrix.Identity,
+                                new Vector3(GameConfig.Map.WIDTH, 2f, 0.5f)
+                );
+
+
+        var upperWall = _world.CreateEntity();
+        upperWall.Attach(upperWallTransformComponent);
+        upperWall.Attach(renderInstanceComponent);
+
+        var lowerWall = _world.CreateEntity();
+        lowerWall.Attach(lowerWallTransformComponent);
+        lowerWall.Attach(renderInstanceComponent);
+
+        var leftWall = _world.CreateEntity();
+        leftWall.Attach(leftWallTransformComponent);
+        leftWall.Attach(renderInstance2Component);
+
+        var rightWall = _world.CreateEntity();
+        rightWall.Attach(rightWallTransformComponent);
+        rightWall.Attach(renderInstance2Component);
+
+        var waterRiver = _world.CreateEntity();
+        waterRiver.Attach(waterRiverTransformComponent);
+        waterRiver.Attach(renderInstance3Component);
+
+        var lavaRiver = _world.CreateEntity();
+        lavaRiver.Attach(lavaRiverTranformComponent);
+        lavaRiver.Attach(renderInstance4Component);
+
+
+
+        AreaComponent fireArea = new AreaComponent(Enums.Areas.Fire, _world, _physicsSimulation);
+        AreaComponent waterArea = new AreaComponent(Enums.Areas.Water, _world, _physicsSimulation);
+        AreaComponent middleArea = new AreaComponent(Enums.Areas.Middle, _world, _physicsSimulation);
 
         var fire = _world.CreateEntity();
         fire.Attach(fireArea);
@@ -507,78 +623,18 @@ public class Rift : Game
         middle.Attach(middleArea);
 
 
-        // Create shared render component
-
-
-        renderComponent.setMaterial(debugBlueMaterial);
-
-        MaterialData planeBlueMaterial = new MaterialData
-        {
-            Albedo = new Vector3(1.0f, 0.0f, 0.0f), // Blue color
-            Opacity = 1.0f, // Fully opaque
-            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
-            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
-            Shininess = 32.0f, // Moderate shininess
-            AmbientOcclusion = 1.0f, // No occlusion
-            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
-        };
-
-
-
-        planeRenderComponent.setMaterial(planeBlueMaterial);
-
-
-        TransformComponent planeTransformComponent = new TransformComponent(
-                       new Vector3(0f, .0f, 0.0f),
-                       Matrix.Identity,
-                       new Vector3(7f)
-        );
-
-        RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
-        (
-            planeRenderComponent,
-            assetLoader.GetMaterialIndex("Blue")
-        );
-
-        var plane = _world.CreateEntity();
-        plane.Attach(mapTransformComponent);
-        plane.Attach(mapRenderInstanceComponent);
-        plane.Attach(mapComponent);
-        plane.Attach(mapStateMachine);
-        plane.Attach(planeTransformComponent);
-        plane.Attach(planeRenderInstanceComponent);
-
-        // Create shared render instance component
-        RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent
-        (
-           renderComponent,
-            assetLoader.GetMaterialIndex("Green")
-
-        );
+        var map = _world.CreateEntity();
+        map.Attach(mapRenderInstanceComponent);
+        map.Attach(mapComponent);
+        map.Attach(mapStateMachine);
+        map.Attach(mapTransformComponent);
+        map.Attach(mapRenderInstanceComponent);
 
         // Create transform components for instances
-        TransformComponent transformComponent1 = new TransformComponent(
-                        new Vector3(-0.5f, .5f, 0.0f),
+        TransformComponent polyerTransformComponent1 = new TransformComponent(
+                        new Vector3(0f, 1f, 0.0f),
                         Matrix.Identity,
                         new Vector3(0.5f)
-        );
-
-        TransformComponent transformComponent2 = new TransformComponent(
-                        new Vector3(0.5f, .5f, 0.0f),
-                        Matrix.Identity,
-                        new Vector3(0.5f)
-        );
-
-        TransformComponent transformComponent3 = new TransformComponent(
-                        new Vector3(2.0f, 0.25f, 0.0f),
-                        Matrix.Identity,
-                        new Vector3(0.25f)
-        );
-
-        TransformComponent transformComponent4 = new TransformComponent(
-                        new Vector3(2.0f, 0.25f, 2.0f),
-                        Matrix.Identity,
-                        new Vector3(0.25f)
         );
 
         CharacterComponent characterComponent1 = new CharacterComponent(
@@ -587,109 +643,73 @@ public class Rift : Game
             1
         );
 
-        CharacterComponent characterComponent2 = new CharacterComponent(
-            Enums.Players.Player2,
-            "agua",
-            1
-        );
-
-        // Create player state machines
-        PlayerStateMachineComponent stateMachine1 = new PlayerStateMachineComponent(characterComponent1);
-        PlayerStateMachineComponent stateMachine2 = new PlayerStateMachineComponent(characterComponent2);
-
-        // Create player 1 entity with state machine
-        var entity_player_1 = _world.CreateEntity();
-        entity_player_1.Attach(transformComponent3);
-        entity_player_1.Attach(renderInstanceComponent);
-        entity_player_1.Attach(characterComponent1);
-        entity_player_1.Attach(stateMachine1);
         MovementComponent movementComponent = new MovementComponent(5f);
         KeyboardControllerComponent keyboardControllerComponent = new KeyboardControllerComponent();
-        // Create entities
-        var entity1 = _world.CreateEntity();
-        entity1.Attach(transformComponent1);
-        entity1.Attach(renderInstanceComponent);
-        entity1.Attach(movementComponent);
-        entity1.Attach(keyboardControllerComponent);
-
-        RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Red"));
-
-
-        MovementComponent movementComponent2 = new MovementComponent(5f);
         GamepadControllerComponent gamepadControllerComponent = new GamepadControllerComponent();
         // Create entities
+        var playerStateMachine = new PlayerStateMachineComponent(characterComponent1);
 
-        var entity2 = _world.CreateEntity();
-        entity2.Attach(transformComponent2);
-        entity2.Attach(renderInstanceComponent2);
-        entity2.Attach(movementComponent2);
-        entity2.Attach(gamepadControllerComponent);
+        // Create entities
+        var player1 = _world.CreateEntity();
+        player1.Attach(polyerTransformComponent1);
+        player1.Attach(renderInstanceComponent);
+        player1.Attach(movementComponent);
+        player1.Attach(gamepadControllerComponent);
+        player1.Attach(playerStateMachine);
 
 
+        Capsule characterCapsule = new Capsule(1.0f, 1); // Height 2, radius 1
+        Box groundBox = new Box(GameConfig.Map.WIDTH, 1f, GameConfig.Map.LENGTH);
 
-        PointLightComponent pl2 = new PointLightComponent(
-                        new Vector3(0.0f, 2.0f, 1.0f),
-                        new Vector3(1.0f, 1.0f, 1.0f),
-                        1.0f,
-                        9.0f);
+        Box upperWallBox = new Box(upperWallTransformComponent.Scale.X, upperWallTransformComponent.Scale.Y, upperWallTransformComponent.Scale.Z);
+        Box lowerWallBox = new Box(lowerWallTransformComponent.Scale.X, lowerWallTransformComponent.Scale.Y, lowerWallTransformComponent.Scale.Z);
+        Box leftWallBox = new Box(leftWallTransformComponent.Scale.X, leftWallTransformComponent.Scale.Y, leftWallTransformComponent.Scale.Z);
+        Box rightWallBox = new Box(rightWallTransformComponent.Scale.X, rightWallTransformComponent.Scale.Y, rightWallTransformComponent.Scale.Z);
 
-        var entity4 = _world.CreateEntity();
-        entity4.Attach(pl2);
-
-        // SpotLightComponent sp = new SpotLightComponent(
-        //     new Vector3(0.0f, 5.0f, 0.0f),
-        //      new Vector3(0.0f, -1.0f, 0.0f),
-        //       new Vector3(0.0f, 1.0f, 0.0f),
-        //       0.866f,
-        //       6,
-        //       1.0f
-        //     );
-
-        // var entity5 = _world.CreateEntity();
-        // entity5.Attach(sp);
-
-        var stateMachine = new PlayerStateMachineComponent(characterComponent1);
-
-        //var entity5 = _world.CreateEntity();
-        //entity5.Attach(sp);
-
-        // Create an item
-        ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
-        TransformComponent itemTransform = new TransformComponent(
-                        new Vector3(0.0f, 0.25f, 1.0f),
-                        Matrix.Identity,
-                        new Vector3(0.1f)
-        );
-        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.Coal);
-
-        Entity item = _world.CreateEntity();
-        item.Attach(itemTransform);
-        item.Attach(itemComponent);
-        item.Attach(itemFSM);
-        item.Attach(renderInstanceComponent);
-
-        Capsule characterCapsule = new Capsule(1.0f, 2.0f); // Height 2, radius 1
-        Box groundBox = new Box(14, 1, 14);
-        Box wall = new Box(0.5f, 0.5f, 0.5f);
+        Box waterRiverBox = new Box(waterRiverTransformComponent.Scale.X, waterRiverTransformComponent.Scale.Y, waterRiverTransformComponent.Scale.Z);
+        Box lavaRiverBox = new Box(lavaRiverTranformComponent.Scale.X, lavaRiverTranformComponent.Scale.Y, lavaRiverTranformComponent.Scale.Z);
 
         _physicsSimulation.AddShape("character", characterCapsule);
         _physicsSimulation.AddShape("groundBox", groundBox);
-        _physicsSimulation.AddShape("wall", wall);
 
-        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
-        _physicsSimulation.AddStaticEntity(entity2, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
+        _physicsSimulation.AddShape("upperWallBox", upperWallBox);
+        _physicsSimulation.AddShape("lowerWallBox", lowerWallBox);
+        _physicsSimulation.AddShape("leftWallBox", leftWallBox);
+        _physicsSimulation.AddShape("rightWallBox", rightWallBox);
+        _physicsSimulation.AddShape("waterRiverBox", waterRiverBox);
+        _physicsSimulation.AddShape("lavaRiverBox", lavaRiverBox);
 
-        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), false);
-        entity1.Attach(stateMachine);
+
+        _physicsSimulation.AddDynamicEntity(player1, "character", new Vector3(0, 1, 0.0f), false);
+        _physicsSimulation.AddStaticEntity(map, "groundBox", new Vector3(mapTransformComponent.Position.X, mapTransformComponent.Position.Y, mapTransformComponent.Position.Z), Quaternion.Identity, false);
+
+        _physicsSimulation.AddStaticEntity(upperWall, "upperWallBox", new Vector3(upperWallTransformComponent.Position.X, upperWallTransformComponent.Position.Y, upperWallTransformComponent.Position.Z), Quaternion.Identity, false);
+        _physicsSimulation.AddStaticEntity(lowerWall, "lowerWallBox", new Vector3(lowerWallTransformComponent.Position.X, lowerWallTransformComponent.Position.Y, lowerWallTransformComponent.Position.Z), Quaternion.Identity, false);
+        _physicsSimulation.AddStaticEntity(leftWall, "leftWallBox", new Vector3(leftWallTransformComponent.Position.X, leftWallTransformComponent.Position.Y, leftWallTransformComponent.Position.Z), Quaternion.Identity, false);
+        _physicsSimulation.AddStaticEntity(rightWall, "rightWallBox", new Vector3(rightWallTransformComponent.Position.X, rightWallTransformComponent.Position.Y, rightWallTransformComponent.Position.Z), Quaternion.Identity, false);
+        _physicsSimulation.AddStaticEntity(waterRiver, "waterRiverBox", new Vector3(waterRiverTransformComponent.Position.X, waterRiverTransformComponent.Position.Y, waterRiverTransformComponent.Position.Z), Quaternion.Identity, false);
+        _physicsSimulation.AddStaticEntity(lavaRiver, "lavaRiverBox", new Vector3(lavaRiverTranformComponent.Position.X, lavaRiverTranformComponent.Position.Y, lavaRiverTranformComponent.Position.Z), Quaternion.Identity, false);
+
+        // Some lights
+
+        PointLightComponent pl1_c = new PointLightComponent(
+                        new Vector3(1.0f, 2.0f, 1.0f),
+                        new Vector3(1.0f, 1.0f, 1.0f),
+                        1.0f,
+                        15.0f);
+
+        var pl1 = _world.CreateEntity();
+        pl1.Attach(pl1_c);
     }
 
     private void LeroyInitialize()
-    {}
+    { }
 
-    private void InitializeSamuel() {}
+    private void InitializeSamuel() { }
 
-    private void InitializeBruce(){
-         _graphics.IsFullScreen = false;
+    private void InitializeBruce()
+    {
+        _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 1080;
 
