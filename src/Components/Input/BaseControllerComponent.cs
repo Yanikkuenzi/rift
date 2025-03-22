@@ -30,10 +30,32 @@ public abstract class BaseControllerComponent{
 
     public void Update(PlayerStateMachineComponent stateMachine, ItemStateMachineComponent itemState, int itemId) {
         if (WasInteractPressed) {
-            // Console.WriteLine($"Trying to interact with item {item}");
-           itemState.Update(stateMachine, itemId);
+            if (itemId != -1) {
+                // Console.WriteLine($"Trying to interact with item {item}");
+                itemState.Update(stateMachine, itemId);
+            }
         }
     }
+
+    public void UpdateForge(CharacterComponent character, int characterId, ForgeComponent forge, int forgeId, ComponentMapper<ItemComponent> itemMapper) {
+        if (WasForgeInteractPressed) {
+            if (forgeId != -1 && character.Item != -1) {
+                Console.WriteLine($"Player {characterId} is trying to interact with forge {forgeId}");
+
+                ItemComponent item = itemMapper.Get(character.Item);
+
+                if (item.ItemType == Enums.ItemTypes.Coal) {
+                    if (forge.IsCoalBufferFull()) {
+                        Console.WriteLine($"Coal buffer is full for forge {forgeId}");
+                    } else {
+                        forge.AddToCoalBuffer(item);
+                        Console.WriteLine($"Player {characterId} added coal to forge {forgeId}");
+                    }
+                }
+            }
+        }
+    }
+
     public void Reset(){
         Direction = Vector3.Zero;
         IsDashPressed = false;
