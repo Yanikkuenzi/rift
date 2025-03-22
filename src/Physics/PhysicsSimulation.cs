@@ -206,8 +206,7 @@ public class PhysicsSimulation{
     //     return RemoveStaticPhysicsEntity(handle);
     // }
 
-
-    public List<(int entityId, Vector3 position)> GetAllNearbyEntitiesBBox(Vector3 position, float radius)
+    public List<(int entityId, Vector3 position)> GetAllNearbyEntitiesBBox(Vector3 position, float radius, PhysicsObjectType targetType = PhysicsObjectType.All)
 {
     List<(int entityId, Vector3 position)> result = new();
 
@@ -216,39 +215,39 @@ public class PhysicsSimulation{
         position + new Vector3(radius)
     );
 
-    var collector = new NearbyEntityCollector(_kinematicBodyToEntityMap, _dynamicBodyToEntityMap, _staticBodyToEntityMap, result, PhysicsSim);
+    var collector = new BroadSweepCollector(_kinematicBodyToEntityMap, _dynamicBodyToEntityMap, _staticBodyToEntityMap, result, PhysicsSim, PhysicsObjectTypes, targetType);
     PhysicsSim.BroadPhase.GetOverlaps(searchBounds, ref collector);
 
     return result.OrderBy(tuple => Vector3.DistanceSquared(position, tuple.position)).ToList();
 }
 
 
-public List<(int entityId, Vector3 position)> GetAllNearbyEntitiesSphere(Vector3 position, float radius)
+public List<(int entityId, Vector3 position)> GetAllNearbyEntitiesSphere(Vector3 position, float radius, PhysicsObjectType targetType = PhysicsObjectType.All)
 {
-    return GetAllNearbyEntitiesBBox(position, radius)
+    return GetAllNearbyEntitiesBBox(position, radius, targetType)
         .Where(tuple => Vector3.DistanceSquared(position, tuple.position) < radius * radius)
         .ToList();
 }
 
-public List<(int entityId, Vector3 position)> GetEntitiesInCone(Vector3 position, Vector3 forward, float coneAngle, float maxDistance)
-{
+// public List<(int entityId, Vector3 position)> GetEntitiesInCone(Vector3 position, Vector3 forward, float coneAngle, float maxDistance)
+// {
 
-    List<(int entityId, Vector3 position)> visibleEntities = GetAllNearbyEntitiesBBox(position, maxDistance);
+//     List<(int entityId, Vector3 position)> visibleEntities = GetAllNearbyEntitiesBBox(position, maxDistance);
 
-    float cosConeAngle = MathF.Cos(coneAngle);
+//     float cosConeAngle = MathF.Cos(coneAngle);
 
-    return visibleEntities
-        .Where(tuple =>
-        {
-            Vector3 entityPos = tuple.position;
-            Vector3 toEntity = Vector3.Normalize(entityPos - position);
-            float dot = Vector3.Dot(forward, toEntity); // Check if inside cone
+//     return visibleEntities
+//         .Where(tuple =>
+//         {
+//             Vector3 entityPos = tuple.position;
+//             Vector3 toEntity = Vector3.Normalize(entityPos - position);
+//             float dot = Vector3.Dot(forward, toEntity); // Check if inside cone
 
-            return dot >= cosConeAngle; // Entity is within cone
-        })
-        .OrderBy(tuple => Vector3.DistanceSquared(position, tuple.position)) // Sort by closest
-        .ToList();
-}
+//             return dot >= cosConeAngle; // Entity is within cone
+//         })
+//         .OrderBy(tuple => Vector3.DistanceSquared(position, tuple.position)) // Sort by closest
+//         .ToList();
+// }
 
 
 }
