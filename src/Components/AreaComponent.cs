@@ -1,0 +1,2 @@
+// Aimen
+namespace Rift.Component;

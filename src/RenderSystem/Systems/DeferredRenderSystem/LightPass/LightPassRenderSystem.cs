@@ -14,10 +14,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
         private GBuffer _gBuffer;
         private DX11Params _dx11Params;
-
-        private ID3D11UnorderedAccessView _accumulationUAV;
         private ID3D11Texture2D _accumulationTexture;
-        private ShaderLoader _shaderLoader;
+        private AssetLoader _assetLoader;
 
         private SpotLightComputeRenderSystem _spotLightComputeRenderSystem;
         private PointLightComputeRenderSystem _pointLightComputeRenderSystem;
@@ -25,6 +23,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         private ID3D11VertexShader _fullscreenQuadVertexShader;
         private ID3D11PixelShader _combinePixelShader;
 
+        private AmbientLightRenderSystem _ambientLightRenderSystem;
+        private TestLightRenderSystem _testLightRenderSystem;
 
         private ID3D11BlendState _blendState;
         private ID3D11RasterizerState _rasterState;
@@ -32,23 +32,26 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         private ID3D11SamplerState _samplerState;
 
         public LightPassRenderSystem(
-            GBuffer gBuffer, DX11Params dx11Params, ShaderLoader shaderLoader, WorldBuilder worldBuilder)
+            GBuffer gBuffer, DX11Params dx11Params, WorldBuilder worldBuilder, AssetLoader assetLoader)
         {
             _gBuffer = gBuffer;
             _dx11Params = dx11Params;
-            _shaderLoader = shaderLoader;
+            _assetLoader = assetLoader;
 
-            _combinePixelShader = _shaderLoader.GetPixelShader("combine");
-            _fullscreenQuadVertexShader = _shaderLoader.GetVertexShader("debug");
+            _combinePixelShader = _assetLoader.GetPixelShader("combine");
+            _fullscreenQuadVertexShader = _assetLoader.GetVertexShader("debug");
 
             InitializeAccumulationBuffer();
             InitRenderStates();
 
-            _pointLightComputeRenderSystem = new PointLightComputeRenderSystem(dx11Params, gBuffer, shaderLoader);
-            _spotLightComputeRenderSystem = new SpotLightComputeRenderSystem(dx11Params, gBuffer, shaderLoader );
+            _pointLightComputeRenderSystem = new PointLightComputeRenderSystem(dx11Params, _assetLoader);
+            _spotLightComputeRenderSystem = new SpotLightComputeRenderSystem(dx11Params, _assetLoader );
+            _ambientLightRenderSystem = new AmbientLightRenderSystem(dx11Params, _assetLoader);
+            _testLightRenderSystem = new TestLightRenderSystem(dx11Params, _assetLoader);
 
             worldBuilder.AddSystem(_pointLightComputeRenderSystem);
             worldBuilder.AddSystem(_spotLightComputeRenderSystem);
+            worldBuilder.AddSystem(_testLightRenderSystem);
 
 
         }
@@ -62,21 +65,35 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
             EndCompute();
 
-            BeginDraw();
+           
             _dx11Params.Context.OMSetRenderTargets(new ID3D11RenderTargetView[]
             {
                 _dx11Params.BackBufferRTV
             }, _gBuffer.DepthStencil);
 
+            BeginDraw();
+            // _dx11Params.Context.PSSetShaderResource(0, _gBuffer.AlbedoSRV);
+            // _dx11Params.Context.PSSetShaderResource(1, _pointLightComputeRenderSystem._outputSRV);
+            // _dx11Params.Context.PSSetShaderResource(2, _spotLightComputeRenderSystem._outputSRV);
+
+
+            // _ambientLightRenderSystem.Draw();
+
 
             _dx11Params.Context.PSSetShaderResource(0, _gBuffer.AlbedoSRV);
-            _dx11Params.Context.PSSetShaderResource(1, _pointLightComputeRenderSystem._outputSRV);
-            _dx11Params.Context.PSSetShaderResource(2, _spotLightComputeRenderSystem._outputSRV);
+            _dx11Params.Context.PSSetShaderResource(1, _gBuffer.NormalRoughnessMetallicSRV);
+            _dx11Params.Context.PSSetShaderResource(2, _gBuffer.SpecularSRV);
+            _dx11Params.Context.PSSetShaderResource(3, _gBuffer.EmissiveAOSRV);
+            _dx11Params.Context.PSSetShaderResource(4, _gBuffer.PositionSRV);
 
-            _dx11Params.Context.VSSetShader(_fullscreenQuadVertexShader);
-            _dx11Params.Context.PSSetShader(_combinePixelShader);
+            _testLightRenderSystem.Draw(gameTime);
 
-            _dx11Params.Context.Draw(3, 0);
+            // BeginDraw();
+
+            // _dx11Params.Context.VSSetShader(_fullscreenQuadVertexShader);
+            // _dx11Params.Context.PSSetShader(_combinePixelShader);
+
+            // _dx11Params.Context.Draw(3, 0);
 
         }
 
@@ -124,7 +141,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             };
 
             _accumulationTexture = _dx11Params.Device.CreateTexture2D(texDesc);
-            _accumulationUAV = _dx11Params.Device.CreateUnorderedAccessView(_accumulationTexture);
         }
 
 
