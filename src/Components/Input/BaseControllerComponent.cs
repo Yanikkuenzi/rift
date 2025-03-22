@@ -28,7 +28,7 @@ public abstract class BaseControllerComponent{
                        ComponentMapper<ItemStateMachineComponent> itemFSMMapper) {
         // TODO: fix issue with interaction using keyboard
         if (WasInteractPressed) {
-            Console.WriteLine($"Trying to interact with item {item}");
+            // Console.WriteLine($"Trying to interact with item {item}");
             if (stateMachine.IsCarrying) {
                 ItemStateMachineComponent itemFSM = itemFSMMapper.Get(stateMachine.Item);
                 itemFSM.Fire(ItemTrigger.StartTimer);

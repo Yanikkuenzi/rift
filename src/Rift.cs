@@ -363,12 +363,12 @@ public class Rift : Game
         _physicsSimulation.AddShape("groundBox", groundBox);
         _physicsSimulation.AddShape("wall", wall);
 
-        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
-        // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
-        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, .0f), true);
+        // _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
+        // // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
+        // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, .0f), true);
 
-        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), false);
-        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), false);
+        // _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), false);
+        // _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), false);
 
         entity1.Attach(stateMachinePlayer1);
         entity2.Attach(stateMachinePlayer2);
@@ -676,11 +676,11 @@ public class Rift : Game
         _physicsSimulation.AddShape("groundBox", groundBox);
         _physicsSimulation.AddShape("wall", wall);
 
-        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
-        _physicsSimulation.AddStaticEntity(entity2, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
+        // _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
+        // _physicsSimulation.AddStaticEntity(entity2, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
 
-        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), false);
-        entity1.Attach(stateMachine);
+        // _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), false);
+        // entity1.Attach(stateMachine);
     }
 
     private void LeroyInitialize()
@@ -868,7 +868,7 @@ public class Rift : Game
         var stateMachinePlayer1 = new PlayerStateMachineComponent(characterComponent1);
         var stateMachinePlayer2 = new PlayerStateMachineComponent(characterComponent2);
 
-        Capsule characterCapsule = new Capsule(1.0f, 2.0f); // Height 2, radius 1
+        Capsule characterCapsule = new Capsule(.5f, 1.0f); // Height 2, radius 1
         Box groundBox = new Box(14, 1, 14);
         Box wall = new Box(0.5f, 0.5f, 0.5f);
 
@@ -876,12 +876,12 @@ public class Rift : Game
         _physicsSimulation.AddShape("groundBox", groundBox);
         _physicsSimulation.AddShape("wall", wall);
 
-        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
+        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
         // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
-        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, .0f), true);
+        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
-        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), false);
-        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), false);
+        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character);
+        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character);
 
         entity1.Attach(stateMachinePlayer1);
         entity2.Attach(stateMachinePlayer2);

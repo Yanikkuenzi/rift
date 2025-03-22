@@ -16,6 +16,9 @@ public class KeyboardControllerComponent : BaseControllerComponent
     private Keys Dash;
     private Keys Interact;
 
+    KeyboardStateExtended CurrentState;
+    KeyboardStateExtended PreviousState;
+
     public KeyboardControllerComponent(Keys up, Keys down, Keys left, Keys right) : base(){
 
         this.Up = up;
@@ -24,6 +27,9 @@ public class KeyboardControllerComponent : BaseControllerComponent
         this.Right = right;
         this.Dash = Keys.LeftShift;
         this.Interact = Keys.Space;
+
+        CurrentState = KeyboardExtended.GetState();
+        PreviousState = CurrentState;
     }
 
     public KeyboardControllerComponent(): base(){
@@ -33,6 +39,9 @@ public class KeyboardControllerComponent : BaseControllerComponent
         this.Right = Keys.D;
         this.Dash = Keys.LeftShift;
         this.Interact = Keys.Space;
+        
+        CurrentState = KeyboardExtended.GetState();
+        PreviousState = CurrentState;
     }
 
 
@@ -40,18 +49,18 @@ public class KeyboardControllerComponent : BaseControllerComponent
     {
         base.Reset();
 
-        KeyboardStateExtended keyboardState = KeyboardExtended.GetState();
+        CurrentState = KeyboardExtended.GetState();
         
-        if (keyboardState.IsKeyDown(Up)){
+        if (CurrentState.IsKeyDown(Up)){
             Direction.X -= 1;
         }
-        if (keyboardState.IsKeyDown(Down)){
+        if (CurrentState.IsKeyDown(Down)){
             Direction.X += 1;
         }
-        if (keyboardState.IsKeyDown(Left)){
+        if (CurrentState.IsKeyDown(Left)){
             Direction.Z += 1;
         }
-        if(keyboardState.IsKeyDown(Right)){
+        if(CurrentState.IsKeyDown(Right)){
             Direction.Z -= 1;
         }
 
@@ -59,8 +68,9 @@ public class KeyboardControllerComponent : BaseControllerComponent
             Vector3.Normalize(Direction);
         }
 
-        IsDashPressed = keyboardState.IsKeyDown(Dash);
-        IsInteractPressed = keyboardState.IsKeyDown(Interact);
-        WasInteractPressed = keyboardState.WasKeyPressed(Interact);
+        IsDashPressed = CurrentState.IsKeyDown(Dash);
+        IsInteractPressed = CurrentState.IsKeyDown(Interact);
+        WasInteractPressed = CurrentState.IsKeyDown(Interact) && !PreviousState.IsKeyDown(Interact);
+        PreviousState = CurrentState;
     }
 }

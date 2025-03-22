@@ -27,14 +27,20 @@ public class PhysicsSimulation{
     private BiDictionary<StaticHandle, int> _staticBodyToEntityMap = new BiDictionary<StaticHandle, int>();
     private Dictionary<string, TypedIndex> _shapeIndexCache = new Dictionary<string, TypedIndex>();
 
-    public CollidableProperty<bool> IsSensor;
+
+    public CollidableProperty<PhysicsObjectType> PhysicsObjectTypes;
+    public CollidableProperty<CollisionLayerMask> LayerMask;
+
+
+
     // private World _world;
     public PhysicsSimulation(){
 
        
-        IsSensor =  new CollidableProperty<bool>();
+        PhysicsObjectTypes =  new CollidableProperty<PhysicsObjectType>();
+        LayerMask = new CollidableProperty<CollisionLayerMask>();
 
-        _customNarrowPhaseCallbacks = new CustomNarrowPhaseCallbacks(IsSensor);
+        _customNarrowPhaseCallbacks = new CustomNarrowPhaseCallbacks(LayerMask);
         _customPoseIntegratorCallbacks = new CustomPoseIntegratorCallbacks(new Vector3(0.0f, -9.81f, 0.0f));
         _bufferPool = new BufferPool();
 
@@ -44,8 +50,9 @@ public class PhysicsSimulation{
             _customPoseIntegratorCallbacks,             
             new SolveDescription(8, 1) // Number of solver iterations
         );
-       
 
+        LayerMask.Initialize(PhysicsSim);
+        PhysicsObjectTypes.Initialize(PhysicsSim);
     }
 
     
@@ -59,7 +66,7 @@ public class PhysicsSimulation{
     }
 
 
-    public void AddDynamicEntity(Entity entity, string shapeKey, Vector3 startPosition,  bool isSensor)
+    public void AddDynamicEntity(Entity entity, string shapeKey, Vector3 startPosition,  CollisionLayerMask layerMask = CollisionLayerMask.None,  PhysicsObjectType objectType = PhysicsObjectType.None)
     {
         if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
         {
@@ -70,22 +77,25 @@ public class PhysicsSimulation{
         BodyDescription bodyDescription = BodyDescription.CreateDynamic(
             startPosition,
             new BodyInertia { InverseMass = 1.0f }, // Mass settings
-            new CollidableDescription(shapeIndex, 0.1f),
+            new CollidableDescription(shapeIndex, 0.01f),
             new BodyActivityDescription(0.01f)
         );
 
         BodyHandle handle = PhysicsSim.Bodies.Add(bodyDescription);
         _dynamicBodyToEntityMap.Add(handle, entity.Id);
        
+        PhysicsObjectTypes[handle] = objectType;
+        LayerMask[handle] = layerMask;
 
         DynamicPhysicsComponent component = new DynamicPhysicsComponent(this, handle);
         entity.Attach(component);
 
-        IsSensor[handle] = isSensor;
+
+
 
     }
 
-    public void AddKinematicEntity(Entity entity, string shapeKey, Vector3 startPosition, bool isSensor){
+    public void AddKinematicEntity(Entity entity, string shapeKey, Vector3 startPosition, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None){
         if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
         {
             throw new Exception($"Shape '{shapeKey}' not found in cache!");
@@ -93,7 +103,7 @@ public class PhysicsSimulation{
 
          BodyDescription bodyDescription = BodyDescription.CreateKinematic(
             startPosition,
-            new CollidableDescription(shapeIndex, 0.1f),
+            new CollidableDescription(shapeIndex, 0.01f),
             new BodyActivityDescription(0.01f)
         );
 
@@ -101,13 +111,14 @@ public class PhysicsSimulation{
 
         _kinematicBodyToEntityMap.Add(handle, entity.Id);
 
-        IsSensor[handle] = isSensor;
+        PhysicsObjectTypes[handle] = objectType;
+        LayerMask[handle] = layerMask;
 
         KinematicPhysicsComponent component = new KinematicPhysicsComponent(this, handle);
         entity.Attach(component);
     }
 
-    public void AddStaticEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation, bool isSensor){
+    public void AddStaticEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None){
         if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
         {
             throw new Exception($"Shape '{shapeKey}' not found in cache!");
@@ -123,7 +134,8 @@ public class PhysicsSimulation{
 
         _staticBodyToEntityMap.Add(handle, entity.Id);
 
-        IsSensor[handle] = isSensor;
+        PhysicsObjectTypes[handle] = objectType;
+        LayerMask[handle] = layerMask;
 
 
         StaticPhysicsComponent component = new StaticPhysicsComponent(this, handle);
@@ -147,6 +159,27 @@ public class PhysicsSimulation{
 
     public bool RemoveStaticPhysicsEntity(StaticHandle handle){
          PhysicsSim.Statics.Remove(handle);
+        bool result = _staticBodyToEntityMap.RemoveByKey(handle);
+        return result;
+    }
+
+    public bool RemoveKinematicPhysicsEntity(int entityId){
+        if (!_kinematicBodyToEntityMap.TryGetByValue(entityId, out BodyHandle handle)) return false;
+        PhysicsSim.Bodies.Remove(handle);
+        bool result = _kinematicBodyToEntityMap.RemoveByKey(handle);
+        return result;
+    }
+
+    public bool RemoveDynamicPhysicsEntity(int entityId){
+        if (!_dynamicBodyToEntityMap.TryGetByValue(entityId, out BodyHandle handle)) return false;
+        PhysicsSim.Bodies.Remove(handle);
+        bool result = _dynamicBodyToEntityMap.RemoveByKey(handle);
+        return result;
+    }
+
+    public bool RemoveStaticPhysicsEntity(int entityId){
+        if (!_staticBodyToEntityMap.TryGetByValue(entityId, out StaticHandle handle)) return false;
+        PhysicsSim.Statics.Remove(handle);
         bool result = _staticBodyToEntityMap.RemoveByKey(handle);
         return result;
     }
