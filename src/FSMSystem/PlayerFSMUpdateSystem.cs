@@ -21,6 +21,7 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<TransformComponent> _transformMapper;
         private ComponentMapper<PlayerStateMachineComponent> _stateMachineMapper;
         private ComponentMapper<ItemComponent> _itemMapper;
+        private ComponentMapper<ItemStateMachineComponent> _itemFSMMapper;
         private PhysicsSimulation _physicsSimulation;
         
 
@@ -38,6 +39,7 @@ namespace Rift.UpdateSystem.Systems
             _gamepadControllerMapper = mapperService.GetMapper<GamepadControllerComponent>();
             _transformMapper = mapperService.GetMapper<TransformComponent>();
             _itemMapper = mapperService.GetMapper<ItemComponent>();
+            _itemFSMMapper = mapperService.GetMapper<ItemStateMachineComponent>();
         }
 
         public override void Update(GameTime gameTime)
@@ -86,7 +88,7 @@ namespace Rift.UpdateSystem.Systems
                 // update the velocity 
                 controller.Update();
                 controller.Update(movement);
-                controller.Update(stateMachine, closeItem);
+                controller.Update(stateMachine, closeItem, _itemFSMMapper);
                 stateMachine.UpdateState(controller, gameTime);
                 stateMachine.Update(movement);
         }

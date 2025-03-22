@@ -20,6 +20,7 @@ public class MovementUpdateSystem : EntityUpdateSystem
 
     public override void Initialize(IComponentMapperService mapperService)
     {
+        Console.WriteLine("MovementUpdateSystem initialized");
         _transformMapper = mapperService.GetMapper<TransformComponent>();
         _movementMapper = mapperService.GetMapper<MovementComponent>();
         _characterMapper = mapperService.GetMapper<CharacterComponent>();
@@ -41,7 +42,7 @@ public class MovementUpdateSystem : EntityUpdateSystem
                 // Player does not carry an item
                 if (itemId == -1) continue;
 
-                Console.WriteLine($"Updating transform of entity {entity}, which is a character carrying item {itemId}");
+                // Console.WriteLine($"Updating transform of entity {entity}, which is a character carrying item {itemId}");
                 TransformComponent itemTransform = _transformMapper.Get(itemId);
                 itemTransform.Position = transform.Position + Vector3.UnitY;
                 _transformMapper.Put(itemId, itemTransform);

@@ -34,6 +34,8 @@ namespace Rift.Components.FiniteStateMachines
         // public Enums.Players Player { get; private set; }
         public CharacterComponent Player { get; private set; }
         
+        public int Item => Player.Item;
+        
         public PlayerStateMachineComponent(CharacterComponent player) : base(PlayerState.Idle)
         {
             Player = player;

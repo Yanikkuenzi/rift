@@ -27,6 +27,7 @@ using System.Numerics;
 
 using Quaternion = System.Numerics.Quaternion;
 using Rift.Components.FiniteStateMachines;
+using Rift.UpdateSystem.Systems;
 
 namespace Rift;
 
@@ -39,6 +40,7 @@ public class Rift : Game
     private World _world;
 
     private MovementSystemManager _movementSystem;
+    private ItemSystem _itemSystem;
     private FullPassRenderer _renderSystem;
 
     private PhysicsSimulation _physicsSimulation;
@@ -90,10 +92,13 @@ public class Rift : Game
         _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
 
         _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
+        _itemSystem = new ItemSystem();
+        worldBuilder.AddSystem(_itemSystem);
 
         _world = worldBuilder.Build();
 
         Components.Add(_world);
+        
 
 
         MaterialData debugBlueMaterial = new MaterialData
@@ -135,7 +140,6 @@ public class Rift : Game
         );
 
         planeRenderComponent.setMaterial(planeBlueMaterial);
-
 
         TransformComponent planeTransformComponent = new TransformComponent(
                        new Vector3(0f, .0f, 0.0f),
@@ -266,6 +270,7 @@ public class Rift : Game
         KeyboardExtended.Update();
 
         _movementSystem.Update(gameTime);
+        // _itemSystem.Update(gameTime);
         _renderSystem.Update(gameTime);
         base.Update(gameTime);
     }

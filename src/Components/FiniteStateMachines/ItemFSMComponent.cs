@@ -47,19 +47,16 @@ namespace Rift.Components.FiniteStateMachines
                 });
         }
         
-        // How does collision detection work here?
-        // One straight-forward way to implement item pickup
-        // is to loop over all players and their corresponding input state
-        // and check if the player is in the same position as the item and
-        // if the player presses the interact button.
-
-        // public void UpdateState(InputState[] inputStates, TransformComponenet[] transforms,  GameTime gameTime)
         public void UpdateState(GameTime gameTime)
         {
             switch (CurrentState)
             {
                 case ItemState.TimerRunning:
                     _itemTimer += gameTime.ElapsedGameTime.TotalSeconds;
+                    if (Math.Floor(_itemTimer) != Math.Floor(_itemTimer - gameTime.ElapsedGameTime.TotalSeconds))
+                    {
+                        Console.WriteLine($"Item: Timer {_itemTimer}");
+                    }
                     // TODO: Probably want to have different durations for different items
                     if (_itemTimer >= GameConfig.Item.ItemDuration)
                     {
