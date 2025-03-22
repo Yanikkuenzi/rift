@@ -13,6 +13,7 @@ using SharpDX;
 
 using Rift.Config;
 using BepuPhysics.Collidables;
+using System.Diagnostics;
 //Aimen
 namespace Rift.UpdateSystem.Systems
 {
@@ -85,7 +86,7 @@ namespace Rift.UpdateSystem.Systems
 
                 if (area._area == Enums.Areas.Fire)
                 {
-                    float max = -GameConfig.Map.RIVERS;
+                    float max = -(GameConfig.Map.RIVERS + GameConfig.Map.RIVERWIDTH);
                     float min = -GameConfig.Map.LENGTH;
                     //SpawnItem(Enums.ItemTypes.Coal, min, max, area, random);
                     //SpawnItem(Enums.ItemTypes.Iron, min, max, area, random);
@@ -100,7 +101,7 @@ namespace Rift.UpdateSystem.Systems
                 else if (area._area == Enums.Areas.Middle)
                 {
                     float max = GameConfig.Map.LENGTH;
-                    float min = GameConfig.Map.RIVERS;
+                    float min = GameConfig.Map.RIVERS + GameConfig.Map.RIVERWIDTH;
                     SpawnItem(Enums.ItemTypes.Coal, min, max, area, random);
                     //SpawnItem(Enums.ItemTypes.Iron, min, max, area, random);
                     //SpawnItem(Enums.ItemTypes.CrystalWeak, min, max, area, random);
@@ -120,10 +121,13 @@ namespace Rift.UpdateSystem.Systems
             float x = random.NextFloat(-GameConfig.Map.WIDTH, GameConfig.Map.WIDTH);
             float y = random.NextFloat(min, max);
 
+            Debug.Print(x.ToString());
+            Debug.Print(y.ToString());
+
             ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
             ItemComponent itemComponent = new ItemComponent(itemType);
             TransformComponent itemTransformComponent = new TransformComponent(
-                    new Vector3(x, 2f, y),
+                    new Vector3(x, 2.0f, y),
                     Matrix.Identity,
                     new Vector3(0.5f)
                 );
@@ -151,9 +155,11 @@ namespace Rift.UpdateSystem.Systems
                     break;
             }
 
+            string itemId = "item_" + newItem.Id;
+
             Box itemBox = new Box(itemTransformComponent.Scale.X, itemTransformComponent.Scale.Y, itemTransformComponent.Scale.Z);
-            area._physicsSimulation.AddShape("wall", itemBox);
-            area._physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(itemTransformComponent.Position.X, itemTransformComponent.Position.Y, itemTransformComponent.Position.Z), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+            area._physicsSimulation.AddShape(itemId, itemBox);
+            area._physicsSimulation.AddKinematicEntity(newItem, itemId, new Vector3(itemTransformComponent.Position.X, itemTransformComponent.Position.Y, itemTransformComponent.Position.Z), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
         }
 

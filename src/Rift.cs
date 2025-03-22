@@ -546,40 +546,40 @@ public class Rift : Game
                        new Vector3(GameConfig.Map.WIDTH, 1f, GameConfig.Map.LENGTH)
         );
 
-        TransformComponent upperWallTransformComponent = new TransformComponent(
-                          new Vector3(GameConfig.Map.WIDTH, 1f, 0f),
+        TransformComponent lowerWallTransformComponent = new TransformComponent(
+                          new Vector3(GameConfig.Map.WIDTH + GameConfig.Map.WALLWIDTH, 0f, 0f),
                           Matrix.Identity,
-                          new Vector3(0.1f, 1f, GameConfig.Map.LENGTH)
+                          new Vector3(GameConfig.Map.WALLWIDTH, 3f, GameConfig.Map.LENGTH)
         );
 
-        TransformComponent lowerWallTransformComponent = new TransformComponent(
-                          new Vector3(-GameConfig.Map.WIDTH, 1f, 0f),
+        TransformComponent upperWallTransformComponent = new TransformComponent(
+                          new Vector3(-(GameConfig.Map.WIDTH + GameConfig.Map.WALLWIDTH), 0f, 0f),
                           Matrix.Identity,
-                          new Vector3(0.1f, 1f, GameConfig.Map.LENGTH)
+                          new Vector3(GameConfig.Map.WALLWIDTH, 3f, GameConfig.Map.LENGTH)
         );
 
         TransformComponent rightWallTransformComponent = new TransformComponent(
-                          new Vector3(0f, 1f, -GameConfig.Map.LENGTH),
+                          new Vector3(0f, 0f, -(GameConfig.Map.LENGTH + GameConfig.Map.WALLWIDTH)),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.WIDTH, 1f, 0.1f)
+                          new Vector3(GameConfig.Map.WIDTH, 3f, GameConfig.Map.WALLWIDTH)
         );
 
         TransformComponent leftWallTransformComponent = new TransformComponent(
-                          new Vector3(0f, 1f, GameConfig.Map.LENGTH),
+                          new Vector3(0f, 0f, GameConfig.Map.LENGTH + GameConfig.Map.WALLWIDTH),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.WIDTH, 1f, 0.1f)
+                          new Vector3(GameConfig.Map.WIDTH, 3f, GameConfig.Map.WALLWIDTH)
         );
 
         TransformComponent waterRiverTransformComponent = new TransformComponent(
-                          new Vector3(0f, 1f, GameConfig.Map.RIVERS),
+                          new Vector3(0f, 0f, GameConfig.Map.RIVERS),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.WIDTH, 0.2f, 0.5f)
+                          new Vector3(GameConfig.Map.WIDTH, 0.1f, GameConfig.Map.RIVERWIDTH)
         );
 
         TransformComponent lavaRiverTranformComponent = new TransformComponent(
-                          new Vector3(0f, 1f, -GameConfig.Map.RIVERS),
+                          new Vector3(0f, 0, -GameConfig.Map.RIVERS),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.WIDTH, 0.2f, 0.5f)
+                          new Vector3(GameConfig.Map.WIDTH, 0.1f, GameConfig.Map.RIVERWIDTH)
         );
 
 
@@ -634,7 +634,7 @@ public class Rift : Game
         TransformComponent playerTransformComponent1 = new TransformComponent(
                         new Vector3(0f, 1f, 0.0f),
                         Matrix.Identity,
-                        new Vector3(0.5f)
+                        new Vector3(0.25f)
         );
 
         CharacterComponent characterComponent1 = new CharacterComponent(
@@ -654,20 +654,20 @@ public class Rift : Game
         player1.Attach(playerTransformComponent1);
         player1.Attach(renderInstanceComponent);
         player1.Attach(movementComponent);
-        player1.Attach(gamepadControllerComponent);
+        player1.Attach(keyboardControllerComponent);
         player1.Attach(playerStateMachine);
 
 
-        Capsule characterCapsule = new Capsule(1.0f, 2); // Height 2, radius 1
+        Capsule characterCapsule = new Capsule(2 * playerTransformComponent1.Scale.X, 2 * playerTransformComponent1.Scale.Y); // Height 2, radius 1
         Box groundBox = new Box(2 * mapTransformComponent.Scale.X, mapTransformComponent.Scale.Y, 2 * mapTransformComponent.Scale.Z);
 
-        Box upperWallBox = new Box(2 * upperWallTransformComponent.Scale.X, upperWallTransformComponent.Scale.Y, 2 * upperWallTransformComponent.Scale.Z);
-        Box lowerWallBox = new Box(2 * lowerWallTransformComponent.Scale.X, lowerWallTransformComponent.Scale.Y, 2 * lowerWallTransformComponent.Scale.Z);
-        Box leftWallBox = new Box(2 * leftWallTransformComponent.Scale.X, leftWallTransformComponent.Scale.Y, 2 * leftWallTransformComponent.Scale.Z);
-        Box rightWallBox = new Box(2 * rightWallTransformComponent.Scale.X, rightWallTransformComponent.Scale.Y, 2 * rightWallTransformComponent.Scale.Z);
+        Box upperWallBox = new Box(2 * upperWallTransformComponent.Scale.X, 2 * upperWallTransformComponent.Scale.Y, 2 * upperWallTransformComponent.Scale.Z);
+        Box lowerWallBox = new Box(2 * lowerWallTransformComponent.Scale.X, 2 * lowerWallTransformComponent.Scale.Y, 2 * lowerWallTransformComponent.Scale.Z);
+        Box leftWallBox = new Box(2 * leftWallTransformComponent.Scale.X, 2 * leftWallTransformComponent.Scale.Y, 2 * leftWallTransformComponent.Scale.Z);
+        Box rightWallBox = new Box(2 * rightWallTransformComponent.Scale.X, 2 * rightWallTransformComponent.Scale.Y, 2 * rightWallTransformComponent.Scale.Z);
 
-        Box waterRiverBox = new Box(2 * waterRiverTransformComponent.Scale.X, waterRiverTransformComponent.Scale.Y, 2 * waterRiverTransformComponent.Scale.Z);
-        Box lavaRiverBox = new Box(2 * lavaRiverTranformComponent.Scale.X, lavaRiverTranformComponent.Scale.Y, 2 * lavaRiverTranformComponent.Scale.Z);
+        Box waterRiverBox = new Box(2 * waterRiverTransformComponent.Scale.X, 2 * waterRiverTransformComponent.Scale.Y, 2 * waterRiverTransformComponent.Scale.Z);
+        Box lavaRiverBox = new Box(2 * lavaRiverTranformComponent.Scale.X, 2 * lavaRiverTranformComponent.Scale.Y, 2 * lavaRiverTranformComponent.Scale.Z);
 
         _physicsSimulation.AddShape("character", characterCapsule);
         _physicsSimulation.AddShape("groundBox", groundBox);

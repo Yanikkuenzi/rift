@@ -47,7 +47,11 @@ namespace Rift.Config
         {
             public const float WIDTH = 10.0f;
             public const float RIVERS = 5.0f;
+            public const float RIVERWIDTH = 0.5f;
             public const float LENGTH = 25.0f;
+            public const float WALLWIDTH = 0.1f;
+
+
         }
 
         public static class Area
