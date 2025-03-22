@@ -683,4 +683,7 @@ public class Rift : Game
         entity1.Attach(stateMachine);
     }
 
+    private void LeroyInitialize()
+    {}
+
 }
