@@ -65,8 +65,117 @@ public class Rift : Game
 
     protected override void Initialize()
     {
+        AimenInitialize();
+    }
+
+    protected override void Update(GameTime gameTime)
+    {
+        KeyboardExtended.Update();
+
+        _movementSystem.Update(gameTime);
+        _renderSystem.Update(gameTime);
+        base.Update(gameTime);
+    }
+
+    protected override void Draw(GameTime gameTime)
+    {
+        SuppressDraw();
+        _renderSystem.Draw(gameTime);
+    }
+
+    private void InitializeDirectX()
+    {
+        Console.WriteLine("Initializing DirectX...");
 
 
+
+        uint width = (uint)GraphicsDevice.PresentationParameters.BackBufferWidth;
+        uint height = (uint)GraphicsDevice.PresentationParameters.BackBufferHeight;
+
+        // **1. SwapChain Description (1:1 with SharpDX)**
+        var swapChainDesc = new SwapChainDescription1
+        {
+            Width = width,
+            Height = height,
+            Format = Format.R8G8B8A8_UNorm,
+            Stereo = false,
+            SampleDescription = new SampleDescription(1, 0), // No MSAA
+            BufferUsage = Usage.RenderTargetOutput,
+            BufferCount = 5, // Same as SharpDX
+            Scaling = Scaling.Stretch,
+            SwapEffect = SwapEffect.FlipDiscard,
+            AlphaMode = AlphaMode.Ignore,
+            Flags = SwapChainFlags.None
+        };
+
+
+        try
+        {
+            using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false))
+            {
+                IDXGIAdapter1 adapter = null;
+                Console.WriteLine("Enumerating adapters:");
+
+                for (uint i = 0; factory.EnumAdapters1(i, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
+                {
+                    var desc = tempAdapter.Description1;
+                    Console.WriteLine($"Adapter {i}: {desc.Description}");
+                    adapter = tempAdapter;
+                    break;
+                }
+
+                if (adapter == null)
+                {
+                    Console.WriteLine("No hardware adapter found, falling back to default");
+                }
+
+                FeatureLevel[] featureLevels = new[]
+                {
+                FeatureLevel.Level_11_1,
+                FeatureLevel.Level_11_0,
+                FeatureLevel.Level_10_1,
+                FeatureLevel.Level_10_0
+            };
+
+                ID3D11Device device = null;
+
+                var result = D3D11.D3D11CreateDevice(
+                    adapter,
+                    adapter == null ? DriverType.Hardware : DriverType.Unknown,
+                    DeviceCreationFlags.BgraSupport,
+                    featureLevels,
+                    out device
+                );
+
+                if (result.Failure || device == null)
+                {
+                    throw new InvalidOperationException("Could not create Direct3D11 device");
+                }
+
+                Console.WriteLine($"Device created successfully with feature level: {device.FeatureLevel}");
+
+                IDXGISwapChain1 swapChain = factory.CreateSwapChainForHwnd(device, Window.Handle, swapChainDesc);
+
+                ID3D11DeviceContext context = device.ImmediateContext;
+
+                _dx11Params = new DX11Params(device, swapChain, height, width);
+
+                // **5. Create GBuffer**
+                _gBuffer = new GBuffer(device,
+                    width,
+                    height);
+
+
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ignored external exception: {ex.Message}");
+        }
+    }
+
+    private void AimenInitialize()
+    {
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 1080;
@@ -90,7 +199,6 @@ public class Rift : Game
         _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
 
 
-        // Add the player system with input manager
         worldBuilder.AddSystem(new MapSystem());
         worldBuilder.AddSystem(new AreaSystem());
         worldBuilder.AddSystem(new ItemSystem());
@@ -129,7 +237,17 @@ public class Rift : Game
                         assetLoader
         );
 
+        RenderComponent renderComponent = new RenderComponent(
+                 "cube",
+                 "MatBlinn",
+                 assetLoader
+ );
 
+        RenderComponent planeRenderComponent = new RenderComponent(
+                "plane",
+                "MatBlinn",
+                assetLoader
+        );
 
         // Create map 
         MapStateMachineComponent mapStateMachine = new MapStateMachineComponent();
@@ -190,11 +308,7 @@ public class Rift : Game
 
 
         // Create shared render component
-        RenderComponent renderComponent = new RenderComponent(
-                        "cube",
-                        "MatBlinn",
-                        assetLoader
-        );
+
 
         renderComponent.setMaterial(debugBlueMaterial);
 
@@ -209,11 +323,7 @@ public class Rift : Game
             Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
         };
 
-        RenderComponent planeRenderComponent = new RenderComponent(
-                "plane",
-                "MatBlinn",
-                assetLoader
-        );
+
 
         planeRenderComponent.setMaterial(planeBlueMaterial);
 
@@ -373,109 +483,4 @@ public class Rift : Game
         entity1.Attach(stateMachine);
     }
 
-    protected override void Update(GameTime gameTime)
-    {
-        KeyboardExtended.Update();
-
-        _movementSystem.Update(gameTime);
-        _renderSystem.Update(gameTime);
-        base.Update(gameTime);
-    }
-
-    protected override void Draw(GameTime gameTime)
-    {
-        SuppressDraw();
-        _renderSystem.Draw(gameTime);
-    }
-
-    private void InitializeDirectX()
-    {
-        Console.WriteLine("Initializing DirectX...");
-
-
-
-        uint width = (uint)GraphicsDevice.PresentationParameters.BackBufferWidth;
-        uint height = (uint)GraphicsDevice.PresentationParameters.BackBufferHeight;
-
-        // **1. SwapChain Description (1:1 with SharpDX)**
-        var swapChainDesc = new SwapChainDescription1
-        {
-            Width = width,
-            Height = height,
-            Format = Format.R8G8B8A8_UNorm,
-            Stereo = false,
-            SampleDescription = new SampleDescription(1, 0), // No MSAA
-            BufferUsage = Usage.RenderTargetOutput,
-            BufferCount = 5, // Same as SharpDX
-            Scaling = Scaling.Stretch,
-            SwapEffect = SwapEffect.FlipDiscard,
-            AlphaMode = AlphaMode.Ignore,
-            Flags = SwapChainFlags.None
-        };
-
-
-        try
-        {
-            using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false))
-            {
-                IDXGIAdapter1 adapter = null;
-                Console.WriteLine("Enumerating adapters:");
-
-                for (uint i = 0; factory.EnumAdapters1(i, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
-                {
-                    var desc = tempAdapter.Description1;
-                    Console.WriteLine($"Adapter {i}: {desc.Description}");
-                    adapter = tempAdapter;
-                    break;
-                }
-
-                if (adapter == null)
-                {
-                    Console.WriteLine("No hardware adapter found, falling back to default");
-                }
-
-                FeatureLevel[] featureLevels = new[]
-                {
-                FeatureLevel.Level_11_1,
-                FeatureLevel.Level_11_0,
-                FeatureLevel.Level_10_1,
-                FeatureLevel.Level_10_0
-            };
-
-                ID3D11Device device = null;
-
-                var result = D3D11.D3D11CreateDevice(
-                    adapter,
-                    adapter == null ? DriverType.Hardware : DriverType.Unknown,
-                    DeviceCreationFlags.BgraSupport,
-                    featureLevels,
-                    out device
-                );
-
-                if (result.Failure || device == null)
-                {
-                    throw new InvalidOperationException("Could not create Direct3D11 device");
-                }
-
-                Console.WriteLine($"Device created successfully with feature level: {device.FeatureLevel}");
-
-                IDXGISwapChain1 swapChain = factory.CreateSwapChainForHwnd(device, Window.Handle, swapChainDesc);
-
-                ID3D11DeviceContext context = device.ImmediateContext;
-
-                _dx11Params = new DX11Params(device, swapChain, height, width);
-
-                // **5. Create GBuffer**
-                _gBuffer = new GBuffer(device,
-                    width,
-                    height);
-
-
-            }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Ignored external exception: {ex.Message}");
-        }
-    }
 }
