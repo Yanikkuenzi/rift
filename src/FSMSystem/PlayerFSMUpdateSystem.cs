@@ -20,13 +20,15 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<MovementComponent> _movementMapper;
         private ComponentMapper<TransformComponent> _transformMapper;
         private ComponentMapper<PlayerStateMachineComponent> _stateMachineMapper;
+        private ComponentMapper<CharacterComponent> _characterMapper;
         private ComponentMapper<ItemComponent> _itemMapper;
         private ComponentMapper<ItemStateMachineComponent> _itemFSMMapper;
+        private ComponentMapper<ForgeComponent> _forgeMapper;
         private PhysicsSimulation _physicsSimulation;
         
 
         public PlayerFSMUpdateSystem(PhysicsSimulation physicsSimulation) 
-            : base(Aspect.All(typeof(MovementComponent), typeof(PlayerStateMachineComponent)).One(typeof(KeyboardControllerComponent), typeof(GamepadControllerComponent)))
+            : base(Aspect.All(typeof(MovementComponent), typeof(PlayerStateMachineComponent)).One(typeof(KeyboardControllerComponent), typeof(GamepadControllerComponent), typeof(ForgeComponent)))
         {
             _physicsSimulation = physicsSimulation;
         }
@@ -35,11 +37,13 @@ namespace Rift.UpdateSystem.Systems
         {
             _movementMapper = mapperService.GetMapper<MovementComponent>();
             _stateMachineMapper = mapperService.GetMapper<PlayerStateMachineComponent>();
+            _characterMapper = mapperService.GetMapper<CharacterComponent>();
             _keyboardControllerMapper = mapperService.GetMapper<KeyboardControllerComponent>();
             _gamepadControllerMapper = mapperService.GetMapper<GamepadControllerComponent>();
             _transformMapper = mapperService.GetMapper<TransformComponent>();
             _itemMapper = mapperService.GetMapper<ItemComponent>();
             _itemFSMMapper = mapperService.GetMapper<ItemStateMachineComponent>();
+            _forgeMapper = mapperService.GetMapper<ForgeComponent>();
         }
 
         public override void Update(GameTime gameTime)
@@ -70,19 +74,31 @@ namespace Rift.UpdateSystem.Systems
 
         private void UpdateStates(GameTime gameTime, int entity, BaseControllerComponent controller){
                 var stateMachine = _stateMachineMapper.Get(entity);
+                var character = _characterMapper.Get(entity);
                 var movement = _movementMapper.Get(entity);
                 var transform = _transformMapper.Get(entity);
+
+
                 
                 int closeItem = -1;
+
+                int closeForge = -1;
+
                 
                 // Compute close item that can be picked up
                 // TODO: pick closest item instead of arbitrary one in the sphere
-                var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 4f);
+                var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 4f, PhysicsObjectType.Item);
                 foreach (var nearbyEntity in entities){
-                    
-
                     if(_itemMapper.Has(nearbyEntity.entityId)){
                         closeItem = nearbyEntity.entityId;
+                        break;
+                     }
+                }
+
+                var entitiesForge = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Environment);
+                foreach (var nearbyEntity in entitiesForge){
+                    if(_forgeMapper.Has(nearbyEntity.entityId)){
+                        closeForge = nearbyEntity.entityId;
                         break;
                      }
                 }
@@ -95,6 +111,10 @@ namespace Rift.UpdateSystem.Systems
 
                 if (closeItem != -1){
                     controller.Update(stateMachine, _itemFSMMapper.Get(closeItem), closeItem);
+                }
+
+                if (closeForge != -1){
+                    controller.UpdateForge(character, entity, _forgeMapper.Get(closeForge), closeForge, _itemMapper);
                 }
                 // Update statemachine depending on controller
                 stateMachine.UpdateState(controller, gameTime);

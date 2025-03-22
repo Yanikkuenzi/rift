@@ -60,8 +60,10 @@ namespace Rift.Components.FiniteStateMachines
             switch(CurrentState)
             {
                 case ForgeState.Cold:
+                    Console.WriteLine($"Forge {Forge}: still cold");
                     if (!IsCoalBufferEmpty)
                     {
+                        Console.WriteLine($"Entered Cold if statement");
                         _coalTimer = 0;
                         _tookCoal = true;
                         Fire(ForgeTrigger.TakeCoal);

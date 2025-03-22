@@ -15,6 +15,7 @@ public class MovementSystemManager {
     private DynamicBodyPhysicsUpdateSystem _dynamicBodyPhysicsUpdateSystem;
     private PlayerFSMUpdateSystem _playerFSMUpdateSystem;
     private ColorUpdateSystem _colorUpdateSystem;
+    private ForgeSystem _forgeSystem;
 
     private PhysicsSimulation _physicsSimulation;
     public MovementSystemManager(WorldBuilder worldBuilder, PhysicsSimulation physicsSimulation){
@@ -26,6 +27,7 @@ public class MovementSystemManager {
         _dynamicBodyTransformUpdateSystem = new DynamicBodyTransformUpdateSystem(physicsSimulation);
         _colorUpdateSystem = new ColorUpdateSystem(physicsSimulation);
         _playerFSMUpdateSystem = new PlayerFSMUpdateSystem(physicsSimulation);
+        _forgeSystem = new ForgeSystem();
         worldBuilder.AddSystem(_inputMovementUpdateSystem);
         worldBuilder.AddSystem(_movementUpdateSystem);
         worldBuilder.AddSystem(_transformUpdateSystem);
@@ -33,6 +35,7 @@ public class MovementSystemManager {
         worldBuilder.AddSystem(_dynamicBodyTransformUpdateSystem);
         worldBuilder.AddSystem(_colorUpdateSystem);
         worldBuilder.AddSystem(_playerFSMUpdateSystem);
+        worldBuilder.AddSystem(_forgeSystem);
     }
 
     public void Update(GameTime gameTime){
@@ -55,7 +58,7 @@ public class MovementSystemManager {
 
         _dynamicBodyTransformUpdateSystem.Update(gameTime);
         _transformUpdateSystem.Update(gameTime);
-
+        _forgeSystem.Update(gameTime);
         _colorUpdateSystem.Update(gameTime);
         
     }

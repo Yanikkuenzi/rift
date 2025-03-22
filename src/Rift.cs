@@ -742,7 +742,7 @@ public class Rift : Game
         worldBuilder.AddSystem(_itemSystem);
 
         // Add forge system
-        worldBuilder.AddSystem(new ForgeSystem());
+        //worldBuilder.AddSystem(new ForgeSystem());
 
         _world = worldBuilder.Build();
 
@@ -971,18 +971,19 @@ public class Rift : Game
         _physicsSimulation.AddShape("wall", wall);
         _physicsSimulation.AddShape("forgeBox", forgeBox);
 
-        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity);
+        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
-        _physicsSimulation.AddStaticEntity(entityForge1, "forgeBox", new Vector3(5.0f, 0.5f, 0.0f), Quaternion.Identity);
-        _physicsSimulation.AddStaticEntity(entityForge2, "forgeBox", new Vector3(-5.0f, 0.5f, 0.0f), Quaternion.Identity);
-        _physicsSimulation.AddStaticEntity(entityForge3, "forgeBox", new Vector3(0.0f, 0.5f, 5.0f), Quaternion.Identity);
-        _physicsSimulation.AddStaticEntity(entityForge4, "forgeBox", new Vector3(0.0f, 0.5f, -5.0f), Quaternion.Identity);
+        _physicsSimulation.AddStaticEntity(entityForge1, "forgeBox", new Vector3(5.0f, 0.5f, 0.0f), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(entityForge2, "forgeBox", new Vector3(-5.0f, 0.5f, 0.0f), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(entityForge3, "forgeBox", new Vector3(0.0f, 0.5f, 5.0f), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(entityForge4, "forgeBox", new Vector3(0.0f, 0.5f, -5.0f), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
         // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
-        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, .0f));
+        //_physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, .0f));
+        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
-        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f));
-        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f));
+        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character);
+        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character);
 
         entity1.Attach(stateMachinePlayer1);
         entity2.Attach(stateMachinePlayer2);
