@@ -65,7 +65,7 @@ public class Rift : Game
 
     protected override void Initialize()
     {
-        AimenInitialize();
+        //AimenInitialize();
         SamuelInitialize();
     }
 
@@ -484,7 +484,7 @@ public class Rift : Game
         entity1.Attach(stateMachine);
     }
 
-    protected override void SamuelInitialize()
+    private void SamuelInitialize()
     {
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
