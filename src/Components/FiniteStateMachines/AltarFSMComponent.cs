@@ -44,11 +44,11 @@ namespace Rift.Components.FiniteStateMachines
                 .OnEntry(() => Console.WriteLine("Altar: Entered Full state"));
         }
 
-        public void UpdateState(GameTime gameTime)
+        public void UpdateState(AltarComponent altarComponent)
         {
 
-            int fireProgress = 0;
-            int waterProgress = 0;
+            int fireProgress = altarComponent.FireProgress;
+            int waterProgress = altarComponent.WaterProgress;
 
             switch(CurrentState)
             {
