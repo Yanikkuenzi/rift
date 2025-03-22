@@ -153,7 +153,7 @@ namespace Rift.UpdateSystem.Systems
 
             Box itemBox = new Box(itemTransformComponent.Scale.X, itemTransformComponent.Scale.Y, itemTransformComponent.Scale.Z);
             area._physicsSimulation.AddShape("wall", itemBox);
-            area._physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(itemTransformComponent.Position.X, itemTransformComponent.Position.Y, itemTransformComponent.Position.Z), true);
+            area._physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(itemTransformComponent.Position.X, itemTransformComponent.Position.Y, itemTransformComponent.Position.Z), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
         }
 

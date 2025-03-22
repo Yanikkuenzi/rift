@@ -366,12 +366,12 @@ public class Rift : Game
         _physicsSimulation.AddShape("groundBox", groundBox);
         _physicsSimulation.AddShape("wall", wall);
 
-        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
-        // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
-        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, .0f), true);
+        // _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
+        // // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
+        // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, .0f), true);
 
-        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), false);
-        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), false);
+        // _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), false);
+        // _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), false);
 
         entity1.Attach(stateMachinePlayer1);
         entity2.Attach(stateMachinePlayer2);
@@ -543,44 +543,44 @@ public class Rift : Game
         TransformComponent mapTransformComponent = new TransformComponent(
                        new Vector3(0f, 0f, 0f),
                        Matrix.Identity,
-                       new Vector3(1, 1f, 1)
+                       new Vector3(GameConfig.Map.WIDTH, 1f, GameConfig.Map.LENGTH)
         );
 
         TransformComponent upperWallTransformComponent = new TransformComponent(
-                          new Vector3(GameConfig.Map.WIDTH, 0f, 0f),
+                          new Vector3(GameConfig.Map.WIDTH, 1f, 0f),
                           Matrix.Identity,
                           new Vector3(0.1f, 1f, GameConfig.Map.LENGTH)
         );
 
         TransformComponent lowerWallTransformComponent = new TransformComponent(
-                          new Vector3(-GameConfig.Map.WIDTH, 0f, 0f),
+                          new Vector3(-GameConfig.Map.WIDTH, 1f, 0f),
                           Matrix.Identity,
                           new Vector3(0.1f, 1f, GameConfig.Map.LENGTH)
         );
 
         TransformComponent rightWallTransformComponent = new TransformComponent(
-                          new Vector3(0f, 0f, -GameConfig.Map.LENGTH),
+                          new Vector3(0f, 1f, -GameConfig.Map.LENGTH),
                           Matrix.Identity,
                           new Vector3(GameConfig.Map.WIDTH, 1f, 0.1f)
         );
 
         TransformComponent leftWallTransformComponent = new TransformComponent(
-                          new Vector3(0f, 0f, GameConfig.Map.LENGTH),
+                          new Vector3(0f, 1f, GameConfig.Map.LENGTH),
                           Matrix.Identity,
                           new Vector3(GameConfig.Map.WIDTH, 1f, 0.1f)
         );
 
         TransformComponent waterRiverTransformComponent = new TransformComponent(
-                          new Vector3(0f, 0f, GameConfig.Map.RIVERS),
+                          new Vector3(0f, 1f, GameConfig.Map.RIVERS),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.WIDTH, 2f, 0.5f)
+                          new Vector3(GameConfig.Map.WIDTH, 0.2f, 0.5f)
         );
 
         TransformComponent lavaRiverTranformComponent = new TransformComponent(
-                                new Vector3(0f, 0f, -GameConfig.Map.RIVERS),
-                                Matrix.Identity,
-                                new Vector3(GameConfig.Map.WIDTH, 2f, 0.5f)
-                );
+                          new Vector3(0f, 1f, -GameConfig.Map.RIVERS),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Map.WIDTH, 0.2f, 0.5f)
+        );
 
 
         var upperWall = _world.CreateEntity();
@@ -631,7 +631,7 @@ public class Rift : Game
         map.Attach(mapRenderInstanceComponent);
 
         // Create transform components for instances
-        TransformComponent polyerTransformComponent1 = new TransformComponent(
+        TransformComponent playerTransformComponent1 = new TransformComponent(
                         new Vector3(0f, 1f, 0.0f),
                         Matrix.Identity,
                         new Vector3(0.5f)
@@ -651,23 +651,23 @@ public class Rift : Game
 
         // Create entities
         var player1 = _world.CreateEntity();
-        player1.Attach(polyerTransformComponent1);
+        player1.Attach(playerTransformComponent1);
         player1.Attach(renderInstanceComponent);
         player1.Attach(movementComponent);
         player1.Attach(gamepadControllerComponent);
         player1.Attach(playerStateMachine);
 
 
-        Capsule characterCapsule = new Capsule(1.0f, 1); // Height 2, radius 1
-        Box groundBox = new Box(GameConfig.Map.WIDTH, 1f, GameConfig.Map.LENGTH);
+        Capsule characterCapsule = new Capsule(1.0f, 2); // Height 2, radius 1
+        Box groundBox = new Box(2 * mapTransformComponent.Scale.X, mapTransformComponent.Scale.Y, 2 * mapTransformComponent.Scale.Z);
 
-        Box upperWallBox = new Box(upperWallTransformComponent.Scale.X, upperWallTransformComponent.Scale.Y, upperWallTransformComponent.Scale.Z);
-        Box lowerWallBox = new Box(lowerWallTransformComponent.Scale.X, lowerWallTransformComponent.Scale.Y, lowerWallTransformComponent.Scale.Z);
-        Box leftWallBox = new Box(leftWallTransformComponent.Scale.X, leftWallTransformComponent.Scale.Y, leftWallTransformComponent.Scale.Z);
-        Box rightWallBox = new Box(rightWallTransformComponent.Scale.X, rightWallTransformComponent.Scale.Y, rightWallTransformComponent.Scale.Z);
+        Box upperWallBox = new Box(2 * upperWallTransformComponent.Scale.X, upperWallTransformComponent.Scale.Y, 2 * upperWallTransformComponent.Scale.Z);
+        Box lowerWallBox = new Box(2 * lowerWallTransformComponent.Scale.X, lowerWallTransformComponent.Scale.Y, 2 * lowerWallTransformComponent.Scale.Z);
+        Box leftWallBox = new Box(2 * leftWallTransformComponent.Scale.X, leftWallTransformComponent.Scale.Y, 2 * leftWallTransformComponent.Scale.Z);
+        Box rightWallBox = new Box(2 * rightWallTransformComponent.Scale.X, rightWallTransformComponent.Scale.Y, 2 * rightWallTransformComponent.Scale.Z);
 
-        Box waterRiverBox = new Box(waterRiverTransformComponent.Scale.X, waterRiverTransformComponent.Scale.Y, waterRiverTransformComponent.Scale.Z);
-        Box lavaRiverBox = new Box(lavaRiverTranformComponent.Scale.X, lavaRiverTranformComponent.Scale.Y, lavaRiverTranformComponent.Scale.Z);
+        Box waterRiverBox = new Box(2 * waterRiverTransformComponent.Scale.X, waterRiverTransformComponent.Scale.Y, 2 * waterRiverTransformComponent.Scale.Z);
+        Box lavaRiverBox = new Box(2 * lavaRiverTranformComponent.Scale.X, lavaRiverTranformComponent.Scale.Y, 2 * lavaRiverTranformComponent.Scale.Z);
 
         _physicsSimulation.AddShape("character", characterCapsule);
         _physicsSimulation.AddShape("groundBox", groundBox);
@@ -680,15 +680,15 @@ public class Rift : Game
         _physicsSimulation.AddShape("lavaRiverBox", lavaRiverBox);
 
 
-        _physicsSimulation.AddDynamicEntity(player1, "character", new Vector3(0, 1, 0.0f), false);
-        _physicsSimulation.AddStaticEntity(map, "groundBox", new Vector3(mapTransformComponent.Position.X, mapTransformComponent.Position.Y, mapTransformComponent.Position.Z), Quaternion.Identity, false);
+        _physicsSimulation.AddDynamicEntity(player1, "character", new Vector3(playerTransformComponent1.Position.X, playerTransformComponent1.Position.Y, playerTransformComponent1.Position.Z), CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
+        _physicsSimulation.AddStaticEntity(map, "groundBox", new Vector3(mapTransformComponent.Position.X, mapTransformComponent.Position.Y, mapTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
-        _physicsSimulation.AddStaticEntity(upperWall, "upperWallBox", new Vector3(upperWallTransformComponent.Position.X, upperWallTransformComponent.Position.Y, upperWallTransformComponent.Position.Z), Quaternion.Identity, false);
-        _physicsSimulation.AddStaticEntity(lowerWall, "lowerWallBox", new Vector3(lowerWallTransformComponent.Position.X, lowerWallTransformComponent.Position.Y, lowerWallTransformComponent.Position.Z), Quaternion.Identity, false);
-        _physicsSimulation.AddStaticEntity(leftWall, "leftWallBox", new Vector3(leftWallTransformComponent.Position.X, leftWallTransformComponent.Position.Y, leftWallTransformComponent.Position.Z), Quaternion.Identity, false);
-        _physicsSimulation.AddStaticEntity(rightWall, "rightWallBox", new Vector3(rightWallTransformComponent.Position.X, rightWallTransformComponent.Position.Y, rightWallTransformComponent.Position.Z), Quaternion.Identity, false);
-        _physicsSimulation.AddStaticEntity(waterRiver, "waterRiverBox", new Vector3(waterRiverTransformComponent.Position.X, waterRiverTransformComponent.Position.Y, waterRiverTransformComponent.Position.Z), Quaternion.Identity, false);
-        _physicsSimulation.AddStaticEntity(lavaRiver, "lavaRiverBox", new Vector3(lavaRiverTranformComponent.Position.X, lavaRiverTranformComponent.Position.Y, lavaRiverTranformComponent.Position.Z), Quaternion.Identity, false);
+        _physicsSimulation.AddStaticEntity(upperWall, "upperWallBox", new Vector3(upperWallTransformComponent.Position.X, upperWallTransformComponent.Position.Y, upperWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(lowerWall, "lowerWallBox", new Vector3(lowerWallTransformComponent.Position.X, lowerWallTransformComponent.Position.Y, lowerWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(leftWall, "leftWallBox", new Vector3(leftWallTransformComponent.Position.X, leftWallTransformComponent.Position.Y, leftWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(rightWall, "rightWallBox", new Vector3(rightWallTransformComponent.Position.X, rightWallTransformComponent.Position.Y, rightWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(waterRiver, "waterRiverBox", new Vector3(waterRiverTransformComponent.Position.X, waterRiverTransformComponent.Position.Y, waterRiverTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(lavaRiver, "lavaRiverBox", new Vector3(lavaRiverTranformComponent.Position.X, lavaRiverTranformComponent.Position.Y, lavaRiverTranformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
         // Some lights
 
@@ -700,6 +700,13 @@ public class Rift : Game
 
         var pl1 = _world.CreateEntity();
         pl1.Attach(pl1_c);
+
+        // _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
+        // _physicsSimulation.AddStaticEntity(entity2, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
+
+        // _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), false);
+        // entity1.Attach(stateMachine);
+
     }
 
     private void LeroyInitialize()
@@ -888,7 +895,7 @@ public class Rift : Game
         var stateMachinePlayer1 = new PlayerStateMachineComponent(characterComponent1);
         var stateMachinePlayer2 = new PlayerStateMachineComponent(characterComponent2);
 
-        Capsule characterCapsule = new Capsule(1.0f, 2.0f); // Height 2, radius 1
+        Capsule characterCapsule = new Capsule(.5f, 1.0f); // Height 2, radius 1
         Box groundBox = new Box(14, 1, 14);
         Box wall = new Box(0.5f, 0.5f, 0.5f);
 
@@ -896,12 +903,12 @@ public class Rift : Game
         _physicsSimulation.AddShape("groundBox", groundBox);
         _physicsSimulation.AddShape("wall", wall);
 
-        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
+        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
         // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
-        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, .0f), true);
+        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
-        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), false);
-        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), false);
+        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
+        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
 
         entity1.Attach(stateMachinePlayer1);
         entity2.Attach(stateMachinePlayer2);
