@@ -90,7 +90,10 @@ namespace Rift.UpdateSystem.Systems
                 // Update direction of movement component
                 controller.Update(movement);
                 // Update add item if interact to character
-                controller.Update(stateMachine, closeItem, _itemFSMMapper);
+
+                if (closeItem != -1){
+                    controller.Update(stateMachine, _itemFSMMapper.Get(closeItem), closeItem);
+                }
                 // Update statemachine depending on controller
                 stateMachine.UpdateState(controller, gameTime);
                 // Update movementcomponent depending on controller

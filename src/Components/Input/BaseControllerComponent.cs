@@ -26,22 +26,10 @@ public abstract class BaseControllerComponent{
         movementComponent.Velocity = Direction * movementComponent.Speed;
     }
 
-    public void Update(PlayerStateMachineComponent stateMachine, int item,
-                       ComponentMapper<ItemStateMachineComponent> itemFSMMapper) {
+    public void Update(PlayerStateMachineComponent stateMachine, ItemStateMachineComponent itemState, int itemId) {
         if (WasInteractPressed) {
             // Console.WriteLine($"Trying to interact with item {item}");
-            if (stateMachine.IsCarrying) {
-                ItemStateMachineComponent itemFSM = itemFSMMapper.Get(stateMachine.Item);
-                itemFSM.Fire(ItemTrigger.StartTimer);
-                itemFSMMapper.Put(stateMachine.Item, itemFSM);
-                stateMachine.DropItem();
-            } else {
-                if (item == -1) return;
-                ItemStateMachineComponent itemFSM = itemFSMMapper.Get(item);
-                itemFSM.Fire(ItemTrigger.StopTimer);
-                itemFSMMapper.Put(item, itemFSM);
-                stateMachine.PickupItem(item);
-            }
+           itemState.Update(stateMachine, itemId);
         }
     }
     public void Reset(){

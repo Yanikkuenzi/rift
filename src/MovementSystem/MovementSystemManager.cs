@@ -55,6 +55,8 @@ public class MovementSystemManager {
 
         _dynamicBodyTransformUpdateSystem.Update(gameTime);
         _transformUpdateSystem.Update(gameTime);
+
         _colorUpdateSystem.Update(gameTime);
+        
     }
 }

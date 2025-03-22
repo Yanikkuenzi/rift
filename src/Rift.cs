@@ -851,10 +851,9 @@ public class Rift : Game
         ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
         ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.Coal);
 
-        RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent
-        {
-            RenderData = renderComponent
-        };
+
+        RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Green"));
+
 
         MovementComponent itemMovementComponent = new MovementComponent(0f);
 
@@ -885,5 +884,20 @@ public class Rift : Game
 
         entity1.Attach(stateMachinePlayer1);
         entity2.Attach(stateMachinePlayer2);
+
+        var wallEntity = _world.CreateEntity();
+
+         RenderInstanceComponent wallRenderInsttanceComponent = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Green"));
+        TransformComponent wallTransformComponent = new TransformComponent(
+                        new Vector3(0f, 0, -2f),
+                        Matrix.Identity,
+                        new Vector3(2, 2, 1)
+        );
+        wallEntity.Attach(wallRenderInsttanceComponent);
+        wallEntity.Attach(wallTransformComponent);
+        Box wallTest = new Box(4, 4, 2);
+        _physicsSimulation.AddShape("wallTest", wallTest);
+         _physicsSimulation.AddStaticEntity(wallEntity, "wallTest", new Vector3(0, -2, -2), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+
     }
 }

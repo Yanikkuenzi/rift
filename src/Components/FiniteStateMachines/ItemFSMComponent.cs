@@ -3,6 +3,8 @@ using Microsoft.Xna.Framework;
 using Stateless;
 using Rift.Input;
 using Rift.Config;
+using Rift.UpdateSystem.Systems;
+using SharpDX.Win32;
 
 namespace Rift.Components.FiniteStateMachines
 {
@@ -21,6 +23,8 @@ namespace Rift.Components.FiniteStateMachines
     public class ItemStateMachineComponent : StateMachineComponent<ItemState, ItemTrigger>
     {
         private double _itemTimer;
+
+        bool locked = false;
         
         // TODO: Maybe change logic of items, depends on forge implementation
         public ItemStateMachineComponent() : base(ItemState.TimerRunning)
@@ -74,6 +78,17 @@ namespace Rift.Components.FiniteStateMachines
                 case ItemState.InForge:
                     // What about this?
                     break;
+            }
+        }
+
+        public void Update(PlayerStateMachineComponent playerStateMachineComponent, int itemId){
+            bool isCarrying = playerStateMachineComponent.IsCarrying;
+            if (isCarrying){
+                Fire(ItemTrigger.StartTimer);
+                playerStateMachineComponent.DropItem();
+            }else{
+                Fire(ItemTrigger.StopTimer);
+                playerStateMachineComponent.PickupItem(itemId);
             }
         }
     }
