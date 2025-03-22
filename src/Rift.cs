@@ -66,9 +66,8 @@ public class Rift : Game
 
     protected override void Initialize()
     {
-        InitializeYanik();
+        InitializeAimen();
     }
-    
     
 
     protected override void Update(GameTime gameTime)
@@ -175,7 +174,8 @@ public class Rift : Game
             Console.WriteLine($"Ignored external exception: {ex.Message}");
         }
     }
-protected void InitializeYanik() {
+    protected void InitializeYanik()
+    {
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 1080;
@@ -206,7 +206,7 @@ protected void InitializeYanik() {
         _world = worldBuilder.Build();
 
         Components.Add(_world);
-        
+
 
 
         MaterialData debugBlueMaterial = new MaterialData
@@ -230,7 +230,7 @@ protected void InitializeYanik() {
 
         renderComponent.setMaterial(debugBlueMaterial);
 
-         MaterialData planeBlueMaterial = new MaterialData
+        MaterialData planeBlueMaterial = new MaterialData
         {
             Albedo = new Vector3(1.0f, 0.0f, 0.0f), // Blue color
             Opacity = 1.0f, // Fully opaque
@@ -287,7 +287,7 @@ protected void InitializeYanik() {
         );
 
         MovementComponent movementComponent1 = new MovementComponent(5f);
-        KeyboardControllerComponent keyboardControllerComponent= new KeyboardControllerComponent();
+        KeyboardControllerComponent keyboardControllerComponent = new KeyboardControllerComponent();
         CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1,
             "Fi'ya",
             1
@@ -301,9 +301,9 @@ protected void InitializeYanik() {
         entity1.Attach(keyboardControllerComponent);
         entity1.Attach(characterComponent1);
 
-        RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent,assetLoader.GetMaterialIndex("Red"));
+        RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Red"));
 
-        
+
         MovementComponent movementComponent2 = new MovementComponent(5f);
         GamepadControllerComponent gamepadControllerComponent = new GamepadControllerComponent();
         CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2,
@@ -345,13 +345,13 @@ protected void InitializeYanik() {
 
         MovementComponent itemMovementComponent = new MovementComponent(0f);
 
-        Entity newItem =_world.CreateEntity();
+        Entity newItem = _world.CreateEntity();
         newItem.Attach(itemTransformComponent);
         newItem.Attach(itemComponent);
         newItem.Attach(itemFSM);
         newItem.Attach(itemsRenderInstanceComponent);
         newItem.Attach(itemMovementComponent);
-        
+
         var stateMachinePlayer1 = new PlayerStateMachineComponent(characterComponent1);
         var stateMachinePlayer2 = new PlayerStateMachineComponent(characterComponent2);
 
@@ -367,14 +367,14 @@ protected void InitializeYanik() {
         // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
         _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, .0f), true);
 
-        _physicsSimulation.AddDynamicEntity(entity1, "character",  new Vector3(-0.5f, .5f, 0.0f), false);
+        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), false);
         _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), false);
 
         entity1.Attach(stateMachinePlayer1);
         entity2.Attach(stateMachinePlayer2);
     }
 
-    private void AimenInitialize()
+    private void InitializeAimen()
     {
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
@@ -441,7 +441,7 @@ protected void InitializeYanik() {
                  "cube",
                  "MatBlinn",
                  assetLoader
- );
+         );
 
         RenderComponent planeRenderComponent = new RenderComponent(
                 "plane",
@@ -594,8 +594,8 @@ protected void InitializeYanik() {
         );
 
         // Create player state machines
-        PlayerStateMachineComponent stateMachine1 = new PlayerStateMachineComponent(Enums.Players.Player1);
-        PlayerStateMachineComponent stateMachine2 = new PlayerStateMachineComponent(Enums.Players.Player2);
+        PlayerStateMachineComponent stateMachine1 = new PlayerStateMachineComponent(characterComponent1);
+        PlayerStateMachineComponent stateMachine2 = new PlayerStateMachineComponent(characterComponent2);
 
         // Create player 1 entity with state machine
         var entity_player_1 = _world.CreateEntity();
@@ -648,7 +648,7 @@ protected void InitializeYanik() {
         // var entity5 = _world.CreateEntity();
         // entity5.Attach(sp);
 
-        var stateMachine = new PlayerStateMachineComponent(Enums.Players.Player1);
+        var stateMachine = new PlayerStateMachineComponent(characterComponent1);
 
         //var entity5 = _world.CreateEntity();
         //entity5.Attach(sp);
