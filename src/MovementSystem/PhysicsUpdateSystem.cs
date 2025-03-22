@@ -65,39 +65,15 @@ public class DynamicBodyPhysicsUpdateSystem : EntityUpdateSystem
     {
         // Flatten velocity to XZ plane and normalize
         Vector3 moveDirection = Vector3.Normalize(new Vector3(movement.Velocity.X, 0, movement.Velocity.Z));
-
-        // Current forward vector
-        Vector3 currentForward = Vector3.Transform(Vector3.UnitZ, transform.Rotation);
-
-        // Flatten and normalize
-        currentForward = Vector3.Normalize(new Vector3(currentForward.X, 0, currentForward.Z));
-
-        // Compute target rotation
-        Quaternion targetRotation = LookRotation(moveDirection, Vector3.UnitY);
+        
+        Quaternion targetRotation = TransformComponent.LookRotation(moveDirection, Vector3.UnitY);
 
         // Smoothly interpolate toward target rotation
         float rotationSpeed = 10f; // adjust for snappiness
         transform.Rotation = Quaternion.Slerp(transform.Rotation, targetRotation, rotationSpeed * deltaTime);
     }
-
-
     }
     }
-public static Quaternion LookRotation(Vector3 forward, Vector3 up)
-{
-    forward = Vector3.Normalize(forward);
-    Vector3 right = Vector3.Normalize(Vector3.Cross(up, forward));
-    up = Vector3.Cross(forward, right);
-
-    var matrix = new Matrix4x4(
-        right.X, right.Y, right.Z, 0f,
-        up.X, up.Y, up.Z, 0f,
-        forward.X, forward.Y, forward.Z, 0f,
-        0f, 0f, 0f, 1f
-    );
-
-    return Quaternion.CreateFromRotationMatrix(matrix);
-}
 
 
          
