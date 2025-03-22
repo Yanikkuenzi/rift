@@ -66,7 +66,7 @@ public class Rift : Game
 
     protected override void Initialize()
     {
-        InitializeSamuel();
+        LeroyInitialize();
     }
     
 
@@ -879,11 +879,7 @@ public class Rift : Game
     }
 
     private void LeroyInitialize()
-    {}
-
-    private void InitializeSamuel() 
-    {
-        _graphics.IsFullScreen = false;
+    {_graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 1080;
 
@@ -909,9 +905,6 @@ public class Rift : Game
         _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
         _itemSystem = new ItemSystem();
         worldBuilder.AddSystem(_itemSystem);
-
-        // Add forge system
-        worldBuilder.AddSystem(new ForgeSystem());
 
         _world = worldBuilder.Build();
 
@@ -1067,98 +1060,21 @@ public class Rift : Game
 
         Capsule characterCapsule = new Capsule(1.0f, 2.0f); // Height 2, radius 1
         Box groundBox = new Box(14, 1, 14);
-        Box forgeBox = new Box(1.0f, 1.0f, 1.0f);
         Box wall = new Box(0.5f, 0.5f, 0.5f);
-
-        // Add forge transforms
-        TransformComponent transformComponentForge1 = new TransformComponent(
-                        new Vector3(5.0f, 0.5f, 0.0f),
-                        Matrix.Identity,
-                        new Vector3(0.75f)
-        );
-
-        TransformComponent transformComponentForge2 = new TransformComponent(
-                        new Vector3(-5.0f, 0.5f, 0.0f),
-                        Matrix.Identity,
-                        new Vector3(0.75f)
-        );
-
-        TransformComponent transformComponentForge3 = new TransformComponent(
-                        new Vector3(0.0f, 0.5f, 5.0f),
-                        Matrix.Identity,
-                        new Vector3(0.75f)
-        );
-
-        TransformComponent transformComponentForge4 = new TransformComponent(
-                        new Vector3(0.0f, 0.5f, -5.0f),
-                        Matrix.Identity,
-                        new Vector3(0.75f)
-        );
-
-        RenderInstanceComponent renderInstanceComponentForge = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Purple"));
-
-        // Create forge components
-        ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge);
-        ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BasicForge);
-        ForgeComponent forgeComponent3 = new ForgeComponent(Enums.ForgeTypes.BombForge);
-        ForgeComponent forgeComponent4 = new ForgeComponent(Enums.ForgeTypes.BombForge);
-
-        // Create forge fsm
-        ForgeStateMachineComponent forgeFSM1 = new ForgeStateMachineComponent(Enums.ForgeTypes.BasicForge);
-        ForgeStateMachineComponent forgeFSM2 = new ForgeStateMachineComponent(Enums.ForgeTypes.BasicForge);
-        ForgeStateMachineComponent forgeFSM3 = new ForgeStateMachineComponent(Enums.ForgeTypes.BombForge);
-        ForgeStateMachineComponent forgeFSM4 = new ForgeStateMachineComponent(Enums.ForgeTypes.BombForge);
-
-        // Create forge entities
-        var entityForge1 = _world.CreateEntity();
-        entityForge1.Attach(transformComponentForge1);
-        entityForge1.Attach(renderInstanceComponentForge);
-        entityForge1.Attach(forgeComponent1);
-        entity1.Attach(forgeFSM1);
-
-        var entityForge2 = _world.CreateEntity();
-        entityForge2.Attach(transformComponentForge2);
-        entityForge2.Attach(renderInstanceComponentForge);
-        entityForge2.Attach(forgeComponent2);
-        entity1.Attach(forgeFSM2);
-
-        var entityForge3 = _world.CreateEntity();
-        entityForge3.Attach(transformComponentForge3);
-        entityForge3.Attach(renderInstanceComponentForge);
-        entityForge3.Attach(forgeComponent3);
-        entity1.Attach(forgeFSM3);
-
-        var entityForge4 = _world.CreateEntity();
-        entityForge4.Attach(transformComponentForge4);
-        entityForge4.Attach(renderInstanceComponentForge);
-        entityForge4.Attach(forgeComponent4);
-        entity1.Attach(forgeFSM4);
-
 
         _physicsSimulation.AddShape("character", characterCapsule);
         _physicsSimulation.AddShape("groundBox", groundBox);
         _physicsSimulation.AddShape("wall", wall);
-        _physicsSimulation.AddShape("forgeBox", forgeBox);
 
-        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity);
+        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
+        _physicsSimulation.AddStaticEntity(entity2, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
 
-        _physicsSimulation.AddStaticEntity(entityForge1, "forgeBox", new Vector3(5.0f, 0.5f, 0.0f), Quaternion.Identity);
-        _physicsSimulation.AddStaticEntity(entityForge2, "forgeBox", new Vector3(-5.0f, 0.5f, 0.0f), Quaternion.Identity);
-        _physicsSimulation.AddStaticEntity(entityForge3, "forgeBox", new Vector3(0.0f, 0.5f, 5.0f), Quaternion.Identity);
-        _physicsSimulation.AddStaticEntity(entityForge4, "forgeBox", new Vector3(0.0f, 0.5f, -5.0f), Quaternion.Identity);
-
-        // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
-        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, .0f));
-
-        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f));
-        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f));
-
-        entity1.Attach(stateMachinePlayer1);
-        entity2.Attach(stateMachinePlayer2);
+        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), false);
+        entity1.Attach(stateMachine);
     }
 
-    private void InitializeBruce(){
-         _graphics.IsFullScreen = false;
+    private void LeroyInitialize()
+    {_graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 1080;
 
@@ -1320,9 +1236,10 @@ public class Rift : Game
         ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
         ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.Coal);
 
-
-        RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Green"));
-
+        RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent
+        {
+            RenderData = renderComponent
+        };
 
         MovementComponent itemMovementComponent = new MovementComponent(0f);
 
@@ -1336,7 +1253,7 @@ public class Rift : Game
         var stateMachinePlayer1 = new PlayerStateMachineComponent(characterComponent1);
         var stateMachinePlayer2 = new PlayerStateMachineComponent(characterComponent2);
 
-        Capsule characterCapsule = new Capsule(.5f, 1.0f); // Height 2, radius 1
+        Capsule characterCapsule = new Capsule(1.0f, 2.0f); // Height 2, radius 1
         Box groundBox = new Box(14, 1, 14);
         Box wall = new Box(0.5f, 0.5f, 0.5f);
 
@@ -1344,29 +1261,17 @@ public class Rift : Game
         _physicsSimulation.AddShape("groundBox", groundBox);
         _physicsSimulation.AddShape("wall", wall);
 
-        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -2, 0), Quaternion.Identity, false);
         // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
-        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, .0f), true);
 
-        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character);
-        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character);
+        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), false);
+        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), false);
 
         entity1.Attach(stateMachinePlayer1);
         entity2.Attach(stateMachinePlayer2);
+        }
 
-        var wallEntity = _world.CreateEntity();
+    private void InitializeSamuel() {}
 
-         RenderInstanceComponent wallRenderInsttanceComponent = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Green"));
-        TransformComponent wallTransformComponent = new TransformComponent(
-                        new Vector3(0f, 0, -2f),
-                        Matrix.Identity,
-                        new Vector3(2, 2, 1)
-        );
-        wallEntity.Attach(wallRenderInsttanceComponent);
-        wallEntity.Attach(wallTransformComponent);
-        Box wallTest = new Box(4, 4, 2);
-        _physicsSimulation.AddShape("wallTest", wallTest);
-         _physicsSimulation.AddStaticEntity(wallEntity, "wallTest", new Vector3(0, -2, -2), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
-
-    }
 }
