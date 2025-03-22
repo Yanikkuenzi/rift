@@ -1,0 +1,8 @@
+public enum PhysicsObjectType
+{
+    None = 0,
+    Character = 1,
+    Item = 2,
+    Environment = 4,
+    All = 5
+}

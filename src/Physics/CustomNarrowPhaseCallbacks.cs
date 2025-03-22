@@ -9,27 +9,49 @@ namespace Rift.Physics;
 
 public struct CustomNarrowPhaseCallbacks : INarrowPhaseCallbacks
 {
-    private CollidableProperty<bool> _isSensor;
+    private CollidableProperty<CollisionLayerMask> _layerMask;
 
-    public CustomNarrowPhaseCallbacks(CollidableProperty<bool> isSensor){
-        _isSensor = isSensor;
+    public CustomNarrowPhaseCallbacks(CollidableProperty<CollisionLayerMask> layerMask){
+        _layerMask = layerMask;
     }
     public void Initialize(Simulation simulation, BufferPool bufferPool, int initialCapacity) { }
 
     public void Initialize(Simulation simulation)
     {
-         _isSensor.Initialize(simulation);
     }
 
-    // Allow Collision Detection Between all objects
     public bool AllowContactGeneration(int workerIndex, CollidablePair pair, int childIndexA, int childIndexB)
     {
-        return !_isSensor[pair.A] && !_isSensor[pair.B];
+
+        CollisionLayerMask maskA = _layerMask[pair.A];
+        CollisionLayerMask maskB = _layerMask[pair.B];
+
+        // Determine if either object is a sensor
+        bool isSensorA = (maskA & CollisionLayerMask.Sensor) != 0;
+        bool isSensorB = (maskB & CollisionLayerMask.Sensor) != 0;
+
+        // Determine if these layers are allowed to interact
+        bool Interacting = (maskA & maskB) != CollisionLayerMask.None;
+
+        // Two sensors never interact, Only object <--> sensor
+        return !(isSensorA && isSensorB) && Interacting;
     }
 
     public bool AllowContactGeneration(int workerIndex, CollidableReference a, CollidableReference b, ref float speculativeMargin)
     {
-        return !_isSensor[a] && !_isSensor[b];
+
+        CollisionLayerMask maskA = _layerMask[a];
+        CollisionLayerMask maskB = _layerMask[b];
+
+        // Determine if either object is a sensor
+        bool isSensorA = (maskA & CollisionLayerMask.Sensor) != 0;
+        bool isSensorB = (maskB & CollisionLayerMask.Sensor) != 0;
+
+        // Determine if these layers are allowed to interact
+        bool Interacting = (maskA & maskB) != CollisionLayerMask.None;
+
+        // Two sensors never interact, Only object <--> sensor
+        return !(isSensorA && isSensorB) && Interacting;
     }
 
     public bool ConfigureContactManifold(int workerIndex, CollidablePair pair, int childIndexA, int childIndexB, ref ConvexContactManifold manifold)
@@ -39,13 +61,34 @@ public struct CustomNarrowPhaseCallbacks : INarrowPhaseCallbacks
 
     public bool ConfigureContactManifold<TManifold>(int workerIndex, CollidablePair pair, ref TManifold manifold, out PairMaterialProperties pairMaterial) where TManifold : unmanaged, IContactManifold<TManifold>
     {
+
+        CollisionLayerMask maskA = _layerMask[pair.A];
+        CollisionLayerMask maskB = _layerMask[pair.B];
+
+        bool isSensorA = (maskA & CollisionLayerMask.Sensor) != 0;
+        bool isSensorB = (maskB & CollisionLayerMask.Sensor) != 0;
+
+        // No physics when interacting witth sensors
+        if (isSensorA || isSensorB)
+        {
+            // Allow detection, but prevent physics response
+            pairMaterial = new PairMaterialProperties
+            {
+                FrictionCoefficient = 0,
+                MaximumRecoveryVelocity = 0,
+                SpringSettings = new SpringSettings(0, 0)
+            };
+            return true;
+        }
+
+        // Normal collision resolution
         pairMaterial = new PairMaterialProperties
         {
             FrictionCoefficient = 0.5f,
             MaximumRecoveryVelocity = 2f,
             SpringSettings = new SpringSettings(30, 1)
         };
-        return true;
+        return true; ;
     }
     
     public void Dispose()

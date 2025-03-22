@@ -12,6 +12,8 @@ public abstract class BaseControllerComponent{
     public bool IsInteractPressed { get; set; } = false;
     public bool IsForgeInteractPressed { get; set; } = false;
     public bool WasInteractPressed { get; set; } = false;
+
+    public bool WasDashPressed {get; set;} = false;
     public bool WasForgeInteractPressed { get; set; } = false;
     public abstract void Update();
     public BaseControllerComponent(){}
@@ -26,27 +28,10 @@ public abstract class BaseControllerComponent{
         movementComponent.Velocity = Direction * movementComponent.Speed;
     }
 
-    public void Update(PlayerStateMachineComponent stateMachine, int item,
-                       ComponentMapper<ItemStateMachineComponent> itemFSMMapper) {
-
-        if (WasForgeInteractPressed) {
-            Console.WriteLine($"Trying to interact with forge");
-        }
-        // TODO: fix issue with interaction using keyboard
+    public void Update(PlayerStateMachineComponent stateMachine, ItemStateMachineComponent itemState, int itemId) {
         if (WasInteractPressed) {
-            Console.WriteLine($"Trying to interact with item {item}");
-            if (stateMachine.IsCarrying) {
-                ItemStateMachineComponent itemFSM = itemFSMMapper.Get(stateMachine.Item);
-                itemFSM.Fire(ItemTrigger.StartTimer);
-                itemFSMMapper.Put(stateMachine.Item, itemFSM);
-                stateMachine.DropItem();
-            } else {
-                if (item == -1) return;
-                ItemStateMachineComponent itemFSM = itemFSMMapper.Get(item);
-                itemFSM.Fire(ItemTrigger.StopTimer);
-                itemFSMMapper.Put(item, itemFSM);
-                stateMachine.PickupItem(item);
-            }
+            // Console.WriteLine($"Trying to interact with item {item}");
+           itemState.Update(stateMachine, itemId);
         }
     }
     public void Reset(){
@@ -54,5 +39,6 @@ public abstract class BaseControllerComponent{
         IsDashPressed = false;
         IsInteractPressed = false;
         WasInteractPressed = false;
+        WasDashPressed = false;
     }
 }

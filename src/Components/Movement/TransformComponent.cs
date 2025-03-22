@@ -10,6 +10,8 @@ namespace Rift.Components
         public Vector3 Position { get; set; }
         public Quaternion Rotation { get; set; }
         public Vector3 Scale { get; set; }
+
+        public Vector3 Forward {get; set;}
         public Matrix4x4 WorldMatrix { get; private set; }
 
         public TransformComponent(Vector3 position, Matrix4x4 rotation, Vector3 scale)
@@ -17,16 +19,43 @@ namespace Rift.Components
             Position = position;
             Rotation = Quaternion.CreateFromRotationMatrix(rotation);
             Scale = scale;
+
+            Forward =  ForwardDirection(Vector3.UnitZ, Rotation);
             WorldMatrix = Matrix4x4.Transpose(Matrix4x4.CreateScale(scale) * rotation * Matrix4x4.CreateTranslation(position));
         }
 
         public void Update(){
+
+            Forward = ForwardDirection(Vector3.UnitZ, Rotation);
             WorldMatrix = Matrix4x4.Transpose(Matrix4x4.CreateScale(Scale) * Matrix4x4.CreateFromQuaternion(Rotation) * Matrix4x4.CreateTranslation(Position));
         }
 
         public void Update(Vector3 position){
             Position = position;
             Update();
+        }
+
+        private static Vector3 ForwardDirection(Vector3 Axis, Quaternion Rotation){
+            Vector3 currentForward = Vector3.Transform(Vector3.UnitZ, Rotation);
+            currentForward = Vector3.Normalize(new Vector3(currentForward.X, 0, currentForward.Z));
+            return currentForward;
+
+        }
+
+        public static Quaternion LookRotation(Vector3 forward, Vector3 up)
+        {
+            forward = Vector3.Normalize(forward);
+            Vector3 right = Vector3.Normalize(Vector3.Cross(up, forward));
+            up = Vector3.Cross(forward, right);
+
+            var matrix = new Matrix4x4(
+                right.X, right.Y, right.Z, 0f,
+                up.X, up.Y, up.Z, 0f,
+                forward.X, forward.Y, forward.Z, 0f,
+                0f, 0f, 0f, 1f
+            );
+
+            return Quaternion.CreateFromRotationMatrix(matrix);
         }
     }
 }
