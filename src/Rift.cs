@@ -1,4 +1,4 @@
-﻿﻿﻿﻿using Microsoft.Xna.Framework;
+﻿﻿﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.ECS;
 using Rift.RenderSystem.Buffers;
@@ -683,7 +683,7 @@ public class Rift : Game
         // entity1.Attach(stateMachine);
     }
 
-    private void LeroyInitialize()
+    private void InitializeLeroy()
     {}
 
     private void InitializeSamuel() 
