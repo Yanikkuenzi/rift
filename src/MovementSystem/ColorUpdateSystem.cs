@@ -34,7 +34,7 @@ public class ColorUpdateSystem : EntityUpdateSystem
         foreach (var entity in ActiveEntities)
         {
         var transform = _transformMapper.Get(entity);
-        var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f);
+        var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Item);
             foreach (var nearbyEntity in entities){
                 if (nearbyEntity.entityId == entity) continue;
 

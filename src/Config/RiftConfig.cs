@@ -12,7 +12,7 @@ namespace Rift.Config
             public const float StunDuration = 1.5f;
 
             public const float BaseMovementSpeed = 2.0f;
-            public const float DashSpeed = 5.0f;
+            public const float DashSpeed = 10.0f;
             public const float CarryingSpeedMultiplier = 0.7f;
         }
 

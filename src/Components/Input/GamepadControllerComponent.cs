@@ -38,7 +38,9 @@ public class GamepadControllerComponent : BaseControllerComponent
         // Example buttons, feel free to customize:
         IsDashPressed = state.IsButtonDown(Buttons.RightShoulder);
         IsInteractPressed = state.IsButtonDown(Buttons.A);
+        IsForgeInteractPressed = state.IsButtonDown(Buttons.X);
         WasInteractPressed = _previousState.IsButtonUp(Buttons.A) && state.IsButtonDown(Buttons.A);
+        WasForgeInteractPressed = _previousState.IsButtonUp(Buttons.X) && state.IsButtonDown(Buttons.X);
 
         _previousState = state;
     }

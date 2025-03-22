@@ -79,17 +79,26 @@ namespace Rift.UpdateSystem.Systems
                 // TODO: pick closest item instead of arbitrary one in the sphere
                 var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 4f);
                 foreach (var nearbyEntity in entities){
+                    
+
                     if(_itemMapper.Has(nearbyEntity.entityId)){
                         closeItem = nearbyEntity.entityId;
                         break;
                      }
                 }
 
-                // update the velocity 
+                // Update Controller State
                 controller.Update();
+                // Update direction of movement component
                 controller.Update(movement);
-                controller.Update(stateMachine, closeItem, _itemFSMMapper);
+                // Update add item if interact to character
+
+                if (closeItem != -1){
+                    controller.Update(stateMachine, _itemFSMMapper.Get(closeItem), closeItem);
+                }
+                // Update statemachine depending on controller
                 stateMachine.UpdateState(controller, gameTime);
+                // Update movementcomponent depending on controller
                 stateMachine.Update(movement);
         }
     }
