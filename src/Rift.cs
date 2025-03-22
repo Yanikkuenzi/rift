@@ -686,4 +686,6 @@ public class Rift : Game
     private void LeroyInitialize()
     {}
 
+    private void InitializeSamuel() {}
+
 }
