@@ -79,6 +79,8 @@ namespace Rift.UpdateSystem.Systems
                 // TODO: pick closest item instead of arbitrary one in the sphere
                 var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 4f);
                 foreach (var nearbyEntity in entities){
+                    
+
                     if(_itemMapper.Has(nearbyEntity.entityId)){
                         closeItem = nearbyEntity.entityId;
                         break;

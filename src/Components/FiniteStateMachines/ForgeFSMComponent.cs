@@ -38,7 +38,6 @@ namespace Rift.Components.FiniteStateMachines
 
             _stateMachine.Configure(ForgeState.Warm)
                 .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
-                .Permit(ForgeTrigger.StillHaveCoal, ForgeState.Warm)
                 .Permit(ForgeTrigger.TakeItems, ForgeState.Crafting)
                 .OnEntry(() => Console.WriteLine($"Forge {Forge}: Entered Warm state"));
 
@@ -81,7 +80,6 @@ namespace Rift.Components.FiniteStateMachines
                         {
                             _coalTimer = 0;
                             _tookCoal = true;
-                            Fire(ForgeTrigger.StillHaveCoal);
                         }
                     } 
                     else

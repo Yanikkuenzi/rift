@@ -10,7 +10,9 @@ public abstract class BaseControllerComponent{
     public Vector3 Direction = Vector3.Zero;
     public bool IsDashPressed { get; set; } = false;
     public bool IsInteractPressed { get; set; } = false;
+    public bool IsForgeInteractPressed { get; set; } = false;
     public bool WasInteractPressed { get; set; } = false;
+    public bool WasForgeInteractPressed { get; set; } = false;
     public abstract void Update();
     public BaseControllerComponent(){}
 
@@ -26,6 +28,10 @@ public abstract class BaseControllerComponent{
 
     public void Update(PlayerStateMachineComponent stateMachine, int item,
                        ComponentMapper<ItemStateMachineComponent> itemFSMMapper) {
+
+        if (WasForgeInteractPressed) {
+            Console.WriteLine($"Trying to interact with forge");
+        }
         // TODO: fix issue with interaction using keyboard
         if (WasInteractPressed) {
             Console.WriteLine($"Trying to interact with item {item}");
