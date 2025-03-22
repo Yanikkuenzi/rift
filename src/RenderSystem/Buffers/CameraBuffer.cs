@@ -52,7 +52,7 @@ namespace Rift.RenderSystem.Buffers
         private void InitializeCameraMatrices(float aspectRatio)
         {
             _worldMatrix = Matrix4x4.Identity;
-            _viewMatrix = Matrix4x4.CreateLookAt(new Vector3(5, 40, 0), new Vector3(0, 0, 0), new Vector3(0, 1, 0));
+            _viewMatrix = Matrix4x4.CreateLookAt(new Vector3(15, 40, 0), new Vector3(0, 0, 0), new Vector3(0, 1, 0));
             _projectionMatrix = Matrix4x4.CreatePerspectiveFieldOfView((float)Math.PI / 4.0f, aspectRatio, 0.1f, 100f);
         }
 

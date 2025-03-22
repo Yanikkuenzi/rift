@@ -121,15 +121,12 @@ namespace Rift.UpdateSystem.Systems
             float x = random.NextFloat(-GameConfig.Map.WIDTH, GameConfig.Map.WIDTH);
             float y = random.NextFloat(min, max);
 
-            Debug.Print(x.ToString());
-            Debug.Print(y.ToString());
-
             ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
-            ItemComponent itemComponent = new ItemComponent(itemType);
+            ItemComponent itemComponent = new ItemComponent(itemType, area._physicsSimulation);
             TransformComponent itemTransformComponent = new TransformComponent(
-                    new Vector3(x, 2.0f, y),
+                    new Vector3(x, 0.25f, y),
                     Matrix.Identity,
-                    new Vector3(0.5f)
+                    new Vector3(0.25f)
                 );
             MovementComponent itemMovementComponent = new MovementComponent(0f);
 
@@ -157,7 +154,9 @@ namespace Rift.UpdateSystem.Systems
 
             string itemId = "item_" + newItem.Id;
 
-            Box itemBox = new Box(itemTransformComponent.Scale.X, itemTransformComponent.Scale.Y, itemTransformComponent.Scale.Z);
+            Debug.WriteLine("Item spawned : " + itemId);
+
+            Box itemBox = new Box(2 * itemTransformComponent.Scale.X, 2 * itemTransformComponent.Scale.Y, 2 * itemTransformComponent.Scale.Z);
             area._physicsSimulation.AddShape(itemId, itemBox);
             area._physicsSimulation.AddKinematicEntity(newItem, itemId, new Vector3(itemTransformComponent.Position.X, itemTransformComponent.Position.Y, itemTransformComponent.Position.Z), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 

@@ -56,8 +56,8 @@ namespace Rift.Config
 
         public static class Area
         {
-            public const float SpawnInterval = 10.0f;
-            public const float SpawnChance = 0.5f;
+            public const float SpawnInterval = 1f;
+            public const float SpawnChance = 1.0f;
         }
     }
 }

@@ -45,11 +45,13 @@ namespace Rift.UpdateSystem.Systems
                 // var item = _itemMapper.Get(entity);
                 // var transform = _transformMapper.Get(entity);
                 var stateMachine = _stateMachineMapper.Get(entity);
+                var itemComponent = _itemMapper.Get(entity);
 
                 stateMachine.UpdateState(gameTime);
 
                 if (stateMachine.CurrentState == ItemState.Destroyed)
                 {
+                    itemComponent._physicsSimulation.RemoveKinematicPhysicsEntity(entity);
                     DestroyEntity(entity);
                 }
 

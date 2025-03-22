@@ -632,9 +632,9 @@ public class Rift : Game
 
         // Create transform components for instances
         TransformComponent playerTransformComponent1 = new TransformComponent(
-                        new Vector3(0f, 1f, 0.0f),
+                        new Vector3(-0.5f, .5f, 0.0f),
                         Matrix.Identity,
-                        new Vector3(0.25f)
+                        new Vector3(0.5f)
         );
 
         CharacterComponent characterComponent1 = new CharacterComponent(
