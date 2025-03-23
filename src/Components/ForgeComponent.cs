@@ -1,6 +1,7 @@
 // Samuel
 using System.Collections.Generic;
 using System.Linq;
+using Rift.Components.FiniteStateMachines;
 
 namespace Rift.Components
 {
@@ -10,7 +11,9 @@ namespace Rift.Components
 
         // Item buffers
         private List<ItemComponent> _coalBuffer;
+        private List<ItemStateMachineComponent> _coalBufferStates;
         private List<ItemComponent> _itemBuffer;
+        private List<ItemStateMachineComponent> _itemBufferStates;
         private List<ItemComponent> _outputBuffer;
 
         private const int bufferSize = 2;
@@ -19,7 +22,9 @@ namespace Rift.Components
         {
             ForgeType = forgeType;
             _coalBuffer = new List<ItemComponent>();
+            _coalBufferStates = new List<ItemStateMachineComponent>();
             _itemBuffer = new List<ItemComponent>();
+            _itemBufferStates = new List<ItemStateMachineComponent>();
             _outputBuffer = new List<ItemComponent>();
         }
 
@@ -28,6 +33,16 @@ namespace Rift.Components
         {
             if (buffer.Count < bufferSize) {
                 buffer.Add(item);
+                return true;
+            }
+            
+            return false;
+        }
+
+        private bool AddToBufferStates(List<ItemStateMachineComponent> bufferStates, ItemStateMachineComponent itemState)
+        {
+            if (bufferStates.Count < bufferSize) {
+                bufferStates.Add(itemState);
                 return true;
             }
             
@@ -45,6 +60,16 @@ namespace Rift.Components
             return null;
         }
 
+        private ItemStateMachineComponent RemoveFromBufferStates(List<ItemStateMachineComponent> bufferStates)
+        {
+            if (bufferStates.Count > 0) {
+                var itemState = bufferStates[0];
+                bufferStates.RemoveAt(0);
+                return itemState;
+            }
+            return null;
+        }
+
         private bool IsBufferEmpty(List<ItemComponent> buffer) 
         {
             return buffer.Count == 0;
@@ -58,11 +83,15 @@ namespace Rift.Components
 
         // Public methods for buffer interaction
         public bool AddToCoalBuffer(ItemComponent item) => AddToBuffer(_coalBuffer, item);
+        public bool AddToCoalBufferStates(ItemStateMachineComponent itemState) => AddToBufferStates(_coalBufferStates, itemState);
         public bool AddToItemBuffer(ItemComponent item) => AddToBuffer(_itemBuffer, item);
+        public bool AddToItemBufferStates(ItemStateMachineComponent itemState) => AddToBufferStates(_itemBufferStates, itemState);
         public bool AddToOutputBuffer(ItemComponent item) => AddToBuffer(_outputBuffer, item);
 
         public ItemComponent RemoveFromCoalBuffer() => RemoveFromBuffer(_coalBuffer);
+        public ItemStateMachineComponent RemoveFromCoalBufferStates() => RemoveFromBufferStates(_coalBufferStates);
         public ItemComponent RemoveFromItemBuffer() => RemoveFromBuffer(_itemBuffer);
+        public ItemStateMachineComponent RemoveFromItemBufferStates() => RemoveFromBufferStates(_itemBufferStates);
         public ItemComponent RemoveFromOutputBuffer() => RemoveFromBuffer(_outputBuffer);
 
         public bool IsCoalBufferEmpty() => IsBufferEmpty(_coalBuffer);

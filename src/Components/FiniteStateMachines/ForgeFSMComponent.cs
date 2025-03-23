@@ -19,6 +19,8 @@ namespace Rift.Components.FiniteStateMachines
 
         private double _craftingTimer;
 
+        // TODO: Timers still run at twice the speed of item timer
+
         // flag to check if coal was taken from buffer
         public bool _tookCoal;
 
@@ -60,7 +62,6 @@ namespace Rift.Components.FiniteStateMachines
             switch(CurrentState)
             {
                 case ForgeState.Cold:
-                    Console.WriteLine($"Forge {Forge}: still cold");
                     if (!IsCoalBufferEmpty)
                     {
                         Console.WriteLine($"Entered Cold if statement");
@@ -72,6 +73,11 @@ namespace Rift.Components.FiniteStateMachines
 
                 case ForgeState.Warm:
                     _coalTimer += gameTime.ElapsedGameTime.TotalSeconds;
+
+                    if (Math.Floor(_coalTimer) != Math.Floor(_coalTimer - gameTime.ElapsedGameTime.TotalSeconds))
+                    {
+                        Console.WriteLine($"Forge {Forge} Coal: Timer {_coalTimer}");
+                    }
 
                     if (_coalTimer >= GameConfig.Forge.heatDuration)
                     {
@@ -96,6 +102,11 @@ namespace Rift.Components.FiniteStateMachines
                 
                 case ForgeState.Crafting:
                     _craftingTimer += gameTime.ElapsedGameTime.TotalSeconds;
+
+                    if (Math.Floor(_craftingTimer) != Math.Floor(_craftingTimer - gameTime.ElapsedGameTime.TotalSeconds))
+                    {
+                        Console.WriteLine($"Forge {Forge} Crafting: Timer {_craftingTimer}");
+                    }
 
                     if (_craftingTimer >= GameConfig.Forge.craftingDuration) 
                     {

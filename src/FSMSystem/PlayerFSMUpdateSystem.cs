@@ -114,7 +114,7 @@ namespace Rift.UpdateSystem.Systems
                 }
 
                 if (closeForge != -1){
-                    controller.UpdateForge(character, entity, _forgeMapper.Get(closeForge), closeForge, _itemMapper);
+                    controller.UpdateForge(character, stateMachine, entity, _forgeMapper.Get(closeForge), closeForge, _itemMapper, _itemFSMMapper, _transformMapper);
                 }
                 // Update statemachine depending on controller
                 stateMachine.UpdateState(controller, gameTime);
