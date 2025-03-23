@@ -2,130 +2,93 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System;
-using System.Collections.Generic;
+using System.Numerics;
 
-namespace Rift.RenderSystem.Systems.UI
+namespace Rift.Backend
 {
-    class ImGuiInputHandler
+    public class ImGuiInputManager
     {
-        private MouseState _prevMouseState;
-        private KeyboardState _prevKeyboardState;
+        private System.Numerics.Vector2 _lastMousePosition;
+        private bool _initialized;
 
-        private ImGuiMouseCursor _lastCursor;
-
-        public ImGuiInputHandler()
+        public ImGuiInputManager()
         {
         }
 
-
-
-
-void UpdateKeyboardInputs()
-    {
-        var io = ImGui.GetIO();
-        KeyboardState keyboardState = Keyboard.GetState();
-
-        // Control & Function Keys
-
-        
-        io.AddKeyEvent(ImGuiKey.Tab, keyboardState.IsKeyDown(Keys.Tab));
-        io.AddKeyEvent(ImGuiKey.LeftArrow, keyboardState.IsKeyDown(Keys.Left));
-        io.AddKeyEvent(ImGuiKey.RightArrow, keyboardState.IsKeyDown(Keys.Right));
-        io.AddKeyEvent(ImGuiKey.UpArrow, keyboardState.IsKeyDown(Keys.Up));
-        io.AddKeyEvent(ImGuiKey.DownArrow, keyboardState.IsKeyDown(Keys.Down));
-        io.AddKeyEvent(ImGuiKey.PageUp, keyboardState.IsKeyDown(Keys.PageUp));
-        io.AddKeyEvent(ImGuiKey.PageDown, keyboardState.IsKeyDown(Keys.PageDown));
-        io.AddKeyEvent(ImGuiKey.Home, keyboardState.IsKeyDown(Keys.Home));
-        io.AddKeyEvent(ImGuiKey.End, keyboardState.IsKeyDown(Keys.End));
-        io.AddKeyEvent(ImGuiKey.Insert, keyboardState.IsKeyDown(Keys.Insert));
-        io.AddKeyEvent(ImGuiKey.Delete, keyboardState.IsKeyDown(Keys.Delete));
-        io.AddKeyEvent(ImGuiKey.Backspace, keyboardState.IsKeyDown(Keys.Back));
-        io.AddKeyEvent(ImGuiKey.Space, keyboardState.IsKeyDown(Keys.Space));
-        io.AddKeyEvent(ImGuiKey.Enter, keyboardState.IsKeyDown(Keys.Enter));
-        io.AddKeyEvent(ImGuiKey.Escape, keyboardState.IsKeyDown(Keys.Escape));
-        io.AddKeyEvent(ImGuiKey.KeypadEnter, keyboardState.IsKeyDown(Keys.Enter));
-
-        // Modifier Keys
-        io.AddKeyEvent(ImGuiKey.LeftShift, keyboardState.IsKeyDown(Keys.LeftShift));
-        io.AddKeyEvent(ImGuiKey.RightShift, keyboardState.IsKeyDown(Keys.RightShift));
-        io.AddKeyEvent(ImGuiKey.LeftCtrl, keyboardState.IsKeyDown(Keys.LeftControl));
-        io.AddKeyEvent(ImGuiKey.RightCtrl, keyboardState.IsKeyDown(Keys.RightControl));
-        io.AddKeyEvent(ImGuiKey.LeftAlt, keyboardState.IsKeyDown(Keys.LeftAlt));
-        io.AddKeyEvent(ImGuiKey.RightAlt, keyboardState.IsKeyDown(Keys.RightAlt));
-        io.AddKeyEvent(ImGuiKey.LeftSuper, keyboardState.IsKeyDown(Keys.LeftWindows));
-        io.AddKeyEvent(ImGuiKey.RightSuper, keyboardState.IsKeyDown(Keys.RightWindows));
-
-        // Function Keys (F1-F12)
-        for (int i = 1; i <= 12; i++)
+        public void Update(GameTime gameTime)
         {
-            io.AddKeyEvent(ImGuiKey.F1 + (i - 1), keyboardState.IsKeyDown(Keys.F1 + (i - 1)));
+            var io = ImGui.GetIO();
+
+            if (!_initialized)
+            {
+                io.BackendFlags |= ImGuiBackendFlags.HasMouseCursors;
+                io.BackendFlags |= ImGuiBackendFlags.HasSetMousePos;
+                _initialized = true;
+            }
+
+            // Time step
+            io.DeltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+            // Mouse
+            var mouse = Mouse.GetState();
+            var screenScale = new System.Numerics.Vector2(io.DisplayFramebufferScale.X, io.DisplayFramebufferScale.Y);
+            io.AddMousePosEvent(mouse.X / screenScale.X, mouse.Y / screenScale.Y);
+            io.AddMouseButtonEvent(0, mouse.LeftButton == ButtonState.Pressed);
+            io.AddMouseButtonEvent(1, mouse.RightButton == ButtonState.Pressed);
+            io.AddMouseButtonEvent(2, mouse.MiddleButton == ButtonState.Pressed);
+
+            // Scroll wheel
+            io.AddMouseWheelEvent(0, mouse.ScrollWheelValue - _previousScrollValue);
+            _previousScrollValue = mouse.ScrollWheelValue;
+
+            // Keyboard
+            var keyboard = Keyboard.GetState();
+            foreach (Keys key in Enum.GetValues(typeof(Keys)))
+            {
+                io.AddKeyEvent(MapKey(key), keyboard.IsKeyDown(key));
+            }
+
+            // Modifiers
+            io.AddKeyEvent(ImGuiKey.ModCtrl, keyboard.IsKeyDown(Keys.LeftControl) || keyboard.IsKeyDown(Keys.RightControl));
+            io.AddKeyEvent(ImGuiKey.ModShift, keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.RightShift));
+            io.AddKeyEvent(ImGuiKey.ModAlt, keyboard.IsKeyDown(Keys.LeftAlt) || keyboard.IsKeyDown(Keys.RightAlt));
+            io.AddKeyEvent(ImGuiKey.ModSuper, keyboard.IsKeyDown(Keys.LeftWindows) || keyboard.IsKeyDown(Keys.RightWindows));
+
+            // TODO: Optional gamepad support
         }
 
-        // Letters A-Z
-        for (int i = 0; i < 26; i++)
-        {
-            io.AddKeyEvent(ImGuiKey.A + i, keyboardState.IsKeyDown(Keys.A + i));
-        }
+        private int _previousScrollValue = 0;
 
-        // Numbers 0-9
-        for (int i = 0; i < 10; i++)
+        private ImGuiKey MapKey(Keys key)
         {
-            io.AddKeyEvent(ImGuiKey._0 + i, keyboardState.IsKeyDown(Keys.D0 + i));
-        }
+            // Basic A-Z and 0-9 mapping
+            if (key >= Keys.A && key <= Keys.Z)
+                return ImGuiKey.A + (key - Keys.A);
+            if (key >= Keys.D0 && key <= Keys.D9)
+                return ImGuiKey._0 + (key - Keys.D0);
+            if (key >= Keys.NumPad0 && key <= Keys.NumPad9)
+                return ImGuiKey.Keypad0 + (key - Keys.NumPad0);
 
-        // Numeric Keypad (Keypad 0-9)
-        for (int i = 0; i < 10; i++)
-        {
-            io.AddKeyEvent(ImGuiKey.Keypad0 + i, keyboardState.IsKeyDown(Keys.NumPad0 + i));
+            return key switch
+            {
+                Keys.Tab => ImGuiKey.Tab,
+                Keys.Enter => ImGuiKey.Enter,
+                Keys.Escape => ImGuiKey.Escape,
+                Keys.Back => ImGuiKey.Backspace,
+                Keys.Space => ImGuiKey.Space,
+                Keys.Left => ImGuiKey.LeftArrow,
+                Keys.Right => ImGuiKey.RightArrow,
+                Keys.Up => ImGuiKey.UpArrow,
+                Keys.Down => ImGuiKey.DownArrow,
+                Keys.Delete => ImGuiKey.Delete,
+                Keys.LeftControl => ImGuiKey.LeftCtrl,
+                Keys.RightControl => ImGuiKey.RightCtrl,
+                Keys.LeftShift => ImGuiKey.LeftShift,
+                Keys.RightShift => ImGuiKey.RightShift,
+                Keys.LeftAlt => ImGuiKey.LeftAlt,
+                Keys.RightAlt => ImGuiKey.RightAlt,
+                _ => ImGuiKey.None,
+            };
         }
-
-        // Modifier Combination Keys
-        io.AddKeyEvent(ImGuiKey.ModShift, keyboardState.IsKeyDown(Keys.LeftShift) || keyboardState.IsKeyDown(Keys.RightShift));
-        io.AddKeyEvent(ImGuiKey.ModCtrl, keyboardState.IsKeyDown(Keys.LeftControl) || keyboardState.IsKeyDown(Keys.RightControl));
-        io.AddKeyEvent(ImGuiKey.ModAlt, keyboardState.IsKeyDown(Keys.LeftAlt) || keyboardState.IsKeyDown(Keys.RightAlt));
-        io.AddKeyEvent(ImGuiKey.ModSuper, keyboardState.IsKeyDown(Keys.LeftWindows) || keyboardState.IsKeyDown(Keys.RightWindows));
     }
-
-
-    public void Update()
-        {
-            KeyboardState keyboardState = Keyboard.GetState();
-            MouseState mouseState = Mouse.GetState();
-
-            UpdateKeyboardInputs();
-
-            //UpdateKeyModifiers(keyboardState);
-            UpdateMousePosition(mouseState);
-            UpdateMouseButtons(mouseState);
-            UpdateMouseScroll(mouseState);
-
-            _prevMouseState = mouseState;
-            _prevKeyboardState = keyboardState;
-        }
-
-        
-        void UpdateMousePosition(MouseState mouseState)
-        {
-            var io = ImGui.GetIO();
-            io.MousePos = new System.Numerics.Vector2(mouseState.X, mouseState.Y);
-        }
-
-        void UpdateMouseButtons(MouseState mouseState)
-        {
-            var io = ImGui.GetIO();
-
-            io.MouseDown[0] = mouseState.LeftButton == ButtonState.Pressed;
-            io.MouseDown[1] = mouseState.RightButton == ButtonState.Pressed;
-            io.MouseDown[2] = mouseState.MiddleButton == ButtonState.Pressed;
-        }
-
-        void UpdateMouseScroll(MouseState mouseState)
-        {
-            var io = ImGui.GetIO();
-            float scrollDelta = mouseState.ScrollWheelValue - _prevMouseState.ScrollWheelValue;
-            io.MouseWheel = scrollDelta / 120.0f; // 120 is the default wheel delta step
-        }
-
-    }
-
 }

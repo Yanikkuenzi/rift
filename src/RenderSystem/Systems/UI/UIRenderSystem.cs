@@ -6,6 +6,7 @@ using Vortice.Mathematics;
 using Vortice.DXGI;
 using Microsoft.Xna.Framework;
 using ImDrawIdx = System.UInt16;
+using Rift.Backend;
 
 
 namespace Rift.RenderSystem.Systems.UI
@@ -16,8 +17,9 @@ namespace Rift.RenderSystem.Systems.UI
         private AssetLoader _assetLoader;
 
         private ImGuiRenderSystem _imGuiRenderSystem;
-        private ImGuiInputHandler _imGuiInputHandler;
+        // private ImGuiInputHandler _imGuiInputHandler;
         private IntPtr _imGuiContext;
+        public ImGuiInputManager manager;
 
         public UIRenderSystem(DX11Params dX11Params, AssetLoader assetLoader)
         {
@@ -27,9 +29,10 @@ namespace Rift.RenderSystem.Systems.UI
             ImGui.SetCurrentContext(_imGuiContext);
 
             _imGuiRenderSystem = new ImGuiRenderSystem(_dx11Params, _assetLoader);
-            _imGuiInputHandler = new ImGuiInputHandler();
+
 
             ImGui.GetIO().DisplaySize = new System.Numerics.Vector2(_dx11Params.Width, _dx11Params.Height);
+            manager = new ImGuiInputManager();
         }
 
         public void Update(GameTime gameTime)
@@ -38,8 +41,7 @@ namespace Rift.RenderSystem.Systems.UI
             ImGui.SetCurrentContext(_imGuiContext);
             var io = ImGui.GetIO();
             io.DeltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
-
-            _imGuiInputHandler.Update();
+            manager.Update(gameTime);
         }
 
 
