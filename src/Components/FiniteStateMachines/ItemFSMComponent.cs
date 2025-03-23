@@ -33,6 +33,7 @@ namespace Rift.Components.FiniteStateMachines
             _stateMachine.Configure(ItemState.TimerRunning)
                 .Permit(ItemTrigger.StopTimer, ItemState.TimerStopped) // on pickup
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed) // on timer run out
+                .Permit(ItemTrigger.UseItem, ItemState.InForge) // on forge interaction
                 .OnEntry(() => Logger.Yanik("Item").Information("Entered Timer Running State"));
                
             _stateMachine.Configure(ItemState.TimerStopped)

@@ -24,6 +24,7 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<ItemComponent> _itemMapper;
         private ComponentMapper<ItemStateMachineComponent> _itemFSMMapper;
         private ComponentMapper<ForgeComponent> _forgeMapper;
+        private ComponentMapper<ForgeStateMachineComponent> _forgeFSMMapper;
         private PhysicsSimulation _physicsSimulation;
 
 
@@ -44,6 +45,7 @@ namespace Rift.UpdateSystem.Systems
             _itemMapper = mapperService.GetMapper<ItemComponent>();
             _itemFSMMapper = mapperService.GetMapper<ItemStateMachineComponent>();
             _forgeMapper = mapperService.GetMapper<ForgeComponent>();
+            _forgeFSMMapper = mapperService.GetMapper<ForgeStateMachineComponent>();
         }
 
         public override void Update(GameTime gameTime)
@@ -125,7 +127,7 @@ namespace Rift.UpdateSystem.Systems
 
             if (closeForge != -1)
             {
-                controller.UpdateForge(character, stateMachine, entity, _forgeMapper.Get(closeForge), closeForge, _itemMapper, _itemFSMMapper, _transformMapper);
+                controller.UpdateForge(character, stateMachine, entity, _forgeMapper.Get(closeForge), _forgeFSMMapper.Get(closeForge), closeForge, _itemMapper, _itemFSMMapper, _transformMapper);
             }
             // Update statemachine depending on controller
             stateMachine.UpdateState(controller, gameTime);

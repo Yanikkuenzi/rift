@@ -1138,6 +1138,7 @@ public class Rift : Game
 
     private void InitializeSamuel()
     {
+        Logger.SetActiveUser("Samuel");
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 1080;
@@ -1172,15 +1173,38 @@ public class Rift : Game
 
         Components.Add(_world);
 
+        EntityFactory.Initialize(_world, _physicsSimulation);
 
-
-
-
-        // Create shared render component
         RenderComponent renderComponent = new RenderComponent(
                         "cube",
                         "MatBlinn",
                         assetLoader
+        );
+
+        RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent
+        (
+            renderComponent,
+            assetLoader.GetMaterialIndex("BluePlastic")
+        );
+
+        RenderInstanceComponent monkeyRenderInstanceComponent = new RenderInstanceComponent
+        (
+            renderComponent,
+            assetLoader.GetMaterialIndex("BluePlastic")
+        );
+
+        RenderInstanceComponent icoRenderInstanceComponent = new RenderInstanceComponent
+        (
+            renderComponent,
+            assetLoader.GetMaterialIndex("BluePlastic")
+        );
+
+        MapComponent mapComponent = new MapComponent(
+            _world,
+            _physicsSimulation,
+            itemsRenderInstanceComponent,
+            monkeyRenderInstanceComponent,
+            icoRenderInstanceComponent, assetLoader
         );
 
 
@@ -1207,6 +1231,7 @@ public class Rift : Game
         var plane = _world.CreateEntity();
         plane.Attach(planeTransformComponent);
         plane.Attach(planeRenderInstanceComponent);
+        plane.Attach(mapComponent);
 
         // Create shared render instance component
         RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent
@@ -1316,17 +1341,17 @@ public class Rift : Game
         ItemStateMachineComponent itemFSM5 = new ItemStateMachineComponent();
         ItemStateMachineComponent itemFSM6 = new ItemStateMachineComponent();
 
-        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.Coal);
-        ItemComponent itemComponent2 = new ItemComponent(Enums.ItemTypes.Coal);
-        ItemComponent itemComponent3 = new ItemComponent(Enums.ItemTypes.Coal);
-        ItemComponent itemComponent4 = new ItemComponent(Enums.ItemTypes.Coal);
-        ItemComponent itemComponent5 = new ItemComponent(Enums.ItemTypes.Iron);
-        ItemComponent itemComponent6 = new ItemComponent(Enums.ItemTypes.CrystalWeak);
+        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.Coal, _physicsSimulation);
+        ItemComponent itemComponent2 = new ItemComponent(Enums.ItemTypes.Coal, _physicsSimulation);
+        ItemComponent itemComponent3 = new ItemComponent(Enums.ItemTypes.Coal, _physicsSimulation);
+        ItemComponent itemComponent4 = new ItemComponent(Enums.ItemTypes.Coal, _physicsSimulation);
+        ItemComponent itemComponent5 = new ItemComponent(Enums.ItemTypes.Iron, _physicsSimulation);
+        ItemComponent itemComponent6 = new ItemComponent(Enums.ItemTypes.CrystalWeak, _physicsSimulation);
 
-        RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent
-        {
-            RenderData = renderComponent
-        };
+        // RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent
+        // {
+        //     RenderData = renderComponent
+        // };
 
         RenderInstanceComponent renderInstanceComponentCoal1 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("DarkGray"));
         RenderInstanceComponent renderInstanceComponentCoal2 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("DarkGray"));
