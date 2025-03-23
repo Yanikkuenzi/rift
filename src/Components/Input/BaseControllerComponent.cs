@@ -42,7 +42,9 @@ public abstract class BaseControllerComponent
     ComponentMapper<ItemComponent> itemMapper, ComponentMapper<ItemStateMachineComponent> itemStateMapper, ComponentMapper<TransformComponent> transformMapper) {
         if (WasForgeInteractPressed) {
             if (forgeId != -1 && character.Item == -1) {
-                forgeFSM.updateForgeOutputInteraction(characterId, forgeId, forge, itemStateMapper, stateMachine);
+                if (!forge.IsOutputBufferEmpty()) {
+                    forgeFSM.updateForgeOutputInteraction(characterId, forgeId, forge, itemStateMapper, stateMachine);
+                }
             } else if (forgeId != -1 && character.Item != -1) {
                 forgeFSM.updateForgeInputInteraction(characterId, character, stateMachine, forgeId, forge, itemMapper, itemStateMapper, transformMapper);
             }
