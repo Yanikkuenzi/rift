@@ -124,7 +124,7 @@ namespace Rift.UpdateSystem.Systems
                             craftedItemFSM.Fire(ItemTrigger.UseItem);
 
                             forge.AddToOutputBuffer(craftedItem);
-                            Console.WriteLine($"Forge {forge} crafted small Orb");
+                            Logger.Samuel($"Forge: {forge}").Information($"crafted small Orb");
                         }
 
                         if (forge.HasItemCombination(Enums.ItemTypes.CrystalStrong, Enums.ItemTypes.Iron))
@@ -161,7 +161,8 @@ namespace Rift.UpdateSystem.Systems
                             craftedItemFSM.Fire(ItemTrigger.UseItem);
 
                             forge.AddToOutputBuffer(craftedItem);
-                            Console.WriteLine($"Forge {forge} crafted large Orb");
+                            Logger.Samuel($"Forge: {forge}").Information($"crafted large Orb");
+
                         }
                     }
 
