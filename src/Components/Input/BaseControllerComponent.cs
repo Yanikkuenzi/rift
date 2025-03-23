@@ -19,9 +19,6 @@ public abstract class BaseControllerComponent
     public abstract void Update();
     public BaseControllerComponent(){}
 
-    public bool alternateCoalForge = false;
-    public bool alternateOreForge = false;
-
     public void Update(MovementComponent movementComponent)
     {
 

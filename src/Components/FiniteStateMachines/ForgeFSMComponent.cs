@@ -147,64 +147,64 @@ namespace Rift.Components.FiniteStateMachines
 
         public void updateForgeInputInteraction(int characterId, CharacterComponent character, PlayerStateMachineComponent stateMachine, int forgeId, ForgeComponent forge, 
             ComponentMapper<ItemComponent> itemMapper, ComponentMapper<ItemStateMachineComponent> itemStateMapper, ComponentMapper<TransformComponent> transformMapper) {
-                Logger.Samuel($"Player {characterId}").Information($"trying to put item in forge {forgeId}");
+            Logger.Samuel($"Player {characterId}").Information($"trying to put item in forge {forgeId}");
 
-                ItemComponent item = itemMapper.Get(character.Item);
+            ItemComponent item = itemMapper.Get(character.Item);
 
-                if (item.ItemType == Enums.ItemTypes.Coal)
+            if (item.ItemType == Enums.ItemTypes.Coal)
+            {
+                if (forge.IsCoalBufferFull())
                 {
-                    if (forge.IsCoalBufferFull())
-                    {
-                        Logger.Samuel($"Forge {forgeId}").Information($"coal buffer is full");
+                    Logger.Samuel($"Forge {forgeId}").Information($"coal buffer is full");
+                } else {
+                    TransformComponent itemTransform = transformMapper.Get(character.Item);
+                    TransformComponent forgeTransform = transformMapper.Get(forgeId);
+
+                    if (alternateCoalForge) {
+                        itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, -0.5f);
+                        alternateCoalForge = false;
+                    } else {
+                        itemTransform.Position = forgeTransform.Position + new Vector3(-0.5f, 1.0f, -0.5f);
+                        alternateCoalForge = true;
+                    }
+
+                    forge.AddToCoalBuffer(item);
+                    ItemStateMachineComponent itemState = itemStateMapper.Get(character.Item);
+                    forge.AddToCoalBufferStates(itemState);
+                    itemState.lockedForge = true;
+
+                    itemState.Update(stateMachine, character.Item);
+                    Logger.Samuel($"Player {characterId}").Information($"added coal to forge {forgeId}");
+                }
+                return;
+            }
+
+            if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
+                if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.CrystalStrong) {
+                    if (forge.IsItemBufferFull()) {
+                        Logger.Samuel($"Forge {forgeId}").Information($"item input buffer is full");
                     } else {
                         TransformComponent itemTransform = transformMapper.Get(character.Item);
                         TransformComponent forgeTransform = transformMapper.Get(forgeId);
 
-                        if (alternateCoalForge) {
-                            itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, -0.5f);
-                            alternateCoalForge = false;
+                        if (alternateOreForge) {
+                            itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, 0.5f);
+                            alternateOreForge = false;
                         } else {
-                            itemTransform.Position = forgeTransform.Position + new Vector3(-0.5f, 1.0f, -0.5f);
-                            alternateCoalForge = true;
+                            itemTransform.Position = forgeTransform.Position + new Vector3(-0.5f, 1.0f, 0.5f);
+                            alternateOreForge = true;
                         }
 
-                        forge.AddToCoalBuffer(item);
+                        forge.AddToItemBuffer(item);
                         ItemStateMachineComponent itemState = itemStateMapper.Get(character.Item);
-                        forge.AddToCoalBufferStates(itemState);
+                        forge.AddToItemBufferStates(itemState);
                         itemState.lockedForge = true;
 
                         itemState.Update(stateMachine, character.Item);
-                        Logger.Samuel($"Player {characterId}").Information($"added coal to forge {forgeId}");
-                    }
-                    return;
-                }
-
-                if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
-                    if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.CrystalStrong) {
-                        if (forge.IsItemBufferFull()) {
-                            Logger.Samuel($"Forge {forgeId}").Information($"item input buffer is full");
-                        } else {
-                            TransformComponent itemTransform = transformMapper.Get(character.Item);
-                            TransformComponent forgeTransform = transformMapper.Get(forgeId);
-
-                            if (alternateOreForge) {
-                                itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, 0.5f);
-                                alternateOreForge = false;
-                            } else {
-                                itemTransform.Position = forgeTransform.Position + new Vector3(-0.5f, 1.0f, 0.5f);
-                                alternateOreForge = true;
-                            }
-
-                            forge.AddToItemBuffer(item);
-                            ItemStateMachineComponent itemState = itemStateMapper.Get(character.Item);
-                            forge.AddToItemBufferStates(itemState);
-                            itemState.lockedForge = true;
-
-                            itemState.Update(stateMachine, character.Item);
-                            Logger.Samuel($"Player {characterId}").Information($"added {item.ItemType} to forge {forgeId}");
-                        }
+                        Logger.Samuel($"Player {characterId}").Information($"added {item.ItemType} to forge {forgeId}");
                     }
                 }
             }
+        }
     }
 }
