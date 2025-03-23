@@ -51,7 +51,7 @@ public class WindowMessageInterceptor
     }
 
     private IntPtr CustomWndProc(IntPtr hwnd, uint Message, UIntPtr wParam, IntPtr lParam){
-        Console.WriteLine($"Window Message: {Message}");
+        Logger.Bruce("Win32").Information($"Window message {Message}");
         return CallWindowProc(_originalWndProc, hwnd, Message, wParam, lParam);
     }
 

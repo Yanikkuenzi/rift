@@ -22,7 +22,7 @@ public abstract class BaseControllerComponent{
     {
 
         if (movementComponent == null){
-            Console.WriteLine("No movement component detected");
+            Logger.Bruce($"Movement").Warning("No movement component detected");
             return;
         }
         movementComponent.Velocity = Direction * movementComponent.Speed;
@@ -30,7 +30,6 @@ public abstract class BaseControllerComponent{
 
     public void Update(PlayerStateMachineComponent stateMachine, ItemStateMachineComponent itemState, int itemId) {
         if (WasInteractPressed) {
-            // Console.WriteLine($"Trying to interact with item {item}");
            itemState.Update(stateMachine, itemId);
         }
     }

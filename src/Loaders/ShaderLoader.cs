@@ -62,21 +62,17 @@ namespace Rift.Loaders
                     {
                         byte[] compiledShader = CompileShader(shaderPath, shader.Entry, shader.Type);
                         dictionary[shader.Key] = compiledShader;
-                        Console.WriteLine($"Shader '{shader.Key}' loaded successfully.");
+                        Logger.Bruce("AssetLoader").Information($"Shader '{shader.Key}' loaded successfully.");
+
 
                     }
                     else
                     {
                         byte[] bytecode = File.ReadAllBytes(shaderPath);
                         dictionary[shader.Key] = bytecode;
-                        Console.WriteLine($"Shader '{shader.Key}' loaded successfully.");
-
+                        Logger.Bruce("AssetLoader").Information($"Shader '{shader.Key}' loaded successfully.");
                     }
-                //}
-                //catch (Exception ex)
-                //{
-                //    Console.WriteLine($"Failed to load shader '{shader.Key}': {ex.Message}");
-                //}
+
             }
         }
 
@@ -145,8 +141,7 @@ namespace Rift.Loaders
                 }
 
                 _inputLayoutDescriptions[entry.Key] = descriptions.ToArray();
-                Console.WriteLine($"Input layout '{entry.Key}' loaded successfully.");
-
+                Logger.Bruce("AssetLoader").Information($"Input layout '{entry.Key}' loaded successfully.");
             }
 
         }

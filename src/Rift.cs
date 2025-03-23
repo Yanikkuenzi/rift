@@ -66,7 +66,8 @@ public class Rift : Game
 
     protected override void Initialize()
     {
-        InitializeSamuel();
+        Logger.Initialize();
+        InitializeBruce();
     }
     
 
@@ -88,7 +89,7 @@ public class Rift : Game
 
     private void InitializeDirectX()
     {
-        Console.WriteLine("Initializing DirectX...");
+        Logger.Bruce("DirectX").Information("Initializing DirectX");
 
 
 
@@ -116,19 +117,22 @@ public class Rift : Game
         using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false))
         {
             IDXGIAdapter1 adapter = null;
-            Console.WriteLine("Enumerating adapters:");
+
+            Logger.Bruce("DirectX").Information("Enumerating Adapters:");
+          
 
             for (uint i = 0; factory.EnumAdapters1(i, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
             {
                 var desc = tempAdapter.Description1;
-                Console.WriteLine($"Adapter {i}: {desc.Description}");
+                Logger.Bruce("DirectX").Information($"Adapter {i}: {desc.Description}");
                 adapter = tempAdapter;
                 break;
             }
 
             if (adapter == null)
             {
-                Console.WriteLine("No hardware adapter found, falling back to default");
+                Logger.Bruce("DirectX").Warning("No adapter found, falling back to default.");
+
             }
 
             FeatureLevel[] featureLevels = new[] 
@@ -154,7 +158,8 @@ public class Rift : Game
                 throw new InvalidOperationException("Could not create Direct3D11 device");
             }
 
-            Console.WriteLine($"Device created successfully with feature level: {device.FeatureLevel}");
+            Logger.Bruce("DirectX").Information($"Device created successfully with feature level: {device.FeatureLevel}");
+
                 
             IDXGISwapChain1 swapChain = factory.CreateSwapChainForHwnd(device, Window.Handle, swapChainDesc);
 
@@ -171,7 +176,8 @@ public class Rift : Game
         }
           }catch (Exception ex)
         {
-            Console.WriteLine($"Ignored external exception: {ex.Message}");
+
+            Logger.Bruce("DirectX").Error($"Ignored external exception: {ex.Message}");
         }
     }
     protected void InitializeYanik()
@@ -209,18 +215,6 @@ public class Rift : Game
 
 
 
-        MaterialData debugBlueMaterial = new MaterialData
-        {
-            Albedo = new Vector3(0.0f, 0.0f, 1.0f), // Blue color
-            Opacity = 1.0f, // Fully opaque
-            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
-            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
-            Shininess = 32.0f, // Moderate shininess
-            AmbientOcclusion = 1.0f, // No occlusion
-            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
-        };
-
-
         // Create shared render component
         RenderComponent renderComponent = new RenderComponent(
                         "cube",
@@ -228,18 +222,7 @@ public class Rift : Game
                         assetLoader
         );
 
-        renderComponent.setMaterial(debugBlueMaterial);
 
-        MaterialData planeBlueMaterial = new MaterialData
-        {
-            Albedo = new Vector3(1.0f, 0.0f, 0.0f), // Blue color
-            Opacity = 1.0f, // Fully opaque
-            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
-            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
-            Shininess = 32.0f, // Moderate shininess
-            AmbientOcclusion = 1.0f, // No occlusion
-            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
-        };
 
         RenderComponent planeRenderComponent = new RenderComponent(
                 "plane",
@@ -247,7 +230,6 @@ public class Rift : Game
                 assetLoader
         );
 
-        planeRenderComponent.setMaterial(planeBlueMaterial);
 
         TransformComponent planeTransformComponent = new TransformComponent(
                        new Vector3(0f, .0f, 0.0f),
@@ -510,7 +492,6 @@ public class Rift : Game
         // Create shared render component
 
 
-        renderComponent.setMaterial(debugBlueMaterial);
 
         MaterialData planeBlueMaterial = new MaterialData
         {
@@ -525,7 +506,6 @@ public class Rift : Game
 
 
 
-        planeRenderComponent.setMaterial(planeBlueMaterial);
 
 
         TransformComponent planeTransformComponent = new TransformComponent(
@@ -724,16 +704,6 @@ public class Rift : Game
 
 
 
-        MaterialData debugBlueMaterial = new MaterialData
-        {
-            Albedo = new Vector3(0.0f, 0.0f, 1.0f), // Blue color
-            Opacity = 1.0f, // Fully opaque
-            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
-            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
-            Shininess = 32.0f, // Moderate shininess
-            AmbientOcclusion = 1.0f, // No occlusion
-            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
-        };
 
 
         // Create shared render component
@@ -743,18 +713,7 @@ public class Rift : Game
                         assetLoader
         );
 
-        renderComponent.setMaterial(debugBlueMaterial);
 
-        MaterialData planeBlueMaterial = new MaterialData
-        {
-            Albedo = new Vector3(1.0f, 0.0f, 0.0f), // Blue color
-            Opacity = 1.0f, // Fully opaque
-            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
-            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
-            Shininess = 32.0f, // Moderate shininess
-            AmbientOcclusion = 1.0f, // No occlusion
-            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
-        };
 
         RenderComponent planeRenderComponent = new RenderComponent(
                 "plane",
@@ -762,7 +721,6 @@ public class Rift : Game
                 assetLoader
         );
 
-        planeRenderComponent.setMaterial(planeBlueMaterial);
 
         TransformComponent planeTransformComponent = new TransformComponent(
                        new Vector3(0f, .0f, 0.0f),
@@ -963,6 +921,7 @@ public class Rift : Game
     }
 
     private void InitializeBruce(){
+        Logger.SetActiveUser("Bruce");
          _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 1080;
@@ -994,20 +953,8 @@ public class Rift : Game
 
         Components.Add(_world);
 
-
-
-        MaterialData debugBlueMaterial = new MaterialData
-        {
-            Albedo = new Vector3(0.0f, 0.0f, 1.0f), // Blue color
-            Opacity = 1.0f, // Fully opaque
-            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
-            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
-            Shininess = 32.0f, // Moderate shininess
-            AmbientOcclusion = 1.0f, // No occlusion
-            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
-        };
-
-
+        EntityFactory.Initialize(_world, _physicsSimulation);
+       
         // Create shared render component
         RenderComponent renderComponent = new RenderComponent(
                         "cube",
@@ -1015,26 +962,12 @@ public class Rift : Game
                         assetLoader
         );
 
-        renderComponent.setMaterial(debugBlueMaterial);
-
-        MaterialData planeBlueMaterial = new MaterialData
-        {
-            Albedo = new Vector3(1.0f, 0.0f, 0.0f), // Blue color
-            Opacity = 1.0f, // Fully opaque
-            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
-            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
-            Shininess = 32.0f, // Moderate shininess
-            AmbientOcclusion = 1.0f, // No occlusion
-            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
-        };
-
         RenderComponent planeRenderComponent = new RenderComponent(
                 "plane",
                 "MatBlinn",
                 assetLoader
         );
 
-        planeRenderComponent.setMaterial(planeBlueMaterial);
 
         TransformComponent planeTransformComponent = new TransformComponent(
                        new Vector3(0f, .0f, 0.0f),
@@ -1052,62 +985,6 @@ public class Rift : Game
         plane.Attach(planeTransformComponent);
         plane.Attach(planeRenderInstanceComponent);
 
-        // Create shared render instance component
-        RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent
-        (
-           renderComponent,
-            assetLoader.GetMaterialIndex("Green")
-
-        );
-
-        // Create transform components for instances
-        TransformComponent transformComponent1 = new TransformComponent(
-                        new Vector3(-0.5f, .5f, 0.0f),
-                        Matrix.Identity,
-                        new Vector3(0.5f)
-        );
-
-        TransformComponent transformComponent2 = new TransformComponent(
-                        new Vector3(0.5f, .5f, 0.0f),
-                        Matrix.Identity,
-                        new Vector3(0.5f)
-        );
-
-        MovementComponent movementComponent1 = new MovementComponent(5f);
-        KeyboardControllerComponent keyboardControllerComponent = new KeyboardControllerComponent();
-        CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1,
-            "Fi'ya",
-            1
-        );
-
-        // Create entities
-        var entity1 = _world.CreateEntity();
-        entity1.Attach(transformComponent1);
-        entity1.Attach(renderInstanceComponent);
-        entity1.Attach(movementComponent1);
-        entity1.Attach(keyboardControllerComponent);
-        entity1.Attach(characterComponent1);
-
-        RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Red"));
-
-
-        MovementComponent movementComponent2 = new MovementComponent(5f);
-        GamepadControllerComponent gamepadControllerComponent = new GamepadControllerComponent();
-        CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2,
-            "Woo'a",
-            1
-        );
-        // Create entities
-
-        var entity2 = _world.CreateEntity();
-        entity2.Attach(transformComponent2);
-        entity2.Attach(renderInstanceComponent2);
-        entity2.Attach(movementComponent2);
-        entity2.Attach(gamepadControllerComponent);
-        entity2.Attach(characterComponent2);
-
-
-
         PointLightComponent pl2 = new PointLightComponent(
                         new Vector3(0.0f, 2.0f, 1.0f),
                         new Vector3(1.0f, 1.0f, 1.0f),
@@ -1117,61 +994,66 @@ public class Rift : Game
         var entity4 = _world.CreateEntity();
         entity4.Attach(pl2);
 
-        TransformComponent itemTransformComponent = new TransformComponent(
-                        new Vector3(-2f, 0.25f, 1.0f),
-                        Matrix.Identity,
-                        new Vector3(0.25f)
-        );
-        ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
-        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.Coal);
+       
 
 
-        RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Green"));
-
-
-        MovementComponent itemMovementComponent = new MovementComponent(0f);
-
-        Entity newItem = _world.CreateEntity();
-        newItem.Attach(itemTransformComponent);
-        newItem.Attach(itemComponent);
-        newItem.Attach(itemFSM);
-        newItem.Attach(itemsRenderInstanceComponent);
-        newItem.Attach(itemMovementComponent);
-
-        var stateMachinePlayer1 = new PlayerStateMachineComponent(characterComponent1);
-        var stateMachinePlayer2 = new PlayerStateMachineComponent(characterComponent2);
 
         Capsule characterCapsule = new Capsule(.5f, 1.0f); // Height 2, radius 1
         Box groundBox = new Box(14, 1, 14);
         Box wall = new Box(0.5f, 0.5f, 0.5f);
+        Box wallTest = new Box(4, 4, 2);
 
+        _physicsSimulation.AddShape("wallTest", wallTest);
         _physicsSimulation.AddShape("character", characterCapsule);
         _physicsSimulation.AddShape("groundBox", groundBox);
         _physicsSimulation.AddShape("wall", wall);
 
         _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
         // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
-        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
-        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character);
-        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character);
-
-        entity1.Attach(stateMachinePlayer1);
-        entity2.Attach(stateMachinePlayer2);
-
-        var wallEntity = _world.CreateEntity();
-
-         RenderInstanceComponent wallRenderInsttanceComponent = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Green"));
-        TransformComponent wallTransformComponent = new TransformComponent(
-                        new Vector3(0f, 0, -2f),
+        EntityFactory.CreateItem(   
+                        new Vector3(-2f, 0.25f, 1.0f),
                         Matrix.Identity,
-                        new Vector3(2, 2, 1)
-        );
-        wallEntity.Attach(wallRenderInsttanceComponent);
-        wallEntity.Attach(wallTransformComponent);
-        Box wallTest = new Box(4, 4, 2);
-        _physicsSimulation.AddShape("wallTest", wallTest);
-         _physicsSimulation.AddStaticEntity(wallEntity, "wallTest", new Vector3(0, -2, -2), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+                        new Vector3(0.25f),
+                        new Vector3(-0.5f, .5f, 1.0f),
+                        "wall",
+                        assetLoader.GetMaterialIndex("Red"),
+                        Enums.ItemTypes.Coal,
+                        renderComponent
+                        );
 
+
+        EntityFactory.CreateCharacterEntity(
+                        new Vector3(-0.5f, .5f, 0.0f),
+                        Matrix.Identity,
+                        new Vector3(0.5f),
+                        "Fi'ya",
+                        Enums.Players.Player1,
+                        assetLoader.GetMaterialIndex("Green"),
+                        renderComponent
+                        );
+        
+        
+        EntityFactory.CreateCharacterEntity(
+                        new Vector3(0.5f, .5f, 0.0f),
+                        Matrix.Identity,
+                        new Vector3(0.5f),
+                        "Woo'a",
+                        Enums.Players.Player2,
+                        assetLoader.GetMaterialIndex("Red"),
+                        renderComponent,
+                        true
+                        );
+
+
+
+        EntityFactory.CreateWall(    new Vector3(0f, 0, -2f),
+                        Matrix.Identity,
+                        new Vector3(2, 2, 1),
+                        new Vector3(0, -2, -2),
+                        "wallTest",
+                        assetLoader.GetMaterialIndex("Blue"),
+                        renderComponent
+                        );
     }
 }
