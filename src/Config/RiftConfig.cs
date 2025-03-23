@@ -59,5 +59,16 @@ namespace Rift.Config
             public const float SpawnInterval = 10f;
             public const float SpawnChance = 1.0f;
         }
+        public static class Crystal
+        {
+            // Amount of Points that a Crystal adds to Altar
+            public const int StrongPoints = 25;
+
+            public const int WeakPoints = 10;
+
+
+
+        }
+
     }
 }
