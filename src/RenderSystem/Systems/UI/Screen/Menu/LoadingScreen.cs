@@ -1,11 +1,15 @@
 using ImGuiNET;
 using Microsoft.Xna.Framework;
+using MonoGame.Extended.ECS;
 using Rift.Components.FiniteStateMachines;
-public class LoadingScreen : ScreenBase{
-    public LoadingScreen(){
+public class LoadingScreen : IScreenBase{
 
+    ToggleItemTimerProcessingSystem _itemToggle;
+    public LoadingScreen(ToggleItemTimerProcessingSystem itemToggle) {
+        _itemToggle = itemToggle;
     }
 
+  
     public override void Draw(GameTime gameTime)
     {
         if (ImGui.Begin("Loading Screen"))
@@ -13,6 +17,7 @@ public class LoadingScreen : ScreenBase{
               if (ImGui.Button("Continue To Game"))
             {
                 GameState.GetGameStateFSM().Fire(EGameTrigger.StartGame);
+                _itemToggle.UnPause();
                 Logger.Bruce("UI").Information("clicked buttton");
             }
         }

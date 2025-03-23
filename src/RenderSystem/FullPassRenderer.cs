@@ -29,7 +29,7 @@ namespace Rift.RenderSystem
         {
             _dx11Params = dX11Params;
             _deferredRenderSystem = new DeferredRenderSystem(dX11Params, cameraBuffer, gBuffer, worldBuilder, assetLoader);
-            _uiRenderSystem = new UIRenderSystem(dX11Params, assetLoader);
+            _uiRenderSystem = new UIRenderSystem(dX11Params, worldBuilder, assetLoader);
             _textureRenderer = new TextureRenderSystem(dX11Params, cameraBuffer, assetLoader);
             _skyBoxRenderSystem = new SkyBoxRenderSystem(dX11Params, cameraBuffer, assetLoader);
         }

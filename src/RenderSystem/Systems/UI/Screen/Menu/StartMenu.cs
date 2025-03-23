@@ -1,10 +1,14 @@
 using ImGuiNET;
 using Microsoft.Xna.Framework;
+using MonoGame.Extended.ECS;
 using Rift.Components.FiniteStateMachines;
-public class StartMenu : ScreenBase{
-    public StartMenu(){
+public class StartMenu : IScreenBase{
+    public StartMenu() {
 
     }
+
+  
+
 
     public override void Draw(GameTime gameTime)
     {

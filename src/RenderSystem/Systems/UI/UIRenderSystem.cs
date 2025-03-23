@@ -7,6 +7,7 @@ using Vortice.DXGI;
 using Microsoft.Xna.Framework;
 using ImDrawIdx = System.UInt16;
 using Rift.Backend;
+using MonoGame.Extended.ECS;
 
 
 namespace Rift.RenderSystem.Systems.UI
@@ -30,7 +31,9 @@ namespace Rift.RenderSystem.Systems.UI
 
         private VictoryScreen _victoryScreen;
 
-        public UIRenderSystem(DX11Params dX11Params, AssetLoader assetLoader)
+        private ToggleItemTimerProcessingSystem _toggleItems;
+
+        public UIRenderSystem(DX11Params dX11Params, WorldBuilder worldBuilder, AssetLoader assetLoader)
         {
             _dx11Params = dX11Params;
             _assetLoader = assetLoader;
@@ -43,11 +46,17 @@ namespace Rift.RenderSystem.Systems.UI
             ImGui.GetIO().DisplaySize = new System.Numerics.Vector2(_dx11Params.Width, _dx11Params.Height);
             manager = new ImGuiInputManager();
 
+            _toggleItems = new ToggleItemTimerProcessingSystem();
+
+
             _startMenu = new StartMenu();
-            _loadingScreen = new LoadingScreen();
-            _gameHUD = new GameHUD();
-            _pauseScreen = new PauseScreen();
+            _loadingScreen = new LoadingScreen(_toggleItems);
+            _gameHUD = new GameHUD(_toggleItems);
+            _pauseScreen = new PauseScreen(_toggleItems);
             _victoryScreen = new VictoryScreen();
+
+            
+            worldBuilder.AddSystem(_toggleItems);
         }
 
         public void Update(GameTime gameTime)

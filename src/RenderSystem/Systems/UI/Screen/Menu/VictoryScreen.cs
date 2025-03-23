@@ -1,13 +1,15 @@
 using ImGuiNET;
 using Microsoft.Xna.Framework;
+using MonoGame.Extended.ECS;
 using Rift.Components.FiniteStateMachines;
-public class VictoryScreen : ScreenBase{
+public class VictoryScreen : IScreenBase{
 
     private EGameState _winner;
     private EGameState _loser;
-    public VictoryScreen(){
+    public VictoryScreen() {
 
     }
+
 
     public override void Draw(GameTime gameTime)
     {

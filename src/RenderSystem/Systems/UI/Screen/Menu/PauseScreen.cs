@@ -1,9 +1,14 @@
 using ImGuiNET;
 using Microsoft.Xna.Framework;
+using MonoGame.Extended.ECS;
+using MonoGame.Extended.ECS.Systems;
 using Rift.Components.FiniteStateMachines;
-public class PauseScreen : ScreenBase{
-    public PauseScreen(){
+public class PauseScreen : IScreenBase    {
+   
 
+    private ToggleItemTimerProcessingSystem _itemToggle;
+    public PauseScreen(ToggleItemTimerProcessingSystem itemToggle) {
+        _itemToggle = itemToggle;
     }
 
     public override void Draw(GameTime gameTime)
@@ -13,6 +18,7 @@ public class PauseScreen : ScreenBase{
               if (ImGui.Button("Back To Game"))
             {
                 GameState.GetGameStateFSM().Fire(EGameTrigger.Unpause);
+                _itemToggle.UnPause();
                 Logger.Bruce("UI").Information("clicked buttton");
             }
 
@@ -26,6 +32,8 @@ public class PauseScreen : ScreenBase{
         
         ImGui.End();
     }
+
+  
 
     public override void Update(GameTime gameTime)
     {
