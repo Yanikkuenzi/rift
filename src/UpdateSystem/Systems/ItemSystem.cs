@@ -53,6 +53,13 @@ namespace Rift.UpdateSystem.Systems
                 if (stateMachine.CurrentState == ItemState.Destroyed)
                 {
                     Logger.Aimen("Item").Information("REMOVING ITEM");
+
+                    var entityObject = GetEntity(entity);
+                    entityObject.Detach<KinematicPhysicsComponent>();
+                    entityObject.Detach<ItemComponent>();
+                    entityObject.Detach<ItemStateMachineComponent>();
+                    entityObject.Detach<TransformComponent>();
+
                     itemComponent._physicsSimulation.RemoveKinematicPhysicsEntity(entity);
                     DestroyEntity(entity);
                     Logger.Aimen("Item").Information("REMOVED ! ITEM");

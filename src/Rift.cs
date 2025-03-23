@@ -78,11 +78,12 @@ public class Rift : Game
     protected override void Update(GameTime gameTime)
     {
         KeyboardExtended.Update();
-
         _movementSystem.Update(gameTime);
+
         _itemSystem.Update(gameTime);
         _areaSystem.Update(gameTime);
         _mapSystem.Update(gameTime);
+
         _renderSystem.Update(gameTime);
         base.Update(gameTime);
     }
@@ -402,7 +403,7 @@ public class Rift : Game
         _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
 
         _world = worldBuilder.Build();
-        //Components.Add(_world);
+        Components.Add(_world);
 
         EntityFactory.Initialize(_world, _physicsSimulation);
         // Create shared render component
