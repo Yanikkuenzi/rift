@@ -18,6 +18,9 @@ public abstract class BaseControllerComponent{
     public abstract void Update();
     public BaseControllerComponent(){}
 
+    public bool alternateCoalForge = false;
+    public bool alternateOreForge = false;
+
     public void Update(MovementComponent movementComponent)
     {
 
@@ -37,9 +40,13 @@ public abstract class BaseControllerComponent{
         }
     }
 
-    public void UpdateForge(CharacterComponent character, int characterId, ForgeComponent forge, int forgeId, ComponentMapper<ItemComponent> itemMapper) {
+    public void UpdateForge(CharacterComponent character, PlayerStateMachineComponent stateMachine, int characterId, ForgeComponent forge, int forgeId, 
+    ComponentMapper<ItemComponent> itemMapper, ComponentMapper<ItemStateMachineComponent> itemStateMapper, ComponentMapper<TransformComponent> transformMapper) {
         if (WasForgeInteractPressed) {
             if (forgeId != -1 && character.Item != -1) {
+
+                // TODO: Need to transition this logic to somewhere else
+
                 Console.WriteLine($"Player {characterId} is trying to interact with forge {forgeId}");
 
                 ItemComponent item = itemMapper.Get(character.Item);
@@ -48,8 +55,52 @@ public abstract class BaseControllerComponent{
                     if (forge.IsCoalBufferFull()) {
                         Console.WriteLine($"Coal buffer is full for forge {forgeId}");
                     } else {
+                        TransformComponent itemTransform = transformMapper.Get(character.Item);
+                        TransformComponent forgeTransform = transformMapper.Get(forgeId);
+
+                        if (alternateCoalForge) {
+                            itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, -0.5f);
+                            alternateCoalForge = false;
+                        } else {
+                            itemTransform.Position = forgeTransform.Position + new Vector3(-0.5f, 1.0f, -0.5f);
+                            alternateCoalForge = true;
+                        }
+
                         forge.AddToCoalBuffer(item);
+                        ItemStateMachineComponent itemState = itemStateMapper.Get(character.Item);
+                        forge.AddToCoalBufferStates(itemState);
+                        itemState.lockedForge = true;
+
+                        itemState.Update(stateMachine, character.Item);
                         Console.WriteLine($"Player {characterId} added coal to forge {forgeId}");
+                    }
+                    return;
+                }
+
+                if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
+                    if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.CrystalStrong) {
+                        if (forge.IsItemBufferFull()) {
+                            Console.WriteLine($"Item buffer is full for forge {forgeId}");
+                        } else {
+                            TransformComponent itemTransform = transformMapper.Get(character.Item);
+                            TransformComponent forgeTransform = transformMapper.Get(forgeId);
+
+                            if (alternateOreForge) {
+                                itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, 0.5f);
+                                alternateOreForge = false;
+                            } else {
+                                itemTransform.Position = forgeTransform.Position + new Vector3(-0.5f, 1.0f, 0.5f);
+                                alternateOreForge = true;
+                            }
+
+                            forge.AddToItemBuffer(item);
+                            ItemStateMachineComponent itemState = itemStateMapper.Get(character.Item);
+                            forge.AddToItemBufferStates(itemState);
+                            itemState.lockedForge = true;
+
+                            itemState.Update(stateMachine, character.Item);
+                            Console.WriteLine($"Player {characterId} added item to forge {forgeId}");
+                        }
                     }
                 }
             }

@@ -850,22 +850,111 @@ public class Rift : Game
                         Matrix.Identity,
                         new Vector3(0.25f)
         );
+
+        TransformComponent itemTransformComponent2 = new TransformComponent(
+                        new Vector3(-4f, 0.25f, 1.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+
+        TransformComponent itemTransformComponent3 = new TransformComponent(
+                        new Vector3(-4f, 0.25f, 3.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+
+        TransformComponent itemTransformComponent4 = new TransformComponent(
+                        new Vector3(-2f, 0.25f, 3.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+
+        TransformComponent itemTransformComponent5 = new TransformComponent(
+                        new Vector3(0f, 0.25f, 3.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+
+        TransformComponent itemTransformComponent6 = new TransformComponent(
+                        new Vector3(2f, 0.25f, 3.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+
         ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
+        ItemStateMachineComponent itemFSM2 = new ItemStateMachineComponent();
+        ItemStateMachineComponent itemFSM3 = new ItemStateMachineComponent();
+        ItemStateMachineComponent itemFSM4 = new ItemStateMachineComponent();
+        ItemStateMachineComponent itemFSM5 = new ItemStateMachineComponent();
+        ItemStateMachineComponent itemFSM6 = new ItemStateMachineComponent();
+
         ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.Coal);
+        ItemComponent itemComponent2 = new ItemComponent(Enums.ItemTypes.Coal);
+        ItemComponent itemComponent3 = new ItemComponent(Enums.ItemTypes.Coal);
+        ItemComponent itemComponent4 = new ItemComponent(Enums.ItemTypes.Coal);
+        ItemComponent itemComponent5 = new ItemComponent(Enums.ItemTypes.Iron);
+        ItemComponent itemComponent6 = new ItemComponent(Enums.ItemTypes.CrystalWeak);
 
         RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent
         {
             RenderData = renderComponent
         };
 
+        RenderInstanceComponent renderInstanceComponentCoal1 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("DarkGray"));
+        RenderInstanceComponent renderInstanceComponentCoal2 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("DarkGray"));
+        RenderInstanceComponent renderInstanceComponentCoal3 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("DarkGray"));
+        RenderInstanceComponent renderInstanceComponentCoal4 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("DarkGray"));
+        RenderInstanceComponent renderInstanceComponentIron = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Silver"));
+        RenderInstanceComponent renderInstanceComponentSmallCrystal = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("GreenDark"));
+
         MovementComponent itemMovementComponent = new MovementComponent(0f);
+        MovementComponent itemMovementComponent2 = new MovementComponent(0f);
+        MovementComponent itemMovementComponent3 = new MovementComponent(0f);
+        MovementComponent itemMovementComponent4 = new MovementComponent(0f);
+        MovementComponent itemMovementComponent5 = new MovementComponent(0f);
+        MovementComponent itemMovementComponent6 = new MovementComponent(0f);
 
         Entity newItem = _world.CreateEntity();
         newItem.Attach(itemTransformComponent);
         newItem.Attach(itemComponent);
         newItem.Attach(itemFSM);
-        newItem.Attach(itemsRenderInstanceComponent);
+        newItem.Attach(renderInstanceComponentCoal1);
         newItem.Attach(itemMovementComponent);
+
+        Entity newItem2 = _world.CreateEntity();
+        newItem2.Attach(itemTransformComponent2);
+        newItem2.Attach(itemComponent2);
+        newItem2.Attach(itemFSM2);
+        newItem2.Attach(renderInstanceComponentCoal2);
+        newItem2.Attach(itemMovementComponent2);
+
+        Entity newItem3 = _world.CreateEntity();
+        newItem3.Attach(itemTransformComponent3);
+        newItem3.Attach(itemComponent3);
+        newItem3.Attach(itemFSM3);
+        newItem3.Attach(renderInstanceComponentCoal3);
+        newItem3.Attach(itemMovementComponent3);
+
+        Entity newItem4 = _world.CreateEntity();
+        newItem4.Attach(itemTransformComponent4);
+        newItem4.Attach(itemComponent4);
+        newItem4.Attach(itemFSM4);
+        newItem4.Attach(renderInstanceComponentCoal4);
+        newItem4.Attach(itemMovementComponent4);
+
+        Entity newItem5 = _world.CreateEntity();
+        newItem5.Attach(itemTransformComponent5);
+        newItem5.Attach(itemComponent5);
+        newItem5.Attach(itemFSM5);
+        newItem5.Attach(renderInstanceComponentIron);
+        newItem5.Attach(itemMovementComponent5);
+
+        Entity newItem6 = _world.CreateEntity();
+        newItem6.Attach(itemTransformComponent6);
+        newItem6.Attach(itemComponent6);
+        newItem6.Attach(itemFSM6);
+        newItem6.Attach(renderInstanceComponentSmallCrystal);
+        newItem6.Attach(itemMovementComponent6);
 
         var stateMachinePlayer1 = new PlayerStateMachineComponent(characterComponent1);
         var stateMachinePlayer2 = new PlayerStateMachineComponent(characterComponent2);
@@ -919,25 +1008,25 @@ public class Rift : Game
         entityForge1.Attach(transformComponentForge1);
         entityForge1.Attach(renderInstanceComponentForge);
         entityForge1.Attach(forgeComponent1);
-        entity1.Attach(forgeFSM1);
+        entityForge1.Attach(forgeFSM1);
 
         var entityForge2 = _world.CreateEntity();
         entityForge2.Attach(transformComponentForge2);
         entityForge2.Attach(renderInstanceComponentForge);
         entityForge2.Attach(forgeComponent2);
-        entity1.Attach(forgeFSM2);
+        entityForge2.Attach(forgeFSM2);
 
         var entityForge3 = _world.CreateEntity();
         entityForge3.Attach(transformComponentForge3);
         entityForge3.Attach(renderInstanceComponentForge);
         entityForge3.Attach(forgeComponent3);
-        entity1.Attach(forgeFSM3);
+        entityForge3.Attach(forgeFSM3);
 
         var entityForge4 = _world.CreateEntity();
         entityForge4.Attach(transformComponentForge4);
         entityForge4.Attach(renderInstanceComponentForge);
         entityForge4.Attach(forgeComponent4);
-        entity1.Attach(forgeFSM4);
+        entityForge4.Attach(forgeFSM4);
 
 
         _physicsSimulation.AddShape("character", characterCapsule);
@@ -954,7 +1043,12 @@ public class Rift : Game
 
         // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
         //_physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, .0f));
-        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-2f, 0.25f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        _physicsSimulation.AddKinematicEntity(newItem2, "wall", new Vector3(-4f, 0.25f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        _physicsSimulation.AddKinematicEntity(newItem3, "wall", new Vector3(-4f, 0.25f, 3.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        _physicsSimulation.AddKinematicEntity(newItem4, "wall", new Vector3(-2f, 0.25f, 3.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        _physicsSimulation.AddKinematicEntity(newItem5, "wall", new Vector3(0f, 0.25f, 3.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        _physicsSimulation.AddKinematicEntity(newItem6, "wall", new Vector3(2f, 0.25f, 3.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
         _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character);
         _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character);
