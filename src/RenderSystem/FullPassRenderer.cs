@@ -42,7 +42,7 @@ namespace Rift.RenderSystem
         {
         
             _deferredRenderSystem.Draw(gameTime);
-            _uiRenderSystem.Draw();
+            _uiRenderSystem.Draw(gameTime);
             // _textureRenderer.Draw();
             // _skyBoxRenderSystem.Draw();
             _dx11Params.SwapChain.Present(1, PresentFlags.None);

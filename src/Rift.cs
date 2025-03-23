@@ -81,7 +81,9 @@ public class Rift : Game
     {
         KeyboardExtended.Update();
 
-        _movementSystem.Update(gameTime);
+        if (GameState.GetGameStateFSM().CurrentState == EGameState.Playing){
+            _movementSystem.Update(gameTime);
+        }
         // _itemSystem.Update(gameTime);
         _renderSystem.Update(gameTime);
         base.Update(gameTime);
@@ -927,7 +929,8 @@ public class Rift : Game
     }
 
     private void InitializeBruce(){
-        Logger.SetActiveUser("Yanik");
+        Logger.SetActiveUser("Bruce");
+        GameState.Initialize();
          _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 1080;

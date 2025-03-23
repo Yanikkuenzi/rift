@@ -21,6 +21,15 @@ namespace Rift.RenderSystem.Systems.UI
         private IntPtr _imGuiContext;
         public ImGuiInputManager manager;
 
+        private StartMenu _startMenu;
+        private LoadingScreen _loadingScreen;
+
+        private GameHUD _gameHUD;
+
+        private PauseScreen _pauseScreen;
+
+        private VictoryScreen _victoryScreen;
+
         public UIRenderSystem(DX11Params dX11Params, AssetLoader assetLoader)
         {
             _dx11Params = dX11Params;
@@ -33,6 +42,12 @@ namespace Rift.RenderSystem.Systems.UI
 
             ImGui.GetIO().DisplaySize = new System.Numerics.Vector2(_dx11Params.Width, _dx11Params.Height);
             manager = new ImGuiInputManager();
+
+            _startMenu = new StartMenu();
+            _loadingScreen = new LoadingScreen();
+            _gameHUD = new GameHUD();
+            _pauseScreen = new PauseScreen();
+            _victoryScreen = new VictoryScreen();
         }
 
         public void Update(GameTime gameTime)
@@ -42,6 +57,13 @@ namespace Rift.RenderSystem.Systems.UI
             var io = ImGui.GetIO();
             io.DeltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
             manager.Update(gameTime);
+
+            _startMenu.Update(gameTime);
+            _loadingScreen.Update(gameTime);
+            _gameHUD.Update(gameTime);
+            _pauseScreen.Update(gameTime);
+            _victoryScreen.Update(gameTime);
+            // do update of screens here
         }
 
 
@@ -79,11 +101,31 @@ namespace Rift.RenderSystem.Systems.UI
             _lastFrameHash = currentHash;
             return true;
         }
-        public void Draw()
+        public void Draw(GameTime gameTime)
         {
 
             ImGui.NewFrame();
-            ImGui.ShowDemoWindow();
+
+            if(_startMenu.IsActive){
+                _startMenu.Draw(gameTime);
+            }
+
+            if (_loadingScreen.IsActive){
+                _loadingScreen.Draw(gameTime);
+            }
+
+            if (_gameHUD.IsActive){
+                _gameHUD.Draw(gameTime);
+            }
+
+            if (_pauseScreen.IsActive){
+                _pauseScreen.Draw(gameTime);
+            }
+
+            if (_victoryScreen.IsActive){
+                _victoryScreen.Draw(gameTime);
+            }
+
             ImGui.Render();
 
             _dx11Params.Context.OMSetRenderTargets(_dx11Params.BackBufferRTV);
