@@ -17,36 +17,36 @@ namespace Rift.Components.FiniteStateMachines
                _stateMachine.Configure(GameState.Menu)
                     .Permit(GameTrigger.LoadGame, GameState.Loading)
                     .Permit(GameTrigger.StartTutorial, GameState.Tutorial)
-                    .OnEntry(() => Console.WriteLine("Game: Entered Menu state"));
+                    .OnEntry(() => Logger.Leroy("Game").Information("Entered Menu State"));
 
                _stateMachine.Configure(GameState.Loading)
                     .Permit(GameTrigger.StartGame, GameState.Playing)
-                    .OnEntry(() => Console.WriteLine("Game: Entered Loading state"));
+                    .OnEntry(() => Logger.Leroy("Game").Information("Entered Loading State"));
 
                _stateMachine.Configure(GameState.Tutorial)
                     .Permit(GameTrigger.LoadGame, GameState.Loading)
-                    .OnEntry(() => Console.WriteLine("Game: Entered Tutorial state"));
+                    .OnEntry(() => Logger.Leroy("Game").Information("Entered Tutorial State"));
 
                _stateMachine.Configure(GameState.Playing)
                     .Permit(GameTrigger.WaterWins, GameState.VictoryWater)
                     .Permit(GameTrigger.FireWins, GameState.VictoryWater)
                     .Permit(GameTrigger.Pause, GameState.Pausing)
-                    .OnEntry(() => Console.WriteLine("Game: Entered Playing state"));
+                    .OnEntry(() => Logger.Leroy("Game").Information("Entered Playing State"));
 
                _stateMachine.Configure(GameState.VictoryWater)
                     .Permit(GameTrigger.RestartGame, GameState.Loading)
                     .Permit(GameTrigger.QuitGame, GameState.Menu)
-                    .OnEntry(() => Console.WriteLine("Game: Entered VictoryWater state"));
+                    .OnEntry(() => Logger.Leroy("Game").Information("Entered VictoryWater State"));
 
                _stateMachine.Configure(GameState.VictoryFire)
                     .Permit(GameTrigger.RestartGame, GameState.Loading)
                     .Permit(GameTrigger.QuitGame, GameState.Menu)
-                    .OnEntry(() => Console.WriteLine("Game: Entered VictoryFire state"));
+                    .OnEntry(() => Logger.Leroy("Game").Information("Entered VictoryFire State"));
 
                _stateMachine.Configure(GameState.Pausing)
                     .Permit(GameTrigger.Unpause, GameState.Playing)
                     .Permit(GameTrigger.QuitGame, GameState.Menu)
-                    .OnEntry(() => Console.WriteLine("Game: Entered GamePausing state"));
+                    .OnEntry(() => Logger.Leroy($"Game").Information("Entered Game Pausing State"));
           }
 
           public void UpdateState(InputState inputState, GameTime gameTime)

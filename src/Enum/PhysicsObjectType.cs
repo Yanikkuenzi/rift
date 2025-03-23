@@ -4,5 +4,9 @@ public enum PhysicsObjectType
     Character = 1,
     Item = 2,
     Environment = 4,
-    All = 5
+    All = 5,
+
+    FireTeam = 6,
+
+    WaterTeam = 7,
 }

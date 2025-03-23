@@ -33,21 +33,21 @@ namespace Rift.Components.FiniteStateMachines
             _stateMachine.Configure(ItemState.TimerRunning)
                 .Permit(ItemTrigger.StopTimer, ItemState.TimerStopped) // on pickup
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed) // on timer run out
-                .OnEntry(() => Console.WriteLine($"Item: Entered TimerRunning state"));
+                .OnEntry(() => Logger.Yanik("Item").Information("Entered Timer Running State"));
                
             _stateMachine.Configure(ItemState.TimerStopped)
                 .Permit(ItemTrigger.StartTimer, ItemState.TimerRunning) // on drop
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed) // on bomb hit
                 .Permit(ItemTrigger.UseItem, ItemState.InForge) // on forge interaction
-                .OnEntry(() => Console.WriteLine($"Item: Entered TimerStopped state"));
+                .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Stopped State"));
                
             _stateMachine.Configure(ItemState.Destroyed)
-                .OnEntry(() => Console.WriteLine($"Item: Entered Destroyed state"));
+                .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Destroyed State"));
                
             _stateMachine.Configure(ItemState.InForge)
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed) // on forginng complete
                 .OnEntry(() => {
-                    Console.WriteLine($"Item: Entered InForge state");
+                     Logger.Yanik("Item").Information("Entered InForge State");
                 });
         }
         
@@ -59,7 +59,7 @@ namespace Rift.Components.FiniteStateMachines
                     _itemTimer += gameTime.ElapsedGameTime.TotalSeconds;
                     if (Math.Floor(_itemTimer) != Math.Floor(_itemTimer - gameTime.ElapsedGameTime.TotalSeconds))
                     {
-                        Console.WriteLine($"Item: Timer {_itemTimer}");
+                       Logger.Yanik("Item").Information($"Timer {_itemTimer}");
                     }
                     // TODO: Probably want to have different durations for different items
                     if (_itemTimer >= GameConfig.Item.ItemDuration)

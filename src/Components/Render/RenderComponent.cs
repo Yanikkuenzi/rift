@@ -37,9 +37,5 @@ namespace Rift.Components.Render
 
         }
 
-        public void setMaterial( MaterialData material){
-            Material = material;
-            HasMaterial = true;
-        }
     }
 }

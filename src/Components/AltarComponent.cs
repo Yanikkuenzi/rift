@@ -4,13 +4,13 @@ namespace Rift.Components
 
     public class AltarComponent
     {
-        public int FireProgress { get; private set; }
-        public int WaterProgress { get; private set; }
+        public int FireProgress { get;  set; }
+        public int WaterProgress { get; set; }
 
-        public AltarComponent(int fireProgress, int waterProgress)
+        public AltarComponent()
         {
-            FireProgress = fireProgress;
-            WaterProgress = waterProgress;
+            FireProgress = 0;
+            WaterProgress = 0;
         }
 
     }

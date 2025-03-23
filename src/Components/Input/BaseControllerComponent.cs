@@ -5,7 +5,8 @@ using MonoGame.Extended.ECS;
 using Rift.Components.FiniteStateMachines;
 namespace Rift.Components;
 
-public abstract class BaseControllerComponent{
+public abstract class BaseControllerComponent
+{
 
     public Vector3 Direction = Vector3.Zero;
     public bool IsDashPressed { get; set; } = false;
@@ -13,7 +14,7 @@ public abstract class BaseControllerComponent{
     public bool IsForgeInteractPressed { get; set; } = false;
     public bool WasInteractPressed { get; set; } = false;
 
-    public bool WasDashPressed {get; set;} = false;
+    public bool WasDashPressed { get; set; } = false;
     public bool WasForgeInteractPressed { get; set; } = false;
     public abstract void Update();
     public BaseControllerComponent(){}
@@ -24,19 +25,19 @@ public abstract class BaseControllerComponent{
     public void Update(MovementComponent movementComponent)
     {
 
-        if (movementComponent == null){
-            Console.WriteLine("No movement component detected");
+        if (movementComponent == null)
+        {
+            Logger.Bruce($"Movement").Warning("No movement component detected");
             return;
         }
         movementComponent.Velocity = Direction * movementComponent.Speed;
     }
 
-    public void Update(PlayerStateMachineComponent stateMachine, ItemStateMachineComponent itemState, int itemId) {
-        if (WasInteractPressed) {
-            if (itemId != -1) {
-                // Console.WriteLine($"Trying to interact with item {item}");
-                itemState.Update(stateMachine, itemId);
-            }
+    public void Update(PlayerStateMachineComponent stateMachine, ItemStateMachineComponent itemState, int itemId)
+    {
+        if (WasInteractPressed)
+        {
+            itemState.Update(stateMachine, itemId);
         }
     }
 
@@ -51,8 +52,10 @@ public abstract class BaseControllerComponent{
 
                 ItemComponent item = itemMapper.Get(character.Item);
 
-                if (item.ItemType == Enums.ItemTypes.Coal) {
-                    if (forge.IsCoalBufferFull()) {
+                if (item.ItemType == Enums.ItemTypes.Coal)
+                {
+                    if (forge.IsCoalBufferFull())
+                    {
                         Console.WriteLine($"Coal buffer is full for forge {forgeId}");
                     } else {
                         TransformComponent itemTransform = transformMapper.Get(character.Item);

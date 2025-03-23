@@ -15,7 +15,7 @@ namespace Rift.RenderSystem.Buffers
         private Vector3 _cameraUp = Vector3.UnitY;              // Up direction
         private float _cameraSpeed = 10.0f;                      // Movement speed
 
-        
+
         public ID3D11Buffer ConstantBuffer { get; private set; }
 
         public CameraBuffer(ID3D11Device device, float aspectRatio)
@@ -48,28 +48,28 @@ namespace Rift.RenderSystem.Buffers
             ConstantBuffer = device.CreateBuffer(bufferDesc);
         }
 
-       
+
         private void InitializeCameraMatrices(float aspectRatio)
         {
-           _worldMatrix = Matrix4x4.Identity;
-           _viewMatrix = Matrix4x4.CreateLookAt(new Vector3(5f, 5, 5), new Vector3(0, 0, 0), new Vector3(0, 1, 0));
-           _projectionMatrix = Matrix4x4.CreatePerspectiveFieldOfView((float)Math.PI / 4.0f, aspectRatio, 0.1f, 100f);
+            _worldMatrix = Matrix4x4.Identity;
+            _viewMatrix = Matrix4x4.CreateLookAt(new Vector3(15, 40, 0), new Vector3(0, 0, 0), new Vector3(0, 1, 0));
+            _projectionMatrix = Matrix4x4.CreatePerspectiveFieldOfView((float)Math.PI / 4.0f, aspectRatio, 0.1f, 100f);
         }
 
-//         private void InitializeCameraMatrices(float aspectRatio)
-// {
+        //         private void InitializeCameraMatrices(float aspectRatio)
+        // {
 
-//         _worldMatrix = Matrix4x4.CreateScale(7f) * Matrix4x4.CreateRotationY(-1.5708f) * Matrix4x4.CreateTranslation(new Vector3(0, 0, 0));
-//         _worldMatrix = Matrix4x4.Identity;
+        //         _worldMatrix = Matrix4x4.CreateScale(7f) * Matrix4x4.CreateRotationY(-1.5708f) * Matrix4x4.CreateTranslation(new Vector3(0, 0, 0));
+        //         _worldMatrix = Matrix4x4.Identity;
 
 
-    
-//     // Set up an orthographic projection to cover the full screen
-//     _projectionMatrix =  Matrix4x4.Identity;
-    
-//     // No camera movement needed, just use an identity view matrix
-//     _viewMatrix = Matrix4x4.Identity;
-// }
+
+        //     // Set up an orthographic projection to cover the full screen
+        //     _projectionMatrix =  Matrix4x4.Identity;
+
+        //     // No camera movement needed, just use an identity view matrix
+        //     _viewMatrix = Matrix4x4.Identity;
+        // }
 
         // private void InitializeCameraMatrices(float aspectRatio)
         // {

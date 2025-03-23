@@ -46,8 +46,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             _instanceMapper = mapperService.GetMapper<RenderInstanceComponent>();
             _transformMapper = mapperService.GetMapper<TransformComponent>();
             InitializeInstanceBuffer();
-
-            Console.WriteLine("INITIALIZING COMPONENTS");
         }
 
         public override void Draw(GameTime gameTime)
@@ -90,7 +88,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[ERROR] Draw() Failed: {ex.Message}");
+                Logger.Bruce("Render").Error($"Draw() Failed: {ex.Message}");
             }
         }
         private void InitializeInstanceBuffer()

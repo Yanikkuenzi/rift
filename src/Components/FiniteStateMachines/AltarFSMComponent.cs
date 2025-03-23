@@ -21,34 +21,34 @@ namespace Rift.Components.FiniteStateMachines
         {
             _stateMachine.Configure(AltarState.Empty)
                 .Permit(AltarTrigger.Offer, AltarState.Phase1)
-                .OnEntry(() => Console.WriteLine("Altar: Entered Empty state"));
+                .OnEntry(() => Logger.Leroy("Altar").Information("Entered empty state"));
             
             _stateMachine.Configure(AltarState.Phase1)
                 .Permit(AltarTrigger.Offer, AltarState.Phase2)
                 .Permit(AltarTrigger.Debuff, AltarState.Empty)
-                .OnEntry(() => Console.WriteLine("Altar: Entered Phase1 state"));
+                .OnEntry(() => Logger.Leroy("Altar").Information("Entered Phase1 state"));
 
             _stateMachine.Configure(AltarState.Phase2)
                 .Permit(AltarTrigger.Offer, AltarState.Phase3)
                 .Permit(AltarTrigger.Debuff, AltarState.Phase1)
-                .OnEntry(() => Console.WriteLine("Altar: Entered Phase2 state"));
+                .OnEntry(() => Logger.Leroy("Altar").Information("Entered Phase2 state"));
 
             _stateMachine.Configure(AltarState.Phase3)
                 .Permit(AltarTrigger.Offer, AltarState.Full)
                 .Permit(AltarTrigger.Debuff, AltarState.Phase2)
-                .OnEntry(() => Console.WriteLine("Altar: Entered Phase3 state"));
+                .OnEntry(() => Logger.Leroy("Altar").Information("Entered Phase3 state"));
 
             _stateMachine.Configure(AltarState.Full)
                 .Permit(AltarTrigger.Reset, AltarState.Empty)
                 .Permit(AltarTrigger.Debuff, AltarState.Phase3)
-                .OnEntry(() => Console.WriteLine("Altar: Entered Full state"));
+                .OnEntry(() => Logger.Leroy("Altar").Information("Entered Phase4 state"));
         }
 
-        public void UpdateState(GameTime gameTime)
+        public void UpdateState(AltarComponent altarComponent)
         {
 
-            int fireProgress = 0;
-            int waterProgress = 0;
+            int fireProgress = altarComponent.FireProgress;
+            int waterProgress = altarComponent.WaterProgress;
 
             switch(CurrentState)
             {
