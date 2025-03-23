@@ -28,7 +28,7 @@ namespace Rift.Config
         public static class Item
         {
             // Number of seconds an item stays on the map before it disappears
-            public const float ItemDuration = 30.0f;
+            public const float ItemDuration = 100.0f;
 
             // TODO: Add config to determine how many items of each type are spawned.
             // Maybe different parameters of an exponential distribution for each 
@@ -51,7 +51,7 @@ namespace Rift.Config
             public const float LENGTH = 25.0f;
             public const float WALLWIDTH = 0.1f;
 
-
+            public const float SPAWNPADDING = 2.0f; // padding around the map where items can spawn
         }
 
         public static class Area

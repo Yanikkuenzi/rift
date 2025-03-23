@@ -55,6 +55,7 @@ namespace Rift.UpdateSystem.Systems
                     Logger.Aimen("Item").Information("REMOVING ITEM");
                     itemComponent._physicsSimulation.RemoveKinematicPhysicsEntity(entity);
                     DestroyEntity(entity);
+                    Logger.Aimen("Item").Information("REMOVED ! ITEM");
                 }
 
                 _stateMachineMapper.Put(entity, stateMachine);
