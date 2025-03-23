@@ -1,6 +1,7 @@
 // Samuel
 using System.Collections.Generic;
 using System.Linq;
+using MonoGame.Extended.ECS;
 using Rift.Components.FiniteStateMachines;
 
 namespace Rift.Components
@@ -14,7 +15,7 @@ namespace Rift.Components
         private List<ItemStateMachineComponent> _coalBufferStates;
         private List<ItemComponent> _itemBuffer;
         private List<ItemStateMachineComponent> _itemBufferStates;
-        private List<ItemComponent> _outputBuffer;
+        private List<Entity> _outputBuffer;
 
         private const int bufferSize = 2;
 
@@ -25,11 +26,21 @@ namespace Rift.Components
             _coalBufferStates = new List<ItemStateMachineComponent>();
             _itemBuffer = new List<ItemComponent>();
             _itemBufferStates = new List<ItemStateMachineComponent>();
-            _outputBuffer = new List<ItemComponent>();
+            _outputBuffer = new List<Entity>();
         }
 
         // Add item to buffer is not full yet
         private bool AddToBuffer(List<ItemComponent> buffer, ItemComponent item)
+        {
+            if (buffer.Count < bufferSize) {
+                buffer.Add(item);
+                return true;
+            }
+            
+            return false;
+        }
+
+        private bool AddToBufferEntity(List<Entity> buffer, Entity item)
         {
             if (buffer.Count < bufferSize) {
                 buffer.Add(item);
@@ -60,6 +71,16 @@ namespace Rift.Components
             return null;
         }
 
+        private Entity RemoveFromBufferEntity(List<Entity> buffer)
+        {
+            if (buffer.Count > 0) {
+                var item = buffer[0];
+                buffer.RemoveAt(0);
+                return item;
+            }
+            return null;
+        }
+
         private ItemStateMachineComponent RemoveFromBufferStates(List<ItemStateMachineComponent> bufferStates)
         {
             if (bufferStates.Count > 0) {
@@ -75,8 +96,18 @@ namespace Rift.Components
             return buffer.Count == 0;
         }
 
+        private bool IsBufferEntityEmpty(List<Entity> buffer) 
+        {
+            return buffer.Count == 0;
+        }
+
         // Not sure to use >= or ==
         private bool IsBufferFull(List<ItemComponent> buffer)
+        {
+            return buffer.Count >= bufferSize;
+        }
+
+        private bool IsBufferEntityFull(List<Entity> buffer)
         {
             return buffer.Count >= bufferSize;
         }
@@ -86,21 +117,21 @@ namespace Rift.Components
         public bool AddToCoalBufferStates(ItemStateMachineComponent itemState) => AddToBufferStates(_coalBufferStates, itemState);
         public bool AddToItemBuffer(ItemComponent item) => AddToBuffer(_itemBuffer, item);
         public bool AddToItemBufferStates(ItemStateMachineComponent itemState) => AddToBufferStates(_itemBufferStates, itemState);
-        public bool AddToOutputBuffer(ItemComponent item) => AddToBuffer(_outputBuffer, item);
+        public bool AddToOutputBuffer(Entity entity) => AddToBufferEntity(_outputBuffer, entity);
 
         public ItemComponent RemoveFromCoalBuffer() => RemoveFromBuffer(_coalBuffer);
         public ItemStateMachineComponent RemoveFromCoalBufferStates() => RemoveFromBufferStates(_coalBufferStates);
         public ItemComponent RemoveFromItemBuffer() => RemoveFromBuffer(_itemBuffer);
         public ItemStateMachineComponent RemoveFromItemBufferStates() => RemoveFromBufferStates(_itemBufferStates);
-        public ItemComponent RemoveFromOutputBuffer() => RemoveFromBuffer(_outputBuffer);
+        public Entity RemoveFromOutputBuffer() => RemoveFromBufferEntity(_outputBuffer);
 
         public bool IsCoalBufferEmpty() => IsBufferEmpty(_coalBuffer);
         public bool IsItemBufferEmpty() => IsBufferEmpty(_itemBuffer);
-        public bool IsOutputBufferEmpty() => IsBufferEmpty(_outputBuffer);
+        public bool IsOutputBufferEmpty() => IsBufferEntityEmpty(_outputBuffer);
 
         public bool IsCoalBufferFull() => IsBufferFull(_coalBuffer);
         public bool IsItemBufferFull() => IsBufferFull(_itemBuffer);
-        public bool IsOutputBufferFull() => IsBufferFull(_outputBuffer);
+        public bool IsOutputBufferFull() => IsBufferEntityFull(_outputBuffer);
 
 
         public bool HasItemCombination(Enums.ItemTypes type1, Enums.ItemTypes type2)

@@ -82,7 +82,7 @@ public static class EntityFactory{
         var transformComponent = new TransformComponent(position, rotation, scale);
         var renderInstanceComponent = new RenderInstanceComponent(renderComponent, materialIndex);
         var stateMachineComponent = new ItemStateMachineComponent();
-        var itemComponent = new ItemComponent(itemType);
+        var itemComponent = new ItemComponent(itemType, _physicsSimulation);
         var movementComponent = new MovementComponent(0f);
 
         entity.Attach(transformComponent);

@@ -44,7 +44,16 @@ public abstract class BaseControllerComponent
     public void UpdateForge(CharacterComponent character, PlayerStateMachineComponent stateMachine, int characterId, ForgeComponent forge, int forgeId, 
     ComponentMapper<ItemComponent> itemMapper, ComponentMapper<ItemStateMachineComponent> itemStateMapper, ComponentMapper<TransformComponent> transformMapper) {
         if (WasForgeInteractPressed) {
-            if (forgeId != -1 && character.Item != -1) {
+            if (forgeId != -1 && character.Item == -1) {
+                Console.WriteLine($"Player {characterId} is trying to get item from output of forge {forgeId}");
+
+                Entity craftedItem = forge.RemoveFromOutputBuffer();
+                ItemStateMachineComponent craftedItemState = itemStateMapper.Get(craftedItem.Id);
+                craftedItemState.lockedForge = false;
+                craftedItemState.Update(stateMachine, craftedItem.Id);
+
+
+            } else if (forgeId != -1 && character.Item != -1) {
 
                 // TODO: Need to transition this logic to somewhere else
 
