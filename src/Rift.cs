@@ -29,6 +29,7 @@ using Quaternion = System.Numerics.Quaternion;
 using Rift.Components.FiniteStateMachines;
 using Rift.UpdateSystem.Systems;
 using Rift.Config;
+using ImGuiNET;
 
 namespace Rift;
 
@@ -47,8 +48,6 @@ public class Rift : Game
     private AltarSystem _altarSystem;
 
     private PhysicsSimulation _physicsSimulation;
-
-
 
 
     public Rift()
@@ -70,7 +69,15 @@ public class Rift : Game
     protected override void Initialize()
     {
         Logger.Initialize();
-        InitializeAimen();
+        //InitializeAimen();
+        InitializeBruce();
+        // In your Game class (or wherever you construct ImGuiInputManager)
+        Window.TextInput += (sender, args) =>
+        {
+            if (!char.IsControl(args.Character))
+                ImGui.GetIO().AddInputCharacter(args.Character);
+        };
+
     }
 
 
