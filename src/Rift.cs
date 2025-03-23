@@ -290,7 +290,7 @@ public class Rift : Game
 
         MovementComponent movementComponent1 = new MovementComponent(5f);
         KeyboardControllerComponent keyboardControllerComponent = new KeyboardControllerComponent();
-        CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1,
+        CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1, Enums.Teams.FireTeam,
             "Fi'ya",
             1
         );
@@ -308,7 +308,7 @@ public class Rift : Game
 
         MovementComponent movementComponent2 = new MovementComponent(5f);
         GamepadControllerComponent gamepadControllerComponent = new GamepadControllerComponent();
-        CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2,
+        CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2, Enums.Teams.WaterTeam,
             "Woo'a",
             1
         );
@@ -585,12 +585,14 @@ public class Rift : Game
 
         CharacterComponent characterComponent1 = new CharacterComponent(
             Enums.Players.Player1,
+            Enums.Teams.FireTeam,
             "igor",
             1
         );
 
         CharacterComponent characterComponent2 = new CharacterComponent(
             Enums.Players.Player2,
+            Enums.Teams.WaterTeam,
             "agua",
             1
         );
@@ -802,25 +804,25 @@ public class Rift : Game
 
         MovementComponent movementComponent1 = new MovementComponent(5f);
         KeyboardControllerComponent keyboardControllerComponent = new KeyboardControllerComponent();
-        CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1,
+        CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1, Enums.Teams.FireTeam,
             "Fi'ya",
             1
         );
 
         // Create entities
-        var entity1 = _world.CreateEntity();
+        /* var entity1 = _world.CreateEntity();
         entity1.Attach(transformComponent1);
         entity1.Attach(renderInstanceComponent);
         entity1.Attach(movementComponent1);
         entity1.Attach(keyboardControllerComponent);
-        entity1.Attach(characterComponent1);
+        entity1.Attach(characterComponent1); */
 
         RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Red"));
 
 
         MovementComponent movementComponent2 = new MovementComponent(5f);
         GamepadControllerComponent gamepadControllerComponent = new GamepadControllerComponent();
-        CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2,
+        CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2, Enums.Teams.WaterTeam,
             "Woo'a",
             1
         );
@@ -883,6 +885,51 @@ public class Rift : Game
         newItem.Attach(itemsRenderInstanceComponent);
         newItem.Attach(itemMovementComponent);
 
+        TransformComponent item2TransformComponent = new TransformComponent(
+                        new Vector3(-0.5f, .5f, 0.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+
+        ItemStateMachineComponent itemFSM2 = new ItemStateMachineComponent();
+        ItemComponent itemComponent2 = new ItemComponent(Enums.ItemTypes.CrystalStrong);
+        
+        MovementComponent itemMovementComponent2 = new MovementComponent(0f);
+        RenderInstanceComponent itemsRenderInstanceComponent2 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Green"));
+
+
+        Entity newItem2 = _world.CreateEntity();
+        newItem2.Attach(item2TransformComponent);
+        newItem2.Attach(itemComponent2);
+        newItem2.Attach(itemFSM2);
+        newItem2.Attach(itemsRenderInstanceComponent2);
+        newItem2.Attach(itemMovementComponent2);
+
+
+        // 
+        TransformComponent item3TransformComponent = new TransformComponent(
+                new Vector3(-1.75f, 0.25f, 1.0f), // Position close to the first item (-2f, 0.25f, 1.0f)
+                Matrix.Identity,
+                new Vector3(0.25f)
+);
+
+ItemStateMachineComponent itemFSM3 = new ItemStateMachineComponent();
+ItemComponent itemComponent3 = new ItemComponent(Enums.ItemTypes.CrystalStrong);
+MovementComponent itemMovementComponent3 = new MovementComponent(0f);
+RenderInstanceComponent itemsRenderInstanceComponent3 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Blue")); // Changed to blue to differentiate
+
+Entity newItem3 = _world.CreateEntity();
+newItem3.Attach(item3TransformComponent);
+newItem3.Attach(itemComponent3);
+newItem3.Attach(itemFSM3);
+newItem3.Attach(itemsRenderInstanceComponent3);
+newItem3.Attach(itemMovementComponent3);
+
+// Add physics for the third item
+
+
+        //
+
         var stateMachinePlayer1 = new PlayerStateMachineComponent(characterComponent1);
         var stateMachinePlayer2 = new PlayerStateMachineComponent(characterComponent2);
 
@@ -894,14 +941,16 @@ public class Rift : Game
         _physicsSimulation.AddShape("groundBox", groundBox);
         _physicsSimulation.AddShape("wall", wall);
 
+        _physicsSimulation.AddKinematicEntity(newItem3, "wall", new Vector3(-1.75f, 0.25f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+
         _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
         // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
         _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
-        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character);
+        //_physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character);
         _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character);
 
-        entity1.Attach(stateMachinePlayer1);
+        //entity1.Attach(stateMachinePlayer1);
         entity2.Attach(stateMachinePlayer2);
 
         
@@ -1025,7 +1074,7 @@ public class Rift : Game
 
         MovementComponent movementComponent1 = new MovementComponent(5f);
         KeyboardControllerComponent keyboardControllerComponent = new KeyboardControllerComponent();
-        CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1,
+        CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1, Enums.Teams.FireTeam,
             "Fi'ya",
             1
         );
@@ -1043,7 +1092,7 @@ public class Rift : Game
 
         MovementComponent movementComponent2 = new MovementComponent(5f);
         GamepadControllerComponent gamepadControllerComponent = new GamepadControllerComponent();
-        CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2,
+        CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2, Enums.Teams.WaterTeam,
             "Woo'a",
             1
         );
@@ -1267,7 +1316,7 @@ public class Rift : Game
 
         MovementComponent movementComponent1 = new MovementComponent(5f);
         KeyboardControllerComponent keyboardControllerComponent = new KeyboardControllerComponent();
-        CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1,
+        CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1, Enums.Teams.FireTeam,
             "Fi'ya",
             1
         );
@@ -1285,7 +1334,7 @@ public class Rift : Game
 
         MovementComponent movementComponent2 = new MovementComponent(5f);
         GamepadControllerComponent gamepadControllerComponent = new GamepadControllerComponent();
-        CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2,
+        CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2, Enums.Teams.WaterTeam,
             "Woo'a",
             1
         );

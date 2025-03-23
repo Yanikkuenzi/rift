@@ -41,6 +41,17 @@ namespace Rift.Config
             public const float GamepadDeadzone = 0.15f; // ie avoid small movements around center of joystick
             public const float ControllerVibrationIntensity = 0.5f; // for future use ? could be cool to add
         }
+
+        public static class Crystal
+        {
+            // Amount of Points that a Crystal adds to Altar
+            public const int StrongPoints = 25;
+
+            public const int WeakPoints = 10;
+            
+            
+
+        }
         
     }
 }
