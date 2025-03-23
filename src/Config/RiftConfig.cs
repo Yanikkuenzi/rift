@@ -59,5 +59,17 @@ namespace Rift.Config
             public const float SpawnInterval = 10f;
             public const float SpawnChance = 1.0f;
         }
+
+        public static class Bomb
+        {
+            public const float StandardBombCountdown = 3.0f;
+            public const float RiverBombCountdown = 2.0f;
+            
+            public const float StandardBombRadius = 3.0f;
+            public const float RiverBombRadius = 5.0f;
+            
+            public const float StandardDuration = 3.0f;
+            public const float RiverBarrierDuration = 10.0f;
+        }
     }
 }
