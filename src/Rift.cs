@@ -69,7 +69,7 @@ public class Rift : Game
     protected override void Initialize()
     {
         Logger.Initialize();
-        InitializeAimen();
+        InitializeBruce();
     }
 
 
@@ -378,32 +378,7 @@ public class Rift : Game
         AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
         _physicsSimulation = new PhysicsSimulation();
 
-
-        // ------------------------ COLOR FOR DEBUGGING ------------------------
-
-        MaterialData debugBlueMaterial = new MaterialData
-        {
-            Albedo = new Vector3(0.0f, 0.0f, 1.0f), // Blue color
-            Opacity = 1.0f, // Fully opaque
-            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
-            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
-            Shininess = 32.0f, // Moderate shininess
-            AmbientOcclusion = 1.0f, // No occlusion
-            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
-        };
-
-        MaterialData planeBlueMaterial = new MaterialData
-        {
-            Albedo = new Vector3(1.0f, 0.0f, 0.0f), // Blue color
-            Opacity = 1.0f, // Fully opaque
-            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
-            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
-            Shininess = 32.0f, // Moderate shininess
-            AmbientOcclusion = 1.0f, // No occlusion
-            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
-        };
-
-        // ------------------------------------------------------------------------
+        EntityFactory.Initialize(_world, _physicsSimulation);
 
         WorldBuilder worldBuilder = new WorldBuilder();
 
