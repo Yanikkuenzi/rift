@@ -364,6 +364,8 @@ public class Rift : Game
 
     private void InitializeAimen()
     {
+        Logger.SetActiveUser("Aimen");
+
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 1080;
@@ -735,10 +737,10 @@ public class Rift : Game
         _physicsSimulation.AddShape("lavaRiverBox", lavaRiverBox);
 
 
-        _physicsSimulation.AddDynamicEntity(player1, "character1", new Vector3(playerTransformComponent1.Position.X, playerTransformComponent1.Position.Y, playerTransformComponent1.Position.Z), CollisionLayerMask.FireTeam | CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.FireTeam);
-        _physicsSimulation.AddDynamicEntity(player2, "character2", new Vector3(playerTransformComponent2.Position.X, playerTransformComponent2.Position.Y, playerTransformComponent2.Position.Z), CollisionLayerMask.WaterTeam | CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.WaterTeam);
-        _physicsSimulation.AddDynamicEntity(player3, "character3", new Vector3(playerTransformComponent3.Position.X, playerTransformComponent3.Position.Y, playerTransformComponent3.Position.Z), CollisionLayerMask.FireTeam | CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.FireTeam);
-        _physicsSimulation.AddDynamicEntity(player4, "character4", new Vector3(playerTransformComponent4.Position.X, playerTransformComponent4.Position.Y, playerTransformComponent4.Position.Z), CollisionLayerMask.WaterTeam | CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.WaterTeam);
+        _physicsSimulation.AddDynamicEntity(player1, "character1", new Vector3(playerTransformComponent1.Position.X, playerTransformComponent1.Position.Y, playerTransformComponent1.Position.Z), CollisionLayerMask.FireTeam | CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
+        _physicsSimulation.AddDynamicEntity(player2, "character2", new Vector3(playerTransformComponent2.Position.X, playerTransformComponent2.Position.Y, playerTransformComponent2.Position.Z), CollisionLayerMask.WaterTeam | CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
+        _physicsSimulation.AddDynamicEntity(player3, "character3", new Vector3(playerTransformComponent3.Position.X, playerTransformComponent3.Position.Y, playerTransformComponent3.Position.Z), CollisionLayerMask.FireTeam | CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
+        _physicsSimulation.AddDynamicEntity(player4, "character4", new Vector3(playerTransformComponent4.Position.X, playerTransformComponent4.Position.Y, playerTransformComponent4.Position.Z), CollisionLayerMask.WaterTeam | CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
         _physicsSimulation.AddStaticEntity(map, "groundBox", new Vector3(mapTransformComponent.Position.X, mapTransformComponent.Position.Y, mapTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
         _physicsSimulation.AddStaticEntity(upperWall, "upperWallBox", new Vector3(upperWallTransformComponent.Position.X, upperWallTransformComponent.Position.Y, upperWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
