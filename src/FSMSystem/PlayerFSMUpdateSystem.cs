@@ -77,7 +77,7 @@ namespace Rift.UpdateSystem.Systems
                 
                 // Compute close item that can be picked up
                 // TODO: pick closest item instead of arbitrary one in the sphere
-                var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 4f);
+                var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f);
                 foreach (var nearbyEntity in entities){
                     
 

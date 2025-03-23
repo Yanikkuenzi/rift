@@ -67,6 +67,8 @@ public class DynamicBodyPhysicsUpdateSystem : EntityUpdateSystem
         Vector3 impulse = correction * bodyReference.LocalInertia.InverseMass;
 
         bodyReference.ApplyLinearImpulse(impulse);
+
+        // somewhere else
         if (movement.Velocity.LengthSquared() > GameConfig.Epsilon && !movement.isDashing){
         {
             // Flatten velocity to XZ plane and normalize

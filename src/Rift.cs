@@ -927,7 +927,7 @@ public class Rift : Game
     }
 
     private void InitializeBruce(){
-        Logger.SetActiveUser("Bruce");
+        Logger.SetActiveUser("Yanik");
          _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 1080;
@@ -1000,7 +1000,7 @@ public class Rift : Game
         var entity4 = _world.CreateEntity();
         entity4.Attach(pl2);
 
-       
+       Logger.Bruce("contextsadf").Information("hello");
 
 
 

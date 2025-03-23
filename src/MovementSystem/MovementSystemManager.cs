@@ -7,10 +7,10 @@ using Rift.UpdateSystem.Systems;
 
 // Manages all the movement systems. This class ensures that the systems are updated in the correct order.
 public class MovementSystemManager {
-    private InputMovementUpdateSystem _inputMovementUpdateSystem;
     private MovementUpdateSystem _movementUpdateSystem;
     private TransformUpdateSystem _transformUpdateSystem;
 
+    private KinematicBodyPhysicsUpdateSystem _kinematicBodyPhysicsUpdateSystem;
     private DynamicBodyTransformUpdateSystem _dynamicBodyTransformUpdateSystem;
     private DynamicBodyPhysicsUpdateSystem _dynamicBodyPhysicsUpdateSystem;
     private PlayerFSMUpdateSystem _playerFSMUpdateSystem;
@@ -19,20 +19,20 @@ public class MovementSystemManager {
     private PhysicsSimulation _physicsSimulation;
     public MovementSystemManager(WorldBuilder worldBuilder, PhysicsSimulation physicsSimulation){
         _physicsSimulation = physicsSimulation;
-        _inputMovementUpdateSystem = new InputMovementUpdateSystem();
         _movementUpdateSystem = new MovementUpdateSystem();
         _transformUpdateSystem = new TransformUpdateSystem();
         _dynamicBodyPhysicsUpdateSystem = new DynamicBodyPhysicsUpdateSystem(_physicsSimulation);
         _dynamicBodyTransformUpdateSystem = new DynamicBodyTransformUpdateSystem(physicsSimulation);
         _colorUpdateSystem = new ColorUpdateSystem(physicsSimulation);
         _playerFSMUpdateSystem = new PlayerFSMUpdateSystem(physicsSimulation);
-        worldBuilder.AddSystem(_inputMovementUpdateSystem);
+        _kinematicBodyPhysicsUpdateSystem = new KinematicBodyPhysicsUpdateSystem(physicsSimulation);
         worldBuilder.AddSystem(_movementUpdateSystem);
         worldBuilder.AddSystem(_transformUpdateSystem);
         worldBuilder.AddSystem(_dynamicBodyPhysicsUpdateSystem);
         worldBuilder.AddSystem(_dynamicBodyTransformUpdateSystem);
         worldBuilder.AddSystem(_colorUpdateSystem);
         worldBuilder.AddSystem(_playerFSMUpdateSystem);
+        worldBuilder.AddSystem(_kinematicBodyPhysicsUpdateSystem);
     }
 
     public void Update(GameTime gameTime){
@@ -46,7 +46,7 @@ public class MovementSystemManager {
         // - physics (knockback from bomb)
         // - input dampening
         // - acceleration etc
-        
+        _kinematicBodyPhysicsUpdateSystem.Update(gameTime);
         _dynamicBodyPhysicsUpdateSystem.Update(gameTime);
 
         if (deltaTime > 0){
