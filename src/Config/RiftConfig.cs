@@ -67,9 +67,11 @@ namespace Rift.Config
             
             public const float StandardBombRadius = 3.0f;
             public const float RiverBombRadius = 5.0f;
+
+            public const float ExplosionDuration = 0.5f; // Same for both types of bombs
             
-            public const float StandardDuration = 3.0f;
-            public const float RiverBarrierDuration = 10.0f;
+            public const float StandardBombEffectDuration = 3.0f;
+            public const float RiverBombEffectDuration = 10.0f;
         }
     }
 }

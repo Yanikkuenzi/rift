@@ -1,4 +1,4 @@
-﻿﻿using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.ECS;
 using Rift.RenderSystem.Buffers;
@@ -43,6 +43,8 @@ public class Rift : Game
 
     private MovementSystemManager _movementSystem;
     private ItemSystem _itemSystem;
+
+    private BombSystem _bombSystem;
     private FullPassRenderer _renderSystem;
 
     private AltarSystem _altarSystem;
@@ -70,7 +72,9 @@ public class Rift : Game
     {
         Logger.Initialize();
         //InitializeAimen();
-        InitializeBruce();
+        //InitializeBruce();
+        //InitializeYanik();
+        InitializeMaddie();
         // In your Game class (or wherever you construct ImGuiInputManager)
         Window.TextInput += (sender, args) =>
         {
@@ -1603,5 +1607,225 @@ public class Rift : Game
                         assetLoader.GetMaterialIndex("Blue"),
                         renderComponent
                         );
+    }
+
+    private void InitializeMaddie()
+    {
+        _graphics.IsFullScreen = false;
+        _graphics.PreferredBackBufferWidth = 1920;
+        _graphics.PreferredBackBufferHeight = 1080;
+        Logger.SetActiveUser("Maddie");
+
+        _graphics.ApplyChanges();
+        // base.Initialize();
+        InitializeDirectX();
+
+        string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
+
+        AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
+
+        _physicsSimulation = new PhysicsSimulation();
+
+        WorldBuilder worldBuilder = new WorldBuilder();
+
+        _gBuffer = new GBuffer(_dx11Params.Device,
+                        (uint)GraphicsDevice.PresentationParameters.BackBufferWidth,
+                        (uint)GraphicsDevice.PresentationParameters.BackBufferHeight);
+        _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
+
+        _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
+
+        _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
+        _bombSystem = new BombSystem();
+        worldBuilder.AddSystem(_bombSystem);
+
+        //_altarSystem = new AltarSystem(_physicsSimulation);
+
+        //worldBuilder.AddSystem(_altarSystem);
+
+        _world = worldBuilder.Build();
+
+        Components.Add(_world);
+
+
+
+        MaterialData debugBlueMaterial = new MaterialData
+        {
+            Albedo = new Vector3(0.0f, 0.0f, 1.0f), // Blue color
+            Opacity = 1.0f, // Fully opaque
+            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
+            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
+            Shininess = 32.0f, // Moderate shininess
+            AmbientOcclusion = 1.0f, // No occlusion
+            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
+        };
+
+
+        // Create shared render component
+        RenderComponent renderComponent = new RenderComponent(
+                        "cube",
+                        "MatBlinn",
+                        assetLoader
+        );
+
+
+        MaterialData planeBlueMaterial = new MaterialData
+        {
+            Albedo = new Vector3(1.0f, 0.0f, 0.0f), // Blue color
+            Opacity = 1.0f, // Fully opaque
+            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
+            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
+            Shininess = 32.0f, // Moderate shininess
+            AmbientOcclusion = 1.0f, // No occlusion
+            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
+        };
+
+        RenderComponent planeRenderComponent = new RenderComponent(
+                "plane",
+                "MatBlinn",
+                assetLoader
+        );
+
+        TransformComponent planeTransformComponent = new TransformComponent(
+                       new Vector3(0f, .0f, 0.0f),
+                       Matrix.Identity,
+                       new Vector3(7f)
+        );
+
+        RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
+        (
+            planeRenderComponent,
+            assetLoader.GetMaterialIndex("Blue")
+        );
+
+        var plane = _world.CreateEntity();
+        plane.Attach(planeTransformComponent);
+        plane.Attach(planeRenderInstanceComponent);
+
+        // Create shared render instance component
+        RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent
+        (
+           renderComponent,
+            assetLoader.GetMaterialIndex("Green")
+        );
+
+        // Create transform components for instances
+        TransformComponent transformComponent1 = new TransformComponent(
+                        new Vector3(-0.5f, .5f, 0.0f),
+                        Matrix.Identity,
+                        new Vector3(0.5f)
+        );
+
+        TransformComponent transformComponent2 = new TransformComponent(
+                        new Vector3(0.5f, .5f, 0.0f),
+                        Matrix.Identity,
+                        new Vector3(0.5f)
+        );
+
+        MovementComponent movementComponent1 = new MovementComponent(5f);
+        KeyboardControllerComponent keyboardControllerComponent = new KeyboardControllerComponent();
+        CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1,
+            "Fi'ya",
+            1
+        );
+
+        // Create entities - character 1
+        var entity1 = _world.CreateEntity();
+        entity1.Attach(transformComponent1);
+        entity1.Attach(renderInstanceComponent);
+        entity1.Attach(movementComponent1);
+        entity1.Attach(keyboardControllerComponent);
+        entity1.Attach(characterComponent1);
+
+        RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Red"));
+
+
+        MovementComponent movementComponent2 = new MovementComponent(5f);
+        GamepadControllerComponent gamepadControllerComponent = new GamepadControllerComponent();
+        CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2,
+            "Woo'a",
+            1
+        );
+        // Character 2
+
+        var entity2 = _world.CreateEntity();
+        entity2.Attach(transformComponent2);
+        entity2.Attach(renderInstanceComponent2);
+        entity2.Attach(movementComponent2);
+        entity2.Attach(gamepadControllerComponent);
+        entity2.Attach(characterComponent2);
+
+        // Create Altar
+        /**
+        AltarStateMachineComponent altarFSM = new AltarStateMachineComponent();
+
+        TransformComponent transformComponentAltar = new TransformComponent(
+                        new Vector3(3f, .5f, 3.0f),
+                        Matrix.Identity,
+                        new Vector3(0.5f)
+        );
+
+        AltarComponent altarComponent = new AltarComponent();
+
+        var entity6 = _world.CreateEntity();
+        entity6.Attach(transformComponentAltar);
+        entity6.Attach(renderInstanceComponent);
+        entity6.Attach(altarComponent);
+        entity6.Attach(altarFSM);
+        **/
+
+        PointLightComponent pl2 = new PointLightComponent(
+                        new Vector3(0.0f, 2.0f, 1.0f),
+                        new Vector3(1.0f, 1.0f, 1.0f),
+                        1.0f,
+                        9.0f);
+
+        var entity4 = _world.CreateEntity();
+        entity4.Attach(pl2);
+
+        TransformComponent bombTransformComponent = new TransformComponent(
+                        new Vector3(-2f, 0.25f, 1.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+        BombStateMachineComponent bombFSM = new BombStateMachineComponent();
+        BombComponent bombComponent = new BombComponent(Enums.BombTypes.StandardBomb);
+
+
+        RenderInstanceComponent bombRenderInstanceComponent = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Green"));
+
+
+        MovementComponent bombMovementComponent = new MovementComponent(0f);
+
+        Entity newBomb = _world.CreateEntity();
+        newBomb.Attach(bombTransformComponent);
+        newBomb.Attach(bombComponent);
+        newBomb.Attach(bombFSM);
+        newBomb.Attach(bombRenderInstanceComponent);
+        newBomb.Attach(bombMovementComponent);
+
+        var stateMachinePlayer1 = new PlayerStateMachineComponent(characterComponent1);
+        var stateMachinePlayer2 = new PlayerStateMachineComponent(characterComponent2);
+
+        Capsule characterCapsule = new Capsule(.5f, 1.0f); // Height 2, radius 1
+        Box groundBox = new Box(14, 1, 14);
+        Box wall = new Box(0.5f, 0.5f, 0.5f);
+
+        _physicsSimulation.AddShape("character", characterCapsule);
+        _physicsSimulation.AddShape("groundBox", groundBox);
+        _physicsSimulation.AddShape("wall", wall);
+
+        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
+        _physicsSimulation.AddKinematicEntity(newBomb, "wall", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+
+        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
+        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
+
+        entity1.Attach(stateMachinePlayer1);
+        entity2.Attach(stateMachinePlayer2);
+
+
+
     }
 }
