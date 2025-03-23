@@ -42,7 +42,9 @@ public class Rift : Game
     private World _world;
 
     private MovementSystemManager _movementSystem;
+    private MapSystem _mapSystem;
     private ItemSystem _itemSystem;
+    private AreaSystem _areaSystem;
     private FullPassRenderer _renderSystem;
 
     private AltarSystem _altarSystem;
@@ -78,7 +80,9 @@ public class Rift : Game
         KeyboardExtended.Update();
 
         _movementSystem.Update(gameTime);
-        // _itemSystem.Update(gameTime);
+        _itemSystem.Update(gameTime);
+        _areaSystem.Update(gameTime);
+        _mapSystem.Update(gameTime);
         _renderSystem.Update(gameTime);
         base.Update(gameTime);
     }
@@ -387,15 +391,18 @@ public class Rift : Game
 
         _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
 
+        _itemSystem = new ItemSystem();
+        _areaSystem = new AreaSystem();
+        _mapSystem = new MapSystem();
 
-        worldBuilder.AddSystem(new MapSystem());
-        worldBuilder.AddSystem(new AreaSystem());
-        worldBuilder.AddSystem(new ItemSystem());
+        worldBuilder.AddSystem(_mapSystem);
+        worldBuilder.AddSystem(_areaSystem);
+        worldBuilder.AddSystem(_itemSystem);
 
         _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
 
         _world = worldBuilder.Build();
-        Components.Add(_world);
+        //Components.Add(_world);
 
         EntityFactory.Initialize(_world, _physicsSimulation);
         // Create shared render component
