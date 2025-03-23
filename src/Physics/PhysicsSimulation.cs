@@ -229,6 +229,10 @@ public List<(int entityId, Vector3 position)> GetAllNearbyEntitiesSphere(Vector3
         .ToList();
 }
 
+public bool hasShape(string key){
+    return _shapeIndexCache.ContainsKey(key);
+}
+
 // public List<(int entityId, Vector3 position)> GetEntitiesInCone(Vector3 position, Vector3 forward, float coneAngle, float maxDistance)
 // {
 

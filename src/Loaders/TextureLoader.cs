@@ -59,7 +59,8 @@ public class TextureLoader
                         throw new ArgumentException($"{textureType} is not unknown.");
                 }
                 }catch(Exception ex){
-                    Console.WriteLine($"failed to load texture {texturePath}: {ex.Message}");
+
+                    Logger.Bruce("AssetLoader").Error($"failed to load texture {texturePath}: {ex.Message}");
                 }
 
             }
@@ -80,7 +81,9 @@ public class TextureLoader
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"{ex.Message}");
+
+            Logger.Bruce("AssetLoader").Error($"failed to load texture {filePath}: {ex.Message}");
+
         }
 
         // Determine if the texture is a cube map

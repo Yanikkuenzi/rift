@@ -84,11 +84,12 @@ namespace Rift.Loaders
                     _meshIndices[model.Key] = indexList.ToArray();
 
                     _models[model.Key] = mesh;
-                    Console.WriteLine($"Model '{model.Key}' loaded successfully.");
+
+                    Logger.Bruce("AssetLoader").Information($"Model '{model.Key}' loaded successfully.");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Failed to load model '{model.Key}': {ex.Message}");
+                    Logger.Bruce("AssetLoader").Error($"Failed to load model '{model.Key}': {ex.Message}");
                 }
             }
         }
@@ -107,7 +108,7 @@ namespace Rift.Loaders
                 }
                 else
                 {
-                    Console.WriteLine($"Warning: Unknown PostProcessStep '{step}'");
+                    Logger.Bruce("AssetLoader").Warning($"Unknown PostProcessStep '{step}'");
                 }
             }
 
@@ -157,39 +158,53 @@ namespace Rift.Loaders
        
         public ID3D11Buffer GetVertexBuffer(string key){
             
-            if (!_vertexBuffers.TryGetValue(key, out ID3D11Buffer buffer))
+            if (!_vertexBuffers.TryGetValue(key, out ID3D11Buffer buffer)){
+                Logger.Bruce("AssetLoader").Error($"Vertex buffer key '{key}' not found.");
                 throw new KeyNotFoundException($"Vertex buffer key '{key}' not found.");
+            }
 
             return buffer;
         }
 
         public ID3D11Buffer GetIndexBuffer(string key){
             
-            if (!_indexBuffers.TryGetValue(key, out ID3D11Buffer buffer))
-                throw new KeyNotFoundException($"Vertex buffer key '{key}' not found.");
+            if (!_indexBuffers.TryGetValue(key, out ID3D11Buffer buffer)){
+                Logger.Bruce("AssetLoader").Error($"Index buffer key '{key}' not found.");
+                throw new KeyNotFoundException($"Index buffer key '{key}' not found.");
+            }
+                
 
             return buffer;
         }
 
         public uint GetIndexCount(string key){
              
-            if (!_indexCounts.TryGetValue(key, out uint count))
-                throw new KeyNotFoundException($"Vertex buffer key '{key}' not found.");
+            if (!_indexCounts.TryGetValue(key, out uint count)){
+                Logger.Bruce("AssetLoader").Error($"Model key '{key}' not found.");
+                throw new KeyNotFoundException($"Model key '{key}' not found.");
+
+            }
+            
 
             return count;
         }
 
         public int[] GetFaceIndices(string key){
             
-            if (!_meshIndices.TryGetValue(key, out int[] indices))
+            if (!_meshIndices.TryGetValue(key, out int[] indices)){
+                Logger.Bruce("AssetLoader").Error($"Face index array '{key}' not found.");
                 throw new KeyNotFoundException($"Face index array key '{key}' not found.");
+
+            }
 
             return indices;
         }
 
         public Vector3[] GetVertices(string key){
-            if (!_meshVertices.TryGetValue(key, out Vector3[] vertices))
+            if (!_meshVertices.TryGetValue(key, out Vector3[] vertices)){
+                Logger.Bruce("AssetLoader").Error($"Vertex array '{key}' not found.");
                 throw new KeyNotFoundException($"Vertex array key '{key}' not found.");
+            }
 
             return vertices;
         }

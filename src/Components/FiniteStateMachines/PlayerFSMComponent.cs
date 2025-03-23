@@ -45,24 +45,24 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(PlayerTrigger.StartWalk, PlayerState.Walking)
                 .Permit(PlayerTrigger.StartDash, PlayerState.Dashing)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
-                .OnEntry(() => Console.WriteLine($"Player {Player.Name}: Entered Idle state"));
+                .OnEntry(() =>  Logger.Bruce($"Player {Player.Name}").Information("Entered Idle State"));
                
             _stateMachine.Configure(PlayerState.Walking)
                 .Permit(PlayerTrigger.StopWalk, PlayerState.Idle)
                 .Permit(PlayerTrigger.StartDash, PlayerState.Dashing)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
-                .OnEntry(() => Console.WriteLine($"Player {Player.Name}: Entered Walking state"));
+                .OnEntry(() => Logger.Bruce($"Player {Player.Name}").Information("Entered Walking State"));
                
             _stateMachine.Configure(PlayerState.Dashing)
                 .Permit(PlayerTrigger.StopDashIdle, PlayerState.Idle)
                 .Permit(PlayerTrigger.StopDash, PlayerState.Walking)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
-                .OnEntry(() => Console.WriteLine($"Player {Player.Name}: Entered Dahsing state"));
+                .OnEntry(() => Logger.Bruce($"Player {Player.Name}").Information("Entered Dashing State"));
                
             _stateMachine.Configure(PlayerState.Stunned)
                 .Permit(PlayerTrigger.StopStunn, PlayerState.Idle)
                 .OnEntry(() => {
-                    Console.WriteLine($"Player {Player.Name}: Entered Stunned state");
+                    Logger.Bruce($"Player {Player.Name}").Information("Entered Stunned State");
                     DropItem(); // Forced drop when stunned
                 });
         }
@@ -75,7 +75,7 @@ namespace Rift.Components.FiniteStateMachines
                 Player.Item = item;
                 _isCarrying = true;
                 _onCarryingChanged?.Invoke(true);
-                Console.WriteLine($"Player {Player.Name}: now carrying an item");
+                Logger.Bruce($"Player {Player.Name}").Information("Now Carrying an Item");
             }
         }
         
@@ -86,7 +86,7 @@ namespace Rift.Components.FiniteStateMachines
                 Player.Item = -1;
                 _isCarrying = false;
                 _onCarryingChanged?.Invoke(false);
-                Console.WriteLine($"Player {Player.Name}: dropped the item");
+                Logger.Bruce($"Player {Player.Name}").Information("Now Dropped an Item");
             }
         }
         

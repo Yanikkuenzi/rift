@@ -34,25 +34,25 @@ namespace Rift.Components.FiniteStateMachines
             // State transitions
             _stateMachine.Configure(ForgeState.Cold)
                 .Permit(ForgeTrigger.TakeCoal, ForgeState.Warm)
-                .OnEntry(() => Console.WriteLine($"Forge {Forge}: Entered Cold state"));
+                .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Cold State"));
 
             _stateMachine.Configure(ForgeState.Warm)
                 .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
                 .Permit(ForgeTrigger.TakeItems, ForgeState.Crafting)
-                .OnEntry(() => Console.WriteLine($"Forge {Forge}: Entered Warm state"));
+                .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Warm State"));
 
             _stateMachine.Configure(ForgeState.Crafting)
                 .Permit(ForgeTrigger.PutItem, ForgeState.Finished)
-                .OnEntry(() => Console.WriteLine($"Forge {Forge}: Entered Crafting state"));
+                .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Crafting State"));
 
             _stateMachine.Configure(ForgeState.Finished)
                 .Permit(ForgeTrigger.OutputFull, ForgeState.Full)
                 .Permit(ForgeTrigger.OutputNotFull, ForgeState.Warm)
-                .OnEntry(() => Console.WriteLine($"Forge {Forge}: Entered Finished state"));
+                .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Finished State"));
 
             _stateMachine.Configure(ForgeState.Full)
                 .Permit(ForgeTrigger.OutputNotFull, ForgeState.Warm)
-                .OnEntry(() => Console.WriteLine($"Forge {Forge}: Entered Full state"));
+                .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Full State"));
         }
 
         public void UpdateState(GameTime gameTime, bool IsCoalBufferEmpty, bool IsItemBufferFull, bool IsOutputBufferFull)

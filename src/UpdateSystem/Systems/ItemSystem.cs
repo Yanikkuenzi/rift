@@ -20,12 +20,12 @@ namespace Rift.UpdateSystem.Systems
         public ItemSystem() :
          base(Aspect.All(typeof(ItemComponent), /* typeof(TransformComponent), */ typeof(ItemStateMachineComponent)))
         {
-            Console.WriteLine("ItemSystem created");
+            Logger.Yanik("Item").Information("ItemSystem created");
         }
 
         public override void Initialize(IComponentMapperService mapperService)
         {
-            Console.WriteLine("ItemSystem initialized");
+            Logger.Yanik("Item").Information("ItemSystem Initialized");
             _itemMapper = mapperService.GetMapper<ItemComponent>();
             _transformMapper = mapperService.GetMapper<TransformComponent>();
             _stateMachineMapper = mapperService.GetMapper<ItemStateMachineComponent>();
@@ -36,7 +36,8 @@ namespace Rift.UpdateSystem.Systems
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
             if (ActiveEntities == null)
             {
-                Console.WriteLine("No active entities in ItemSystem");
+                Logger.Yanik("Item").Information("No active Entities in Item System");
+
                 return;
             }
 
