@@ -1,6 +1,7 @@
 //Our file that groups all config constants
 
 using System;
+using Rift.Components;
 
 namespace Rift.Config
 {
@@ -16,6 +17,8 @@ namespace Rift.Config
 
             public const float BaseMovementSpeed = 2.0f;
             public const float DashSpeed = 10.0f;
+
+            public const double DashCoolDown = 1.5;
             public const float CarryingSpeedMultiplier = 0.7f;
         }
 
@@ -71,6 +74,14 @@ namespace Rift.Config
 
 
 
+        }
+
+        public static class Altar {
+            
+            public const int ThresholdPhase1 = 5;
+            public const int ThresholdPhase2 = 10;
+            public const int ThresholdPhase3 = 15;
+            public const int ThresholdFull = 30;
         }
 
 

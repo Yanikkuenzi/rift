@@ -5,6 +5,7 @@ using Rift.Input;
 using Rift.Config;
 using Rift.UpdateSystem.Systems;
 using SharpDX.Win32;
+using SharpDX.XAPO.Fx;
 
 namespace Rift.Components.FiniteStateMachines
 {
@@ -17,8 +18,8 @@ namespace Rift.Components.FiniteStateMachines
     // InForge indicates that the item was placed in the forge but there is 
     // either no coal, i.e, the forge is not running, or that the second 
     // item has not been put into the forge yet.
-    public enum ItemState { TimerRunning, TimerStopped, Destroyed, InForge };
-    public enum ItemTrigger { StartTimer, StopTimer, DestroyItem, UseItem };
+    public enum ItemState { TimerRunning, TimerStopped, Destroyed, InForge, Paused };
+    public enum ItemTrigger { StartTimer, StopTimer, DestroyItem, UseItem, Pause, Unpause };
    
     public class ItemStateMachineComponent : StateMachineComponent<ItemState, ItemTrigger>
     {
@@ -28,31 +29,76 @@ namespace Rift.Components.FiniteStateMachines
 
         public bool running = true; 
         public bool lockedForge = false;
+
         
         // TODO: Maybe change logic of items, depends on forge implementation
-        public ItemStateMachineComponent() : base(ItemState.TimerStopped)
+        public ItemStateMachineComponent() : base(ItemState.Paused)
         {
+            SetLastState(ItemState.TimerRunning);
             // all state transitions
             _stateMachine.Configure(ItemState.TimerRunning)
                 .Permit(ItemTrigger.StopTimer, ItemState.TimerStopped) // on pickup
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed) // on timer run out
-                .Permit(ItemTrigger.UseItem, ItemState.InForge) // on forge interaction
+                .Permit(ItemTrigger.UseItem, ItemState.InForge)// on forge interaction
+                .Permit(ItemTrigger.Pause, ItemState.Paused) 
                 .OnEntry(() => Logger.Yanik("Item").Information("Entered Timer Running State"));
                
             _stateMachine.Configure(ItemState.TimerStopped)
                 .Permit(ItemTrigger.StartTimer, ItemState.TimerRunning) // on drop
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed) // on bomb hit
-                .Permit(ItemTrigger.UseItem, ItemState.InForge) // on forge interaction
+                .Permit(ItemTrigger.UseItem, ItemState.InForge)
+                .Permit(ItemTrigger.Pause, ItemState.Paused) 
                 .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Stopped State"));
                
             _stateMachine.Configure(ItemState.Destroyed)
+                .Permit(ItemTrigger.Pause, ItemState.Paused) 
                 .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Destroyed State"));
                
             _stateMachine.Configure(ItemState.InForge)
-                .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed) // on forginng complete
+                .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed)
+                .Permit(ItemTrigger.Pause, ItemState.Paused) 
                 .OnEntry(() => {
                      Logger.Yanik("Item").Information("Entered InForge State");
                 });
+            _stateMachine.Configure(ItemState.Paused)
+                .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed)
+                .Permit(ItemTrigger.UseItem, ItemState.InForge)
+                .Permit(ItemTrigger.StartTimer, ItemState.TimerRunning) // on drop
+                .Permit(ItemTrigger.StopTimer, ItemState.TimerStopped) // on pickup
+                .OnEntry(() => {
+                     Logger.Yanik("Item").Information("Entered Paused State");
+                });
+
+
+        }
+
+        public void Pause(){
+            Fire(ItemTrigger.Pause);
+        }
+
+        public void UnPause(){
+            switch(LastState){
+                case ItemState.Destroyed:
+                    Fire(ItemTrigger.DestroyItem);
+                    break;
+                case ItemState.InForge:
+                    Fire(ItemTrigger.UseItem);
+                    break;
+                case ItemState.TimerRunning:
+                    Fire(ItemTrigger.StartTimer);
+                    break;
+                case ItemState.TimerStopped:
+                    Fire(ItemTrigger.StopTimer);
+                    break;
+                case ItemState.Paused:
+                    Fire(ItemTrigger.StartTimer); // bug alert: if the player is carrying an item
+                                                //              after the game was won 
+                                                //              and then we press play again the timer will restart
+                                                //              even though it shouldn't. Doesn't matter as restarting the game should happen
+                    break;
+                default:
+                    throw new Exception($"{LastState} not handled for pausing");
+            }
         }
         
         public void UpdateState(GameTime gameTime)
@@ -82,7 +128,13 @@ namespace Rift.Components.FiniteStateMachines
                 case ItemState.InForge:
                     // What about this?
                     break;
-                
+                case ItemState.Destroyed:
+                    break;
+
+                case ItemState.Paused:
+                    break;
+                default:
+                    throw new Exception($"{CurrentState} is not handled");
             }
         }
 

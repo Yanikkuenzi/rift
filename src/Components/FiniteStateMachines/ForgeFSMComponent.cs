@@ -11,8 +11,18 @@ using Vector3 = System.Numerics.Vector3;
 
 namespace Rift.Components.FiniteStateMachines
 {
-    public enum ForgeState { Cold, Warm, Crafting, Finished, Full}
-    public enum ForgeTrigger { TakeCoal, NoCoal, StillHaveCoal, TakeItems, PutItem, OutputFull, OutputNotFull}
+    public enum ForgeState { Cold, Warm, Crafting, Finished, Full, Paused}
+    public enum ForgeTrigger 
+    { 
+        TakeCoal, 
+        NoCoal, 
+        StillHaveCoal, 
+        TakeItems, 
+        PutItem, 
+        OutputFull, 
+        OutputNotFull,
+        Pause
+    }
 
     public class ForgeStateMachineComponent : StateMachineComponent<ForgeState, ForgeTrigger> 
     {   
@@ -29,35 +39,83 @@ namespace Rift.Components.FiniteStateMachines
         public bool alternateCoalForge = false;
         public bool alternateOreForge = false;
 
+        private ForgeState _startState = ForgeState.Cold;
         // Forge reference
         public Enums.ForgeTypes Forge {get; private set;}
 
-        public ForgeStateMachineComponent(Enums.ForgeTypes forge) : base(ForgeState.Cold)
+
+        public ForgeStateMachineComponent(Enums.ForgeTypes forge) : base(ForgeState.Paused)
         {
+
+            SetLastState(_startState);
+
             Forge = forge;
 
             // State transitions
             _stateMachine.Configure(ForgeState.Cold)
                 .Permit(ForgeTrigger.TakeCoal, ForgeState.Warm)
+                .Permit(ForgeTrigger.Pause, ForgeState.Paused)
                 .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Cold State"));
 
             _stateMachine.Configure(ForgeState.Warm)
                 .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
                 .Permit(ForgeTrigger.TakeItems, ForgeState.Crafting)
+                .Permit(ForgeTrigger.Pause, ForgeState.Paused)
                 .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Warm State"));
 
             _stateMachine.Configure(ForgeState.Crafting)
                 .Permit(ForgeTrigger.PutItem, ForgeState.Finished)
+                .Permit(ForgeTrigger.Pause, ForgeState.Paused)
                 .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Crafting State"));
 
             _stateMachine.Configure(ForgeState.Finished)
                 .Permit(ForgeTrigger.OutputFull, ForgeState.Full)
                 .Permit(ForgeTrigger.OutputNotFull, ForgeState.Warm)
+                .Permit(ForgeTrigger.Pause, ForgeState.Paused)
                 .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Finished State"));
 
             _stateMachine.Configure(ForgeState.Full)
                 .Permit(ForgeTrigger.OutputNotFull, ForgeState.Warm)
+                .Permit(ForgeTrigger.Pause, ForgeState.Paused)
                 .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Full State"));
+
+            _stateMachine.Configure(ForgeState.Paused)
+                .Permit(ForgeTrigger.OutputFull, ForgeState.Full)
+                .Permit(ForgeTrigger.PutItem, ForgeState.Finished)
+                .Permit(ForgeTrigger.TakeItems, ForgeState.Crafting)
+                .Permit(ForgeTrigger.OutputNotFull, ForgeState.Warm)
+                .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
+                .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Paused State"));
+            
+        }
+
+        public void Pause(){
+            Fire(ForgeTrigger.Pause);
+        }
+
+        public void Unpause(){
+            switch(LastState){
+                case ForgeState.Full:
+                    Fire(ForgeTrigger.OutputFull);
+                    break;
+                case ForgeState.Finished:
+                    Fire(ForgeTrigger.PutItem);
+                    break;
+                case ForgeState.Crafting:
+                    Fire(ForgeTrigger.TakeItems);
+                    break;
+                case ForgeState.Warm:
+                    Fire(ForgeTrigger.OutputNotFull);
+                    break;
+                case ForgeState.Cold:
+                    Fire(ForgeTrigger.NoCoal);
+                    break;
+                case ForgeState.Paused:
+                    Fire(ForgeTrigger.NoCoal);
+                    break;
+                default:
+                    throw new Exception("Transition from paused state unkown");
+            }
         }
 
         public void UpdateState(GameTime gameTime, bool IsCoalBufferEmpty, bool IsItemBufferFull, bool IsOutputBufferFull)
@@ -132,7 +190,11 @@ namespace Rift.Components.FiniteStateMachines
                     {
                         Fire(ForgeTrigger.OutputNotFull);
                     }
-                    break;   
+                    break;
+                case ForgeState.Paused:
+                    break;
+                default:
+                    throw new Exception("Unknown forge state");
             }
         }
 
