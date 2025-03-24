@@ -83,6 +83,7 @@ public class Rift : Game
         _itemSystem.Update(gameTime);
         _areaSystem.Update(gameTime);
         _mapSystem.Update(gameTime);
+        _altarSystem.Update(gameTime);
 
         _renderSystem.Update(gameTime);
         base.Update(gameTime);
@@ -368,11 +369,11 @@ public class Rift : Game
 
     private void InitializeAimen()
     {
-        Logger.SetActiveUser("Aimen");
+        Logger.SetActiveUser("Leroy");
 
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
-        _graphics.PreferredBackBufferHeight = 1080;
+        _graphics.PreferredBackBufferHeight = 900;
 
         _graphics.ApplyChanges();
         // base.Initialize();
@@ -392,6 +393,7 @@ public class Rift : Game
 
         _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
 
+        _altarSystem = new AltarSystem(_physicsSimulation);
         _itemSystem = new ItemSystem();
         _areaSystem = new AreaSystem();
         _mapSystem = new MapSystem();
@@ -399,6 +401,7 @@ public class Rift : Game
         worldBuilder.AddSystem(_mapSystem);
         worldBuilder.AddSystem(_areaSystem);
         worldBuilder.AddSystem(_itemSystem);
+        worldBuilder.AddSystem(_altarSystem);
 
         _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
 
@@ -646,7 +649,7 @@ public class Rift : Game
         player1.Attach(playerTransformComponent1);
         player1.Attach(renderInstanceFireComponent);
         player1.Attach(movementComponent1);
-        player1.Attach(keyboardControllerComponent);
+        player1.Attach(gamepadControllerComponent1);
         player1.Attach(playerStateMachine1);
 
 
@@ -675,10 +678,10 @@ public class Rift : Game
         player4.Attach(playerStateMachine4);
 
 
-        Capsule characterCapsule1 = new Capsule(2 * playerTransformComponent1.Scale.X, 2 * playerTransformComponent1.Scale.Y);
-        Capsule characterCapsule2 = new Capsule(2 * playerTransformComponent2.Scale.X, 2 * playerTransformComponent2.Scale.Y);
-        Capsule characterCapsule3 = new Capsule(2 * playerTransformComponent3.Scale.X, 2 * playerTransformComponent3.Scale.Y);
-        Capsule characterCapsule4 = new Capsule(2 * playerTransformComponent4.Scale.X, 2 * playerTransformComponent4.Scale.Y);
+        Capsule characterCapsule1 = new Capsule(1 * playerTransformComponent1.Scale.X, 2 * playerTransformComponent1.Scale.Y);
+        Capsule characterCapsule2 = new Capsule(1 * playerTransformComponent2.Scale.X, 2 * playerTransformComponent2.Scale.Y);
+        Capsule characterCapsule3 = new Capsule(1 * playerTransformComponent3.Scale.X, 2 * playerTransformComponent3.Scale.Y);
+        Capsule characterCapsule4 = new Capsule(1 * playerTransformComponent4.Scale.X, 2 * playerTransformComponent4.Scale.Y);
 
         Box groundBox = new Box(2 * mapTransformComponent.Scale.X, mapTransformComponent.Scale.Y, 2 * mapTransformComponent.Scale.Z);
 
@@ -786,25 +789,25 @@ public class Rift : Game
         TransformComponent transformComponentForge1 = new TransformComponent(
                         new Vector3(-GameConfig.Map.WIDTH + GameConfig.Map.WALLWIDTH, 1f, -(GameConfig.Map.RIVERS + 7.0f)),
                         Matrix.Identity,
-                        new Vector3(0.75f)
+                        new Vector3(1f)
         );
 
         TransformComponent transformComponentForge2 = new TransformComponent(
                         new Vector3(-GameConfig.Map.WIDTH + GameConfig.Map.WALLWIDTH, 1f, GameConfig.Map.RIVERS + 7.0f),
                         Matrix.Identity,
-                        new Vector3(0.75f)
+                        new Vector3(1f)
         );
 
         TransformComponent transformComponentForge3 = new TransformComponent(
                         new Vector3(-GameConfig.Map.WIDTH, 1f, -(GameConfig.Map.RIVERS + 13.0f)),
                         Matrix.Identity,
-                        new Vector3(0.75f)
+                        new Vector3(1f)
         );
 
         TransformComponent transformComponentForge4 = new TransformComponent(
                         new Vector3(-GameConfig.Map.WIDTH, 1f, GameConfig.Map.RIVERS + 13.0f),
                         Matrix.Identity,
-                        new Vector3(0.75f)
+                        new Vector3(1f)
         );
 
         var entityForge1 = _world.CreateEntity();
@@ -848,29 +851,57 @@ public class Rift : Game
 
 
         TransformComponent transformComponentAltar = new TransformComponent(
-                        new Vector3(0f, 1f, 0f),
+                        new Vector3(0f, 0f, 0f),
                         Matrix.Identity,
                         new Vector3(2f, 0.1f, 2f)
         );
 
         AltarComponent altarComponent = new AltarComponent();
+        AltarStateMachineComponent altarFSM = new AltarStateMachineComponent();
 
         var entityAltar = _world.CreateEntity();
         entityAltar.Attach(coalRenderInstanceComponent);
         entityAltar.Attach(transformComponentAltar);
         entityAltar.Attach(altarComponent);
+        entityAltar.Attach(altarFSM);
 
-        Box altarBox = new Box(2 * transformComponentAltar.Scale.X, 2 * transformComponentAltar.Scale.Y, 2 * transformComponentAltar.Scale.Z);
+        Box altarBox = new Box(0.5f * transformComponentAltar.Scale.X, 0.5f * transformComponentAltar.Scale.Y, 0.5f * transformComponentAltar.Scale.Z);
         _physicsSimulation.AddShape("altarBox", altarBox);
 
         _physicsSimulation.AddStaticEntity(entityAltar, "altarBox", new Vector3(transformComponentAltar.Position.X, transformComponentAltar.Position.Y, transformComponentAltar.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+
+
+        TransformComponent itemTransformComponent = new TransformComponent(
+                        new Vector3(GameConfig.Map.WIDTH - 5f, 1f, -(GameConfig.Map.RIVERS + 8f)),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+        ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
+        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.OrbLarge, _physicsSimulation);
+        RenderInstanceComponent renderInstanceComponentCoal1 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("DarkGray"));
+        MovementComponent itemMovementComponent = new MovementComponent(0f);
+
+
+        Entity newItem = _world.CreateEntity();
+        newItem.Attach(itemTransformComponent);
+        newItem.Attach(itemComponent);
+        newItem.Attach(itemFSM);
+        newItem.Attach(renderInstanceComponentCoal1);
+        newItem.Attach(itemMovementComponent);
+
+        Box wall = new Box(0.5f, 0.5f, 0.5f);
+
+        _physicsSimulation.AddShape("wall", wall);
+
+        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-2f, 0.25f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+
     }
 
     private void InitializeLeroy()
     {
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
-        _graphics.PreferredBackBufferHeight = 1080;
+        _graphics.PreferredBackBufferHeight = 900;
 
         _graphics.ApplyChanges();
         // base.Initialize();
@@ -896,6 +927,14 @@ public class Rift : Game
         worldBuilder.AddSystem(_itemSystem);
 
         _altarSystem = new AltarSystem(_physicsSimulation);
+
+        _itemSystem = new ItemSystem();
+        _areaSystem = new AreaSystem();
+        _mapSystem = new MapSystem();
+
+        worldBuilder.AddSystem(_mapSystem);
+        worldBuilder.AddSystem(_areaSystem);
+        worldBuilder.AddSystem(_itemSystem);
 
         worldBuilder.AddSystem(_altarSystem);
 
@@ -1048,7 +1087,7 @@ public class Rift : Game
                         new Vector3(0.25f)
         );
         ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
-        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.CrystalWeak);
+        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.CrystalWeak, _physicsSimulation);
 
 
         RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Green"));
@@ -1070,7 +1109,7 @@ public class Rift : Game
         );
 
         ItemStateMachineComponent itemFSM2 = new ItemStateMachineComponent();
-        ItemComponent itemComponent2 = new ItemComponent(Enums.ItemTypes.CrystalStrong);
+        ItemComponent itemComponent2 = new ItemComponent(Enums.ItemTypes.CrystalStrong, _physicsSimulation);
 
         MovementComponent itemMovementComponent2 = new MovementComponent(0f);
         RenderInstanceComponent itemsRenderInstanceComponent2 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Green"));
@@ -1092,7 +1131,7 @@ public class Rift : Game
 );
 
         ItemStateMachineComponent itemFSM3 = new ItemStateMachineComponent();
-        ItemComponent itemComponent3 = new ItemComponent(Enums.ItemTypes.CrystalStrong);
+        ItemComponent itemComponent3 = new ItemComponent(Enums.ItemTypes.CrystalStrong, _physicsSimulation);
         MovementComponent itemMovementComponent3 = new MovementComponent(0f);
         RenderInstanceComponent itemsRenderInstanceComponent3 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Blue")); // Changed to blue to differentiate
 
@@ -1140,7 +1179,7 @@ public class Rift : Game
         Logger.SetActiveUser("Samuel");
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
-        _graphics.PreferredBackBufferHeight = 1080;
+        _graphics.PreferredBackBufferHeight = 900;
 
         _graphics.ApplyChanges();
         // base.Initialize();
@@ -1162,7 +1201,13 @@ public class Rift : Game
         _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
 
         _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
+
         _itemSystem = new ItemSystem();
+        _areaSystem = new AreaSystem();
+        _mapSystem = new MapSystem();
+
+        worldBuilder.AddSystem(_mapSystem);
+        worldBuilder.AddSystem(_areaSystem);
         worldBuilder.AddSystem(_itemSystem);
 
         // Add forge system

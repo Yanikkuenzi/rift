@@ -33,15 +33,17 @@ public class ColorUpdateSystem : EntityUpdateSystem
 
         foreach (var entity in ActiveEntities)
         {
-        var transform = _transformMapper.Get(entity);
-        var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Item);
-            foreach (var nearbyEntity in entities){
+            var transform = _transformMapper.Get(entity);
+            var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Item);
+            foreach (var nearbyEntity in entities)
+            {
                 if (nearbyEntity.entityId == entity) continue;
 
-                 if (_renderInstanceMapper.Has(nearbyEntity.entityId)){
+                if (_renderInstanceMapper.Has(nearbyEntity.entityId))
+                {
                     var renderInstance = _renderInstanceMapper.Get(nearbyEntity.entityId);
                     renderInstance.CurrentMaterialIndex = 0;
-                 }
+                }
             }
         }
     }

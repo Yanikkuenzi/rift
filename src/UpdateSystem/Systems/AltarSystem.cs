@@ -9,8 +9,9 @@ using Rift.Config;
 using System;
 
 //Leroy
-namespace Rift.UpdateSystem.Systems {
-    
+namespace Rift.UpdateSystem.Systems
+{
+
     public class AltarSystem : EntityUpdateSystem
     {
         private ComponentMapper<ItemComponent> _itemMapper;
@@ -28,13 +29,14 @@ namespace Rift.UpdateSystem.Systems {
 
         private PhysicsSimulation _physicsSimulation;
 
-        public AltarSystem(PhysicsSimulation physicsSimulation) : base(Aspect.All(typeof(AltarStateMachineComponent), typeof(AltarComponent), typeof(TransformComponent))){
+        public AltarSystem(PhysicsSimulation physicsSimulation) : base(Aspect.All(typeof(AltarStateMachineComponent), typeof(AltarComponent), typeof(TransformComponent)))
+        {
             _physicsSimulation = physicsSimulation;
         }
 
-         public override void Initialize(IComponentMapperService mapperService)
+        public override void Initialize(IComponentMapperService mapperService)
         {
-        
+
             _transformMapper = mapperService.GetMapper<TransformComponent>();
             _itemMapper = mapperService.GetMapper<ItemComponent>();
             _characterMapper = mapperService.GetMapper<CharacterComponent>();
@@ -51,7 +53,7 @@ namespace Rift.UpdateSystem.Systems {
                 var altarComponent = _altarMapper.Get(entity);
                 var transform = _transformMapper.Get(entity);
 
-                var nearbyEntities = _physicsSimulation. GetAllNearbyEntitiesBBox(transform.Position, 1f);
+                var nearbyEntities = _physicsSimulation.GetAllNearbyEntitiesBBox(transform.Position, 5f);
 
                 foreach (var nearbyEntity in nearbyEntities)
                 {
@@ -59,79 +61,92 @@ namespace Rift.UpdateSystem.Systems {
 
                     if (_characterMapper.Has(nearbyEntity.entityId))
                     {
-                        
+
                         var characterComponent = _characterMapper.Get(nearbyEntity.entityId);
                         var playerFSMComponent = _playerFSMMapper.Get(nearbyEntity.entityId);
-                        if (characterComponent == null) {
+                        if (characterComponent == null)
+                        {
                             Console.WriteLine($"null");
-                             continue;
+                            continue;
                         }
 
                         int itemId = characterComponent.Item;
-                        
-                        if(itemId == -1) continue; // Player does not carry an item
 
-                        if(_itemMapper.Has(itemId))
+                        if (itemId == -1) continue; // Player does not carry an item
+
+                        if (_itemMapper.Has(itemId))
                         {
                             var itemComponent = _itemMapper.Get(itemId);
                             var gamePadComponent = _gamePadMapper.Get(nearbyEntity.entityId);
 
                             if (characterComponent.Team == Enums.Teams.FireTeam)
                             {
-                                
 
-                                if (itemComponent.ItemType == Enums.ItemTypes.CrystalWeak && gamePadComponent.IsForgeInteractPressed)
+
+                                if (itemComponent.ItemType == Enums.ItemTypes.OrbSmall && gamePadComponent.IsForgeInteractPressed)
                                 {
-                                playerFSMComponent.DropItem();
-                                DestroyEntity(itemId);
-                                altarComponent.FireProgress += Config.GameConfig.Crystal.WeakPoints;
+                                    playerFSMComponent.DropItem();
 
-                                Console.WriteLine($"Fire weak progress is now: {altarComponent.FireProgress}");
+                                    var itemState = _itemFSMMapper.Get(itemId);
+                                    itemState.Fire(ItemTrigger.DestroyItem);
+
+                                    altarComponent.FireProgress += Config.GameConfig.Crystal.WeakPoints;
+
+                                    Console.WriteLine($"Fire weak progress is now: {altarComponent.FireProgress}");
                                 }
 
-                                
 
-                                if (itemComponent.ItemType == Enums.ItemTypes.CrystalStrong && gamePadComponent.IsForgeInteractPressed)
+
+                                if (itemComponent.ItemType == Enums.ItemTypes.OrbLarge && gamePadComponent.IsForgeInteractPressed)
                                 {
-                                playerFSMComponent.DropItem();
-                                DestroyEntity(itemId);
-                                altarComponent.FireProgress += Config.GameConfig.Crystal.StrongPoints;
-                                Console.WriteLine($"Fire strongprogress is now: {altarComponent.FireProgress}");
+                                    playerFSMComponent.DropItem();
+
+                                    var itemState = _itemFSMMapper.Get(itemId);
+                                    itemState.Fire(ItemTrigger.DestroyItem);
+
+                                    altarComponent.FireProgress += Config.GameConfig.Crystal.StrongPoints;
+                                    Console.WriteLine($"Fire strongprogress is now: {altarComponent.FireProgress}");
                                 }
 
                             }
 
                             if (characterComponent.Team == Enums.Teams.WaterTeam)
-                            {   
+                            {
                                 Console.WriteLine($"Character is close");
-                 
-                                if (itemComponent.ItemType == Enums.ItemTypes.CrystalWeak && gamePadComponent.IsForgeInteractPressed)
+
+                                if (itemComponent.ItemType == Enums.ItemTypes.OrbSmall && gamePadComponent.IsForgeInteractPressed)
                                 {
-                                playerFSMComponent.DropItem();
-                                DestroyEntity(itemId);
-                                altarComponent.FireProgress += Config.GameConfig.Crystal.WeakPoints;
-                                Console.WriteLine($"water weak progress is now: {altarComponent.FireProgress}");
+                                    playerFSMComponent.DropItem();
+
+                                    var itemState = _itemFSMMapper.Get(itemId);
+                                    itemState.Fire(ItemTrigger.DestroyItem);
+
+                                    altarComponent.FireProgress += Config.GameConfig.Crystal.WeakPoints;
+                                    Console.WriteLine($"water weak progress is now: {altarComponent.FireProgress}");
                                 }
 
-                                if (itemComponent.ItemType == Enums.ItemTypes.CrystalStrong && gamePadComponent.IsForgeInteractPressed)
+                                if (itemComponent.ItemType == Enums.ItemTypes.OrbLarge && gamePadComponent.IsForgeInteractPressed)
                                 {
-                                playerFSMComponent.DropItem();
-                                DestroyEntity(itemId);
-                                altarComponent.FireProgress += Config.GameConfig.Crystal.StrongPoints;
-                                Console.WriteLine($"water strong progress is now: {altarComponent.FireProgress}");
+                                    playerFSMComponent.DropItem();
+
+                                    var itemState = _itemFSMMapper.Get(itemId);
+                                    itemState.Fire(ItemTrigger.DestroyItem);
+
+                                    altarComponent.FireProgress += Config.GameConfig.Crystal.StrongPoints;
+                                    Console.WriteLine($"water strong progress is now: {altarComponent.FireProgress}");
                                 }
                             }
-                           
- 
-                        }                    
+
+
                         }
                     }
-
-
                 }
-            }    
+
+
+            }
         }
-
-
-        
     }
+
+
+
+}
