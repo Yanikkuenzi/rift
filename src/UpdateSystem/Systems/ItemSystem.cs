@@ -46,12 +46,23 @@ namespace Rift.UpdateSystem.Systems
                 // var item = _itemMapper.Get(entity);
                 // var transform = _transformMapper.Get(entity);
                 var stateMachine = _stateMachineMapper.Get(entity);
+                var itemComponent = _itemMapper.Get(entity);
 
                 stateMachine.UpdateState(gameTime);
 
                 if (stateMachine.CurrentState == ItemState.Destroyed)
                 {
+                    Logger.Aimen("Item").Information("REMOVING ITEM");
+
+                    var entityObject = GetEntity(entity);
+                    entityObject.Detach<KinematicPhysicsComponent>();
+                    entityObject.Detach<ItemComponent>();
+                    entityObject.Detach<ItemStateMachineComponent>();
+                    entityObject.Detach<TransformComponent>();
+
+                    itemComponent._physicsSimulation.RemoveKinematicPhysicsEntity(entity);
                     DestroyEntity(entity);
+                    Logger.Aimen("Item").Information("REMOVED ! ITEM");
                 }
 
                 _stateMachineMapper.Put(entity, stateMachine);

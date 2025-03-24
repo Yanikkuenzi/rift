@@ -7,9 +7,9 @@ using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Components.Render;
 using Rift.Config;
-using SharpDX.Win32;
 
-public static class EntityFactory{
+public static class EntityFactory
+{
 
     private static World _world;
 
@@ -33,13 +33,16 @@ public static class EntityFactory{
         var transformComponent = new TransformComponent(position, rotation, scale);
         var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
         var movementComponent = new MovementComponent(GameConfig.Player.BaseMovementSpeed);
-        var characterComponent = new CharacterComponent(player, characterName, 1);
+        var characterComponent = new CharacterComponent(player, Rift.Enums.Teams.FireTeam, characterName, 1);
         var stateMachineComponent = new PlayerStateMachineComponent(characterComponent);
 
-        if (isGamePad){
+        if (isGamePad)
+        {
             var controller = new GamepadControllerComponent();
             entity.Attach(controller);
-        }else{
+        }
+        else
+        {
             var controller = new KeyboardControllerComponent();
             entity.Attach(controller);
         }
@@ -85,7 +88,7 @@ public static class EntityFactory{
         var transformComponent = new TransformComponent(position, rotation, scale);
         var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
         var stateMachineComponent = new ItemStateMachineComponent();
-        var itemComponent = new ItemComponent(itemType);
+        var itemComponent = new ItemComponent(itemType, physicsSimulation);
         var movementComponent = new MovementComponent(0f);
 
         entity.Attach(transformComponent);

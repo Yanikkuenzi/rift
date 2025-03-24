@@ -28,7 +28,7 @@ public class GamepadControllerComponent : BaseControllerComponent
         Vector2 leftStick = state.ThumbSticks.Left;
         // Flip Y axis for typical movement (up = -1 becomes up = +1)
         Direction.X = -leftStick.Y;
-        Direction.Z = leftStick.X;
+        Direction.Z = -leftStick.X;
 
         if (Direction != Vector3.Zero)
         {
@@ -41,6 +41,7 @@ public class GamepadControllerComponent : BaseControllerComponent
         IsForgeInteractPressed = state.IsButtonDown(Buttons.X);
         WasInteractPressed = _previousState.IsButtonUp(Buttons.A) && state.IsButtonDown(Buttons.A);
         WasForgeInteractPressed = _previousState.IsButtonUp(Buttons.X) && state.IsButtonDown(Buttons.X);
+        WasDashPressed = _previousState.IsButtonUp(Buttons.RightShoulder) && state.IsButtonDown(Buttons.RightShoulder);
 
         _previousState = state;
     }

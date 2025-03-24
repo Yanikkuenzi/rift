@@ -15,6 +15,7 @@ public class KeyboardControllerComponent : BaseControllerComponent
 
     private Keys Dash;
     private Keys Interact;
+    private Keys ForgeInteract;
 
     KeyboardStateExtended CurrentState;
     KeyboardStateExtended PreviousState;
@@ -27,6 +28,7 @@ public class KeyboardControllerComponent : BaseControllerComponent
         this.Right = right;
         this.Dash = Keys.LeftShift;
         this.Interact = Keys.Space;
+        this.ForgeInteract = Keys.E;
 
         CurrentState = KeyboardExtended.GetState();
         PreviousState = CurrentState;
@@ -39,6 +41,7 @@ public class KeyboardControllerComponent : BaseControllerComponent
         this.Right = Keys.D;
         this.Dash = Keys.LeftShift;
         this.Interact = Keys.Space;
+        this.ForgeInteract = Keys.E;
         
         CurrentState = KeyboardExtended.GetState();
         PreviousState = CurrentState;
@@ -71,6 +74,7 @@ public class KeyboardControllerComponent : BaseControllerComponent
         IsDashPressed = CurrentState.IsKeyDown(Dash);
         IsInteractPressed = CurrentState.IsKeyDown(Interact);
         WasInteractPressed = CurrentState.IsKeyDown(Interact) && !PreviousState.IsKeyDown(Interact);
+        WasForgeInteractPressed = CurrentState.IsKeyDown(ForgeInteract) && !PreviousState.IsKeyDown(ForgeInteract);
         WasDashPressed = CurrentState.IsKeyDown(Dash) && !PreviousState.IsKeyDown(Dash);
         PreviousState = CurrentState;
     }

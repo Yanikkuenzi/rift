@@ -5,7 +5,7 @@ using System;
 namespace Rift.Config
 {
     public static class GameConfig
-    {   
+    {
 
         public const float Epsilon = 1e-5f;
         public static string AssetDirectory =  AppDomain.CurrentDomain.BaseDirectory;
@@ -13,7 +13,7 @@ namespace Rift.Config
         {
             public const float DashDuration = 0.5f;
             public const float StunDuration = 1.5f;
-            
+
             public const float BaseMovementSpeed = 2.0f;
             public const float DashSpeed = 10.0f;
             public const float CarryingSpeedMultiplier = 0.7f;
@@ -21,29 +21,71 @@ namespace Rift.Config
 
         public static class Forge
         {
-            public const float heatDuration = 30.0f;
+            public const float heatDuration = 45.0f;
 
             // for now 1 simple value, might add new ones depending on items
-            public const float craftingDuration = 10.0f;
+            public const float craftingDuration = 20.0f;
         }
-        
-        
+
+
         public static class Item
         {
             // Number of seconds an item stays on the map before it disappears
-            public const float ItemDuration = 30.0f;
-            
+            public const float ItemDuration = 60.0f;
+
             // TODO: Add config to determine how many items of each type are spawned.
             // Maybe different parameters of an exponential distribution for each 
             // item type and area?
 
         }
-        
+
         public static class Input
         {
             public const float GamepadDeadzone = 0.15f; // ie avoid small movements around center of joystick
             public const float ControllerVibrationIntensity = 0.5f; // for future use ? could be cool to add
         }
-        
+
+        public static class Map
+
+        {
+            public const float WIDTH = 10.0f;
+            public const float RIVERS = 5.0f;
+            public const float RIVERWIDTH = 0.5f;
+            public const float LENGTH = 25.0f;
+            public const float WALLWIDTH = 0.1f;
+
+            public const float SPAWNPADDING = 2.0f; // padding around the map where items can spawn
+        }
+
+        public static class Area
+        {
+            public const float SpawnInterval = 15f;
+            public const float SpawnChance = 1.0f;
+        }
+        public static class Crystal
+        {
+            // Amount of Points that a Crystal adds to Altar
+            public const int StrongPoints = 25;
+
+            public const int WeakPoints = 10;
+
+
+
+        }
+
+
+        public static class Bomb
+        {
+            public const float StandardBombCountdown = 3.0f;
+            public const float RiverBombCountdown = 2.0f;
+            
+            public const float StandardBombRadius = 3.0f;
+            public const float RiverBombRadius = 5.0f;
+
+            public const float ExplosionDuration = 0.5f; // Same for both types of bombs
+            
+            public const float StandardBombEffectDuration = 3.0f;
+            public const float RiverBombEffectDuration = 10.0f;
+        }
     }
 }

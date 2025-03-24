@@ -1,3 +1,119 @@
-// Maddie
+using System;
+using Microsoft.Xna.Framework;
+using Stateless;
+using Rift.Config;
+
 namespace Rift.Components.FiniteStateMachines
-{}
+{
+    public enum BombState { Inactive, Armed, Dropped, Thrown, Exploding, Expired } //Do these states also correspond to animated states or will we need an extra FSM 
+    public enum BombTrigger { Arm, Drop, Throw, Explode, Expire }
+   
+    public class BombStateMachineComponent : StateMachineComponent<BombState, BombTrigger>
+    {
+        public float CountdownTimer { get; set; } = 0f;
+        public float CountdownDuration { get; set; } = 5f;
+        public bool IsCountdownActive { get; set; } = false;
+        public float ExplosionTimer { get; set; } = 0f;
+        public float ExplosionDuration { get; set; } = 0.5f;
+        public bool IsHeld { get; set; } = false;
+
+        public System.Numerics.Vector3 ThrowDirection { get; set; }
+        public float ThrowForce { get; set; }
+       
+        public BombStateMachineComponent() : base(BombState.Inactive)
+        {
+            _stateMachine.Configure(BombState.Inactive)
+                .Permit(BombTrigger.Arm, BombState.Armed)
+                .OnEntry(() => { 
+                    Logger.Maddie("Bomb").Information("Bomb is inactive (in deposit station)");
+                    CountdownTimer = 0f;
+                    IsCountdownActive = false;
+                    ExplosionTimer = 0f;
+                });
+               
+            _stateMachine.Configure(BombState.Armed)
+                .Permit(BombTrigger.Drop, BombState.Dropped)
+                .Permit(BombTrigger.Throw, BombState.Thrown)
+                .OnEntry(() => {
+                    Logger.Maddie("Bomb").Information("Bomb armed (picked up)");
+                    IsHeld = true;
+                    IsCountdownActive = false;
+                    CountdownTimer = 0f; //  reset timer
+                });
+               
+            _stateMachine.Configure(BombState.Dropped)
+                .Permit(BombTrigger.Arm, BombState.Armed)
+                .Permit(BombTrigger.Explode, BombState.Exploding)
+                .OnEntry(() => {
+                    Logger.Maddie("Bomb").Information("Bomb dropped");
+                    IsHeld = false;
+                    IsCountdownActive = true;
+                });
+               
+            _stateMachine.Configure(BombState.Thrown)
+                .Permit(BombTrigger.Explode, BombState.Exploding)
+                .OnEntry(() => {
+                    Logger.Maddie("Bomb").Information("Bomb thrown");
+                    IsHeld = false;
+                    IsCountdownActive = true;
+                });
+               
+            _stateMachine.Configure(BombState.Exploding)
+                .Permit(BombTrigger.Expire, BombState.Expired)
+                .OnEntry(() => {
+                    Logger.Maddie("Bomb").Information("Bomb exploding");
+                    CountdownTimer = 0f;
+                    IsCountdownActive = false;
+                    ExplosionTimer = 0f;
+                });
+               
+            _stateMachine.Configure(BombState.Expired)
+                .OnEntry(() => {
+                    Logger.Maddie("Bomb").Information("Bomb expired");
+                });
+        }
+
+        public void UpdateState(GameTime gameTime)
+        {
+        
+            
+            switch (CurrentState) 
+            {
+                case BombState.Inactive:
+                    // TODO : implement with player interaction trigger to next state
+                    break;
+                    
+                case BombState.Armed:
+                    // TODO : implement with player interaction trigger to next state
+                    break;
+                    
+                case BombState.Dropped:
+                    CountdownTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
+                    if (CountdownTimer >= CountdownDuration)
+                    {
+                        Fire(BombTrigger.Explode);
+                    }
+                    break;
+                    
+                case BombState.Thrown:
+                    CountdownTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
+                    if (CountdownTimer >= CountdownDuration)
+                    {
+                        Fire(BombTrigger.Explode);
+                    }
+                    break;
+                    
+                case BombState.Exploding:
+                    ExplosionTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
+                    if (ExplosionTimer >= ExplosionDuration)
+                    {
+                        Fire(BombTrigger.Expire);
+                    }
+                    break;
+                    
+                case BombState.Expired:
+                    break;
+            }
+        }
+    }
+}

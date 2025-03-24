@@ -6,7 +6,8 @@ using Rift;
 using Rift.UpdateSystem.Systems;
 
 // Manages all the movement systems. This class ensures that the systems are updated in the correct order.
-public class MovementSystemManager {
+public class MovementSystemManager
+{
     private MovementUpdateSystem _movementUpdateSystem;
     private TransformUpdateSystem _transformUpdateSystem;
 
@@ -15,12 +16,12 @@ public class MovementSystemManager {
     private DynamicBodyPhysicsUpdateSystem _dynamicBodyPhysicsUpdateSystem;
     private PlayerFSMUpdateSystem _playerFSMUpdateSystem;
     private ColorUpdateSystem _colorUpdateSystem;
+    private ForgeSystem _forgeSystem;
     private ItemSystem _itemSystem;
     private PhysicsSimulation _physicsSimulation;
-    public MovementSystemManager(WorldBuilder worldBuilder){
-
     
-        _physicsSimulation = PhysicsSimulation.Singleton;
+    public MovementSystemManager(WorldBuilder worldBuilder){
+        _physicsSimulation = PhysicsSimulation.Singleton;;
         _movementUpdateSystem = new MovementUpdateSystem();
         _transformUpdateSystem = new TransformUpdateSystem();
         _dynamicBodyPhysicsUpdateSystem = new DynamicBodyPhysicsUpdateSystem(_physicsSimulation);
@@ -28,6 +29,7 @@ public class MovementSystemManager {
         _colorUpdateSystem = new ColorUpdateSystem(_physicsSimulation);
         _playerFSMUpdateSystem = new PlayerFSMUpdateSystem(_physicsSimulation);
         _kinematicBodyPhysicsUpdateSystem = new KinematicBodyPhysicsUpdateSystem(_physicsSimulation);
+        _forgeSystem = new ForgeSystem();
         _itemSystem = new ItemSystem();
 
         worldBuilder.AddSystem(_movementUpdateSystem);
@@ -37,12 +39,14 @@ public class MovementSystemManager {
         worldBuilder.AddSystem(_colorUpdateSystem);
         worldBuilder.AddSystem(_playerFSMUpdateSystem);
         worldBuilder.AddSystem(_kinematicBodyPhysicsUpdateSystem);
+        worldBuilder.AddSystem(_forgeSystem);
         worldBuilder.AddSystem(_itemSystem);
     }
 
-    public void Update(GameTime gameTime){
+        public void Update(GameTime gameTime)
+        {
 
-        float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+                float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         // takes user input and gives base velocity
         _playerFSMUpdateSystem.Update(gameTime);
@@ -54,15 +58,17 @@ public class MovementSystemManager {
         _kinematicBodyPhysicsUpdateSystem.Update(gameTime);
         _dynamicBodyPhysicsUpdateSystem.Update(gameTime);
 
-        if (deltaTime > 0){
-            _physicsSimulation.PhysicsSim.Timestep(deltaTime);
-        }
+                if (deltaTime > 0)
+                {
+                        _physicsSimulation.PhysicsSim.Timestep(deltaTime);
+                }
 
         _dynamicBodyTransformUpdateSystem.Update(gameTime);
         _transformUpdateSystem.Update(gameTime);
 
         _colorUpdateSystem.Update(gameTime);
         _itemSystem.Update(gameTime);
-        
+        _forgeSystem.Update(gameTime);
+
     }
 }
