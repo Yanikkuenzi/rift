@@ -22,23 +22,16 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 {
     public class DynamicInstancedRenderSystem : EntityDrawSystem
     {
-        private DX11Params _dx11Params;
-        private GBuffer _gBuffer;
-
         private ComponentMapper<RenderInstanceComponent> _instanceMapper;
         private ComponentMapper<TransformComponent> _transformMapper;
         private CameraBuffer _camera;
 
         private StructuredBuffer<Matrix4x4> _instanceBuffer;
         public DynamicInstancedRenderSystem(
-            DX11Params dx11Params,
-            CameraBuffer cameraBuffer,
-            GBuffer gBuffer
+            CameraBuffer cameraBuffer
         ) : base(Aspect.All(typeof(RenderInstanceComponent), typeof(TransformComponent)))
         {
-            _dx11Params = dx11Params;
             _camera = cameraBuffer;
-            _gBuffer = gBuffer;
         }
 
         public override void Initialize(IComponentMapperService mapperService)
@@ -50,6 +43,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
         public override void Draw(GameTime gameTime)
         {
+
+            ID3D11DeviceContext context = DX11Params.Singleton.Context;
+
             try
             {
 
@@ -71,19 +67,19 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                     // **Bind instance buffer as Shader Resource**
                     _instanceBuffer.VSSetShaderResource(0);
                     // **Set pipeline state**
-                    _dx11Params.Context.IASetInputLayout(renderData.InputLayout);
-                    _dx11Params.Context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-                    _dx11Params.Context.IASetVertexBuffer(0, renderData.VertexBuffer,  (uint)Marshal.SizeOf<VertexData>());
+                    context.IASetInputLayout(renderData.InputLayout);
+                    context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+                    context.IASetVertexBuffer(0, renderData.VertexBuffer,  (uint)Marshal.SizeOf<VertexData>());
 
-                    _dx11Params.Context.IASetIndexBuffer(renderData.IndexBuffer, Format.R32_UInt, 0);
+                    context.IASetIndexBuffer(renderData.IndexBuffer, Format.R32_UInt, 0);
 
                     // **Set shaders**
-                    _dx11Params.Context.VSSetShader(renderData.VertexShader);
-                    _dx11Params.Context.PSSetShader(renderData.PixelShader);
-                    _dx11Params.Context.VSSetConstantBuffer(0, _camera.ConstantBuffer);
+                    context.VSSetShader(renderData.VertexShader);
+                    context.PSSetShader(renderData.PixelShader);
+                    context.VSSetConstantBuffer(0, _camera.ConstantBuffer);
 
                     // **Render all instances**
-                    _dx11Params.Context.DrawIndexedInstanced(renderData.IndexCount, (uint)instanceCount, 0, 0, 0);
+                    context.DrawIndexedInstanced(renderData.IndexCount, (uint)instanceCount, 0, 0, 0);
                 }
             }
             catch (Exception ex)
@@ -115,7 +111,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             };
 
             _instanceBuffer = new StructuredBuffer<Matrix4x4>(instanceBufferDesc,
-                srvDesc, _dx11Params, maxInstances);
+                srvDesc, DX11Params.Singleton, maxInstances);
         }
     }
 }

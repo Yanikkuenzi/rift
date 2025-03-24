@@ -1,4 +1,6 @@
-﻿namespace Rift.Components.Render
+﻿using Rift.Loaders;
+
+namespace Rift.Components.Render
 {
     public class RenderInstanceComponent
     {
@@ -7,10 +9,11 @@
         private int MaterialIndex = 0;
         public int CurrentMaterialIndex = 0;
         public RenderInstanceComponent(){}
-        public RenderInstanceComponent(RenderComponent renderComponent, int materialIndex){
+        public RenderInstanceComponent(RenderComponent renderComponent, string material){
             RenderData = renderComponent;
-            MaterialIndex = materialIndex;
-            CurrentMaterialIndex = materialIndex;
+
+            MaterialIndex = AssetLoader.Singleton.GetMaterialIndex(material);
+            CurrentMaterialIndex = MaterialIndex;
         }
 
         public void reset(){

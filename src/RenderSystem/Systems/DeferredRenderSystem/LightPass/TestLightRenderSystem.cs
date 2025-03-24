@@ -26,7 +26,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 {
     public class TestLightRenderSystem : EntityDrawSystem
     {
-        private DX11Params _dx11Params;
 
         public Color4 ambientColor = new Color4(0.2f, 0.2f, 0.2f, 0.0f);
 
@@ -61,13 +60,11 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
       
 
-        private AssetLoader _assetLoader;
 
-        public TestLightRenderSystem(DX11Params dx11Params, AssetLoader assetLoader)
+        public TestLightRenderSystem()
             : base(Aspect.One(typeof(PointLightComponent), typeof(SpotLightComponent)))
         {
-            _dx11Params = dx11Params;
-            _assetLoader = assetLoader;
+
         }
 
         public override void Initialize(IComponentMapperService mapperService)
@@ -77,9 +74,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
 
 
-        _vertexShader = _assetLoader.GetVertexShader("LightBlinn");
-        _inputLayout = _assetLoader.GetInputLayout("LightBlinn");
-        _pixelShader = _assetLoader.GetPixelShader("LightBlinn");
+        _vertexShader = AssetLoader.Singleton.GetVertexShader("LightBlinn");
+        _inputLayout = AssetLoader.Singleton.GetInputLayout("LightBlinn");
+        _pixelShader = AssetLoader.Singleton.GetPixelShader("LightBlinn");
             // Load Compute Shader
 
             // Initialize Buffers
@@ -92,12 +89,15 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
                 0.3f                              // Intensity
             );
 
-            _dx11Params.Context.UpdateSubresource(globalDirectionalLight, _directionalLightBuffer);
+            DX11Params.Singleton.Context.UpdateSubresource(globalDirectionalLight, _directionalLightBuffer);
 
         }
 
         public override void Draw(GameTime gameTime)
         {
+
+            ID3D11DeviceContext context = DX11Params.Singleton.Context;
+
             // BeginDraw();
         var pointLights = ActiveEntities
         .Where(e => _pointLightMapper.Has(e)) // Ensure entity has a PointLightComponent
@@ -117,38 +117,41 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             _pointLightBuffer.PSSetShaderResource(5);
             _spotLightBuffer.PSSetShaderResource(6);
 
-            _dx11Params.Context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData5>());
-            _dx11Params.Context.IASetIndexBuffer(_indexBuffer, Vortice.DXGI.Format.R32_UInt, 0);
-            _dx11Params.Context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+            context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData5>());
+            context.IASetIndexBuffer(_indexBuffer, Vortice.DXGI.Format.R32_UInt, 0);
+            context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
 
-            _dx11Params.Context.IASetInputLayout(_inputLayout);
+            context.IASetInputLayout(_inputLayout);
 
-            _dx11Params.Context.VSSetShader(_vertexShader);
-            _dx11Params.Context.PSSetShader(_pixelShader);
-            _dx11Params.Context.DrawIndexed(6, 0, 0);
+            context.VSSetShader(_vertexShader);
+            context.PSSetShader(_pixelShader);
+            context.DrawIndexed(6, 0, 0);
 
 
         }
 
          private void BeginDraw(){
+            ID3D11DeviceContext context = DX11Params.Singleton.Context;
 
-        _dx11Params.Context.OMSetBlendState(_blendState);
-        _dx11Params.Context.RSSetState(_rasterizerState);
-        _dx11Params.Context.OMSetDepthStencilState(_depthStencilState, 0);
-        _dx11Params.Context.PSSetSampler(0, _samplerState);
+        context.OMSetBlendState(_blendState);
+        context.RSSetState(_rasterizerState);
+        context.OMSetDepthStencilState(_depthStencilState, 0);
+        context.PSSetSampler(0, _samplerState);
 
     }
 
 
         public void updateConstantBuffers(){
-            _dx11Params.Context.UpdateSubresource(ambientColor, _ambientLightBuffer);
+            ID3D11DeviceContext context = DX11Params.Singleton.Context;
+
+            context.UpdateSubresource(ambientColor, _ambientLightBuffer);
 
             var v = new Vector4(5.0f, 5.0f, 5.0f, 0.0f);
-            _dx11Params.Context.UpdateSubresource(v, _cameraPositionBuffer);
+            context.UpdateSubresource(v, _cameraPositionBuffer);
 
-            _dx11Params.Context.PSSetConstantBuffer(0, _cameraPositionBuffer);
-            _dx11Params.Context.PSSetConstantBuffer(1, _ambientLightBuffer);
-            _dx11Params.Context.PSSetConstantBuffer(2, _directionalLightBuffer);
+            context.PSSetConstantBuffer(0, _cameraPositionBuffer);
+            context.PSSetConstantBuffer(1, _ambientLightBuffer);
+            context.PSSetConstantBuffer(2, _directionalLightBuffer);
 
 
         }
@@ -176,8 +179,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
                 }
             };
 
-            _pointLightBuffer = new StructuredBuffer<PointLightData>(bufferDesc, srvDesc, _dx11Params, maxLights);
-            _spotLightBuffer = new StructuredBuffer<SpotLightData>(bufferDesc, srvDesc, _dx11Params, maxLights);
+            _pointLightBuffer = new StructuredBuffer<PointLightData>(bufferDesc, srvDesc, DX11Params.Singleton, maxLights);
+            _spotLightBuffer = new StructuredBuffer<SpotLightData>(bufferDesc, srvDesc, DX11Params.Singleton, maxLights);
 
 
             var constBufferDesc = new BufferDescription
@@ -189,8 +192,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
                 MiscFlags = ResourceOptionFlags.None
             };
 
-            _ambientLightBuffer = _dx11Params.Device.CreateBuffer(constBufferDesc);
-            _cameraPositionBuffer = _dx11Params.Device.CreateBuffer(constBufferDesc);
+            _ambientLightBuffer = DX11Params.Singleton.Device.CreateBuffer(constBufferDesc);
+            _cameraPositionBuffer = DX11Params.Singleton.Device.CreateBuffer(constBufferDesc);
 
              var directionalBufferDesc = new BufferDescription
             {
@@ -201,7 +204,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
                 MiscFlags = ResourceOptionFlags.None
             };
 
-            _directionalLightBuffer = _dx11Params.Device.CreateBuffer(directionalBufferDesc);
+            _directionalLightBuffer = DX11Params.Singleton.Device.CreateBuffer(directionalBufferDesc);
 
             VertexData5[] vertices =
         {
@@ -215,8 +218,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         int[] indices = { 2, 1, 0, 3, 2, 0}; // Two triangles
 
 
-        _vertexBuffer = _dx11Params.Device.CreateBuffer(vertices, BindFlags.VertexBuffer, ResourceUsage.Default);
-        _indexBuffer = _dx11Params.Device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
+        _vertexBuffer = DX11Params.Singleton.Device.CreateBuffer(vertices, BindFlags.VertexBuffer, ResourceUsage.Default);
+        _indexBuffer = DX11Params.Singleton.Device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
         }
 
         private void InitStates(){
@@ -246,7 +249,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             RenderTargetWriteMask = ColorWriteEnable.All
         };
 
-        _blendState = _dx11Params.Device.CreateBlendState(blendDesc);
+        _blendState = DX11Params.Singleton.Device.CreateBlendState(blendDesc);
 
     }
 
@@ -261,7 +264,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             AntialiasedLineEnable = false
         };
 
-        _rasterizerState= _dx11Params.Device.CreateRasterizerState(rasterDesc);
+        _rasterizerState= DX11Params.Singleton.Device.CreateRasterizerState(rasterDesc);
     }
 
      private void InitDepthStencilState(){
@@ -273,7 +276,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             DepthFunc = ComparisonFunction.LessEqual,
         };
 
-     _depthStencilState = _dx11Params.Device.CreateDepthStencilState(depthStencilDesc);
+     _depthStencilState = DX11Params.Singleton.Device.CreateDepthStencilState(depthStencilDesc);
     }
 
      private void InitSamplerState()
@@ -290,7 +293,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             MaxLOD = float.MaxValue,
             ComparisonFunc = ComparisonFunction.Never
         };
-        _samplerState = _dx11Params.Device.CreateSamplerState(samplerDesc);
+        _samplerState = DX11Params.Singleton.Device.CreateSamplerState(samplerDesc);
     }
 
 

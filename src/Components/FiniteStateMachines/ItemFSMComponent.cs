@@ -24,10 +24,13 @@ namespace Rift.Components.FiniteStateMachines
     {
         private double _itemTimer;
 
+        bool locked = false;
+
+        public bool running = true; 
         public bool lockedForge = false;
         
         // TODO: Maybe change logic of items, depends on forge implementation
-        public ItemStateMachineComponent() : base(ItemState.TimerRunning)
+        public ItemStateMachineComponent() : base(ItemState.TimerStopped)
         {
             // all state transitions
             _stateMachine.Configure(ItemState.TimerRunning)
@@ -88,11 +91,14 @@ namespace Rift.Components.FiniteStateMachines
             if (lockedForge) {
                 Fire(ItemTrigger.UseItem);
                 playerStateMachineComponent.DropItem();
+                running = false;
             } else if (isCarrying){
                 Fire(ItemTrigger.StartTimer);
                 playerStateMachineComponent.DropItem();
+                running = true;
             }else{
                 Fire(ItemTrigger.StopTimer);
+                running = false;
                 playerStateMachineComponent.PickupItem(itemId, false);
             }
         }

@@ -16,12 +16,10 @@ public class KinematicBodyPhysicsUpdateSystem : EntityUpdateSystem
 {
     private ComponentMapper<TransformComponent> _transformMapper;
     private ComponentMapper<KinematicPhysicsComponent> _physicsMapper;
-    private PhysicsSimulation _physicsSimulation;
 
-    public KinematicBodyPhysicsUpdateSystem(PhysicsSimulation physicsSimulation)
+    public KinematicBodyPhysicsUpdateSystem()
         : base(Aspect.All(typeof(TransformComponent), typeof(MovementComponent), typeof(KinematicPhysicsComponent)))
     {
-        _physicsSimulation = physicsSimulation;
     }
 
     public override void Initialize(IComponentMapperService mapperService)
@@ -33,6 +31,7 @@ public class KinematicBodyPhysicsUpdateSystem : EntityUpdateSystem
     public override void Update(GameTime gameTime)
     {
     float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+    var physicsSimulation = PhysicsSimulation.Singleton;
 
     foreach (var entity in ActiveEntities)
     {
@@ -42,8 +41,8 @@ public class KinematicBodyPhysicsUpdateSystem : EntityUpdateSystem
         var physics = _physicsMapper.Get(entity);
 
         var bodyHandle = physics.Body.Handle;
-        var bodyReference = _physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
-        _physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
+        var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
+        physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
 
         bodyReference.Pose.Position = transform.Position;
 

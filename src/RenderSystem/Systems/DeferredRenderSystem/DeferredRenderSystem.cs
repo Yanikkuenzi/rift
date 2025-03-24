@@ -20,37 +20,29 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
     public class DeferredRenderSystem : IDisposable
     {
 
-        private readonly DX11Params _dx11Params;
-        private readonly GBuffer _gBuffer;
         private readonly CameraBuffer _camera;
 
         private ID3D11VertexShader _fullscreenQuadVertexShader;
         private ID3D11PixelShader _fullscreenQuadPixelShader;
-
-        private AssetLoader _assetLoader;
 
         public MaterialPassRenderSystem MaterialPassRenderSystem;
 
 
         public LightPassRenderSystem LightPassRenderSystem;
         public DeferredRenderSystem(
-                        DX11Params dx11Params,
                         CameraBuffer cameraBuffer,
-                        GBuffer gBuffer,
-                        WorldBuilder worldBuilder,
-                        AssetLoader assetLoader
+                        WorldBuilder worldBuilder
                         )
         {
-            _dx11Params = dx11Params;
+        
             _camera = cameraBuffer;
-            _gBuffer = gBuffer;
-            _assetLoader = assetLoader;
+           
 
-            _fullscreenQuadVertexShader = _assetLoader.GetVertexShader("debug");
-            _fullscreenQuadPixelShader = _assetLoader.GetPixelShader("debug");
+            _fullscreenQuadVertexShader = AssetLoader.Singleton.GetVertexShader("debug");
+            _fullscreenQuadPixelShader = AssetLoader.Singleton.GetPixelShader("debug");
 
-            MaterialPassRenderSystem = new MaterialPassRenderSystem(gBuffer, cameraBuffer, dx11Params, worldBuilder, _assetLoader);
-            LightPassRenderSystem = new LightPassRenderSystem(gBuffer, dx11Params, worldBuilder, _assetLoader);
+            MaterialPassRenderSystem = new MaterialPassRenderSystem( cameraBuffer, worldBuilder);
+            LightPassRenderSystem = new LightPassRenderSystem(worldBuilder);
 
         }
 
@@ -62,8 +54,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
 
         public void Draw(GameTime gameTime)
         {
-           
-            _camera.UpdateCameraBuffer(_dx11Params.Context);
+            ID3D11DeviceContext context = DX11Params.Singleton.Context;
+
+            _camera.UpdateCameraBuffer(context);
 
             MaterialPassRenderSystem.Draw(gameTime);
 
@@ -74,15 +67,17 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
 
         private void DrawDebug()
         {
-            _dx11Params.Context.OMSetRenderTargets(_dx11Params.BackBufferRTV);
-            _dx11Params.Context.ClearRenderTargetView(_dx11Params.BackBufferRTV, new Color4(0, 0, 0, 0));  // Transparent
-            _dx11Params.Context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-            _dx11Params.Context.PSSetShaderResource(2, _gBuffer.AlbedoSRV);
-            _dx11Params.Context.PSSetShaderResource(1, _gBuffer.NormalRoughnessMetallicSRV);
-            _dx11Params.Context.PSSetShaderResource(0, _gBuffer.EmissiveAOSRV);
-            _dx11Params.Context.VSSetShader(_fullscreenQuadVertexShader);
-            _dx11Params.Context.PSSetShader(_fullscreenQuadPixelShader);
-            _dx11Params.Context.Draw(3, 0);
+            ID3D11DeviceContext context = DX11Params.Singleton.Context;
+
+            context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV);
+            context.ClearRenderTargetView(DX11Params.Singleton.BackBufferRTV, new Color4(0, 0, 0, 0));  // Transparent
+            context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+            context.PSSetShaderResource(2, GBuffer.Singleton.AlbedoSRV);
+            context.PSSetShaderResource(1, GBuffer.Singleton.NormalRoughnessMetallicSRV);
+            context.PSSetShaderResource(0, GBuffer.Singleton.EmissiveAOSRV);
+            context.VSSetShader(_fullscreenQuadVertexShader);
+            context.PSSetShader(_fullscreenQuadPixelShader);
+            context.Draw(3, 0);
         }
     }
 }

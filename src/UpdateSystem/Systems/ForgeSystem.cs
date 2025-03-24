@@ -96,9 +96,7 @@ namespace Rift.UpdateSystem.Systems
                         {
                             RenderComponent renderComponent = new RenderComponent(
                                 "cube",
-                                "MatBlinn",
-                                _assetLoader
-                            );
+                                "MatBlinn");
 
                             Vector3 pos;
 
@@ -119,7 +117,7 @@ namespace Rift.UpdateSystem.Systems
                                 new Vector3(0.25f),
                                 new Vector3(3.0f, 0.5f, 0.0f),
                                 "wall",
-                                _assetLoader.GetMaterialIndex("Red"),
+                                "Red",
                                 Enums.ItemTypes.OrbSmall,
                                 renderComponent
                                 );
@@ -136,8 +134,7 @@ namespace Rift.UpdateSystem.Systems
                         {
                             RenderComponent renderComponent = new RenderComponent(
                                 "cube",
-                                "MatBlinn",
-                                _assetLoader
+                                "MatBlinn"
                             );
 
                             Vector3 pos;
@@ -159,7 +156,7 @@ namespace Rift.UpdateSystem.Systems
                                 new Vector3(0.25f),
                                 new Vector3(3.0f, 0.5f, 0.0f),
                                 "wall",
-                                _assetLoader.GetMaterialIndex("Green"),
+                                "Green",
                                 Enums.ItemTypes.OrbLarge,
                                 renderComponent
                                 );

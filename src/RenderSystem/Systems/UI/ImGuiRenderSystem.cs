@@ -20,9 +20,6 @@ namespace Rift.RenderSystem.Systems.UI
     class ImGuiRenderSystem
     {
         const int VertexConstantBufferSize = 16 * 4;
-
-        DX11Params _dx11Params;
-        AssetLoader _assetLoader;
         readonly BACKUP_DX11_STATE old = new BACKUP_DX11_STATE();
 
         ID3D11VertexShader _vertexShader;
@@ -45,11 +42,10 @@ namespace Rift.RenderSystem.Systems.UI
         private readonly Dictionary<IntPtr, ID3D11ShaderResourceView> textureResources = new Dictionary<IntPtr, ID3D11ShaderResourceView>();
 
 
-        public ImGuiRenderSystem(DX11Params dx11Params, AssetLoader assetLoader)
+        public ImGuiRenderSystem()
         {
 
-            _dx11Params = dx11Params;
-            _assetLoader = assetLoader;
+
 
             var io = ImGui.GetIO();
             io.BackendFlags |= ImGuiBackendFlags.RendererHasVtxOffset;
@@ -67,7 +63,7 @@ namespace Rift.RenderSystem.Systems.UI
             
             
 
-            ID3D11DeviceContext ctx = _dx11Params.Context;
+            ID3D11DeviceContext ctx = DX11Params.Singleton.Context;
 
             if (_vertexBuffer == null || vertexBufferSize < data.TotalVtxCount)
             {
@@ -79,7 +75,7 @@ namespace Rift.RenderSystem.Systems.UI
                     BindFlags.VertexBuffer,
                     ResourceUsage.Dynamic,
                     CpuAccessFlags.Write);
-                _vertexBuffer = _dx11Params.Device.CreateBuffer(desc);
+                _vertexBuffer = DX11Params.Singleton.Device.CreateBuffer(desc);
             }
 
             if (_indexBuffer == null || indexBufferSize < data.TotalIdxCount)
@@ -94,7 +90,7 @@ namespace Rift.RenderSystem.Systems.UI
                     ResourceUsage.Dynamic,
                     CpuAccessFlags.Write);
 
-                _indexBuffer = _dx11Params.Device.CreateBuffer(desc);
+                _indexBuffer = DX11Params.Singleton.Device.CreateBuffer(desc);
             }
 
             // Upload vertex/index data into a single contiguous GPU buffer
@@ -177,9 +173,9 @@ namespace Rift.RenderSystem.Systems.UI
 
         private void Init()
         {
-            _vertexShader = _assetLoader.GetVertexShader("ImGui");
-            _pixelShader = _assetLoader.GetPixelShader("ImGui");
-            _inputLayout = _assetLoader.GetInputLayout("ImGui");
+            _vertexShader = AssetLoader.Singleton.GetVertexShader("ImGui");
+            _pixelShader = AssetLoader.Singleton.GetPixelShader("ImGui");
+            _inputLayout = AssetLoader.Singleton.GetInputLayout("ImGui");
             InitConstantBuffer();
             InitBlendState();
             InitRasterizerState();
@@ -196,7 +192,7 @@ namespace Rift.RenderSystem.Systems.UI
                     ResourceUsage.Dynamic,
                     CpuAccessFlags.Write);
 
-            _constantBuffer = _dx11Params.Device.CreateBuffer(constBufferDesc);
+            _constantBuffer = DX11Params.Singleton.Device.CreateBuffer(constBufferDesc);
         }
 
         private void InitBlendState()
@@ -218,7 +214,7 @@ namespace Rift.RenderSystem.Systems.UI
                 RenderTargetWriteMask = ColorWriteEnable.All
             };
 
-            _blendState = _dx11Params.Device.CreateBlendState(blendDesc);
+            _blendState = DX11Params.Singleton.Device.CreateBlendState(blendDesc);
 
         }
 
@@ -229,14 +225,14 @@ namespace Rift.RenderSystem.Systems.UI
                 MultisampleEnable = false,
                 ScissorEnable = true
             };
-            _rasterizerState = _dx11Params.Device.CreateRasterizerState(rasterDesc);
+            _rasterizerState = DX11Params.Singleton.Device.CreateRasterizerState(rasterDesc);
         }
 
         private void InitDepthStencilState()
         {
 
             var depthDesc = new DepthStencilDescription(false, DepthWriteMask.All, ComparisonFunction.Always);
-            _depthStencilState = _dx11Params.Device.CreateDepthStencilState(depthDesc);
+            _depthStencilState = DX11Params.Singleton.Device.CreateDepthStencilState(depthDesc);
         }
 
         unsafe void InitFontsTexture()
@@ -245,14 +241,14 @@ namespace Rift.RenderSystem.Systems.UI
             io.Fonts.GetTexDataAsRGBA32(out byte* pixels, out var width, out var height);
             var texDesc = new Texture2DDescription(Format.R8G8B8A8_UNorm, (uint)width, (uint)height, 1, 1);
             var subResource = new SubresourceData(pixels, texDesc.Width * 4);
-            var texture = _dx11Params.Device.CreateTexture2D(texDesc, new[] { subResource });
+            var texture = DX11Params.Singleton.Device.CreateTexture2D(texDesc, new[] { subResource });
             var resViewDesc = new ShaderResourceViewDescription(
                 texture,
                 ShaderResourceViewDimension.Texture2D,
                 Format.R8G8B8A8_UNorm,
                 0,
                 texDesc.MipLevels);
-            _fontTextureView = _dx11Params.Device.CreateShaderResourceView(texture, resViewDesc);
+            _fontTextureView = DX11Params.Singleton.Device.CreateShaderResourceView(texture, resViewDesc);
             texture.Release();
 
             io.Fonts.TexID = RegisterTexture(_fontTextureView);
@@ -268,7 +264,7 @@ namespace Rift.RenderSystem.Systems.UI
                 0f,
                 0f);
 
-            _fontSampler = _dx11Params.Device.CreateSamplerState(samplerDesc);
+            _fontSampler = DX11Params.Singleton.Device.CreateSamplerState(samplerDesc);
         }
 
 

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Numerics;
 using System.Windows.Forms;
 using Newtonsoft.Json;
+using Rift.Config;
 using Rift.RenderSystem.Buffers;
 using Rift.RenderSystem.Utils;
 using Vortice.Direct3D;
@@ -15,19 +16,40 @@ namespace Rift.Loaders;
 public class MaterialLoader{
 
 
+    private static MaterialLoader _instance;
+        public static MaterialLoader Singleton{
+            get{
+                if (_instance == null){
+                    throw new System.Exception("ModelLoader not Initialized");
+                }
+                return _instance;
+            }
+        }
+
+        private MaterialLoader(){
+            _dx11Params = DX11Params.Singleton;
+            _projectDirectory = GameConfig.AssetDirectory;
+        }
+
+        public static void Initialize(){
+            if (_instance != null){
+                throw new InvalidOperationException("ModelLoader Is already Initialized");
+            }
+            _instance = new MaterialLoader();
+            _instance.InitalizeInternal();
+
+        }
+
+         private void InitalizeInternal(){
+            string MaterialConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Materials", "Materials.json");
+            InitBuffer();
+            LoadMaterialsFromConfig(MaterialConfigFile);
+        }
+
     private StructuredBuffer<MaterialData> _materialBuffer;
     private Dictionary<string, int> keyValuePairs= new Dictionary<string, int>();
     private readonly DX11Params _dx11Params;
     private readonly string _projectDirectory;
-
-    public MaterialLoader(DX11Params dX11Params, string projectDirectory){
-        _dx11Params = dX11Params;
-        _projectDirectory = projectDirectory;
-        string MaterialConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Materials", "Materials.json");
-        InitBuffer();
-        LoadMaterialsFromConfig(MaterialConfigFile);
-
-    }
 
     private void InitBuffer()
     {

@@ -12,12 +12,10 @@ public class DynamicBodyTransformUpdateSystem : EntityUpdateSystem
 {
     private ComponentMapper<TransformComponent> _transformMapper;
     private ComponentMapper<DynamicPhysicsComponent> _physicsMapper;
-    private PhysicsSimulation _physicsSimulation;
 
-    public DynamicBodyTransformUpdateSystem(PhysicsSimulation physicsSimulation)
+    public DynamicBodyTransformUpdateSystem()
         : base(Aspect.All(typeof(TransformComponent), typeof(DynamicPhysicsComponent)))
     {
-        _physicsSimulation = physicsSimulation;
     }
 
     public override void Initialize(IComponentMapperService mapperService)
@@ -28,6 +26,7 @@ public class DynamicBodyTransformUpdateSystem : EntityUpdateSystem
 
     public override void Update(GameTime gameTime)
     {
+        var physicsSimulation = PhysicsSimulation.Singleton;
 
         foreach (var entity in ActiveEntities)
         {
@@ -35,7 +34,7 @@ public class DynamicBodyTransformUpdateSystem : EntityUpdateSystem
         var physics = _physicsMapper.Get(entity);
 
         var bodyHandle = physics.Body.Handle;
-        var bodyReference = _physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
+        var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
 
         transform.Position = bodyReference.Pose.Position;
     

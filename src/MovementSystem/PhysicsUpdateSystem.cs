@@ -17,12 +17,10 @@ public class DynamicBodyPhysicsUpdateSystem : EntityUpdateSystem
     private ComponentMapper<TransformComponent> _transformMapper;
     private ComponentMapper<MovementComponent> _movementMapper;
     private ComponentMapper<DynamicPhysicsComponent> _physicsMapper;
-    private PhysicsSimulation _physicsSimulation;
 
-    public DynamicBodyPhysicsUpdateSystem(PhysicsSimulation physicsSimulation)
+    public DynamicBodyPhysicsUpdateSystem()
         : base(Aspect.All(typeof(TransformComponent), typeof(MovementComponent), typeof(DynamicPhysicsComponent)))
     {
-        _physicsSimulation = physicsSimulation;
     }
 
     public override void Initialize(IComponentMapperService mapperService)
@@ -35,7 +33,7 @@ public class DynamicBodyPhysicsUpdateSystem : EntityUpdateSystem
     public override void Update(GameTime gameTime)
     {
     float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
-
+    var physicsSimulation = PhysicsSimulation.Singleton;
     foreach (var entity in ActiveEntities)
     {
 
@@ -46,8 +44,8 @@ public class DynamicBodyPhysicsUpdateSystem : EntityUpdateSystem
 
         var bodyHandle = physics.Body.Handle;
 
-        var bodyReference = _physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
-        _physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
+        var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
+        physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
 
         Vector3 currentVelocity = bodyReference.Velocity.Linear;
         Vector3 horizontalCurrent = new Vector3(currentVelocity.X, 0, currentVelocity.Z);

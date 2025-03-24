@@ -11,7 +11,6 @@ using Rift.RenderSystem.Buffers;
 namespace Rift.RenderSystem;
 public class TextureRenderSystem
 {
-    private DX11Params _dx11Params;
     private ID3D11VertexShader _vertexShader;
     private ID3D11PixelShader _pixelShader;
     private ID3D11InputLayout _inputLayout;
@@ -27,9 +26,9 @@ public class TextureRenderSystem
     private uint _indexCount = 6; // 2 Triangles for a full-screen quad
 
 
-    public TextureRenderSystem(DX11Params dX11Params, CameraBuffer camera, AssetLoader assetLoader)
+    public TextureRenderSystem(CameraBuffer camera)
     {
-        _dx11Params = dX11Params;
+        AssetLoader assetLoader = AssetLoader.Singleton;
         _textureSRV = assetLoader.GetTextureShaderResourceView("TextureDebug");
         _cameraBuffer = camera;
         _vertexShader = assetLoader.GetVertexShader("TextureDebug");
@@ -62,8 +61,8 @@ public class TextureRenderSystem
         //     var indices = _modelLoader.GetIndices("plane");
 
         //     _indexCount = (uint)indices.Length;
-            _vertexBuffer = _dx11Params.Device.CreateBuffer(VertexData5, BindFlags.VertexBuffer, ResourceUsage.Default);
-            _indexBuffer = _dx11Params.Device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
+            _vertexBuffer = DX11Params.Singleton.Device.CreateBuffer(VertexData5, BindFlags.VertexBuffer, ResourceUsage.Default);
+            _indexBuffer = DX11Params.Singleton.Device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
 
     }
 
@@ -71,36 +70,41 @@ public class TextureRenderSystem
 
     public void Draw()
     {   
+        ID3D11DeviceContext context = DX11Params.Singleton.Context;
+
         BeginDraw();
+
         
-        _cameraBuffer.UpdateCameraBuffer(_dx11Params.Context);
+        _cameraBuffer.UpdateCameraBuffer(context);
         // 🔥 **Set Pipeline States**
-         _dx11Params.Context.IASetInputLayout(_inputLayout);
-         _dx11Params.Context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData5>());
-         _dx11Params.Context.IASetIndexBuffer(_indexBuffer, Format.R32_UInt, 0);
-         _dx11Params.Context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-         _dx11Params.Context.VSSetShader(_vertexShader);
-         _dx11Params.Context.PSSetShader(_pixelShader);
-         _dx11Params.Context.VSSetConstantBuffer(0, _cameraBuffer.ConstantBuffer);
+         context.IASetInputLayout(_inputLayout);
+         context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData5>());
+         context.IASetIndexBuffer(_indexBuffer, Format.R32_UInt, 0);
+         context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+         context.VSSetShader(_vertexShader);
+         context.PSSetShader(_pixelShader);
+         context.VSSetConstantBuffer(0, _cameraBuffer.ConstantBuffer);
 
         // 🔥 **Bind Texture**
-         _dx11Params.Context.PSSetShaderResource(0, _textureSRV);
-         _dx11Params.Context.PSSetSampler(0, _samplerState);
+         context.PSSetShaderResource(0, _textureSRV);
+         context.PSSetSampler(0, _samplerState);
 
         // 🔥 **Draw**
-         _dx11Params.Context.DrawIndexed(_indexCount, 0, 0);
+         context.DrawIndexed(_indexCount, 0, 0);
     }
 
     private void BeginDraw(){
+        ID3D11DeviceContext context = DX11Params.Singleton.Context;
 
-        _dx11Params.Context.OMSetRenderTargets(_dx11Params.BackBufferRTV);
-        _dx11Params.Context.ClearRenderTargetView(_dx11Params.BackBufferRTV, new Vortice.Mathematics.Color4(0, 0, 0, 1));
-        _dx11Params.Context.RSSetViewport(0, 0, _dx11Params.Width, _dx11Params.Height, 0.0f, 1.0f);
 
-        _dx11Params.Context.OMSetBlendState(_blendState);
-        _dx11Params.Context.RSSetState(_rasterizerState);
-        _dx11Params.Context.OMSetDepthStencilState(_depthStencilState, 0);
-        _dx11Params.Context.PSSetSampler(0, _samplerState);
+        context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV);
+        context.ClearRenderTargetView(DX11Params.Singleton.BackBufferRTV, new Vortice.Mathematics.Color4(0, 0, 0, 1));
+        context.RSSetViewport(0, 0, DX11Params.Singleton.Width, DX11Params.Singleton.Height, 0.0f, 1.0f);
+
+        context.OMSetBlendState(_blendState);
+        context.RSSetState(_rasterizerState);
+        context.OMSetDepthStencilState(_depthStencilState, 0);
+        context.PSSetSampler(0, _samplerState);
 
     }
     private void InitStates(){
@@ -128,7 +132,7 @@ public class TextureRenderSystem
             RenderTargetWriteMask = ColorWriteEnable.All
         };
 
-        _blendState = _dx11Params.Device.CreateBlendState(blendDesc);
+        _blendState = DX11Params.Singleton.Device.CreateBlendState(blendDesc);
 
     }
 
@@ -142,7 +146,7 @@ public class TextureRenderSystem
             MultisampleEnable = false  // Set true if using MSAA
         };
 
-        _rasterizerState= _dx11Params.Device.CreateRasterizerState(rasterDesc);
+        _rasterizerState= DX11Params.Singleton.Device.CreateRasterizerState(rasterDesc);
     }
 
     private void InitDepthStencilState(){
@@ -155,7 +159,7 @@ public class TextureRenderSystem
             StencilEnable = false  // Enable if you need stencil effects
         };
 
-     _depthStencilState = _dx11Params.Device.CreateDepthStencilState(depthStencilDesc);
+     _depthStencilState = DX11Params.Singleton.Device.CreateDepthStencilState(depthStencilDesc);
     }
 
      private void InitSamplerState()
@@ -167,7 +171,7 @@ public class TextureRenderSystem
             AddressV = TextureAddressMode.Clamp,
             AddressW = TextureAddressMode.Clamp
         };
-        _samplerState = _dx11Params.Device.CreateSamplerState(samplerDesc);
+        _samplerState = DX11Params.Singleton.Device.CreateSamplerState(samplerDesc);
     }
 
    

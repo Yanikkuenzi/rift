@@ -8,12 +8,41 @@ using System.Numerics;
 using Vortice.Direct3D11;
 using System.Runtime.CompilerServices;
 using System.Windows.Forms;
+using Rift.Config;
 
 namespace Rift.Loaders
 {
     public class ModelLoader
     {
-        
+        private static ModelLoader _instance;
+        public static ModelLoader Singleton{
+            get{
+                if (_instance == null){
+                    throw new System.Exception("ModelLoader not Initialized");
+                }
+                return _instance;
+            }
+        }
+
+        private ModelLoader(){
+            _device = DX11Params.Singleton.Device;
+            _rootDirectory = GameConfig.AssetDirectory;
+        }
+
+        public static void Initialize(){
+            if (_instance != null){
+                throw new InvalidOperationException("ModelLoader Is already Initialized");
+            }
+            _instance = new ModelLoader();
+            _instance.InitalizeInternal();
+
+        }
+
+         private void InitalizeInternal(){
+            LoadModelsFromConfig();
+        }
+
+
         private readonly ID3D11Device _device;
         private readonly Dictionary<string, Mesh> _models = new Dictionary<string, Mesh>();
 
@@ -24,18 +53,11 @@ namespace Rift.Loaders
         private readonly Dictionary<string, Vector3[]> _meshVertices = new Dictionary<string, Vector3[]>();
         private readonly Dictionary<string, int[]> _meshIndices = new Dictionary<string,int[]>();
 
-
-        private string _projectDirectory;
-        public ModelLoader(ID3D11Device device, string projectDirectory)
-        {
-            _device = device;
-            _projectDirectory = projectDirectory;
-            LoadModelsFromConfig();
-        }
+        private string _rootDirectory;
 
         private void LoadModelsFromConfig()
         {
-            string configFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Models.json");
+            string configFile = Path.Combine(_rootDirectory, "Assets", "Configs", "Models.json");
             if (!File.Exists(configFile))
                 throw new FileNotFoundException($"Model config file not found: {configFile}");
 
@@ -46,7 +68,7 @@ namespace Rift.Loaders
 
             foreach (var model in config.Models)
             {
-                string modelPath = Path.Combine(_projectDirectory, "Assets", "Models", model.Path);
+                string modelPath = Path.Combine(_rootDirectory, "Assets", "Models", model.Path);
                 if (!File.Exists(modelPath))
                     throw new FileNotFoundException($"Model file not found: {modelPath}");
 

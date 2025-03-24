@@ -1,4 +1,5 @@
 ﻿using System;
+using Rift.RenderSystem.Utils;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
 
@@ -6,36 +7,34 @@ namespace Rift.RenderSystem.Buffers
 {
     public class GBuffer : IDisposable
     {
-        public ID3D11RenderTargetView AlbedoRTV { get; private set; }
-        public ID3D11ShaderResourceView AlbedoSRV { get; private set; }
 
-        public ID3D11RenderTargetView NormalRoughnessMetallicRTV { get; private set; }
-        public ID3D11ShaderResourceView NormalRoughnessMetallicSRV { get; private set; }
+        private static GBuffer _instance;
 
-        public ID3D11RenderTargetView EmissiveAORTV { get; private set; }
-        public ID3D11ShaderResourceView EmissiveAOSRV { get; private set; }
+        public static GBuffer Singleton{
+            get{
+                if (_instance == null){
+                    throw new System.Exception("GBuffer not Initialized");
+                }
+                return _instance;
+            }
+        }
 
-        public ID3D11RenderTargetView PositionRTV { get; private set; }
-        public ID3D11ShaderResourceView PositionSRV { get; private set; }
+        private GBuffer(){
+        }
 
+        public static void Initialize(){
+            if (_instance != null){
+                throw new InvalidOperationException("AssetLoader Is already Initialized");
+            }
+            _instance = new GBuffer();
+            _instance.InitalizeInternal();
+        }
 
-        public ID3D11RenderTargetView SpecularRTV { get; private set; }
-        public ID3D11ShaderResourceView SpecularSRV { get; private set; }
+        private void InitalizeInternal(){
+            ID3D11Device device = DX11Params.Singleton.Device;
+            uint width = DX11Params.Singleton.Width;
+            uint height = DX11Params.Singleton.Height; 
 
-        public ID3D11DepthStencilView DepthStencil { get; private set; }
-
-        private ID3D11Texture2D _albedoTexture;
-        private ID3D11Texture2D _normalRoughnessMetallicTexture;
-        private ID3D11Texture2D _emissiveAOTexture;
-
-        private ID3D11Texture2D _specularTexture;
-
-
-        private ID3D11Texture2D _positionTexture;
-        private ID3D11Texture2D _depthStencilBuffer;
-
-        public GBuffer(ID3D11Device device, uint width, uint height)
-        {
             var albedoDesc = new Texture2DDescription
             {
                 Width = width,
@@ -90,6 +89,35 @@ namespace Rift.RenderSystem.Buffers
             _depthStencilBuffer = device.CreateTexture2D(depthDesc);
             DepthStencil = device.CreateDepthStencilView(_depthStencilBuffer);
         }
+
+        public ID3D11RenderTargetView AlbedoRTV { get; private set; }
+        public ID3D11ShaderResourceView AlbedoSRV { get; private set; }
+
+        public ID3D11RenderTargetView NormalRoughnessMetallicRTV { get; private set; }
+        public ID3D11ShaderResourceView NormalRoughnessMetallicSRV { get; private set; }
+
+        public ID3D11RenderTargetView EmissiveAORTV { get; private set; }
+        public ID3D11ShaderResourceView EmissiveAOSRV { get; private set; }
+
+        public ID3D11RenderTargetView PositionRTV { get; private set; }
+        public ID3D11ShaderResourceView PositionSRV { get; private set; }
+
+
+        public ID3D11RenderTargetView SpecularRTV { get; private set; }
+        public ID3D11ShaderResourceView SpecularSRV { get; private set; }
+
+        public ID3D11DepthStencilView DepthStencil { get; private set; }
+
+        private ID3D11Texture2D _albedoTexture;
+        private ID3D11Texture2D _normalRoughnessMetallicTexture;
+        private ID3D11Texture2D _emissiveAOTexture;
+
+        private ID3D11Texture2D _specularTexture;
+
+
+        private ID3D11Texture2D _positionTexture;
+        private ID3D11Texture2D _depthStencilBuffer;
+
 
         public void Dispose()
         {

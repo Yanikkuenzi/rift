@@ -7,6 +7,8 @@ using Vortice.D3DCompiler;
 using Vortice.Direct3D;
 using Vortice.DXGI;
 using System.CodeDom;
+using Rift.RenderSystem.Utils;
+using Rift.Config;
 
 namespace Rift.Loaders
 {
@@ -14,24 +16,35 @@ namespace Rift.Loaders
 
     public class ShaderLoader
     {
-        private readonly Dictionary<string, byte[]> _vertexShaderByteCode = new Dictionary<string, byte[]>();
-        private readonly Dictionary<string, byte[]> _pixelShaderByteCode = new Dictionary<string, byte[]>();
-        private readonly Dictionary<string, byte[]> _computeShaderByteCode = new Dictionary<string, byte[]>();
 
-        private readonly Dictionary<string, InputElementDescription[]> _inputLayoutDescriptions = new Dictionary<string, InputElementDescription[]>();
+        private static ShaderLoader _instance;
 
-        private readonly ID3D11Device _device;
-        private string _projectDirectory;
-        public ShaderLoader(ID3D11Device device, string projectDirectory)
-        {
-            _device = device;
-            _projectDirectory = projectDirectory;
+        public static ShaderLoader Singleton{
+            get{
+                if (_instance == null){
+                    throw new System.Exception("DX11 Params not Initialized");
+                }
+                return _instance;
+            }
+        }
+        private ShaderLoader(){
+            _rootDirectory = GameConfig.AssetDirectory;
+            _device = DX11Params.Singleton.Device;
+        }
+        public static void Initialize(){
+              if (_instance != null){
+                throw new InvalidOperationException("ShaderLoader Is already Initialized");
+            }
+            _instance = new ShaderLoader();
+            _instance.InitalizeInternal();
+        }
 
+        private void InitalizeInternal(){
 
-            string pixelConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Shaders", "PixelShaders.json");
-            string vertexConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Shaders", "VertexShaders.json");
-            string computeConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Shaders", "ComputeShaders.json");
-            string inputLayoutConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Shaders", "InputLayouts.json");
+            string pixelConfigFile = Path.Combine(_rootDirectory, "Assets", "Configs", "Shaders", "PixelShaders.json");
+            string vertexConfigFile = Path.Combine(_rootDirectory, "Assets", "Configs", "Shaders", "VertexShaders.json");
+            string computeConfigFile = Path.Combine(_rootDirectory, "Assets", "Configs", "Shaders", "ComputeShaders.json");
+            string inputLayoutConfigFile = Path.Combine(_rootDirectory, "Assets", "Configs", "Shaders", "InputLayouts.json");
 
             LoadShadersFromConfig(pixelConfigFile, _pixelShaderByteCode);
             LoadShadersFromConfig(vertexConfigFile, _vertexShaderByteCode);
@@ -39,6 +52,15 @@ namespace Rift.Loaders
 
             LoadInputLayoutsFromConfig(inputLayoutConfigFile);
         }
+        private readonly Dictionary<string, byte[]> _vertexShaderByteCode = new Dictionary<string, byte[]>();
+        private readonly Dictionary<string, byte[]> _pixelShaderByteCode = new Dictionary<string, byte[]>();
+        private readonly Dictionary<string, byte[]> _computeShaderByteCode = new Dictionary<string, byte[]>();
+
+        private readonly Dictionary<string, InputElementDescription[]> _inputLayoutDescriptions = new Dictionary<string, InputElementDescription[]>();
+
+        private readonly ID3D11Device _device;
+        private string _rootDirectory;
+
 
         private void LoadShadersFromConfig(string configFile, Dictionary<string, byte[]> dictionary)
         {
@@ -52,7 +74,7 @@ namespace Rift.Loaders
 
             foreach (var shader in config.Shaders)
             {
-                string shaderPath = Path.Combine(_projectDirectory, "Assets", "Shaders", shader.Path);
+                string shaderPath = Path.Combine(_rootDirectory, "Assets", "Shaders", shader.Path);
 
                 if (!File.Exists(shaderPath))
                     throw new FileNotFoundException($"Shader file not found: {shaderPath}");
