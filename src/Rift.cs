@@ -874,6 +874,9 @@ public class Rift : Game
         _physicsSimulation.AddStaticEntity(entityAltar, "altarBox", new Vector3(transformComponentAltar.Position.X, transformComponentAltar.Position.Y, transformComponentAltar.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
 
+        Box wall = new Box(0.5f, 0.5f, 0.5f);
+        _physicsSimulation.AddShape("wall", wall);
+
         /*TransformComponent itemTransformComponent = new TransformComponent(
                         new Vector3(GameConfig.Map.WIDTH - 5f, 1f, -(GameConfig.Map.RIVERS + 8f)),
                         Matrix.Identity,
@@ -892,9 +895,6 @@ public class Rift : Game
         newItem.Attach(renderInstanceComponentCoal1);
         newItem.Attach(itemMovementComponent);
 
-        Box wall = new Box(0.5f, 0.5f, 0.5f);
-
-        _physicsSimulation.AddShape("wall", wall);
 
         _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-2f, 0.25f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item); */
 
