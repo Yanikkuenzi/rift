@@ -69,7 +69,7 @@ public class Rift : Game
     protected override void Initialize()
     {
         Logger.Initialize();
-        InitializeBruce();
+        InitializeLeroy();
         // In your Game class (or wherever you construct ImGuiInputManager)
         Window.TextInput += (sender, args) =>
         {
@@ -864,9 +864,9 @@ private void InitializeAimen()
         entity2.Attach(transformComponent2);
         entity2.Attach(renderInstanceComponent2);
         entity2.Attach(movementComponent2);
-        // entity2.Attach(gamepadControllerComponent);
+        entity2.Attach(gamepadControllerComponent);
         entity2.Attach(characterComponent2);
-        entity2.Attach(new KeyboardControllerComponent());
+        // entity2.Attach(new KeyboardControllerComponent());
 
         // Create Altar
         AltarStateMachineComponent altarFSM = new AltarStateMachineComponent();
@@ -903,7 +903,7 @@ private void InitializeAimen()
                         new Vector3(0.25f)
         );
         ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
-        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.CrystalWeak, _physicsSimulation);
+        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.OrbSmall, _physicsSimulation);
 
 
         RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "Green");
@@ -925,7 +925,7 @@ private void InitializeAimen()
         );
 
         ItemStateMachineComponent itemFSM2 = new ItemStateMachineComponent();
-        ItemComponent itemComponent2 = new ItemComponent(Enums.ItemTypes.CrystalStrong, _physicsSimulation);
+        ItemComponent itemComponent2 = new ItemComponent(Enums.ItemTypes.OrbLarge, _physicsSimulation);
 
         MovementComponent itemMovementComponent2 = new MovementComponent(0f);
         RenderInstanceComponent itemsRenderInstanceComponent2 = new RenderInstanceComponent(renderComponent, "Green");
@@ -947,7 +947,7 @@ private void InitializeAimen()
 );
 
         ItemStateMachineComponent itemFSM3 = new ItemStateMachineComponent();
-        ItemComponent itemComponent3 = new ItemComponent(Enums.ItemTypes.CrystalStrong, _physicsSimulation);
+        ItemComponent itemComponent3 = new ItemComponent(Enums.ItemTypes.OrbLarge, _physicsSimulation);
         MovementComponent itemMovementComponent3 = new MovementComponent(0f);
         RenderInstanceComponent itemsRenderInstanceComponent3 = new RenderInstanceComponent(renderComponent, "Blue"); // Changed to blue to differentiate
 

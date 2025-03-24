@@ -149,7 +149,7 @@ namespace Rift.UpdateSystem.Systems
             else if (team == Teams.WaterTeam)
             {
                 altarComponent.WaterProgress += progressPoints;
-                Console.WriteLine($"Fire team  crystal deposited. Fire progress is now: {altarComponent.FireProgress}");
+                Console.WriteLine($"Water team  crystal deposited. Water progress is now: {altarComponent.WaterProgress}");
             }
             playerFSMComponent.DropItem();
             var itemState = _itemFSMMapper.Get(itemId);
