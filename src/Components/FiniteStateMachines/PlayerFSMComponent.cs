@@ -16,9 +16,12 @@ namespace Rift.Components.FiniteStateMachines
     {
         // is player carrying flag
         private bool _isCarrying;
+
+        private bool _isBomb;
         
         // getter
         public bool IsCarrying => _isCarrying;
+        public bool Isbomb => _isBomb;
         
         private event Action<bool> _onCarryingChanged;
         public event Action<bool> OnCarryingChanged
@@ -35,6 +38,7 @@ namespace Rift.Components.FiniteStateMachines
         public CharacterComponent Player { get; private set; }
         
         public int Item => Player.Item;
+        public int Bomb => Player.Bomb;
         
         public PlayerStateMachineComponent(CharacterComponent player) : base(PlayerState.Idle)
         {
@@ -68,14 +72,24 @@ namespace Rift.Components.FiniteStateMachines
         }
         
         // toggle carrying state
-        public void PickupItem(int item)
+        public void PickupItem(int id, bool isBomb)
         {
             if (CanPickupItem())
             {
-                Player.Item = item;
                 _isCarrying = true;
                 _onCarryingChanged?.Invoke(true);
-                Logger.Bruce($"Player {Player.Name}").Information("Now Carrying an Item");
+
+                if (!isBomb) {
+                    _isBomb = false;
+                    Player.Item = id;
+                    Logger.Bruce($"Player {Player.Name}").Information("Now Carrying an Item");
+                    Logger.Maddie($"Player {Player.Name}").Information("Now Carrying an Item");
+                } else {
+                    _isBomb = true;
+                    Player.Bomb = id;
+                    Logger.Maddie($"Player {Player.Name}").Information("Now Carrying a Bomb"); 
+                }
+                
             }
         }
         
@@ -84,9 +98,12 @@ namespace Rift.Components.FiniteStateMachines
             if (_isCarrying)
             {
                 Player.Item = -1;
+                Player.Bomb = -1;
                 _isCarrying = false;
+                _isBomb = false;
                 _onCarryingChanged?.Invoke(false);
                 Logger.Bruce($"Player {Player.Name}").Information("Now Dropped an Item");
+                Logger.Maddie($"Player {Player.Name}").Information("Now Dropped an Item or Bomb");
             }
         }
         

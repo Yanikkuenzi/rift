@@ -40,12 +40,20 @@ public class MovementUpdateSystem : EntityUpdateSystem
             if (_characterMapper.Has(entity)) {
                 // Updating character position
                 int itemId = _characterMapper.Get(entity).Item;
+                int bombId = _characterMapper.Get(entity).Bomb;
                 // Player does not carry an item
-                if (itemId == -1) continue;
+                if (itemId != -1) {
+                    TransformComponent itemTransform = _transformMapper.Get(itemId);
+                    itemTransform.Position = transform.Position + Vector3.UnitY;
+                    _transformMapper.Put(itemId, itemTransform);
+                } else if (bombId != -1) {
+                    TransformComponent bombTransform = _transformMapper.Get(bombId);
+                    bombTransform.Position = transform.Position + Vector3.UnitY;
+                    _transformMapper.Put(bombId, bombTransform);
 
-                TransformComponent itemTransform = _transformMapper.Get(itemId);
-                itemTransform.Position = transform.Position + Vector3.UnitY;
-                _transformMapper.Put(itemId, itemTransform);
+                }
+
+                
             }
         }
     }

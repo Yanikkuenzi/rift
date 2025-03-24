@@ -38,6 +38,14 @@ public abstract class BaseControllerComponent
         }
     }
 
+    public void Update(PlayerStateMachineComponent stateMachine, BombStateMachineComponent bombState, int bombId)
+    {
+        if (WasInteractPressed)
+        {
+            bombState.Update(stateMachine, bombId);
+        }
+    }
+
     public void UpdateForge(CharacterComponent character, PlayerStateMachineComponent stateMachine, int characterId, ForgeComponent forge, ForgeStateMachineComponent forgeFSM, int forgeId, 
     ComponentMapper<ItemComponent> itemMapper, ComponentMapper<ItemStateMachineComponent> itemStateMapper, ComponentMapper<TransformComponent> transformMapper) {
         if (WasForgeInteractPressed) {

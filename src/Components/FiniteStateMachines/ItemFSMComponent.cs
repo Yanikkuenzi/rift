@@ -92,7 +92,7 @@ namespace Rift.Components.FiniteStateMachines
                 playerStateMachineComponent.DropItem();
             }else{
                 Fire(ItemTrigger.StopTimer);
-                playerStateMachineComponent.PickupItem(itemId);
+                playerStateMachineComponent.PickupItem(itemId, false);
             }
         }
     }

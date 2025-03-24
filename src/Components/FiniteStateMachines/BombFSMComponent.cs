@@ -115,5 +115,16 @@ namespace Rift.Components.FiniteStateMachines
                     break;
             }
         }
+
+        public void Update(PlayerStateMachineComponent playerStateMachineComponent, int bombId){
+            bool isCarrying = playerStateMachineComponent.IsCarrying;
+            if (isCarrying){
+                Fire(BombTrigger.Drop);
+                playerStateMachineComponent.DropItem();
+            }else{
+                Fire(BombTrigger.Arm);
+                playerStateMachineComponent.PickupItem(bombId, true);
+            }
+        }
     }
 }

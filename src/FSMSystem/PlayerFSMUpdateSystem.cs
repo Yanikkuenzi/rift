@@ -23,6 +23,8 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<CharacterComponent> _characterMapper;
         private ComponentMapper<ItemComponent> _itemMapper;
         private ComponentMapper<ItemStateMachineComponent> _itemFSMMapper;
+        private ComponentMapper<BombComponent> _bombMapper;
+        private ComponentMapper<BombStateMachineComponent> _bombFSMMapper;
         private ComponentMapper<ForgeComponent> _forgeMapper;
         private ComponentMapper<ForgeStateMachineComponent> _forgeFSMMapper;
         private PhysicsSimulation _physicsSimulation;
@@ -44,6 +46,8 @@ namespace Rift.UpdateSystem.Systems
             _transformMapper = mapperService.GetMapper<TransformComponent>();
             _itemMapper = mapperService.GetMapper<ItemComponent>();
             _itemFSMMapper = mapperService.GetMapper<ItemStateMachineComponent>();
+            _bombMapper = mapperService.GetMapper<BombComponent>();
+            _bombFSMMapper = mapperService.GetMapper<BombStateMachineComponent>();
             _forgeMapper = mapperService.GetMapper<ForgeComponent>();
             _forgeFSMMapper = mapperService.GetMapper<ForgeStateMachineComponent>();
         }
@@ -89,6 +93,8 @@ namespace Rift.UpdateSystem.Systems
 
             int closeItem = -1;
 
+            int closeBomb = -1;
+
             int closeForge = -1;
 
 
@@ -100,7 +106,13 @@ namespace Rift.UpdateSystem.Systems
                 if (_itemMapper.Has(nearbyEntity.entityId))
                 {
                     closeItem = nearbyEntity.entityId;
-                    break;
+                    //break; -- maddie commented out for now cause we could have close item and close bomb ?
+                }
+
+                if (_bombMapper.Has(nearbyEntity.entityId))
+                {
+                    closeBomb = nearbyEntity.entityId;
+                    //break;
                 }
             }
 
@@ -123,6 +135,11 @@ namespace Rift.UpdateSystem.Systems
             if (closeItem != -1)
             {
                 controller.Update(stateMachine, _itemFSMMapper.Get(closeItem), closeItem);
+            }
+
+            if (closeBomb != -1)
+            {
+                controller.Update(stateMachine, _bombFSMMapper.Get(closeBomb), closeBomb);
             }
 
             if (closeForge != -1)

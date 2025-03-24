@@ -55,13 +55,13 @@ namespace Rift.UpdateSystem.Systems
                         break;
                     case BombState.Expired:
                         DestroyEntity(entity);
-                        bomb._physicsSimulation.RemoveKinematicPhysicsEntity(entity);
+                        bomb._physicsSimulation?.RemoveKinematicPhysicsEntity(entity);
                         break;
                     default:
                         break;
                 }
 
-                _bombFsmMapper.Put(entity, bombFsm); // this is not a thing to use
+                _bombFsmMapper.Put(entity, bombFsm); // this is not a thing to use -- need to change this 
             }
         }
 
