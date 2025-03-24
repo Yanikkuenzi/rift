@@ -27,6 +27,8 @@ namespace Rift.UpdateSystem.Systems
 
         private ComponentMapper<GamepadControllerComponent> _gamePadMapper;
 
+        private ComponentMapper<KeyboardControllerComponent> _keyboardMapper;
+
         private PhysicsSimulation _physicsSimulation;
 
         public AltarSystem(PhysicsSimulation physicsSimulation) : base(Aspect.All(typeof(AltarStateMachineComponent), typeof(AltarComponent), typeof(TransformComponent)))
@@ -48,103 +50,112 @@ namespace Rift.UpdateSystem.Systems
 
         public override void Update(GameTime gameTime)
         {
-            foreach (var entity in ActiveEntities)
+            foreach (var altarEntityId in ActiveEntities)
+            {   
+                var altarComponent = _altarMapper.Get(altarEntityId);
+                var transformComponent = _transformMapper.Get(altarEntityId);
+                
+                ProcessNearbyCharacters(altarEntityId, altarComponent, transformComponent);
+            }
+
+        }
+
+        private void ProcessNearbyCharacters(int altarEntityId, AltarComponent altarComponent, TransformComponent transformComponent)
+        {
+              
+            var nearbyEntities = _physicsSimulation.GetAllNearbyEntitiesBBox(transformComponent.Position, 3f);
+
+            foreach (var nearbyEntity in nearbyEntities)
             {
-                var altarComponent = _altarMapper.Get(entity);
-                var transform = _transformMapper.Get(entity);
-
-                var nearbyEntities = _physicsSimulation.GetAllNearbyEntitiesBBox(transform.Position, 5f);
-
-                foreach (var nearbyEntity in nearbyEntities)
-                {
-                    if (nearbyEntity.entityId == entity) continue; //skip altar
-
-                    if (_characterMapper.Has(nearbyEntity.entityId))
-                    {
-
-                        var characterComponent = _characterMapper.Get(nearbyEntity.entityId);
-                        var playerFSMComponent = _playerFSMMapper.Get(nearbyEntity.entityId);
-                        if (characterComponent == null)
-                        {
-                            Console.WriteLine($"null");
-                            continue;
-                        }
-
-                        int itemId = characterComponent.Item;
-
-                        if (itemId == -1) continue; // Player does not carry an item
-
-                        if (_itemMapper.Has(itemId))
-                        {
-                            var itemComponent = _itemMapper.Get(itemId);
-                            var gamePadComponent = _gamePadMapper.Get(nearbyEntity.entityId);
-
-                            if (characterComponent.Team == Enums.Teams.FireTeam)
-                            {
-
-
-                                if (itemComponent.ItemType == Enums.ItemTypes.OrbSmall && gamePadComponent.IsForgeInteractPressed)
-                                {
-                                    playerFSMComponent.DropItem();
-
-                                    var itemState = _itemFSMMapper.Get(itemId);
-                                    itemState.Fire(ItemTrigger.DestroyItem);
-
-                                    altarComponent.FireProgress += Config.GameConfig.Crystal.WeakPoints;
-
-                                    Console.WriteLine($"Fire weak progress is now: {altarComponent.FireProgress}");
-                                }
-
-
-
-                                if (itemComponent.ItemType == Enums.ItemTypes.OrbLarge && gamePadComponent.IsForgeInteractPressed)
-                                {
-                                    playerFSMComponent.DropItem();
-
-                                    var itemState = _itemFSMMapper.Get(itemId);
-                                    itemState.Fire(ItemTrigger.DestroyItem);
-
-                                    altarComponent.FireProgress += Config.GameConfig.Crystal.StrongPoints;
-                                    Console.WriteLine($"Fire strongprogress is now: {altarComponent.FireProgress}");
-                                }
-
-                            }
-
-                            if (characterComponent.Team == Enums.Teams.WaterTeam)
-                            {
-                                Console.WriteLine($"Character is close");
-
-                                if (itemComponent.ItemType == Enums.ItemTypes.OrbSmall && gamePadComponent.IsForgeInteractPressed)
-                                {
-                                    playerFSMComponent.DropItem();
-
-                                    var itemState = _itemFSMMapper.Get(itemId);
-                                    itemState.Fire(ItemTrigger.DestroyItem);
-
-                                    altarComponent.FireProgress += Config.GameConfig.Crystal.WeakPoints;
-                                    Console.WriteLine($"water weak progress is now: {altarComponent.FireProgress}");
-                                }
-
-                                if (itemComponent.ItemType == Enums.ItemTypes.OrbLarge && gamePadComponent.IsForgeInteractPressed)
-                                {
-                                    playerFSMComponent.DropItem();
-
-                                    var itemState = _itemFSMMapper.Get(itemId);
-                                    itemState.Fire(ItemTrigger.DestroyItem);
-
-                                    altarComponent.FireProgress += Config.GameConfig.Crystal.StrongPoints;
-                                    Console.WriteLine($"water strong progress is now: {altarComponent.FireProgress}");
-                                }
-                            }
-
-
-                        }
-                    }
-                }
-
-
+                int characterEntityId = nearbyEntity.entityId;
+                // Skip the altar itself and non character 
+                if (characterEntityId == altarEntityId) continue;
+                if (!_characterMapper.Has(characterEntityId)) continue;
+                
+                var characterComponent = _characterMapper.Get(characterEntityId);
+                if (characterComponent == null) continue;
+                
+                // Skip characters not carrying items
+                int itemId = characterComponent.Item;
+                if (itemId == -1) continue;
+                
+                
+                // Process character interaction with altar
+                ProcessCharacterInteraction(characterEntityId, characterComponent, itemId, altarComponent);
             }
         }
+
+        private void ProcessCharacterInteraction(int characterEntityId, CharacterComponent characterComponent, int itemId, AltarComponent altarComponent)
+        {
+            if (!_itemMapper.Has(itemId)) return;
+            
+            var itemComponent = _itemMapper.Get(itemId);
+            var playerFSMComponent = _playerFSMMapper.Get(characterEntityId);
+            
+            // Check if player is trying to interact
+            
+            if (!CharacterIsInteracting(characterEntityId)) return;
+            ProcessCrystalDeposit(characterComponent, itemComponent, itemId, playerFSMComponent, altarComponent);
+        }
+
+        private bool CharacterIsInteracting(int characterEntityId)
+        {
+            if (_gamePadMapper.Has(characterEntityId))
+            {
+                var gamePadComponent = _gamePadMapper.Get(characterEntityId);
+                return (gamePadComponent.IsForgeInteractPressed);
+            }
+            
+            if (_keyboardMapper.Has(characterEntityId))
+            {
+                var keyboardComponent = _keyboardMapper.Get(characterEntityId);
+                return (keyboardComponent.IsForgeInteractPressed);
+            }
+            
+            return false;
+        }
+
+        private void ProcessCrystalDeposit(CharacterComponent characterComponent, ItemComponent itemComponent, 
+                                         int itemId, PlayerStateMachineComponent playerFSMComponent, 
+                                         AltarComponent altarComponent)
+        {
+            Teams team = characterComponent.Team;
+            ItemTypes itemType = itemComponent.ItemType;
+            int progressPoints = 0;
+            if (itemType == ItemTypes.CrystalWeak)
+            {
+                progressPoints = GameConfig.Crystal.WeakPoints;
+            }
+            else if (itemType == ItemTypes.CrystalStrong)
+            {
+                progressPoints = GameConfig.Crystal.StrongPoints;
+            }
+            else
+            {
+                return;
+            }
+            
+            
+            
+            
+            Console.WriteLine($"Crystal");
+            
+            if (team == Teams.FireTeam)
+            {
+                altarComponent.FireProgress += progressPoints;
+                Console.WriteLine($"Fire team  crystal deposited. Fire progress is now: {altarComponent.FireProgress}");
+            }
+            else if (team == Teams.WaterTeam)
+            {
+                altarComponent.WaterProgress += progressPoints;
+                Console.WriteLine($"Fire team  crystal deposited. Fire progress is now: {altarComponent.FireProgress}");
+            }
+            var itemState = _itemFSMMapper.Get(itemId);
+            itemState.Fire(ItemTrigger.DestroyItem);
+        }
+
+
+
     }
 
 
