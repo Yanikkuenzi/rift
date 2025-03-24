@@ -17,7 +17,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 {
     public class SpotLightComputeRenderSystem : EntityDrawSystem
     {
-        private DX11Params _dx11Params;
+
         private ComponentMapper<SpotLightComponent> _lightMapper;
 
         private ID3D11ComputeShader _computeShader;
@@ -28,13 +28,11 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         private ID3D11Texture2D _outputTexture;
         public ID3D11ShaderResourceView _outputSRV;
 
-        private AssetLoader _assetLoader;
 
-        public SpotLightComputeRenderSystem(DX11Params dx11Params, AssetLoader assetLoader)
+        public SpotLightComputeRenderSystem()
             : base(Aspect.All(typeof(SpotLightComponent)))
         {
-            _dx11Params = dx11Params;
-            _assetLoader = assetLoader;
+
         }
 
         public override void Initialize(IComponentMapperService mapperService)
@@ -42,7 +40,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             _lightMapper = mapperService.GetMapper<SpotLightComponent>();
 
             // Load Compute Shader
-            _computeShader = _assetLoader.GetComputeShader("spotLightCompute");
+            _computeShader = AssetLoader.Singleton.GetComputeShader("spotLightCompute");
 
             // Initialize Buffers
             InitializeLightBuffer();
@@ -51,21 +49,23 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
         public override void Draw(GameTime gameTime)
         {
+            ID3D11DeviceContext context = DX11Params.Singleton.Context;
+
             var spotLights = ActiveEntities.Select(e => _lightMapper.Get(e).LightData).ToArray();
             _lightBuffer.UpdateBuffer(spotLights);
 
 
             _lightBuffer.CSSetShaderResource(3);
 
-            _dx11Params.Context.CSSetShader(_computeShader);
-            _dx11Params.Context.CSSetUnorderedAccessView(0, _outputUAV);
+            context.CSSetShader(_computeShader);
+            context.CSSetUnorderedAccessView(0, _outputUAV);
 
             // **Dispatch Compute Shader**
-            uint threadGroupX = (uint)Math.Ceiling(_dx11Params.Width / 16.0f);
-            uint threadGroupY = (uint)Math.Ceiling(_dx11Params.Height / 16.0f);
-            _dx11Params.Context.Dispatch(threadGroupX, threadGroupY, 1);
+            uint threadGroupX = (uint)Math.Ceiling(DX11Params.Singleton.Width / 16.0f);
+            uint threadGroupY = (uint)Math.Ceiling(DX11Params.Singleton.Height / 16.0f);
+            context.Dispatch(threadGroupX, threadGroupY, 1);
 
-            _dx11Params.Context.CSUnsetShaderResource(3);
+            context.CSUnsetShaderResource(3);
 
 
         }
@@ -92,15 +92,15 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
                 }
             };
 
-            _lightBuffer = new StructuredBuffer<SpotLightData>(bufferDesc, srvDesc, _dx11Params, maxLights);
+            _lightBuffer = new StructuredBuffer<SpotLightData>(bufferDesc, srvDesc, DX11Params.Singleton, maxLights);
         }
 
         private void InitializeOutputTexture()
         {
             var outputDesc = new Texture2DDescription
             {
-                Width = _dx11Params.Width,
-                Height = _dx11Params.Height,
+                Width = DX11Params.Singleton.Width,
+                Height = DX11Params.Singleton.Height,
                 MipLevels = 1,
                 ArraySize = 1,
                 Format = Format.R8G8B8A8_UNorm,
@@ -110,9 +110,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
                 CPUAccessFlags = CpuAccessFlags.None
             };
 
-            _outputTexture = _dx11Params.Device.CreateTexture2D(outputDesc);
-            _outputUAV = _dx11Params.Device.CreateUnorderedAccessView(_outputTexture);
-            _outputSRV = _dx11Params.Device.CreateShaderResourceView(_outputTexture);
+            _outputTexture = DX11Params.Singleton.Device.CreateTexture2D(outputDesc);
+            _outputUAV = DX11Params.Singleton.Device.CreateUnorderedAccessView(_outputTexture);
+            _outputSRV = DX11Params.Singleton.Device.CreateShaderResourceView(_outputTexture);
         }
     }
 }

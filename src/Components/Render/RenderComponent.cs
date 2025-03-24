@@ -23,10 +23,10 @@ namespace Rift.Components.Render
 
 
 
-        public RenderComponent(string modelName, string shaderName, AssetLoader assetLoader)
+        public RenderComponent(string modelName, string shaderName)
         {
 
-
+            AssetLoader assetLoader = AssetLoader.Singleton;
             IndexCount = assetLoader.GetIndexCount(modelName);
             VertexBuffer = assetLoader.GetVertexBuffer(modelName);
             IndexBuffer = assetLoader.GetIndexBuffer(modelName);

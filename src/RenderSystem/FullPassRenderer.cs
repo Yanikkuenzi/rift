@@ -17,7 +17,7 @@ namespace Rift.RenderSystem
     class FullPassRenderer
     {
 
-        private DX11Params _dx11Params;
+
 
         private DeferredRenderSystem _deferredRenderSystem;
         private UIRenderSystem _uiRenderSystem;
@@ -25,13 +25,12 @@ namespace Rift.RenderSystem
         private TextureRenderSystem _textureRenderer;
         private SkyBoxRenderSystem _skyBoxRenderSystem;
 
-        public FullPassRenderer(DX11Params dX11Params, WorldBuilder worldBuilder, GBuffer gBuffer, CameraBuffer cameraBuffer, AssetLoader assetLoader)
+        public FullPassRenderer( WorldBuilder worldBuilder, CameraBuffer cameraBuffer)
         {
-            _dx11Params = dX11Params;
-            _deferredRenderSystem = new DeferredRenderSystem(dX11Params, cameraBuffer, gBuffer, worldBuilder, assetLoader);
-            _uiRenderSystem = new UIRenderSystem(dX11Params, worldBuilder, assetLoader);
-            _textureRenderer = new TextureRenderSystem(dX11Params, cameraBuffer, assetLoader);
-            _skyBoxRenderSystem = new SkyBoxRenderSystem(dX11Params, cameraBuffer, assetLoader);
+            _deferredRenderSystem = new DeferredRenderSystem(cameraBuffer, worldBuilder);
+            _uiRenderSystem = new UIRenderSystem(worldBuilder);
+            _textureRenderer = new TextureRenderSystem(cameraBuffer);
+            _skyBoxRenderSystem = new SkyBoxRenderSystem(cameraBuffer);
         }
 
         public void Update(GameTime gameTime)
@@ -45,7 +44,7 @@ namespace Rift.RenderSystem
             _uiRenderSystem.Draw(gameTime);
             // _textureRenderer.Draw();
             // _skyBoxRenderSystem.Draw();
-            _dx11Params.SwapChain.Present(1, PresentFlags.None);
+            DX11Params.Singleton.SwapChain.Present(1, PresentFlags.None);
         }
     }
 }

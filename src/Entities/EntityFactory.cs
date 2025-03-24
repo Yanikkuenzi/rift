@@ -7,16 +7,15 @@ using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Components.Render;
 using Rift.Config;
+using SharpDX.Win32;
 
 public static class EntityFactory{
 
     private static World _world;
-    private static PhysicsSimulation _physicsSimulation;
 
     private static bool _isInit = false;
-    public static void Initialize(World world, PhysicsSimulation physicsSimulation){
+    public static void Initialize(World world){
         _world = world;
-        _physicsSimulation = physicsSimulation;
         _isInit = true;
     }
 
@@ -26,11 +25,13 @@ public static class EntityFactory{
         }
         return _world.CreateEntity();
     }
-    public static Entity CreateCharacterEntity(Vector3 position, Matrix4x4 rotation, Vector3 scale, string characterName, Rift.Enums.Players player,  int materialIndex, RenderComponent renderComponent, bool isGamePad = false){
+    public static Entity CreateCharacterEntity(Vector3 position, Matrix4x4 rotation, Vector3 scale, string characterName, Rift.Enums.Players player,  string material, RenderComponent renderComponent, bool isGamePad = false){
+        var physicsSimulation = PhysicsSimulation.Singleton;
         var entity = CreateEmptyEntity();
+        
 
         var transformComponent = new TransformComponent(position, rotation, scale);
-        var renderInstanceComponent = new RenderInstanceComponent(renderComponent, materialIndex);
+        var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
         var movementComponent = new MovementComponent(GameConfig.Player.BaseMovementSpeed);
         var characterComponent = new CharacterComponent(player, characterName, 1);
         var stateMachineComponent = new PlayerStateMachineComponent(characterComponent);
@@ -49,38 +50,40 @@ public static class EntityFactory{
         entity.Attach(renderInstanceComponent);
         entity.Attach(stateMachineComponent);
 
-        if (!_physicsSimulation.hasShape("character")){
+        if (!physicsSimulation.hasShape("character")){
             Capsule characterCapsule = new Capsule(1.0f, 2.0f); // Height 2, radius 1
-            _physicsSimulation.AddShape("character", characterCapsule);
+            physicsSimulation.AddShape("character", characterCapsule);
         }
 
-        _physicsSimulation.AddDynamicEntity(entity, "character", position,CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character );
+        physicsSimulation.AddDynamicEntity(entity, "character", position,CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character );
 
         return entity;
     }
 
-    public static Entity CreateWall(Vector3 position, Matrix4x4 rotation, Vector3 scale, Vector3 physicsPos, string physicsShapeKey, int materialIndex, RenderComponent renderComponent){
-        if (!_physicsSimulation.hasShape(physicsShapeKey)){
+    public static Entity CreateWall(Vector3 position, Matrix4x4 rotation, Vector3 scale, Vector3 physicsPos, string physicsShapeKey, string material, RenderComponent renderComponent){
+        var physicsSimulation = PhysicsSimulation.Singleton;
+        if (!physicsSimulation.hasShape(physicsShapeKey)){
             throw new Exception($"No physics Object with key '{physicsShapeKey}' in physics simulation");
         }
         var entity = CreateEmptyEntity();
 
         var transformComponent = new TransformComponent(position, rotation, scale);
-        var renderInstanceComponent = new RenderInstanceComponent(renderComponent, materialIndex);
+        var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
         entity.Attach(transformComponent);
         entity.Attach(renderInstanceComponent);
-        _physicsSimulation.AddStaticEntity(entity, physicsShapeKey, physicsPos, Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        physicsSimulation.AddStaticEntity(entity, physicsShapeKey, physicsPos, Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
         return entity;
     }
 
-    public static Entity CreateItem(Vector3 position, Matrix4x4 rotation, Vector3 scale, Vector3 physicsPos, string physicsShapeKey, int materialIndex, Rift.Enums.ItemTypes itemType, RenderComponent renderComponent){
-           if (!_physicsSimulation.hasShape(physicsShapeKey)){
+    public static Entity CreateItem(Vector3 position, Matrix4x4 rotation, Vector3 scale, Vector3 physicsPos, string physicsShapeKey, string material, Rift.Enums.ItemTypes itemType, RenderComponent renderComponent){
+        var physicsSimulation = PhysicsSimulation.Singleton;
+        if (!physicsSimulation.hasShape(physicsShapeKey)){
             throw new Exception($"No physics Object with key '{physicsShapeKey}' in physics simulation");
         }
         var entity = CreateEmptyEntity();
         var transformComponent = new TransformComponent(position, rotation, scale);
-        var renderInstanceComponent = new RenderInstanceComponent(renderComponent, materialIndex);
+        var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
         var stateMachineComponent = new ItemStateMachineComponent();
         var itemComponent = new ItemComponent(itemType);
         var movementComponent = new MovementComponent(0f);
@@ -91,7 +94,7 @@ public static class EntityFactory{
         entity.Attach(movementComponent);
         entity.Attach(itemComponent);
         
-        _physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
         return entity;
 

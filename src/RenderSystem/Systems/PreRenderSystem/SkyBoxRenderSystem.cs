@@ -13,8 +13,7 @@ namespace Rift.RenderSystem;
 
 public class SkyBoxRenderSystem{
 
-    private DX11Params _dx11Params;
-    private AssetLoader _assetLoader;
+
     private ID3D11Buffer _vertexBuffer;
     private ID3D11Buffer _indexBuffer;
     private ID3D11Buffer _constantBuffer;
@@ -36,10 +35,10 @@ public class SkyBoxRenderSystem{
     private CameraBuffer _cameraBuffer;
 
     private uint _indexCount;
-    public SkyBoxRenderSystem(DX11Params dX11Params, CameraBuffer camera, AssetLoader assetLoader){
+    public SkyBoxRenderSystem(CameraBuffer camera){
+        AssetLoader assetLoader = AssetLoader.Singleton;
 
-        _dx11Params = dX11Params;
-        _assetLoader = assetLoader;
+
         _cameraBuffer = camera;
         InitStates();
         CreateBuffers();
@@ -55,44 +54,47 @@ public class SkyBoxRenderSystem{
     }
 
      public void Draw()
-    {   
+    {           
+    ID3D11DeviceContext context = DX11Params.Singleton.Context;
+
         BeginDraw();
         
-        _cameraBuffer.UpdateCameraBuffer(_dx11Params.Context);
+        _cameraBuffer.UpdateCameraBuffer(context);
         // 🔥 **Set Pipeline States**
-         _dx11Params.Context.IASetInputLayout(_inputLayout);
-         _dx11Params.Context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData>());
-         _dx11Params.Context.IASetIndexBuffer(_indexBuffer, Format.R32_UInt, 0);
-         _dx11Params.Context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-         _dx11Params.Context.VSSetShader(_vertexShader);
-         _dx11Params.Context.PSSetShader(_pixelShader);
+         context.IASetInputLayout(_inputLayout);
+         context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData>());
+         context.IASetIndexBuffer(_indexBuffer, Format.R32_UInt, 0);
+         context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+         context.VSSetShader(_vertexShader);
+         context.PSSetShader(_pixelShader);
 
         Matrix4x4 world = Matrix4x4.Transpose(Matrix4x4.CreateScale(0.5f) * Matrix4x4.CreateRotationX(-1.5708f) * Matrix4x4.CreateTranslation(Vector3.Zero));
-        _dx11Params.Context.UpdateSubresource(world, _constantBuffer);
+        context.UpdateSubresource(world, _constantBuffer);
 
 
-         _dx11Params.Context.VSSetConstantBuffer(0,_cameraBuffer.ConstantBuffer);
-          _dx11Params.Context.VSSetConstantBuffer(1, _constantBuffer);
+         context.VSSetConstantBuffer(0,_cameraBuffer.ConstantBuffer);
+          context.VSSetConstantBuffer(1, _constantBuffer);
 
         // 🔥 **Bind Texture**
-         _dx11Params.Context.PSSetShaderResource(0, _cubemapSRV);
-         _dx11Params.Context.PSSetSampler(0, _samplerState);
+         context.PSSetShaderResource(0, _cubemapSRV);
+         context.PSSetSampler(0, _samplerState);
 
         // 🔥 **Draw**
-         _dx11Params.Context.DrawIndexed(_indexCount, 0, 0);
+         context.DrawIndexed(_indexCount, 0, 0);
     }
 
 
     private void BeginDraw(){
+        ID3D11DeviceContext context = DX11Params.Singleton.Context;
 
-        _dx11Params.Context.OMSetRenderTargets(_dx11Params.BackBufferRTV);
-        _dx11Params.Context.ClearRenderTargetView(_dx11Params.BackBufferRTV, new Vortice.Mathematics.Color4(0, 0, 0, 0));
-        _dx11Params.Context.RSSetViewport(0, 0, _dx11Params.Width, _dx11Params.Height, 0.0f, 1.0f);
+        context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV);
+        context.ClearRenderTargetView(DX11Params.Singleton.BackBufferRTV, new Vortice.Mathematics.Color4(0, 0, 0, 0));
+        context.RSSetViewport(0, 0, DX11Params.Singleton.Width, DX11Params.Singleton.Height, 0.0f, 1.0f);
 
-        // _dx11Params.Context.OMSetBlendState(_blendState);
-        // _dx11Params.Context.RSSetState(_rasterizerState);
-        _dx11Params.Context.OMSetDepthStencilState(_depthStencilState, 0);
-        _dx11Params.Context.PSSetSampler(0, _samplerState);
+        // context.OMSetBlendState(_blendState);
+        // context.RSSetState(_rasterizerState);
+        context.OMSetDepthStencilState(_depthStencilState, 0);
+        context.PSSetSampler(0, _samplerState);
 
     }
     private void InitStates(){
@@ -120,7 +122,7 @@ public class SkyBoxRenderSystem{
             RenderTargetWriteMask = ColorWriteEnable.All
         };
 
-        _blendState = _dx11Params.Device.CreateBlendState(blendDesc);
+        _blendState = DX11Params.Singleton.Device.CreateBlendState(blendDesc);
 
 
     }
@@ -133,7 +135,7 @@ public class SkyBoxRenderSystem{
             DepthClipEnable = true,   //  Prevents clipping at near/far plane
         };
 
-        _rasterizerState= _dx11Params.Device.CreateRasterizerState(rasterDesc);
+        _rasterizerState= DX11Params.Singleton.Device.CreateRasterizerState(rasterDesc);
     }
 
     private void InitDepthStencilState(){
@@ -145,7 +147,7 @@ public class SkyBoxRenderSystem{
             DepthFunc = ComparisonFunction.LessEqual,
         };
 
-     _depthStencilState = _dx11Params.Device.CreateDepthStencilState(depthStencilDesc);
+     _depthStencilState = DX11Params.Singleton.Device.CreateDepthStencilState(depthStencilDesc);
     }
 
      private void InitSamplerState()
@@ -160,7 +162,7 @@ public class SkyBoxRenderSystem{
             MaxLOD = float.MaxValue,
             ComparisonFunc = ComparisonFunction.Never
         };
-        _samplerState = _dx11Params.Device.CreateSamplerState(samplerDesc);
+        _samplerState = DX11Params.Singleton.Device.CreateSamplerState(samplerDesc);
     }
 
      private void CreateBuffers()
@@ -175,7 +177,7 @@ public class SkyBoxRenderSystem{
             MiscFlags = ResourceOptionFlags.None
         };
 
-        _constantBuffer = _dx11Params.Device.CreateBuffer(bufferDesc);
+        _constantBuffer = DX11Params.Singleton.Device.CreateBuffer(bufferDesc);
         
     }
     

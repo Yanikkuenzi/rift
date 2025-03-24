@@ -15,6 +15,29 @@ using System.Windows.Forms.Design;
 
 public class PhysicsSimulation{
 
+
+    private static PhysicsSimulation _instance;
+
+    public static PhysicsSimulation Singleton{
+        get{
+            if (_instance == null){
+                throw new System.Exception("PhysicsSimulation not Initialized");
+            }
+            return _instance;
+        }
+    }
+
+
+    public static void Initialize(){
+        if (_instance != null){
+            throw new InvalidOperationException("AssetLoader Is already Initialized");
+        }
+        _instance = new PhysicsSimulation();
+        _instance.InitalizeInternal();
+    }
+
+    private void InitalizeInternal(){
+    }
     public Simulation PhysicsSim;
     private BufferPool _bufferPool;
 
@@ -34,7 +57,7 @@ public class PhysicsSimulation{
 
 
     // private World _world;
-    public PhysicsSimulation(){
+    private PhysicsSimulation(){
 
        
         PhysicsObjectTypes =  new CollidableProperty<PhysicsObjectType>();

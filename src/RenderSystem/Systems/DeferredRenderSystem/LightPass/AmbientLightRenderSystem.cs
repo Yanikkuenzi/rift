@@ -9,9 +9,6 @@ using Vortice.Direct3D;
 namespace Rift.RenderSystem.Systems;
 
 public class AmbientLightRenderSystem{
-    private DX11Params	_dx11Params;
-
-    private AssetLoader _assetLoader;
     public Color4 ambientColor = new Color4(0.2f, 0.2f, 0.2f, 1.0f);
 
     private ID3D11Buffer _constantBuffer;
@@ -34,50 +31,53 @@ public class AmbientLightRenderSystem{
 
 
 
-    public AmbientLightRenderSystem(DX11Params dX11Params, AssetLoader assetLoader){
-        _dx11Params = dX11Params;
-        _assetLoader = assetLoader;
+    public AmbientLightRenderSystem(){
 
-        _vertexShader = _assetLoader.GetVertexShader("ambient");
-        _inputLayout = _assetLoader.GetInputLayout("ambient");
-        _pixelShader = _assetLoader.GetPixelShader("ambient");
+
+        _vertexShader = AssetLoader.Singleton.GetVertexShader("ambient");
+        _inputLayout = AssetLoader.Singleton.GetInputLayout("ambient");
+        _pixelShader = AssetLoader.Singleton.GetPixelShader("ambient");
 
         InitStates();
         CreateBuffers();
     }
     
     public void Draw(){
+
+        ID3D11DeviceContext context = DX11Params.Singleton.Context;
+
         // BeginDraw();
-        _dx11Params.Context.UpdateSubresource(ambientColor, _constantBuffer);
+        context.UpdateSubresource(ambientColor, _constantBuffer);
 
       
-        _dx11Params.Context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData5>());
-        _dx11Params.Context.IASetIndexBuffer(_indexBuffer, Vortice.DXGI.Format.R32_UInt, 0);
-        _dx11Params.Context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+        context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData5>());
+        context.IASetIndexBuffer(_indexBuffer, Vortice.DXGI.Format.R32_UInt, 0);
+        context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
 
-        _dx11Params.Context.IASetInputLayout(_inputLayout);
+        context.IASetInputLayout(_inputLayout);
 
-        _dx11Params.Context.VSSetShader(_vertexShader);
-
-
-        _dx11Params.Context.PSSetShader(_pixelShader);
-        _dx11Params.Context.PSSetConstantBuffer(0, _constantBuffer);
-        _dx11Params.Context.PSSetSampler(0, _samplerState);
+        context.VSSetShader(_vertexShader);
 
 
-        _dx11Params.Context.DrawIndexed(_indexCount, 0, 0);
+        context.PSSetShader(_pixelShader);
+        context.PSSetConstantBuffer(0, _constantBuffer);
+        context.PSSetSampler(0, _samplerState);
+
+
+        context.DrawIndexed(_indexCount, 0, 0);
 
 
     }
 
     private void BeginDraw(){
+        ID3D11DeviceContext context = DX11Params.Singleton.Context;
 
-        _dx11Params.Context.OMSetBlendState(_blendState);
-        _dx11Params.Context.RSSetState(_rasterizerState);
-        _dx11Params.Context.OMSetDepthStencilState(_depthStencilState, 0);
-        _dx11Params.Context.PSSetSampler(0, _samplerState);
+        context.OMSetBlendState(_blendState);
+        context.RSSetState(_rasterizerState);
+        context.OMSetDepthStencilState(_depthStencilState, 0);
+        context.PSSetSampler(0, _samplerState);
 
-        _dx11Params.Context.UpdateSubresource(ambientColor, _constantBuffer);
+        context.UpdateSubresource(ambientColor, _constantBuffer);
     }
 
     private void InitStates(){
@@ -107,7 +107,7 @@ public class AmbientLightRenderSystem{
             RenderTargetWriteMask = ColorWriteEnable.All
         };
 
-        _blendState = _dx11Params.Device.CreateBlendState(blendDesc);
+        _blendState = DX11Params.Singleton.Device.CreateBlendState(blendDesc);
 
     }
 
@@ -122,7 +122,7 @@ public class AmbientLightRenderSystem{
             AntialiasedLineEnable = false
         };
 
-        _rasterizerState= _dx11Params.Device.CreateRasterizerState(rasterDesc);
+        _rasterizerState= DX11Params.Singleton.Device.CreateRasterizerState(rasterDesc);
     }
 
      private void InitDepthStencilState(){
@@ -134,7 +134,7 @@ public class AmbientLightRenderSystem{
             DepthFunc = ComparisonFunction.LessEqual,
         };
 
-     _depthStencilState = _dx11Params.Device.CreateDepthStencilState(depthStencilDesc);
+     _depthStencilState = DX11Params.Singleton.Device.CreateDepthStencilState(depthStencilDesc);
     }
 
      private void InitSamplerState()
@@ -151,7 +151,7 @@ public class AmbientLightRenderSystem{
             MaxLOD = float.MaxValue,
             ComparisonFunc = ComparisonFunction.Never
         };
-        _samplerState = _dx11Params.Device.CreateSamplerState(samplerDesc);
+        _samplerState = DX11Params.Singleton.Device.CreateSamplerState(samplerDesc);
     }
 
       private void CreateBuffers()
@@ -168,8 +168,8 @@ public class AmbientLightRenderSystem{
         int[] indices = { 2, 1, 0, 3, 2, 0}; // Two triangles
 
 
-        _vertexBuffer = _dx11Params.Device.CreateBuffer(vertices, BindFlags.VertexBuffer, ResourceUsage.Default);
-        _indexBuffer = _dx11Params.Device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
+        _vertexBuffer = DX11Params.Singleton.Device.CreateBuffer(vertices, BindFlags.VertexBuffer, ResourceUsage.Default);
+        _indexBuffer = DX11Params.Singleton.Device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
 
         var bufferDesc = new BufferDescription
         {
@@ -180,7 +180,7 @@ public class AmbientLightRenderSystem{
             MiscFlags = ResourceOptionFlags.None
         };
 
-        _constantBuffer = _dx11Params.Device.CreateBuffer(bufferDesc);
+        _constantBuffer = DX11Params.Singleton.Device.CreateBuffer(bufferDesc);
 
 
         

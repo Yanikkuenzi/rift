@@ -11,26 +11,46 @@ using Vortice;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 using System.Collections;
+using Rift.Config;
 
 
 namespace Rift.RenderSystem.Utils;
 public class TextureLoader
 {
 
+    private static TextureLoader _instance;
+    public static TextureLoader Singleton{
+        get{
+            if (_instance == null){
+                throw new System.Exception("TextureLoader not Initialized");
+            }
+            return _instance;
+        }
+    }
+
+    private TextureLoader(){
+        _device = DX11Params.Singleton.Device;
+        _projectDirectory = GameConfig.AssetDirectory;
+    }
+
+    public static void Initialize(){
+        if (_instance != null){
+            throw new InvalidOperationException("TextureLoader Is already Initialized");
+        }
+        _instance = new TextureLoader();
+        _instance.InitalizeInternal();
+
+    }
+
+    private void InitalizeInternal(){
+        string TextureConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Textures", "Textures.json");
+        LoadTexturesFromConfig(TextureConfigFile, _textures);    
+    }
+
     Dictionary<string, ID3D11ShaderResourceView> _textures = new Dictionary<string, ID3D11ShaderResourceView>();
 
     private readonly ID3D11Device _device;
     private string _projectDirectory;
-
-
-    public TextureLoader(ID3D11Device device, string projectDirectory){
-        _device = device;
-        _projectDirectory = projectDirectory;
-
-        string TextureConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Textures", "Textures.json");
-
-        LoadTexturesFromConfig(TextureConfigFile, _textures);
-    }
 
 
     private void LoadTexturesFromConfig(string configFile, Dictionary<string, ID3D11ShaderResourceView> dictionary){

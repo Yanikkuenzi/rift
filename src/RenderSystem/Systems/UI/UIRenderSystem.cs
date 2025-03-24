@@ -14,9 +14,7 @@ namespace Rift.RenderSystem.Systems.UI
 {
     class UIRenderSystem
     {
-        private DX11Params _dx11Params;
-        private AssetLoader _assetLoader;
-
+       
         private ImGuiRenderSystem _imGuiRenderSystem;
         // private ImGuiInputHandler _imGuiInputHandler;
         private IntPtr _imGuiContext;
@@ -33,17 +31,16 @@ namespace Rift.RenderSystem.Systems.UI
 
         private ToggleItemTimerProcessingSystem _toggleItems;
 
-        public UIRenderSystem(DX11Params dX11Params, WorldBuilder worldBuilder, AssetLoader assetLoader)
+        public UIRenderSystem(WorldBuilder worldBuilder)
         {
-            _dx11Params = dX11Params;
-            _assetLoader = assetLoader;
+
             _imGuiContext = ImGui.CreateContext();
             ImGui.SetCurrentContext(_imGuiContext);
 
-            _imGuiRenderSystem = new ImGuiRenderSystem(_dx11Params, _assetLoader);
+            _imGuiRenderSystem = new ImGuiRenderSystem();
 
 
-            ImGui.GetIO().DisplaySize = new System.Numerics.Vector2(_dx11Params.Width, _dx11Params.Height);
+            ImGui.GetIO().DisplaySize = new System.Numerics.Vector2(DX11Params.Singleton.Width, DX11Params.Singleton.Height);
             manager = new ImGuiInputManager();
 
             _toggleItems = new ToggleItemTimerProcessingSystem();
@@ -137,8 +134,8 @@ namespace Rift.RenderSystem.Systems.UI
 
             ImGui.Render();
 
-            _dx11Params.Context.OMSetRenderTargets(_dx11Params.BackBufferRTV);
-            _dx11Params.Context.RSSetViewport(0, 0, _dx11Params.Width, _dx11Params.Height);
+            DX11Params.Singleton.Context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV);
+            DX11Params.Singleton.Context.RSSetViewport(0, 0, DX11Params.Singleton.Width, DX11Params.Singleton.Height);
 
             _imGuiRenderSystem.Draw(ImGui.GetDrawData());
         }

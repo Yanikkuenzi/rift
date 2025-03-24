@@ -15,17 +15,21 @@ public class MovementSystemManager {
     private DynamicBodyPhysicsUpdateSystem _dynamicBodyPhysicsUpdateSystem;
     private PlayerFSMUpdateSystem _playerFSMUpdateSystem;
     private ColorUpdateSystem _colorUpdateSystem;
-
+    private ItemSystem _itemSystem;
     private PhysicsSimulation _physicsSimulation;
-    public MovementSystemManager(WorldBuilder worldBuilder, PhysicsSimulation physicsSimulation){
-        _physicsSimulation = physicsSimulation;
+    public MovementSystemManager(WorldBuilder worldBuilder){
+
+    
+        _physicsSimulation = PhysicsSimulation.Singleton;
         _movementUpdateSystem = new MovementUpdateSystem();
         _transformUpdateSystem = new TransformUpdateSystem();
         _dynamicBodyPhysicsUpdateSystem = new DynamicBodyPhysicsUpdateSystem(_physicsSimulation);
-        _dynamicBodyTransformUpdateSystem = new DynamicBodyTransformUpdateSystem(physicsSimulation);
-        _colorUpdateSystem = new ColorUpdateSystem(physicsSimulation);
-        _playerFSMUpdateSystem = new PlayerFSMUpdateSystem(physicsSimulation);
-        _kinematicBodyPhysicsUpdateSystem = new KinematicBodyPhysicsUpdateSystem(physicsSimulation);
+        _dynamicBodyTransformUpdateSystem = new DynamicBodyTransformUpdateSystem(_physicsSimulation);
+        _colorUpdateSystem = new ColorUpdateSystem(_physicsSimulation);
+        _playerFSMUpdateSystem = new PlayerFSMUpdateSystem(_physicsSimulation);
+        _kinematicBodyPhysicsUpdateSystem = new KinematicBodyPhysicsUpdateSystem(_physicsSimulation);
+        _itemSystem = new ItemSystem();
+
         worldBuilder.AddSystem(_movementUpdateSystem);
         worldBuilder.AddSystem(_transformUpdateSystem);
         worldBuilder.AddSystem(_dynamicBodyPhysicsUpdateSystem);
@@ -33,6 +37,7 @@ public class MovementSystemManager {
         worldBuilder.AddSystem(_colorUpdateSystem);
         worldBuilder.AddSystem(_playerFSMUpdateSystem);
         worldBuilder.AddSystem(_kinematicBodyPhysicsUpdateSystem);
+        worldBuilder.AddSystem(_itemSystem);
     }
 
     public void Update(GameTime gameTime){
@@ -41,7 +46,7 @@ public class MovementSystemManager {
 
         // takes user input and gives base velocity
         _playerFSMUpdateSystem.Update(gameTime);
-
+        _movementUpdateSystem.Update(gameTime);
         // add logic to further change the velocity of the character here: 
         // - physics (knockback from bomb)
         // - input dampening
@@ -57,6 +62,7 @@ public class MovementSystemManager {
         _transformUpdateSystem.Update(gameTime);
 
         _colorUpdateSystem.Update(gameTime);
+        _itemSystem.Update(gameTime);
         
     }
 }

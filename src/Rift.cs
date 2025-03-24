@@ -29,6 +29,7 @@ using Quaternion = System.Numerics.Quaternion;
 using Rift.Components.FiniteStateMachines;
 using Rift.UpdateSystem.Systems;
 using ImGuiNET;
+using Rift.Config;
 
 namespace Rift;
 
@@ -95,98 +96,21 @@ public class Rift : Game
         _renderSystem.Draw(gameTime);
     }
 
-    private void InitializeDirectX()
-    {
-        Logger.Bruce("DirectX").Information("Initializing DirectX");
-
-
-
+    private void InitializeSingletons(){
         uint width = (uint)GraphicsDevice.PresentationParameters.BackBufferWidth;
         uint height = (uint)GraphicsDevice.PresentationParameters.BackBufferHeight;
+        DX11Params.Initialize(Window.Handle, height, width);
+        PhysicsSimulation.Initialize();
+        GBuffer.Initialize();
+        TextureLoader.Initialize();
+        MaterialLoader.Initialize();
+        ModelLoader.Initialize();
+        ShaderLoader.Initialize();
+        AssetLoader.Initialize();
 
-        // **1. SwapChain Description (1:1 with SharpDX)**
-        var swapChainDesc = new SwapChainDescription1
-        {
-            Width = width,
-            Height = height,
-            Format = Format.R8G8B8A8_UNorm,
-            Stereo = false,
-            SampleDescription = new SampleDescription(1, 0), // No MSAA
-            BufferUsage = Usage.RenderTargetOutput,
-            BufferCount = 5, // Same as SharpDX
-            Scaling = Scaling.Stretch,
-            SwapEffect = SwapEffect.FlipDiscard,
-            AlphaMode = AlphaMode.Ignore,
-            Flags = SwapChainFlags.None
-        };
-
-
- try{
-        using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false))
-        {
-            IDXGIAdapter1 adapter = null;
-
-            Logger.Bruce("DirectX").Information("Enumerating Adapters:");
-          
-
-            for (uint i = 0; factory.EnumAdapters1(i, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
-            {
-                var desc = tempAdapter.Description1;
-                Logger.Bruce("DirectX").Information($"Adapter {i}: {desc.Description}");
-                adapter = tempAdapter;
-                break;
-            }
-
-            if (adapter == null)
-            {
-                Logger.Bruce("DirectX").Warning("No adapter found, falling back to default.");
-
-            }
-
-            FeatureLevel[] featureLevels = new[] 
-            {
-                FeatureLevel.Level_11_1,
-                FeatureLevel.Level_11_0,
-                FeatureLevel.Level_10_1,
-                FeatureLevel.Level_10_0
-            };
-
-            ID3D11Device device = null;
-
-            var result = D3D11.D3D11CreateDevice(
-                adapter,
-                adapter == null ? DriverType.Hardware : DriverType.Unknown,
-                DeviceCreationFlags.BgraSupport, 
-                featureLevels,
-                out device
-            );
-
-            if (result.Failure || device == null)
-            {
-                throw new InvalidOperationException("Could not create Direct3D11 device");
-            }
-
-            Logger.Bruce("DirectX").Information($"Device created successfully with feature level: {device.FeatureLevel}");
-
-                
-            IDXGISwapChain1 swapChain = factory.CreateSwapChainForHwnd(device, Window.Handle, swapChainDesc);
-
-            ID3D11DeviceContext context = device.ImmediateContext;
-
-            _dx11Params = new DX11Params(device, swapChain, height, width);
-
-            // **5. Create GBuffer**
-            _gBuffer = new GBuffer(device,
-                width,
-                height);
-
-      
-        }
-          }catch (Exception ex)
-        {
-
-            Logger.Bruce("DirectX").Error($"Ignored external exception: {ex.Message}");
-        }
+        _dx11Params = DX11Params.Singleton;
+        _gBuffer = GBuffer.Singleton;
+        _physicsSimulation = PhysicsSimulation.Singleton;
     }
     protected void InitializeYanik()
     {
@@ -196,24 +120,16 @@ public class Rift : Game
 
         _graphics.ApplyChanges();
         // base.Initialize();
-        InitializeDirectX();
-
-        string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
-
-        AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
-
-        _physicsSimulation = new PhysicsSimulation();
+        InitializeSingletons();
 
         WorldBuilder worldBuilder = new WorldBuilder();
 
-        _gBuffer = new GBuffer(_dx11Params.Device,
-                        (uint)GraphicsDevice.PresentationParameters.BackBufferWidth,
-                        (uint)GraphicsDevice.PresentationParameters.BackBufferHeight);
+       
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
 
-        _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
+        _renderSystem = new FullPassRenderer( worldBuilder, _camera);
 
-        _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
+        _movementSystem = new MovementSystemManager(worldBuilder);
         _itemSystem = new ItemSystem();
         worldBuilder.AddSystem(_itemSystem);
 
@@ -226,16 +142,14 @@ public class Rift : Game
         // Create shared render component
         RenderComponent renderComponent = new RenderComponent(
                         "cube",
-                        "MatBlinn",
-                        assetLoader
+                        "MatBlinn"
         );
 
 
 
         RenderComponent planeRenderComponent = new RenderComponent(
                 "plane",
-                "MatBlinn",
-                assetLoader
+                "MatBlinn"
         );
 
 
@@ -248,7 +162,7 @@ public class Rift : Game
         RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
         (
             planeRenderComponent,
-            assetLoader.GetMaterialIndex("Blue")
+            "Blue"
         );
 
         var plane = _world.CreateEntity();
@@ -259,7 +173,7 @@ public class Rift : Game
         RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent
         (
            renderComponent,
-            assetLoader.GetMaterialIndex("Green")
+            "Green"
 
         );
 
@@ -291,7 +205,7 @@ public class Rift : Game
         entity1.Attach(keyboardControllerComponent);
         entity1.Attach(characterComponent1);
 
-        RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Red"));
+        RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent, "Red");
 
 
         MovementComponent movementComponent2 = new MovementComponent(5f);
@@ -363,7 +277,6 @@ public class Rift : Game
         entity1.Attach(stateMachinePlayer1);
         entity2.Attach(stateMachinePlayer2);
     }
-
     private void InitializeAimen()
     {
         _graphics.IsFullScreen = false;
@@ -372,28 +285,24 @@ public class Rift : Game
 
         _graphics.ApplyChanges();
         // base.Initialize();
-        InitializeDirectX();
+        InitializeSingletons();
 
         string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
 
-        AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
-        _physicsSimulation = new PhysicsSimulation();
 
         WorldBuilder worldBuilder = new WorldBuilder();
 
-        _gBuffer = new GBuffer(_dx11Params.Device,
-                        (uint)GraphicsDevice.PresentationParameters.BackBufferWidth,
-                        (uint)GraphicsDevice.PresentationParameters.BackBufferHeight);
+       
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
 
-        _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
+        _renderSystem = new FullPassRenderer( worldBuilder, _camera);
 
 
         worldBuilder.AddSystem(new MapSystem());
         worldBuilder.AddSystem(new AreaSystem());
         worldBuilder.AddSystem(new ItemSystem());
 
-        _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
+        _movementSystem = new MovementSystemManager(worldBuilder);
 
 
         _world = worldBuilder.Build();
@@ -405,38 +314,32 @@ public class Rift : Game
 
         RenderComponent renderDonutComponent = new RenderComponent(
                         "donut",
-                        "basicMat",
-                        assetLoader
+                        "basicMat"
         );
 
         RenderComponent mapRenderComponent = new RenderComponent(
                 "map",
-                "basicMat",
-                assetLoader
+                "basicMat"
         );
 
         RenderComponent renderMonkeyComponent = new RenderComponent(
                         "monkey",
-                        "basicMat",
-                        assetLoader
-                );
+                        "basicMat"
+        );
 
         RenderComponent renderIcoComponent = new RenderComponent(
                         "ico",
-                        "basicMat",
-                        assetLoader
+                        "basicMat"
         );
 
         RenderComponent renderComponent = new RenderComponent(
                  "cube",
-                 "MatBlinn",
-                 assetLoader
+                 "MatBlinn"
          );
 
         RenderComponent planeRenderComponent = new RenderComponent(
                 "plane",
-                "MatBlinn",
-                assetLoader
+                "MatBlinn"
         );
 
         // Create map 
@@ -525,7 +428,7 @@ public class Rift : Game
         RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
         (
             planeRenderComponent,
-            assetLoader.GetMaterialIndex("Blue")
+            "Blue"
         );
 
         var plane = _world.CreateEntity();
@@ -540,7 +443,7 @@ public class Rift : Game
         RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent
         (
            renderComponent,
-            assetLoader.GetMaterialIndex("Green")
+            "Green"
 
         );
 
@@ -600,7 +503,7 @@ public class Rift : Game
         entity1.Attach(movementComponent);
         entity1.Attach(keyboardControllerComponent);
 
-        RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Red"));
+        RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent, "Red");
 
 
         MovementComponent movementComponent2 = new MovementComponent(5f);
@@ -670,10 +573,8 @@ public class Rift : Game
         // _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), false);
         // entity1.Attach(stateMachine);
     }
-
     private void LeroyInitialize()
     {}
-
     private void InitializeSamuel() 
     {
         _graphics.IsFullScreen = false;
@@ -682,24 +583,19 @@ public class Rift : Game
 
         _graphics.ApplyChanges();
         // base.Initialize();
-        InitializeDirectX();
+        InitializeSingletons();
 
         string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
 
-        AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
-
-        _physicsSimulation = new PhysicsSimulation();
 
         WorldBuilder worldBuilder = new WorldBuilder();
 
-        _gBuffer = new GBuffer(_dx11Params.Device,
-                        (uint)GraphicsDevice.PresentationParameters.BackBufferWidth,
-                        (uint)GraphicsDevice.PresentationParameters.BackBufferHeight);
+       
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
 
-        _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
+        _renderSystem = new FullPassRenderer( worldBuilder, _camera);
 
-        _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
+        _movementSystem = new MovementSystemManager(worldBuilder);
         _itemSystem = new ItemSystem();
         worldBuilder.AddSystem(_itemSystem);
 
@@ -717,16 +613,14 @@ public class Rift : Game
         // Create shared render component
         RenderComponent renderComponent = new RenderComponent(
                         "cube",
-                        "MatBlinn",
-                        assetLoader
+                        "MatBlinn"
         );
 
 
 
         RenderComponent planeRenderComponent = new RenderComponent(
                 "plane",
-                "MatBlinn",
-                assetLoader
+                "MatBlinn"
         );
 
 
@@ -739,7 +633,7 @@ public class Rift : Game
         RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
         (
             planeRenderComponent,
-            assetLoader.GetMaterialIndex("Blue")
+            "Blue"
         );
 
         var plane = _world.CreateEntity();
@@ -750,7 +644,7 @@ public class Rift : Game
         RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent
         (
            renderComponent,
-            assetLoader.GetMaterialIndex("Green")
+            "Green"
 
         );
 
@@ -782,7 +676,7 @@ public class Rift : Game
         entity1.Attach(keyboardControllerComponent);
         entity1.Attach(characterComponent1);
 
-        RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Red"));
+        RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent, "Red");
 
 
         MovementComponent movementComponent2 = new MovementComponent(5f);
@@ -866,7 +760,7 @@ public class Rift : Game
                         new Vector3(0.75f)
         );
 
-        RenderInstanceComponent renderInstanceComponentForge = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Purple"));
+        RenderInstanceComponent renderInstanceComponentForge = new RenderInstanceComponent(renderComponent, "Purple");
 
         // Create forge components
         ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge);
@@ -927,54 +821,38 @@ public class Rift : Game
         entity1.Attach(stateMachinePlayer1);
         entity2.Attach(stateMachinePlayer2);
     }
-
     private void InitializeBruce(){
         Logger.SetActiveUser("Bruce");
         GameState.Initialize();
-         _graphics.IsFullScreen = false;
+        _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 1080;
 
         _graphics.ApplyChanges();
-        // base.Initialize();
-        InitializeDirectX();
 
-        string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
+       InitializeSingletons();
 
-        AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
-
-        _physicsSimulation = new PhysicsSimulation();
 
         WorldBuilder worldBuilder = new WorldBuilder();
-
-        _gBuffer = new GBuffer(_dx11Params.Device,
-                        (uint)GraphicsDevice.PresentationParameters.BackBufferWidth,
-                        (uint)GraphicsDevice.PresentationParameters.BackBufferHeight);
+       
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
-
-        _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
-
-        _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
-        _itemSystem = new ItemSystem();
-        worldBuilder.AddSystem(_itemSystem);
+        _renderSystem = new FullPassRenderer( worldBuilder, _camera);
+        _movementSystem = new MovementSystemManager(worldBuilder);
 
         _world = worldBuilder.Build();
 
-        Components.Add(_world);
 
-        EntityFactory.Initialize(_world, _physicsSimulation);
+        EntityFactory.Initialize(_world);
        
         // Create shared render component
         RenderComponent renderComponent = new RenderComponent(
                         "cube",
-                        "MatBlinn",
-                        assetLoader
+                        "MatBlinn"
         );
 
         RenderComponent planeRenderComponent = new RenderComponent(
                 "plane",
-                "MatBlinn",
-                assetLoader
+                "MatBlinn"
         );
 
 
@@ -987,7 +865,7 @@ public class Rift : Game
         RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
         (
             planeRenderComponent,
-            assetLoader.GetMaterialIndex("Blue")
+            "Blue"
         );
 
         var plane = _world.CreateEntity();
@@ -1003,7 +881,6 @@ public class Rift : Game
         var entity4 = _world.CreateEntity();
         entity4.Attach(pl2);
 
-       Logger.Bruce("contextsadf").Information("hello");
 
 
 
@@ -1026,7 +903,7 @@ public class Rift : Game
                         new Vector3(0.25f),
                         new Vector3(-0.5f, .5f, 1.0f),
                         "wall",
-                        assetLoader.GetMaterialIndex("Red"),
+                        "Red",
                         Enums.ItemTypes.Coal,
                         renderComponent
                         );
@@ -1038,7 +915,7 @@ public class Rift : Game
                         new Vector3(0.5f),
                         "Fi'ya",
                         Enums.Players.Player1,
-                        assetLoader.GetMaterialIndex("Green"),
+                        "Green",
                         renderComponent
                         );
         
@@ -1049,7 +926,7 @@ public class Rift : Game
                         new Vector3(0.5f),
                         "Woo'a",
                         Enums.Players.Player2,
-                        assetLoader.GetMaterialIndex("Red"),
+                        "Red",
                         renderComponent,
                         true
                         );
@@ -1061,7 +938,7 @@ public class Rift : Game
                         new Vector3(2, 2, 1),
                         new Vector3(0, -2, -2),
                         "wallTest",
-                        assetLoader.GetMaterialIndex("Blue"),
+                        "Blue",
                         renderComponent
                         );
     }
