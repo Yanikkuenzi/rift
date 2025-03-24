@@ -29,11 +29,9 @@ namespace Rift.UpdateSystem.Systems
 
         private ComponentMapper<KeyboardControllerComponent> _keyboardMapper;
 
-        private PhysicsSimulation _physicsSimulation;
 
-        public AltarSystem(PhysicsSimulation physicsSimulation) : base(Aspect.All(typeof(AltarStateMachineComponent), typeof(AltarComponent), typeof(TransformComponent)))
+        public AltarSystem() : base(Aspect.All(typeof(AltarStateMachineComponent), typeof(AltarComponent), typeof(TransformComponent)))
         {
-            _physicsSimulation = physicsSimulation;
         }
 
         public override void Initialize(IComponentMapperService mapperService)
@@ -63,8 +61,10 @@ namespace Rift.UpdateSystem.Systems
 
         private void ProcessNearbyCharacters(int altarEntityId, AltarComponent altarComponent, TransformComponent transformComponent)
         {
+            var physicsSimulation = PhysicsSimulation.Singleton;
 
-            var nearbyEntities = _physicsSimulation.GetAllNearbyEntitiesBBox(transformComponent.Position, 3f);
+
+            var nearbyEntities = physicsSimulation.GetAllNearbyEntitiesBBox(transformComponent.Position, 3f);
 
             foreach (var nearbyEntity in nearbyEntities)
             {

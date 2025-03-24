@@ -25,13 +25,11 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<ItemStateMachineComponent> _itemFSMMapper;
         private ComponentMapper<ForgeComponent> _forgeMapper;
         private ComponentMapper<ForgeStateMachineComponent> _forgeFSMMapper;
-        private PhysicsSimulation _physicsSimulation;
 
 
-        public PlayerFSMUpdateSystem(PhysicsSimulation physicsSimulation)
+        public PlayerFSMUpdateSystem()
             : base(Aspect.All(typeof(MovementComponent), typeof(PlayerStateMachineComponent)).One(typeof(KeyboardControllerComponent), typeof(GamepadControllerComponent), typeof(ForgeComponent)))
         {
-            _physicsSimulation = physicsSimulation;
         }
 
         public override void Initialize(IComponentMapperService mapperService)
@@ -80,6 +78,8 @@ namespace Rift.UpdateSystem.Systems
 
         private void UpdateStates(GameTime gameTime, int entity, BaseControllerComponent controller)
         {
+            var physicsSimulation = PhysicsSimulation.Singleton;
+
             var stateMachine = _stateMachineMapper.Get(entity);
             var character = _characterMapper.Get(entity);
             var movement = _movementMapper.Get(entity);
@@ -94,7 +94,7 @@ namespace Rift.UpdateSystem.Systems
 
             // Compute close item that can be picked up
             // TODO: pick closest item instead of arbitrary one in the sphere
-            var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f);
+            var entities = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f);
             foreach (var nearbyEntity in entities)
             {
                 if (_itemMapper.Has(nearbyEntity.entityId))
@@ -104,7 +104,7 @@ namespace Rift.UpdateSystem.Systems
                 }
             }
 
-            var entitiesForge = _physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Environment);
+            var entitiesForge = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Environment);
             foreach (var nearbyEntity in entitiesForge)
             {
                 if (_forgeMapper.Has(nearbyEntity.entityId))

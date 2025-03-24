@@ -18,23 +18,21 @@ public class MovementSystemManager
     private ColorUpdateSystem _colorUpdateSystem;
     private ForgeSystem _forgeSystem;
     private ItemSystem _itemSystem;
-    private PhysicsSimulation _physicsSimulation;
     private AltarSystem _altarSystem;
     private AreaSystem _areaSystem;
     private MapSystem _mapSystem;
     
     public MovementSystemManager(WorldBuilder worldBuilder){
-        _physicsSimulation = PhysicsSimulation.Singleton;;
         _movementUpdateSystem = new MovementUpdateSystem();
         _transformUpdateSystem = new TransformUpdateSystem();
-        _dynamicBodyPhysicsUpdateSystem = new DynamicBodyPhysicsUpdateSystem(_physicsSimulation);
-        _dynamicBodyTransformUpdateSystem = new DynamicBodyTransformUpdateSystem(_physicsSimulation);
-        _colorUpdateSystem = new ColorUpdateSystem(_physicsSimulation);
-        _playerFSMUpdateSystem = new PlayerFSMUpdateSystem(_physicsSimulation);
-        _kinematicBodyPhysicsUpdateSystem = new KinematicBodyPhysicsUpdateSystem(_physicsSimulation);
+        _dynamicBodyPhysicsUpdateSystem = new DynamicBodyPhysicsUpdateSystem();
+        _dynamicBodyTransformUpdateSystem = new DynamicBodyTransformUpdateSystem();
+        _colorUpdateSystem = new ColorUpdateSystem();
+        _playerFSMUpdateSystem = new PlayerFSMUpdateSystem();
+        _kinematicBodyPhysicsUpdateSystem = new KinematicBodyPhysicsUpdateSystem();
         _forgeSystem = new ForgeSystem();
         _itemSystem = new ItemSystem();
-        _altarSystem = new AltarSystem(_physicsSimulation);
+        _altarSystem = new AltarSystem();
         _areaSystem = new AreaSystem();
         _mapSystem = new MapSystem();
 
@@ -67,10 +65,10 @@ public class MovementSystemManager
         _kinematicBodyPhysicsUpdateSystem.Update(gameTime);
         _dynamicBodyPhysicsUpdateSystem.Update(gameTime);
 
-                if (deltaTime > 0)
-                {
-                        _physicsSimulation.PhysicsSim.Timestep(deltaTime);
-                }
+        if (deltaTime > 0)
+        {
+            PhysicsSimulation.Singleton.PhysicsSim.Timestep(deltaTime);
+        }
 
         _dynamicBodyTransformUpdateSystem.Update(gameTime);
         _transformUpdateSystem.Update(gameTime);
