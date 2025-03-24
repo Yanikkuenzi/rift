@@ -379,9 +379,9 @@ public class Rift : Game
         // base.Initialize();
         InitializeDirectX();
 
-        string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
+        // string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
 
-        //string projectDirectory = AppDomain.CurrentDomain.BaseDirectory;
+        string projectDirectory = AppDomain.CurrentDomain.BaseDirectory;
 
         Logger.Aimen("sadf").Error($"{projectDirectory}");
         AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
