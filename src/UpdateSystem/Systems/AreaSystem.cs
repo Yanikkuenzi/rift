@@ -23,8 +23,8 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<AreaComponent> _areaMapper;
         private ComponentMapper<MapComponent> _mapMapper;
         private RenderInstanceComponent _itemsInstanceComponent;
-        private RenderInstanceComponent _monkeyInstanceComponent;
-        public RenderInstanceComponent _icoRenderInstanceComponent;
+        private RenderInstanceComponent _coalInstanceComponent;
+        public RenderInstanceComponent _ironRenderInstanceComponent;
 
         private double lastSpawnTime = 0;
 
@@ -56,8 +56,8 @@ namespace Rift.UpdateSystem.Systems
                 }
 
                 _itemsInstanceComponent = map._itemsInstanceComponent;
-                _monkeyInstanceComponent = map._monkeyInstanceComponent;
-                _icoRenderInstanceComponent = map._icoRenderInstanceComponent;
+                _coalInstanceComponent = map._coalInstanceComponent;
+                _ironRenderInstanceComponent = map._ironRenderInstanceComponent;
             }
 
 
@@ -86,25 +86,29 @@ namespace Rift.UpdateSystem.Systems
 
                 if (area._area == Enums.Areas.Fire)
                 {
-                    float max = -(GameConfig.Map.RIVERS + GameConfig.Map.RIVERWIDTH);
-                    float min = -GameConfig.Map.LENGTH;
-                    //SpawnItem(Enums.ItemTypes.Coal, min, max, area, random);
-                    //SpawnItem(Enums.ItemTypes.Iron, min, max, area, random);
+                    float max = -(GameConfig.Map.RIVERS + GameConfig.Map.RIVERWIDTH + GameConfig.Map.SPAWNPADDING);
+                    float min = -GameConfig.Map.LENGTH + GameConfig.Map.SPAWNPADDING;
+
+                    SpawnItem(Enums.ItemTypes.Coal, min, max, area, random);
+                    SpawnItem(Enums.ItemTypes.Iron, min, max, area, random);
                     SpawnItem(Enums.ItemTypes.CrystalWeak, min, max, area, random);
                 }
                 else if (area._area == Enums.Areas.Water)
                 {
-                    float max = GameConfig.Map.RIVERS;
-                    float min = -GameConfig.Map.RIVERS;
-                    SpawnItem(Enums.ItemTypes.Iron, min, max, area, random);
+                    float max = GameConfig.Map.RIVERS - GameConfig.Map.SPAWNPADDING;
+                    float min = -GameConfig.Map.RIVERS + GameConfig.Map.SPAWNPADDING;
+
+                    SpawnItem(Enums.ItemTypes.CrystalStrong, min, max, area, random);
+                    SpawnItem(Enums.ItemTypes.Diamond, min, max, area, random);
                 }
                 else if (area._area == Enums.Areas.Middle)
                 {
-                    float max = GameConfig.Map.LENGTH;
-                    float min = GameConfig.Map.RIVERS + GameConfig.Map.RIVERWIDTH;
+                    float max = GameConfig.Map.LENGTH - GameConfig.Map.SPAWNPADDING;
+                    float min = GameConfig.Map.RIVERS + GameConfig.Map.RIVERWIDTH + GameConfig.Map.SPAWNPADDING;
+
                     SpawnItem(Enums.ItemTypes.Coal, min, max, area, random);
-                    //SpawnItem(Enums.ItemTypes.Iron, min, max, area, random);
-                    //SpawnItem(Enums.ItemTypes.CrystalWeak, min, max, area, random);
+                    SpawnItem(Enums.ItemTypes.Iron, min, max, area, random);
+                    SpawnItem(Enums.ItemTypes.CrystalWeak, min, max, area, random);
 
                 }
             }
@@ -118,7 +122,7 @@ namespace Rift.UpdateSystem.Systems
                 return;
             }
 
-            float x = random.NextFloat(-GameConfig.Map.WIDTH, GameConfig.Map.WIDTH);
+            float x = random.NextFloat(-GameConfig.Map.WIDTH + GameConfig.Map.SPAWNPADDING, GameConfig.Map.WIDTH - GameConfig.Map.SPAWNPADDING);
             float y = random.NextFloat(min, max);
 
             ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
@@ -140,13 +144,13 @@ namespace Rift.UpdateSystem.Systems
             switch (itemType)
             {
                 case Enums.ItemTypes.Coal:
-                    newItem.Attach(_itemsInstanceComponent);
+                    newItem.Attach(_coalInstanceComponent);
                     break;
                 case Enums.ItemTypes.Iron:
-                    newItem.Attach(_monkeyInstanceComponent);
+                    newItem.Attach(_ironRenderInstanceComponent);
                     break;
                 case Enums.ItemTypes.CrystalWeak:
-                    newItem.Attach(_icoRenderInstanceComponent);
+                    newItem.Attach(_itemsInstanceComponent);
                     break;
                 default:
                     break;
@@ -154,17 +158,10 @@ namespace Rift.UpdateSystem.Systems
 
             string itemId = "item_" + newItem.Id;
 
-            Debug.WriteLine("Item spawned : " + itemId);
-
             Box itemBox = new Box(2 * itemTransformComponent.Scale.X, 2 * itemTransformComponent.Scale.Y, 2 * itemTransformComponent.Scale.Z);
+
             area._physicsSimulation.AddShape(itemId, itemBox);
             area._physicsSimulation.AddKinematicEntity(newItem, itemId, new Vector3(itemTransformComponent.Position.X, itemTransformComponent.Position.Y, itemTransformComponent.Position.Z), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
-
-        }
-
-        private void GenerateTerrain()
-        {
-
         }
     }
 }
