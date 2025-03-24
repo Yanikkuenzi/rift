@@ -48,6 +48,7 @@ namespace Rift.Components
                     EffectDuration = GameConfig.Bomb.RiverBombEffectDuration;
                     break;
                     
+                    
                 default:
                     ExplosionRadius = GameConfig.Bomb.StandardBombRadius;
                     CountdownDuration = GameConfig.Bomb.StandardBombCountdown;
