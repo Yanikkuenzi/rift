@@ -12,7 +12,7 @@ using Matrix = System.Numerics.Matrix4x4;
 using BepuPhysics.Collidables;
 
 //Samuel
-namespace Rift.UpdateSystem.Systems 
+namespace Rift.UpdateSystem.Systems
 {
     public class ForgeSystem : EntityUpdateSystem
     {
@@ -30,7 +30,7 @@ namespace Rift.UpdateSystem.Systems
         //Box wall = new Box(0.5f, 0.5f, 0.5f);
 
         public ForgeSystem()
-            : base(Aspect.One(typeof(ForgeComponent), typeof(MapComponent))) {}
+            : base(Aspect.One(typeof(ForgeComponent), typeof(MapComponent))) { }
 
         public override void Initialize(IComponentMapperService mapperService)
         {
@@ -44,7 +44,8 @@ namespace Rift.UpdateSystem.Systems
 
         public override void Update(GameTime gameTime)
         {
-            foreach (var entity in ActiveEntities) {
+            foreach (var entity in ActiveEntities)
+            {
                 var map = _mapMapper.Get(entity);
 
                 if (map == null)
@@ -63,7 +64,8 @@ namespace Rift.UpdateSystem.Systems
                 var transform = _transformMapper.Get(entity);
                 var forge = _forgeMapper.Get(entity);
 
-                if (forge == null) {
+                if (forge == null)
+                {
                     continue;
                 }
 
@@ -72,7 +74,7 @@ namespace Rift.UpdateSystem.Systems
                 // ADD PLAYER INTERACTION
 
                 bool coalBufferEmpty = forge.IsCoalBufferEmpty();
-                bool itemBufferFull =  forge.IsItemBufferFull();
+                bool itemBufferFull = forge.IsItemBufferFull();
                 bool outputBufferFull = forge.IsOutputBufferFull();
 
                 stateMachine.UpdateState(gameTime, coalBufferEmpty, itemBufferFull, outputBufferFull);
@@ -100,11 +102,14 @@ namespace Rift.UpdateSystem.Systems
 
                             Vector3 pos;
 
-                            if (alternateOutput) {
-                                pos = new Vector3(3f, 0.0f, 0.0f);
+                            if (alternateOutput)
+                            {
+                                pos = new Vector3(1f, 0.0f, 0.0f);
                                 alternateOutput = false;
-                            } else {
-                                pos = new Vector3(4f, 0.0f, 0.0f);
+                            }
+                            else
+                            {
+                                pos = new Vector3(2f, 0.0f, 0.0f);
                                 alternateOutput = true;
                             }
 
@@ -137,11 +142,14 @@ namespace Rift.UpdateSystem.Systems
 
                             Vector3 pos;
 
-                            if (alternateOutput) {
-                                pos = new Vector3(3f, 0.0f, 0.0f);
+                            if (alternateOutput)
+                            {
+                                pos = new Vector3(1f, 0.0f, 0.0f);
                                 alternateOutput = false;
-                            } else {
-                                pos = new Vector3(4f, 0.0f, 0.0f);
+                            }
+                            else
+                            {
+                                pos = new Vector3(2f, 0.0f, 0.0f);
                                 alternateOutput = true;
                             }
 
@@ -173,9 +181,9 @@ namespace Rift.UpdateSystem.Systems
                     itemState1.Fire(ItemTrigger.DestroyItem);
                     itemState2.Fire(ItemTrigger.DestroyItem);
 
-                    
 
-                    
+
+
 
                     // ADD BOMBS WHEN AVAILABLE
                     // if (forge.ForgeType == Enums.ForgeTypes.BombForge)

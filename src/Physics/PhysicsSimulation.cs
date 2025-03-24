@@ -13,7 +13,8 @@ using System.Reflection.Metadata;
 using System.CodeDom.Compiler;
 using System.Windows.Forms.Design;
 
-public class PhysicsSimulation{
+public class PhysicsSimulation
+{
 
     public Simulation PhysicsSim;
     private BufferPool _bufferPool;
@@ -34,10 +35,11 @@ public class PhysicsSimulation{
 
 
     // private World _world;
-    public PhysicsSimulation(){
+    public PhysicsSimulation()
+    {
 
-       
-        PhysicsObjectTypes =  new CollidableProperty<PhysicsObjectType>();
+
+        PhysicsObjectTypes = new CollidableProperty<PhysicsObjectType>();
         LayerMask = new CollidableProperty<CollisionLayerMask>();
 
         _customNarrowPhaseCallbacks = new CustomNarrowPhaseCallbacks(LayerMask);
@@ -45,9 +47,9 @@ public class PhysicsSimulation{
         _bufferPool = new BufferPool();
 
         PhysicsSim = Simulation.Create(
-            _bufferPool, 
-            _customNarrowPhaseCallbacks, 
-            _customPoseIntegratorCallbacks,             
+            _bufferPool,
+            _customNarrowPhaseCallbacks,
+            _customPoseIntegratorCallbacks,
             new SolveDescription(8, 1) // Number of solver iterations
         );
 
@@ -55,7 +57,7 @@ public class PhysicsSimulation{
         PhysicsObjectTypes.Initialize(PhysicsSim);
     }
 
-    
+
 
 
 
@@ -66,7 +68,7 @@ public class PhysicsSimulation{
     }
 
 
-    public void AddDynamicEntity(Entity entity, string shapeKey, Vector3 startPosition,  CollisionLayerMask layerMask = CollisionLayerMask.None,  PhysicsObjectType objectType = PhysicsObjectType.None)
+    public void AddDynamicEntity(Entity entity, string shapeKey, Vector3 startPosition, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
     {
         if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
         {
@@ -83,7 +85,7 @@ public class PhysicsSimulation{
 
         BodyHandle handle = PhysicsSim.Bodies.Add(bodyDescription);
         _dynamicBodyToEntityMap.Add(handle, entity.Id);
-       
+
         PhysicsObjectTypes[handle] = objectType;
         LayerMask[handle] = layerMask;
 
@@ -95,19 +97,20 @@ public class PhysicsSimulation{
 
     }
 
-    public void AddKinematicEntity(Entity entity, string shapeKey, Vector3 startPosition, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None){
+    public void AddKinematicEntity(Entity entity, string shapeKey, Vector3 startPosition, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
+    {
         if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
         {
             throw new Exception($"Shape '{shapeKey}' not found in cache!");
         }
 
-         BodyDescription bodyDescription = BodyDescription.CreateKinematic(
-            startPosition,
-            new CollidableDescription(shapeIndex, 0.01f),
-            new BodyActivityDescription(0.01f)
-        );
+        BodyDescription bodyDescription = BodyDescription.CreateKinematic(
+           startPosition,
+           new CollidableDescription(shapeIndex, 0.01f),
+           new BodyActivityDescription(0.01f)
+       );
 
-         BodyHandle handle = PhysicsSim.Bodies.Add(bodyDescription);
+        BodyHandle handle = PhysicsSim.Bodies.Add(bodyDescription);
 
         _kinematicBodyToEntityMap.Add(handle, entity.Id);
 
@@ -118,7 +121,8 @@ public class PhysicsSimulation{
         entity.Attach(component);
     }
 
-    public void AddStaticEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None){
+    public void AddStaticEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
+    {
         if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
         {
             throw new Exception($"Shape '{shapeKey}' not found in cache!");
@@ -146,7 +150,7 @@ public class PhysicsSimulation{
     public bool RemoveKinematicPhysicsEntity(BodyHandle handle)
     {
         PhysicsSim.Bodies.Remove(handle);
-        bool result =_kinematicBodyToEntityMap.RemoveByKey(handle);
+        bool result = _kinematicBodyToEntityMap.RemoveByKey(handle);
         return result;
     }
 
@@ -157,27 +161,31 @@ public class PhysicsSimulation{
         return result;
     }
 
-    public bool RemoveStaticPhysicsEntity(StaticHandle handle){
-         PhysicsSim.Statics.Remove(handle);
+    public bool RemoveStaticPhysicsEntity(StaticHandle handle)
+    {
+        PhysicsSim.Statics.Remove(handle);
         bool result = _staticBodyToEntityMap.RemoveByKey(handle);
         return result;
     }
 
-    public bool RemoveKinematicPhysicsEntity(int entityId){
+    public bool RemoveKinematicPhysicsEntity(int entityId)
+    {
         if (!_kinematicBodyToEntityMap.TryGetByValue(entityId, out BodyHandle handle)) return false;
         PhysicsSim.Bodies.Remove(handle);
         bool result = _kinematicBodyToEntityMap.RemoveByKey(handle);
         return result;
     }
 
-    public bool RemoveDynamicPhysicsEntity(int entityId){
+    public bool RemoveDynamicPhysicsEntity(int entityId)
+    {
         if (!_dynamicBodyToEntityMap.TryGetByValue(entityId, out BodyHandle handle)) return false;
         PhysicsSim.Bodies.Remove(handle);
         bool result = _dynamicBodyToEntityMap.RemoveByKey(handle);
         return result;
     }
 
-    public bool RemoveStaticPhysicsEntity(int entityId){
+    public bool RemoveStaticPhysicsEntity(int entityId)
+    {
         if (!_staticBodyToEntityMap.TryGetByValue(entityId, out StaticHandle handle)) return false;
         PhysicsSim.Statics.Remove(handle);
         bool result = _staticBodyToEntityMap.RemoveByKey(handle);
@@ -192,7 +200,7 @@ public class PhysicsSimulation{
     // }
 
 
-  
+
     // public bool DestroyDynamicPhysicsEntity(BodyHandle handle){
     //     if (!_dynamicBodyToEntityMap.TryGetByKey(handle, out int entityId)) return false;
     //     _world.DestroyEntity(entityId);
@@ -207,51 +215,52 @@ public class PhysicsSimulation{
     // }
 
     public List<(int entityId, Vector3 position)> GetAllNearbyEntitiesBBox(Vector3 position, float radius, PhysicsObjectType targetType = PhysicsObjectType.All)
-{
-    List<(int entityId, Vector3 position)> result = new();
+    {
+        List<(int entityId, Vector3 position)> result = new();
 
-    BoundingBox searchBounds = new BoundingBox(
-        position - new Vector3(radius),
-        position + new Vector3(radius)
-    );
+        BoundingBox searchBounds = new BoundingBox(
+            position - new Vector3(radius),
+            position + new Vector3(radius)
+        );
 
-    var collector = new BroadSweepCollector(_kinematicBodyToEntityMap, _dynamicBodyToEntityMap, _staticBodyToEntityMap, result, PhysicsSim, PhysicsObjectTypes, targetType);
-    PhysicsSim.BroadPhase.GetOverlaps(searchBounds, ref collector);
+        var collector = new BroadSweepCollector(_kinematicBodyToEntityMap, _dynamicBodyToEntityMap, _staticBodyToEntityMap, result, PhysicsSim, PhysicsObjectTypes, targetType);
+        PhysicsSim.BroadPhase.GetOverlaps(searchBounds, ref collector);
 
-    return result.OrderBy(tuple => Vector3.DistanceSquared(position, tuple.position)).ToList();
-}
+        return result.OrderBy(tuple => Vector3.DistanceSquared(position, tuple.position)).ToList();
+    }
 
 
-public List<(int entityId, Vector3 position)> GetAllNearbyEntitiesSphere(Vector3 position, float radius, PhysicsObjectType targetType = PhysicsObjectType.All)
-{
-    return GetAllNearbyEntitiesBBox(position, radius, targetType)
-        .Where(tuple => Vector3.DistanceSquared(position, tuple.position) < radius * radius)
-        .ToList();
-}
+    public List<(int entityId, Vector3 position)> GetAllNearbyEntitiesSphere(Vector3 position, float radius, PhysicsObjectType targetType = PhysicsObjectType.All)
+    {
+        return GetAllNearbyEntitiesBBox(position, radius, targetType)
+            .Where(tuple => Vector3.DistanceSquared(position, tuple.position) < radius * radius)
+            .ToList();
+    }
 
-public bool hasShape(string key){
-    return _shapeIndexCache.ContainsKey(key);
-}
+    public bool hasShape(string key)
+    {
+        return _shapeIndexCache.ContainsKey(key);
+    }
 
-// public List<(int entityId, Vector3 position)> GetEntitiesInCone(Vector3 position, Vector3 forward, float coneAngle, float maxDistance)
-// {
+    // public List<(int entityId, Vector3 position)> GetEntitiesInCone(Vector3 position, Vector3 forward, float coneAngle, float maxDistance)
+    // {
 
-//     List<(int entityId, Vector3 position)> visibleEntities = GetAllNearbyEntitiesBBox(position, maxDistance);
+    //     List<(int entityId, Vector3 position)> visibleEntities = GetAllNearbyEntitiesBBox(position, maxDistance);
 
-//     float cosConeAngle = MathF.Cos(coneAngle);
+    //     float cosConeAngle = MathF.Cos(coneAngle);
 
-//     return visibleEntities
-//         .Where(tuple =>
-//         {
-//             Vector3 entityPos = tuple.position;
-//             Vector3 toEntity = Vector3.Normalize(entityPos - position);
-//             float dot = Vector3.Dot(forward, toEntity); // Check if inside cone
+    //     return visibleEntities
+    //         .Where(tuple =>
+    //         {
+    //             Vector3 entityPos = tuple.position;
+    //             Vector3 toEntity = Vector3.Normalize(entityPos - position);
+    //             float dot = Vector3.Dot(forward, toEntity); // Check if inside cone
 
-//             return dot >= cosConeAngle; // Entity is within cone
-//         })
-//         .OrderBy(tuple => Vector3.DistanceSquared(position, tuple.position)) // Sort by closest
-//         .ToList();
-// }
+    //             return dot >= cosConeAngle; // Entity is within cone
+    //         })
+    //         .OrderBy(tuple => Vector3.DistanceSquared(position, tuple.position)) // Sort by closest
+    //         .ToList();
+    // }
 
 
 }
