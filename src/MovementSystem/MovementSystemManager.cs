@@ -19,6 +19,9 @@ public class MovementSystemManager
     private ForgeSystem _forgeSystem;
     private ItemSystem _itemSystem;
     private PhysicsSimulation _physicsSimulation;
+    private AltarSystem _altarSystem;
+    private AreaSystem _areaSystem;
+    private MapSystem _mapSystem;
     
     public MovementSystemManager(WorldBuilder worldBuilder){
         _physicsSimulation = PhysicsSimulation.Singleton;;
@@ -31,6 +34,9 @@ public class MovementSystemManager
         _kinematicBodyPhysicsUpdateSystem = new KinematicBodyPhysicsUpdateSystem(_physicsSimulation);
         _forgeSystem = new ForgeSystem();
         _itemSystem = new ItemSystem();
+        _altarSystem = new AltarSystem(_physicsSimulation);
+        _areaSystem = new AreaSystem();
+        _mapSystem = new MapSystem();
 
         worldBuilder.AddSystem(_movementUpdateSystem);
         worldBuilder.AddSystem(_transformUpdateSystem);
@@ -41,6 +47,9 @@ public class MovementSystemManager
         worldBuilder.AddSystem(_kinematicBodyPhysicsUpdateSystem);
         worldBuilder.AddSystem(_forgeSystem);
         worldBuilder.AddSystem(_itemSystem);
+        worldBuilder.AddSystem(_altarSystem);
+        worldBuilder.AddSystem(_areaSystem);
+        worldBuilder.AddSystem(_mapSystem);
     }
 
         public void Update(GameTime gameTime)
@@ -69,6 +78,9 @@ public class MovementSystemManager
         _colorUpdateSystem.Update(gameTime);
         _itemSystem.Update(gameTime);
         _forgeSystem.Update(gameTime);
+        _mapSystem.Update(gameTime);
+        _altarSystem.Update(gameTime);
+        _areaSystem.Update(gameTime);
 
     }
 }

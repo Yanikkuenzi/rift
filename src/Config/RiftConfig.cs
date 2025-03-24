@@ -24,7 +24,7 @@ namespace Rift.Config
             public const float heatDuration = 45.0f;
 
             // for now 1 simple value, might add new ones depending on items
-            public const float craftingDuration = 20.0f;
+            public const float craftingDuration = 10.0f;
         }
 
 
