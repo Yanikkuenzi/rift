@@ -70,5 +70,19 @@ namespace Rift.Config
 
         }
 
+
+        public static class Bomb
+        {
+            public const float StandardBombCountdown = 3.0f;
+            public const float RiverBombCountdown = 2.0f;
+            
+            public const float StandardBombRadius = 3.0f;
+            public const float RiverBombRadius = 5.0f;
+
+            public const float ExplosionDuration = 0.5f; // Same for both types of bombs
+            
+            public const float StandardBombEffectDuration = 3.0f;
+            public const float RiverBombEffectDuration = 10.0f;
+        }
     }
 }
