@@ -379,9 +379,9 @@ public class Rift : Game
         // base.Initialize();
         InitializeDirectX();
 
-        // string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
+        string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
 
-        string projectDirectory = AppDomain.CurrentDomain.BaseDirectory;
+        //string projectDirectory = AppDomain.CurrentDomain.BaseDirectory;
 
         Logger.Aimen("sadf").Error($"{projectDirectory}");
         AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
@@ -874,7 +874,7 @@ public class Rift : Game
         _physicsSimulation.AddStaticEntity(entityAltar, "altarBox", new Vector3(transformComponentAltar.Position.X, transformComponentAltar.Position.Y, transformComponentAltar.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
 
-        TransformComponent itemTransformComponent = new TransformComponent(
+        /*TransformComponent itemTransformComponent = new TransformComponent(
                         new Vector3(GameConfig.Map.WIDTH - 5f, 1f, -(GameConfig.Map.RIVERS + 8f)),
                         Matrix.Identity,
                         new Vector3(0.25f)
@@ -896,7 +896,7 @@ public class Rift : Game
 
         _physicsSimulation.AddShape("wall", wall);
 
-        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-2f, 0.25f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-2f, 0.25f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item); */
 
     }
 
