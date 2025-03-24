@@ -9,7 +9,7 @@ namespace Rift.Config
         public static class Player
         {
             public const float DashDuration = 0.5f;
-            public const float StunDuration = 1.5f;
+            public const float StunDuration = 5f;
 
             public const float BaseMovementSpeed = 2.0f;
             public const float DashSpeed = 10.0f;
@@ -76,7 +76,7 @@ namespace Rift.Config
             public const float StandardBombCountdown = 3.0f;
             public const float RiverBombCountdown = 2.0f;
             
-            public const float StandardBombRadius = 3.0f;
+            public const float StandardBombRadius = 10.0f;
             public const float RiverBombRadius = 5.0f;
 
             public const float ExplosionDuration = 0.5f; // Same for both types of bombs

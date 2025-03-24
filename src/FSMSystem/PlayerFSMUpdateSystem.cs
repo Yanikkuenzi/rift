@@ -57,6 +57,7 @@ namespace Rift.UpdateSystem.Systems
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
 
+
             foreach (var entity in ActiveEntities)
             {
 
@@ -89,7 +90,17 @@ namespace Rift.UpdateSystem.Systems
             var movement = _movementMapper.Get(entity);
             var transform = _transformMapper.Get(entity);
 
-
+            if (stateMachine.ItemToDelete != -1) {
+                var itemFSM = _itemFSMMapper.Get(stateMachine.ItemToDelete);
+                itemFSM.Fire(ItemTrigger.DestroyItem);
+                Logger.Maddie("Bomb").Information("item delete state: {state}", _itemFSMMapper.Get(stateMachine.ItemToDelete).CurrentState);
+                stateMachine.ItemToDelete = -1;
+                Logger.Maddie("Bomb").Information("Bomb destroyed carried item"); 
+            } else if (stateMachine.BombToDelete != -1) {
+                _bombFSMMapper.Get(stateMachine.BombToDelete).Fire(BombTrigger.Expire);
+                stateMachine.BombToDelete = -1;
+                Logger.Maddie("Bomb").Information("Bomb destroyed carried bomb"); 
+            }
 
             int closeItem = -1;
 
@@ -106,7 +117,7 @@ namespace Rift.UpdateSystem.Systems
                 if (_itemMapper.Has(nearbyEntity.entityId))
                 {
                     closeItem = nearbyEntity.entityId;
-                    //break; -- maddie commented out for now cause we could have close item and close bomb ?
+                    //break; -- commented out for now cause we could have close item and close bomb ?
                 }
 
                 if (_bombMapper.Has(nearbyEntity.entityId))

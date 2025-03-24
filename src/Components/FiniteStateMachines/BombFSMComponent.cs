@@ -17,6 +17,8 @@ namespace Rift.Components.FiniteStateMachines
         public float ExplosionDuration { get; set; } = 0.5f;
         public bool IsHeld { get; set; } = false;
 
+        public bool Explode { get; set; } = false;
+
         public System.Numerics.Vector3 ThrowDirection { get; set; }
         public float ThrowForce { get; set; }
        
@@ -65,6 +67,7 @@ namespace Rift.Components.FiniteStateMachines
                     CountdownTimer = 0f;
                     IsCountdownActive = false;
                     ExplosionTimer = 0f;
+                    Explode = true;
                 });
                
             _stateMachine.Configure(BombState.Expired)
@@ -126,5 +129,9 @@ namespace Rift.Components.FiniteStateMachines
                 playerStateMachineComponent.PickupItem(bombId, true);
             }
         }
+
+        
     }
+
+     
 }

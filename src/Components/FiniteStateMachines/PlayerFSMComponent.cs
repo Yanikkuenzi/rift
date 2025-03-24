@@ -18,10 +18,13 @@ namespace Rift.Components.FiniteStateMachines
         private bool _isCarrying;
 
         private bool _isBomb;
+
+        
         
         // getter
         public bool IsCarrying => _isCarrying;
-        public bool Isbomb => _isBomb;
+
+        public bool IsBomb => _isBomb;
         
         private event Action<bool> _onCarryingChanged;
         public event Action<bool> OnCarryingChanged
@@ -36,6 +39,9 @@ namespace Rift.Components.FiniteStateMachines
         // player reference
         // public Enums.Players Player { get; private set; }
         public CharacterComponent Player { get; private set; }
+
+        public int ItemToDelete { get; set; } = -1;
+        public int BombToDelete { get; set; } = -1;
         
         public int Item => Player.Item;
         public int Bomb => Player.Bomb;
@@ -140,6 +146,16 @@ namespace Rift.Components.FiniteStateMachines
             }
             
             return baseSpeed;
+        }
+
+        public void Stun() {
+            
+            if (_isCarrying) {
+                if (!IsBomb)  ItemToDelete = Item;
+                else BombToDelete = Bomb;
+            }
+            Fire(PlayerTrigger.StartStunn);
+            DropItem();
         }
         
 

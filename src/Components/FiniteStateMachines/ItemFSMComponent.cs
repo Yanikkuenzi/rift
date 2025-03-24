@@ -79,6 +79,7 @@ namespace Rift.Components.FiniteStateMachines
                 case ItemState.InForge:
                     // What about this?
                     break;
+                
             }
         }
 

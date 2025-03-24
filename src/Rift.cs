@@ -1804,8 +1804,11 @@ public class Rift : Game
         _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
 
         _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
-        _bombSystem = new BombSystem();
+        
+        _bombSystem = new BombSystem(_physicsSimulation);
+        _itemSystem = new ItemSystem();
         worldBuilder.AddSystem(_bombSystem);
+        worldBuilder.AddSystem(_itemSystem);
 
         //_altarSystem = new AltarSystem(_physicsSimulation);
 
@@ -1956,6 +1959,30 @@ public class Rift : Game
         var entity4 = _world.CreateEntity();
         entity4.Attach(pl2);
 
+        //item
+
+        TransformComponent itemTransformComponent = new TransformComponent(
+                        new Vector3(-5f, 1f, 1.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+        ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
+        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.Coal);
+        
+        RenderInstanceComponent itemRenderInstanceComponent = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Purple"));
+
+
+        MovementComponent itemMovementComponent = new MovementComponent(0f);
+
+        Entity newItem = _world.CreateEntity();
+        newItem.Attach(itemTransformComponent);
+        newItem.Attach(itemComponent);
+        newItem.Attach(itemFSM);
+        newItem.Attach(itemRenderInstanceComponent);
+        newItem.Attach(itemMovementComponent);
+
+        //bomb
+
         TransformComponent bombTransformComponent = new TransformComponent(
                         new Vector3(-2f, 0.25f, 1.0f),
                         Matrix.Identity,
@@ -1992,6 +2019,7 @@ public class Rift : Game
         _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
         // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
         _physicsSimulation.AddKinematicEntity(newBomb, "wall", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-5f, 1f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
         _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
         _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
