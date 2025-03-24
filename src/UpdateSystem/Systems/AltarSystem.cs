@@ -46,15 +46,16 @@ namespace Rift.UpdateSystem.Systems
             _gamePadMapper = mapperService.GetMapper<GamepadControllerComponent>();
             _itemFSMMapper = mapperService.GetMapper<ItemStateMachineComponent>();
             _playerFSMMapper = mapperService.GetMapper<PlayerStateMachineComponent>();
+            _keyboardMapper = mapperService.GetMapper<KeyboardControllerComponent>();
         }
 
         public override void Update(GameTime gameTime)
         {
             foreach (var altarEntityId in ActiveEntities)
-            {   
+            {
                 var altarComponent = _altarMapper.Get(altarEntityId);
                 var transformComponent = _transformMapper.Get(altarEntityId);
-                
+
                 ProcessNearbyCharacters(altarEntityId, altarComponent, transformComponent);
             }
 
@@ -62,7 +63,7 @@ namespace Rift.UpdateSystem.Systems
 
         private void ProcessNearbyCharacters(int altarEntityId, AltarComponent altarComponent, TransformComponent transformComponent)
         {
-              
+
             var nearbyEntities = _physicsSimulation.GetAllNearbyEntitiesBBox(transformComponent.Position, 3f);
 
             foreach (var nearbyEntity in nearbyEntities)
@@ -71,15 +72,15 @@ namespace Rift.UpdateSystem.Systems
                 // Skip the altar itself and non character 
                 if (characterEntityId == altarEntityId) continue;
                 if (!_characterMapper.Has(characterEntityId)) continue;
-                
+
                 var characterComponent = _characterMapper.Get(characterEntityId);
                 if (characterComponent == null) continue;
-                
+
                 // Skip characters not carrying items
                 int itemId = characterComponent.Item;
                 if (itemId == -1) continue;
-                
-                
+
+
                 // Process character interaction with altar
                 ProcessCharacterInteraction(characterEntityId, characterComponent, itemId, altarComponent);
             }
@@ -88,12 +89,12 @@ namespace Rift.UpdateSystem.Systems
         private void ProcessCharacterInteraction(int characterEntityId, CharacterComponent characterComponent, int itemId, AltarComponent altarComponent)
         {
             if (!_itemMapper.Has(itemId)) return;
-            
+
             var itemComponent = _itemMapper.Get(itemId);
             var playerFSMComponent = _playerFSMMapper.Get(characterEntityId);
-            
+
             // Check if player is trying to interact
-            
+
             if (!CharacterIsInteracting(characterEntityId)) return;
             ProcessCrystalDeposit(characterComponent, itemComponent, itemId, playerFSMComponent, altarComponent);
         }
@@ -105,28 +106,28 @@ namespace Rift.UpdateSystem.Systems
                 var gamePadComponent = _gamePadMapper.Get(characterEntityId);
                 return (gamePadComponent.IsForgeInteractPressed);
             }
-            
+
             if (_keyboardMapper.Has(characterEntityId))
             {
                 var keyboardComponent = _keyboardMapper.Get(characterEntityId);
                 return (keyboardComponent.IsForgeInteractPressed);
             }
-            
+
             return false;
         }
 
-        private void ProcessCrystalDeposit(CharacterComponent characterComponent, ItemComponent itemComponent, 
-                                         int itemId, PlayerStateMachineComponent playerFSMComponent, 
+        private void ProcessCrystalDeposit(CharacterComponent characterComponent, ItemComponent itemComponent,
+                                         int itemId, PlayerStateMachineComponent playerFSMComponent,
                                          AltarComponent altarComponent)
         {
             Teams team = characterComponent.Team;
             ItemTypes itemType = itemComponent.ItemType;
             int progressPoints = 0;
-            if (itemType == ItemTypes.CrystalWeak)
+            if (itemType == ItemTypes.OrbSmall)
             {
                 progressPoints = GameConfig.Crystal.WeakPoints;
             }
-            else if (itemType == ItemTypes.CrystalStrong)
+            else if (itemType == ItemTypes.OrbLarge)
             {
                 progressPoints = GameConfig.Crystal.StrongPoints;
             }
@@ -134,12 +135,12 @@ namespace Rift.UpdateSystem.Systems
             {
                 return;
             }
-            
-            
-            
-            
+
+
+
+
             Console.WriteLine($"Crystal");
-            
+
             if (team == Teams.FireTeam)
             {
                 altarComponent.FireProgress += progressPoints;
@@ -150,6 +151,7 @@ namespace Rift.UpdateSystem.Systems
                 altarComponent.WaterProgress += progressPoints;
                 Console.WriteLine($"Fire team  crystal deposited. Fire progress is now: {altarComponent.FireProgress}");
             }
+            playerFSMComponent.DropItem();
             var itemState = _itemFSMMapper.Get(itemId);
             itemState.Fire(ItemTrigger.DestroyItem);
         }

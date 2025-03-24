@@ -379,9 +379,9 @@ public class Rift : Game
         // base.Initialize();
         InitializeDirectX();
 
-        //string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
+        string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
 
-        string projectDirectory = AppDomain.CurrentDomain.BaseDirectory;
+        //string projectDirectory = AppDomain.CurrentDomain.BaseDirectory;
 
         Logger.Aimen("sadf").Error($"{projectDirectory}");
         AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
@@ -661,7 +661,7 @@ public class Rift : Game
         player2.Attach(playerTransformComponent2);
         player2.Attach(renderInstanceWaterComponent);
         player2.Attach(movementComponent2);
-        player2.Attach(gamepadControllerComponent2);
+        player2.Attach(keyboardControllerComponent);
         player2.Attach(playerStateMachine2);
 
         var player3 = _world.CreateEntity();
@@ -877,7 +877,7 @@ public class Rift : Game
         Box wall = new Box(0.5f, 0.5f, 0.5f);
         _physicsSimulation.AddShape("wall", wall);
 
-        /*TransformComponent itemTransformComponent = new TransformComponent(
+        TransformComponent itemTransformComponent = new TransformComponent(
                         new Vector3(GameConfig.Map.WIDTH - 5f, 1f, -(GameConfig.Map.RIVERS + 8f)),
                         Matrix.Identity,
                         new Vector3(0.25f)
@@ -896,7 +896,7 @@ public class Rift : Game
         newItem.Attach(itemMovementComponent);
 
 
-        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-2f, 0.25f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item); */
+        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-2f, 0.25f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
     }
 
