@@ -23,6 +23,8 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<CharacterComponent> _characterMapper;
         private ComponentMapper<ItemComponent> _itemMapper;
         private ComponentMapper<ItemStateMachineComponent> _itemFSMMapper;
+        private ComponentMapper<BombComponent> _bombMapper;
+        private ComponentMapper<BombStateMachineComponent> _bombFSMMapper;
         private ComponentMapper<ForgeComponent> _forgeMapper;
         private ComponentMapper<ForgeStateMachineComponent> _forgeFSMMapper;
         private PhysicsSimulation _physicsSimulation;
@@ -44,6 +46,8 @@ namespace Rift.UpdateSystem.Systems
             _transformMapper = mapperService.GetMapper<TransformComponent>();
             _itemMapper = mapperService.GetMapper<ItemComponent>();
             _itemFSMMapper = mapperService.GetMapper<ItemStateMachineComponent>();
+            _bombMapper = mapperService.GetMapper<BombComponent>();
+            _bombFSMMapper = mapperService.GetMapper<BombStateMachineComponent>();
             _forgeMapper = mapperService.GetMapper<ForgeComponent>();
             _forgeFSMMapper = mapperService.GetMapper<ForgeStateMachineComponent>();
         }
@@ -51,6 +55,7 @@ namespace Rift.UpdateSystem.Systems
         public override void Update(GameTime gameTime)
         {
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
 
 
             foreach (var entity in ActiveEntities)
@@ -85,9 +90,21 @@ namespace Rift.UpdateSystem.Systems
             var movement = _movementMapper.Get(entity);
             var transform = _transformMapper.Get(entity);
 
-
+            if (stateMachine.ItemToDelete != -1) {
+                var itemFSM = _itemFSMMapper.Get(stateMachine.ItemToDelete);
+                itemFSM.Fire(ItemTrigger.DestroyItem);
+                Logger.Maddie("Bomb").Information("item delete state: {state}", _itemFSMMapper.Get(stateMachine.ItemToDelete).CurrentState);
+                stateMachine.ItemToDelete = -1;
+                Logger.Maddie("Bomb").Information("Bomb destroyed carried item"); 
+            } else if (stateMachine.BombToDelete != -1) {
+                _bombFSMMapper.Get(stateMachine.BombToDelete).Fire(BombTrigger.Expire);
+                stateMachine.BombToDelete = -1;
+                Logger.Maddie("Bomb").Information("Bomb destroyed carried bomb"); 
+            }
 
             int closeItem = -1;
+
+            int closeBomb = -1;
 
             int closeForge = -1;
 
@@ -100,7 +117,13 @@ namespace Rift.UpdateSystem.Systems
                 if (_itemMapper.Has(nearbyEntity.entityId))
                 {
                     closeItem = nearbyEntity.entityId;
-                    break;
+                    //break; -- commented out for now cause we could have close item and close bomb ?
+                }
+
+                if (_bombMapper.Has(nearbyEntity.entityId))
+                {
+                    closeBomb = nearbyEntity.entityId;
+                    //break;
                 }
             }
 
@@ -123,6 +146,11 @@ namespace Rift.UpdateSystem.Systems
             if (closeItem != -1)
             {
                 controller.Update(stateMachine, _itemFSMMapper.Get(closeItem), closeItem);
+            }
+
+            if (closeBomb != -1)
+            {
+                controller.Update(stateMachine, _bombFSMMapper.Get(closeBomb), closeBomb);
             }
 
             if (closeForge != -1)

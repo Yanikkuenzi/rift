@@ -90,14 +90,15 @@ public class Rift : Game
     protected override void Update(GameTime gameTime)
     {
         KeyboardExtended.Update();
-        _movementSystem.Update(gameTime);
+        _movementSystem?.Update(gameTime);
 
-        _itemSystem.Update(gameTime);
-        _areaSystem.Update(gameTime);
-        _mapSystem.Update(gameTime);
-        _altarSystem.Update(gameTime);
+        _itemSystem?.Update(gameTime);
+        _areaSystem?.Update(gameTime);
+        _mapSystem?.Update(gameTime);
+        _altarSystem?.Update(gameTime);
+        _bombSystem?.Update(gameTime);
 
-        _renderSystem.Update(gameTime);
+        _renderSystem?.Update(gameTime);
         base.Update(gameTime);
     }
 
@@ -1777,9 +1778,20 @@ public class Rift : Game
         InitializeDirectX();
 
         string projectDirectory = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.Parent.FullName;
+        if (projectDirectory == null) {
+            
+            Logger.Maddie("DirectX").Information("Project Directory null");
 
+        }
+
+        //string projectDirectory = AppDomain.CurrentDomain.BaseDirectory;
         AssetLoader assetLoader = new AssetLoader(_dx11Params, projectDirectory);
 
+        if (assetLoader == null) {
+            
+            Logger.Maddie("DirectX").Information("Asset Loader null");
+
+        }
         _physicsSimulation = new PhysicsSimulation();
 
         WorldBuilder worldBuilder = new WorldBuilder();
@@ -1792,8 +1804,11 @@ public class Rift : Game
         _renderSystem = new FullPassRenderer(_dx11Params, worldBuilder, _gBuffer, _camera, assetLoader);
 
         _movementSystem = new MovementSystemManager(worldBuilder, _physicsSimulation);
-        _bombSystem = new BombSystem();
+        
+        _bombSystem = new BombSystem(_physicsSimulation);
+        _itemSystem = new ItemSystem();
         worldBuilder.AddSystem(_bombSystem);
+        worldBuilder.AddSystem(_itemSystem);
 
         //_altarSystem = new AltarSystem(_physicsSimulation);
 
@@ -1802,7 +1817,8 @@ public class Rift : Game
         _world = worldBuilder.Build();
 
         Components.Add(_world);
-
+        
+        Logger.Maddie("DirectX").Information("Components added to world");
 
 
         MaterialData debugBlueMaterial = new MaterialData
@@ -1815,6 +1831,7 @@ public class Rift : Game
             AmbientOcclusion = 1.0f, // No occlusion
             Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
         };
+
 
 
         // Create shared render component
@@ -1853,6 +1870,8 @@ public class Rift : Game
             planeRenderComponent,
             assetLoader.GetMaterialIndex("Blue")
         );
+        
+        
 
         var plane = _world.CreateEntity();
         plane.Attach(planeTransformComponent);
@@ -1892,6 +1911,7 @@ public class Rift : Game
         entity1.Attach(movementComponent1);
         entity1.Attach(keyboardControllerComponent);
         entity1.Attach(characterComponent1);
+        
 
         RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Red"));
 
@@ -1939,6 +1959,30 @@ public class Rift : Game
         var entity4 = _world.CreateEntity();
         entity4.Attach(pl2);
 
+        //item
+
+        TransformComponent itemTransformComponent = new TransformComponent(
+                        new Vector3(-5f, 1f, 1.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+        ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
+        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.Coal);
+        
+        RenderInstanceComponent itemRenderInstanceComponent = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Purple"));
+
+
+        MovementComponent itemMovementComponent = new MovementComponent(0f);
+
+        Entity newItem = _world.CreateEntity();
+        newItem.Attach(itemTransformComponent);
+        newItem.Attach(itemComponent);
+        newItem.Attach(itemFSM);
+        newItem.Attach(itemRenderInstanceComponent);
+        newItem.Attach(itemMovementComponent);
+
+        //bomb
+
         TransformComponent bombTransformComponent = new TransformComponent(
                         new Vector3(-2f, 0.25f, 1.0f),
                         Matrix.Identity,
@@ -1946,6 +1990,7 @@ public class Rift : Game
         );
         BombStateMachineComponent bombFSM = new BombStateMachineComponent();
         BombComponent bombComponent = new BombComponent(Enums.BombTypes.StandardBomb);
+        
 
 
         RenderInstanceComponent bombRenderInstanceComponent = new RenderInstanceComponent(renderComponent, assetLoader.GetMaterialIndex("Green"));
@@ -1970,10 +2015,11 @@ public class Rift : Game
         _physicsSimulation.AddShape("character", characterCapsule);
         _physicsSimulation.AddShape("groundBox", groundBox);
         _physicsSimulation.AddShape("wall", wall);
-
+        
         _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
         // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
         _physicsSimulation.AddKinematicEntity(newBomb, "wall", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-5f, 1f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
         _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
         _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);

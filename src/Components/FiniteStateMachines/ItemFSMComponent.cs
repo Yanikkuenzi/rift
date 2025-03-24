@@ -79,6 +79,7 @@ namespace Rift.Components.FiniteStateMachines
                 case ItemState.InForge:
                     // What about this?
                     break;
+                
             }
         }
 
@@ -92,7 +93,7 @@ namespace Rift.Components.FiniteStateMachines
                 playerStateMachineComponent.DropItem();
             }else{
                 Fire(ItemTrigger.StopTimer);
-                playerStateMachineComponent.PickupItem(itemId);
+                playerStateMachineComponent.PickupItem(itemId, false);
             }
         }
     }

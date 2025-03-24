@@ -10,21 +10,13 @@ namespace Rift.Components
         public Enums.BombTypes BombType { get; private set; }
 
         public Enums.BombEffects Effect { get; private set; } // we want to assign multiple possible effects to one bomb
-
-        public PhysicsSimulation _physicsSimulation;
         
         public float ExplosionRadius { get; private set; }
         public float EffectDuration { get; private set; }
         
         public float CountdownDuration { get; private set; }
         public float ExplosionDuration { get; private set; } = GameConfig.Bomb.ExplosionDuration;
-        
-        public BombComponent(Enums.BombTypes bombType, PhysicsSimulation physicsSimulation)
-        {
-            BombType = bombType;
-            _physicsSimulation = physicsSimulation;
-            SetAttributes(bombType);
-        }
+
 
         public BombComponent(Enums.BombTypes bombType)
         {
@@ -47,6 +39,7 @@ namespace Rift.Components
                     CountdownDuration = GameConfig.Bomb.RiverBombCountdown;
                     EffectDuration = GameConfig.Bomb.RiverBombEffectDuration;
                     break;
+                    
                     
                 default:
                     ExplosionRadius = GameConfig.Bomb.StandardBombRadius;

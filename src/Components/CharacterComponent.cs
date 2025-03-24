@@ -10,7 +10,7 @@ namespace Rift.Components
         
         // Entity id of the item carried by the player
         public int Item { get; set; }
-
+        public int Bomb { get; set; }
         public Enums.Teams Team { get; private set; }
 
         public CharacterComponent(Enums.Players player, Enums.Teams team, string name, int speed)
@@ -20,6 +20,7 @@ namespace Rift.Components
             Name = name;
             Speed = speed;
             Item = -1;
+            Bomb = -1;
         }
     }
 }
