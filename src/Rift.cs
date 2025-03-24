@@ -76,7 +76,7 @@ public class Rift : Game
         //InitializeAimen();
         //InitializeBruce();
         //InitializeYanik();
-        InitializeMaddie();
+        InitializeAimen();
         // In your Game class (or wherever you construct ImGuiInputManager)
         Window.TextInput += (sender, args) =>
         {
@@ -96,6 +96,7 @@ public class Rift : Game
         _areaSystem.Update(gameTime);
         _mapSystem.Update(gameTime);
         _altarSystem.Update(gameTime);
+        _bombSystem.Update(gameTime);
 
         _renderSystem.Update(gameTime);
         base.Update(gameTime);
@@ -1880,7 +1881,7 @@ public class Rift : Game
 
         MovementComponent movementComponent1 = new MovementComponent(5f);
         KeyboardControllerComponent keyboardControllerComponent = new KeyboardControllerComponent();
-        CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1,
+        CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1, Enums.Teams.FireTeam,
             "Fi'ya",
             1
         );
@@ -1898,7 +1899,7 @@ public class Rift : Game
 
         MovementComponent movementComponent2 = new MovementComponent(5f);
         GamepadControllerComponent gamepadControllerComponent = new GamepadControllerComponent();
-        CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2,
+        CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2, Enums.Teams.FireTeam,
             "Woo'a",
             1
         );
