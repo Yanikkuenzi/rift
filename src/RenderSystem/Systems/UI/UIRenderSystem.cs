@@ -29,7 +29,6 @@ namespace Rift.RenderSystem.Systems.UI
 
         private VictoryScreen _victoryScreen;
 
-        private ToggleItemTimerProcessingSystem _toggleItems;
 
         public UIRenderSystem(WorldBuilder worldBuilder)
         {
@@ -43,17 +42,15 @@ namespace Rift.RenderSystem.Systems.UI
             ImGui.GetIO().DisplaySize = new System.Numerics.Vector2(DX11Params.Singleton.Width, DX11Params.Singleton.Height);
             manager = new ImGuiInputManager();
 
-            _toggleItems = new ToggleItemTimerProcessingSystem();
 
 
             _startMenu = new StartMenu();
-            _loadingScreen = new LoadingScreen(_toggleItems);
-            _gameHUD = new GameHUD(_toggleItems);
-            _pauseScreen = new PauseScreen(_toggleItems);
+            _loadingScreen = new LoadingScreen();
+            _gameHUD = new GameHUD();
+            _pauseScreen = new PauseScreen();
             _victoryScreen = new VictoryScreen();
 
             
-            worldBuilder.AddSystem(_toggleItems);
         }
 
         public void Update(GameTime gameTime)

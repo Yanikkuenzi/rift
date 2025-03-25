@@ -110,7 +110,9 @@ public class Rift : Game
         ModelLoader.Initialize();
         ShaderLoader.Initialize();
         AssetLoader.Initialize();
-        GameState.Initialize(worldBuilder);
+        GameState.Initialize();
+        ItemServices.Initialize(worldBuilder);
+        ForgeServices.Initialize(worldBuilder);
 
 
         _dx11Params = DX11Params.Singleton;

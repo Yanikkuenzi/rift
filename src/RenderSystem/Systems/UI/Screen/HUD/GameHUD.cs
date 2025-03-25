@@ -5,9 +5,7 @@ using MonoGame.Extended.ECS.Systems;
 using Rift.Components.FiniteStateMachines;
 public class GameHUD : IScreenBase{
 
-    private ToggleItemTimerProcessingSystem _itemToggle;
-    public GameHUD(ToggleItemTimerProcessingSystem itemToggle) {
-        _itemToggle = itemToggle;
+    public GameHUD() {
     }
     
 
@@ -18,7 +16,7 @@ public class GameHUD : IScreenBase{
               if (ImGui.Button("Pause Game"))
             {
                 GameState.GetGameStateFSM().Fire(EGameTrigger.Pause);
-                _itemToggle.Pause();
+                GameState.Singleton.Pause();
                 Logger.Bruce("UI").Information("clicked buttton");
             }
 

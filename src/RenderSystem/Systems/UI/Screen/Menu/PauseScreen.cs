@@ -6,9 +6,8 @@ using Rift.Components.FiniteStateMachines;
 public class PauseScreen : IScreenBase    {
    
 
-    private ToggleItemTimerProcessingSystem _itemToggle;
-    public PauseScreen(ToggleItemTimerProcessingSystem itemToggle) {
-        _itemToggle = itemToggle;
+    public PauseScreen(){
+
     }
 
     public override void Draw(GameTime gameTime)
@@ -18,13 +17,14 @@ public class PauseScreen : IScreenBase    {
               if (ImGui.Button("Back To Game"))
             {
                 GameState.GetGameStateFSM().Fire(EGameTrigger.Unpause);
-                _itemToggle.UnPause();
+                GameState.Singleton.Unpause();
                 Logger.Bruce("UI").Information("clicked buttton");
             }
 
                if (ImGui.Button("Quit Game"))
             {
                 GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
+                GameState.Singleton.Pause();
                 Logger.Bruce("UI").Information("clicked buttton");
             }
         }

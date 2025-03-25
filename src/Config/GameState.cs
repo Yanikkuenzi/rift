@@ -8,16 +8,13 @@ public class GameState {
     private GameStateMachineComponent GameStateFSM;
 
     private static GameState _instance;
-    private static ToggleItemTimerProcessingSystem  _toggleInstance;
 
 
-    public static void Initialize(WorldBuilder worldBuilder){
+    public static void Initialize(){
         if (_instance != null){
             throw new InvalidOperationException("GameState Is already Initialized");
         }
         _instance = new GameState();
-        _toggleInstance = new ToggleItemTimerProcessingSystem();
-        worldBuilder.AddSystem(_toggleInstance);
         _instance.InitalizeInternal();
     }
 
@@ -41,11 +38,13 @@ public class GameState {
         return _instance.GameStateFSM;
     }
 
-    public static void Pause(){
-        _toggleInstance.Pause();
+    public void Pause(){
+        ItemServices.Singleton.Pause();
+        ForgeServices.Singleton.Pause();
     }
-    public static void Unpause(){
-        _toggleInstance.UnPause();
+    public void Unpause(){
+        ItemServices.Singleton.UnPause();
+        ForgeServices.Singleton.UnPause();
     }
 
     

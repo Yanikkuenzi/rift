@@ -36,12 +36,19 @@ namespace Rift.Components.FiniteStateMachines
                _stateMachine.Configure(EGameState.VictoryWater)
                     .Permit(EGameTrigger.RestartGame, EGameState.Loading)
                     .Permit(EGameTrigger.QuitGame, EGameState.Menu)
-                    .OnEntry(() => Logger.Leroy("Game").Information("Entered VictoryWater State"));
+                    .OnEntry(() => {
+                         ItemServices.Singleton.DestroyAll();
+                         Logger.Leroy("Game").Information("Entered VictoryWater State");
+                    }
+                         );
 
                _stateMachine.Configure(EGameState.VictoryFire)
                     .Permit(EGameTrigger.RestartGame, EGameState.Loading)
                     .Permit(EGameTrigger.QuitGame, EGameState.Menu)
-                    .OnEntry(() => Logger.Leroy("Game").Information("Entered VictoryFire State"));
+                    .OnEntry(() => {
+                         ItemServices.Singleton.DestroyAll();
+                         Logger.Leroy("Game").Information("Entered VictoryFire State");
+                         });
 
                _stateMachine.Configure(EGameState.Pausing)
                     .Permit(EGameTrigger.Unpause, EGameState.Playing)
