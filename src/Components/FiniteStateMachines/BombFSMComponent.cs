@@ -16,6 +16,7 @@ namespace Rift.Components.FiniteStateMachines
         public float ExplosionTimer { get; set; } = 0f;
         public float ExplosionDuration { get; set; } = 0.5f;
         public bool IsHeld { get; set; } = false;
+        public bool StartThrow { get; set; } = false;
 
         public bool Explode { get; set; } = false;
 

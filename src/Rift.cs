@@ -1,4 +1,4 @@
-﻿﻿using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.ECS;
 using Rift.RenderSystem.Buffers;
@@ -69,7 +69,7 @@ public class Rift : Game
     protected override void Initialize()
     {
         Logger.Initialize();
-        InitializeLeroy();
+        InitializeMaddie();
         // In your Game class (or wherever you construct ImGuiInputManager)
         Window.TextInput += (sender, args) =>
         {
@@ -1469,249 +1469,539 @@ private void InitializeAimen()
 
     private void InitializeMaddie()
     {
-        _graphics.IsFullScreen = false;
-        _graphics.PreferredBackBufferWidth = 1920;
-        _graphics.PreferredBackBufferHeight = 1080;
         Logger.SetActiveUser("Maddie");
 
+        _graphics.IsFullScreen = false;
+        _graphics.PreferredBackBufferWidth = 1920;
+        _graphics.PreferredBackBufferHeight = 900;
+
         _graphics.ApplyChanges();
-        // base.Initialize();
         InitializeSingletons();
 
-        // project directory is now stored in the gameconfig.
-        // I also changed the build sytem to move stuff to the build
-        // folder automatically. So we don't need to worry anymore
-
-
-        WorldBuilder worldBuilder = new WorldBuilder();
         
+        WorldBuilder worldBuilder = new WorldBuilder();
+       
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
-
         _renderSystem = new FullPassRenderer( worldBuilder, _camera);
 
+
         _movementSystem = new MovementSystemManager(worldBuilder);
-        
-        // I didn't add this to the movement system manager, but you should. 
-        // There you need to explicitly call update
-        // also we are no longer passing the physics simulation like this 
-        // to the systems  we are using the singleton class, look at 
-        // the color update system
-        _bombSystem = new BombSystem(_physicsSimulation);
-        worldBuilder.AddSystem(_bombSystem);
-        
         _world = worldBuilder.Build();
-        
-        
-        // after you move your bombsystem to the movement system manager delete this line
-        // this will solve a few bugs.
-        // the most notable is rotation while the game is paused
-        Components.Add(_world);
-        
-        Logger.Maddie("DirectX").Information("Components added to world");
 
-
-        MaterialData debugBlueMaterial = new MaterialData
-        {
-            Albedo = new Vector3(0.0f, 0.0f, 1.0f), // Blue color
-            Opacity = 1.0f, // Fully opaque
-            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
-            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
-            Shininess = 32.0f, // Moderate shininess
-            AmbientOcclusion = 1.0f, // No occlusion
-            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
-        };
-
-
+        EntityFactory.Initialize(_world);
         // Create shared render component
+
         RenderComponent renderComponent = new RenderComponent(
-                        "cube",
-                        "MatBlinn"
-                        
-        );
+                 "cube",
+                 "MatBlinn"
+         );
 
-
-        MaterialData planeBlueMaterial = new MaterialData
-        {
-            Albedo = new Vector3(1.0f, 0.0f, 0.0f), // Blue color
-            Opacity = 1.0f, // Fully opaque
-            Normal = new Vector3(0.0f, 0.0f, 1.0f), // Default normal pointing up
-            SpecularAlbedo = new Vector3(0.5f, 0.5f, 0.5f), // Medium specular reflection
-            Shininess = 32.0f, // Moderate shininess
-            AmbientOcclusion = 1.0f, // No occlusion
-            Emission = new Vector3(0.0f, 0.0f, 0.0f) // No emission
-        };
-
-        RenderComponent planeRenderComponent = new RenderComponent(
+        RenderComponent mapRenderComponent = new RenderComponent(
                 "plane",
                 "MatBlinn"
-                
         );
 
-        TransformComponent planeTransformComponent = new TransformComponent(
-                       new Vector3(0f, .0f, 0.0f),
-                       Matrix.Identity,
-                       new Vector3(7f)
-        );
 
-        RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
+        RenderInstanceComponent coalRenderInstanceComponent = new RenderInstanceComponent
         (
-            planeRenderComponent,
+            renderComponent,
+            "DarkGray"
+        );
+
+        RenderInstanceComponent ironRenderInstanceComponent = new RenderInstanceComponent
+        (
+            renderComponent,
+            "Silver"
+        );
+
+        RenderInstanceComponent itemsRenderInstanceComponent = new RenderInstanceComponent
+        (
+            renderComponent,
+            "GreenDark"
+        );
+
+        RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent
+       (
+           mapRenderComponent,
+           "Green"
+       );
+
+        RenderInstanceComponent renderForgeInstanceComponent = new RenderInstanceComponent
+       (
+          renderComponent,
+           "BluePlastic"
+       );
+
+        RenderInstanceComponent renderBombForgeInstanceComponent = new RenderInstanceComponent
+        (
+           renderComponent,
+            "RedMetal"
+        );
+
+        RenderInstanceComponent renderInstanceWaterComponent = new RenderInstanceComponent
+        (
+           renderComponent,
             "Blue"
         );
 
-        var plane = _world.CreateEntity();
-        plane.Attach(planeTransformComponent);
-        plane.Attach(planeRenderInstanceComponent);
+        RenderInstanceComponent renderInstanceFireComponent = new RenderInstanceComponent
+       (
+          renderComponent,
+           "Red"
+       );
 
-        // Create shared render instance component
-        RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent
-        (
-           renderComponent,
-            "Green"
+        // ----------------------------------- Create map -----------------------------------
+        MapStateMachineComponent mapStateMachine = new MapStateMachineComponent();
+
+
+        MapComponent mapComponent = new MapComponent(
+            _world,
+            _physicsSimulation,
+            itemsRenderInstanceComponent,
+            coalRenderInstanceComponent,
+            ironRenderInstanceComponent,
+            AssetLoader.Singleton
         );
 
-        // Create transform components for instances
-        TransformComponent transformComponent1 = new TransformComponent(
-                        new Vector3(-0.5f, .5f, 0.0f),
+
+        TransformComponent mapTransformComponent = new TransformComponent(
+                       new Vector3(0f, .0f, 0f),
+                       Matrix.Identity,
+                       new Vector3(GameConfig.Map.WIDTH, 1f, GameConfig.Map.LENGTH)
+        );
+
+        TransformComponent lowerWallTransformComponent = new TransformComponent(
+                          new Vector3(GameConfig.Map.WIDTH + GameConfig.Map.WALLWIDTH, 0f, 0f),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Map.WALLWIDTH, 3f, GameConfig.Map.LENGTH)
+        );
+
+        TransformComponent upperWallTransformComponent = new TransformComponent(
+                          new Vector3(-(GameConfig.Map.WIDTH + GameConfig.Map.WALLWIDTH), 0f, 0f),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Map.WALLWIDTH, 3f, GameConfig.Map.LENGTH)
+        );
+
+        TransformComponent rightWallTransformComponent = new TransformComponent(
+                          new Vector3(0f, 0f, -(GameConfig.Map.LENGTH + GameConfig.Map.WALLWIDTH)),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Map.WIDTH, 3f, GameConfig.Map.WALLWIDTH)
+        );
+
+        TransformComponent leftWallTransformComponent = new TransformComponent(
+                          new Vector3(0f, 0f, GameConfig.Map.LENGTH + GameConfig.Map.WALLWIDTH),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Map.WIDTH, 3f, GameConfig.Map.WALLWIDTH)
+        );
+
+        TransformComponent waterRiverTransformComponent = new TransformComponent(
+                          new Vector3(0f, 0f, GameConfig.Map.RIVERS),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Map.WIDTH, 0.1f, GameConfig.Map.RIVERWIDTH)
+        );
+
+        TransformComponent lavaRiverTranformComponent = new TransformComponent(
+                          new Vector3(0f, 0, -GameConfig.Map.RIVERS),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Map.WIDTH, 0.1f, GameConfig.Map.RIVERWIDTH)
+        );
+
+
+        var upperWall = _world.CreateEntity();
+        upperWall.Attach(upperWallTransformComponent);
+        //upperWall.Attach(renderInstanceComponent);
+
+        var lowerWall = _world.CreateEntity();
+        lowerWall.Attach(lowerWallTransformComponent);
+        //lowerWall.Attach(renderInstanceComponent);
+
+        var leftWall = _world.CreateEntity();
+        leftWall.Attach(leftWallTransformComponent);
+        //leftWall.Attach(renderInstance2Component);
+
+        var rightWall = _world.CreateEntity();
+        rightWall.Attach(rightWallTransformComponent);
+        //rightWall.Attach(renderInstance2Component);
+
+        var waterRiver = _world.CreateEntity();
+        waterRiver.Attach(waterRiverTransformComponent);
+        waterRiver.Attach(renderInstanceWaterComponent);
+
+        var lavaRiver = _world.CreateEntity();
+        lavaRiver.Attach(lavaRiverTranformComponent);
+        lavaRiver.Attach(renderInstanceFireComponent);
+
+        AreaComponent fireArea = new AreaComponent(Enums.Areas.Fire, _world, _physicsSimulation, false);
+        AreaComponent waterArea = new AreaComponent(Enums.Areas.Water, _world, _physicsSimulation, false);
+        AreaComponent middleArea = new AreaComponent(Enums.Areas.Middle, _world, _physicsSimulation, false);
+
+        var fire = _world.CreateEntity();
+        fire.Attach(fireArea);
+
+        var water = _world.CreateEntity();
+        water.Attach(waterArea);
+
+        var middle = _world.CreateEntity();
+        middle.Attach(middleArea);
+
+
+        var map = _world.CreateEntity();
+        map.Attach(mapRenderInstanceComponent);
+        map.Attach(mapComponent);
+        map.Attach(mapStateMachine);
+        map.Attach(mapTransformComponent);
+        map.Attach(mapRenderInstanceComponent);
+
+        // ----------------------------------- Create players -----------------------------------
+        TransformComponent playerTransformComponent1 = new TransformComponent(
+                        new Vector3(GameConfig.Map.WIDTH - 5f, 10f, -(GameConfig.Map.RIVERS + 8f)),
                         Matrix.Identity,
                         new Vector3(0.5f)
         );
 
-        TransformComponent transformComponent2 = new TransformComponent(
-                        new Vector3(0.5f, .5f, 0.0f),
+        TransformComponent playerTransformComponent2 = new TransformComponent(
+                        new Vector3(GameConfig.Map.WIDTH - 5f, 10f, GameConfig.Map.RIVERS + 8f),
                         Matrix.Identity,
                         new Vector3(0.5f)
         );
 
-        MovementComponent movementComponent1 = new MovementComponent(5f);
-        KeyboardControllerComponent keyboardControllerComponent = new KeyboardControllerComponent();
-        CharacterComponent characterComponent1 = new CharacterComponent(Enums.Players.Player1, Enums.Teams.FireTeam,
+       
+
+        CharacterComponent characterComponent1 = new CharacterComponent(
+            Enums.Players.Player1,
+            Enums.Teams.FireTeam,
             "Fi'ya",
             1
         );
 
-        // Create entities - character 1
-        var entity1 = _world.CreateEntity();
-        entity1.Attach(transformComponent1);
-        entity1.Attach(renderInstanceComponent);
-        entity1.Attach(movementComponent1);
-        entity1.Attach(keyboardControllerComponent);
-        entity1.Attach(characterComponent1);
-
-        RenderInstanceComponent renderInstanceComponent2 = new RenderInstanceComponent(renderComponent, "Red");
-
-
-        MovementComponent movementComponent2 = new MovementComponent(5f);
-        GamepadControllerComponent gamepadControllerComponent = new GamepadControllerComponent();
-        CharacterComponent characterComponent2 = new CharacterComponent(Enums.Players.Player2, Enums.Teams.FireTeam,
+        CharacterComponent characterComponent2 = new CharacterComponent(
+            Enums.Players.Player2,
+            Enums.Teams.WaterTeam,
             "Woo'a",
             1
         );
-        // Character 2
 
-        var entity2 = _world.CreateEntity();
-        entity2.Attach(transformComponent2);
-        entity2.Attach(renderInstanceComponent2);
-        entity2.Attach(movementComponent2);
-        entity2.Attach(gamepadControllerComponent);
-        entity2.Attach(characterComponent2);
 
-        // Create Altar
-        /**
-        AltarStateMachineComponent altarFSM = new AltarStateMachineComponent();
+
+        MovementComponent movementComponent1 = new MovementComponent(5f);
+        MovementComponent movementComponent2 = new MovementComponent(5f);
+        KeyboardControllerComponent keyboardControllerComponent = new KeyboardControllerComponent();
+        GamepadControllerComponent gamepadControllerComponent1 = new GamepadControllerComponent(PlayerIndex.One);
+        GamepadControllerComponent gamepadControllerComponent2 = new GamepadControllerComponent(PlayerIndex.Three);
+
+        // Create entities
+        var playerStateMachine1 = new PlayerStateMachineComponent(characterComponent1);
+        var playerStateMachine2 = new PlayerStateMachineComponent(characterComponent2);
+
+        // Create entities
+        var player1 = _world.CreateEntity();
+        player1.Attach(characterComponent1);
+        player1.Attach(playerTransformComponent1);
+        player1.Attach(renderInstanceFireComponent);
+        player1.Attach(movementComponent1);
+        player1.Attach(gamepadControllerComponent1);
+        player1.Attach(playerStateMachine1);
+
+
+        var player2 = _world.CreateEntity();
+        player2.Attach(characterComponent2);
+        player2.Attach(playerTransformComponent2);
+        player2.Attach(renderInstanceWaterComponent);
+        player2.Attach(movementComponent2);
+        player2.Attach(keyboardControllerComponent);
+        player2.Attach(playerStateMachine2);
+
+
+        Capsule characterCapsule1 = new Capsule(1 * playerTransformComponent1.Scale.X, 2 * playerTransformComponent1.Scale.Y);
+        Capsule characterCapsule2 = new Capsule(1 * playerTransformComponent2.Scale.X, 2 * playerTransformComponent2.Scale.Y);
+       
+        // ----------------------------------- Place Bombs -------------------------------------
+        TransformComponent bombTransformComponent1 = new TransformComponent(
+                        new Vector3(-2f, 0.25f, 1.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+        TransformComponent bombTransformComponent2 = new TransformComponent(
+                        new Vector3(2f, 0.25f, 1.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+        TransformComponent bombTransformComponent3 = new TransformComponent(
+                        new Vector3(-2f, 0.25f, -1.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+        TransformComponent bombTransformComponent4 = new TransformComponent(
+                        new Vector3(2f, 0.25f, -1.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f)
+        );
+
+        BombStateMachineComponent bombFSM1 = new BombStateMachineComponent();
+        BombStateMachineComponent bombFSM2 = new BombStateMachineComponent();
+        BombStateMachineComponent bombFSM3 = new BombStateMachineComponent();
+        BombStateMachineComponent bombFSM4 = new BombStateMachineComponent();
+
+        BombComponent bombComponent1 = new BombComponent(Enums.BombTypes.StandardBomb);
+        BombComponent bombComponent2 = new BombComponent(Enums.BombTypes.StandardBomb);
+        BombComponent bombComponent3 = new BombComponent(Enums.BombTypes.StandardBomb);
+        BombComponent bombComponent4 = new BombComponent(Enums.BombTypes.StandardBomb);
+
+        RenderInstanceComponent bombRenderInstanceComponent1 = new RenderInstanceComponent(renderComponent, "Green");
+        RenderInstanceComponent bombRenderInstanceComponent2 = new RenderInstanceComponent(renderComponent, "Green");
+        RenderInstanceComponent bombRenderInstanceComponent3 = new RenderInstanceComponent(renderComponent, "Green");
+        RenderInstanceComponent bombRenderInstanceComponent4 = new RenderInstanceComponent(renderComponent, "Green");
+
+
+        MovementComponent bombMovementComponent1 = new MovementComponent(0f);
+        MovementComponent bombMovementComponent2 = new MovementComponent(0f);
+        MovementComponent bombMovementComponent3 = new MovementComponent(0f);
+        MovementComponent bombMovementComponent4 = new MovementComponent(0f);
+
+        Entity newBomb1 = _world.CreateEntity();
+        newBomb1.Attach(bombTransformComponent1);
+        newBomb1.Attach(bombComponent1);
+        newBomb1.Attach(bombFSM1);
+        newBomb1.Attach(bombRenderInstanceComponent1);
+        newBomb1.Attach(bombMovementComponent1);
+
+        Entity newBomb2 = _world.CreateEntity();
+        newBomb2.Attach(bombTransformComponent2);
+        newBomb2.Attach(bombComponent2);
+        newBomb2.Attach(bombFSM2);
+        newBomb2.Attach(bombRenderInstanceComponent2);
+        newBomb2.Attach(bombMovementComponent2);
+
+        Entity newBomb3 = _world.CreateEntity();
+        newBomb3.Attach(bombTransformComponent3);
+        newBomb3.Attach(bombComponent3);
+        newBomb3.Attach(bombFSM3);
+        newBomb3.Attach(bombRenderInstanceComponent3);
+        newBomb3.Attach(bombMovementComponent3);
+
+        Entity newBomb4 = _world.CreateEntity();
+        newBomb4.Attach(bombTransformComponent4);
+        newBomb4.Attach(bombComponent4);
+        newBomb4.Attach(bombFSM4);
+        newBomb4.Attach(bombRenderInstanceComponent4);
+        newBomb4.Attach(bombMovementComponent4);
+
+        Box bomb = new Box(0.5f, 0.5f, 0.5f);
+        _physicsSimulation.AddShape("bomb", bomb);
+        _physicsSimulation.AddKinematicEntity(newBomb1, "bomb", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor , PhysicsObjectType.Item);
+        _physicsSimulation.AddKinematicEntity(newBomb2, "bomb", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor , PhysicsObjectType.Item);
+        _physicsSimulation.AddKinematicEntity(newBomb3, "bomb", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor , PhysicsObjectType.Item);
+        _physicsSimulation.AddKinematicEntity(newBomb4, "bomb", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor , PhysicsObjectType.Item);
+
+
+        // ----------------------------------- Create Physics -----------------------------------
+        Box groundBox = new Box(2 * mapTransformComponent.Scale.X, mapTransformComponent.Scale.Y, 2 * mapTransformComponent.Scale.Z);
+
+        Box upperWallBox = new Box(2 * upperWallTransformComponent.Scale.X, 2 * upperWallTransformComponent.Scale.Y, 2 * upperWallTransformComponent.Scale.Z);
+        Box lowerWallBox = new Box(2 * lowerWallTransformComponent.Scale.X, 2 * lowerWallTransformComponent.Scale.Y, 2 * lowerWallTransformComponent.Scale.Z);
+        Box leftWallBox = new Box(2 * leftWallTransformComponent.Scale.X, 2 * leftWallTransformComponent.Scale.Y, 2 * leftWallTransformComponent.Scale.Z);
+        Box rightWallBox = new Box(2 * rightWallTransformComponent.Scale.X, 2 * rightWallTransformComponent.Scale.Y, 2 * rightWallTransformComponent.Scale.Z);
+
+        Box waterRiverBox = new Box(2 * waterRiverTransformComponent.Scale.X, 5f, 2 * waterRiverTransformComponent.Scale.Z);
+        Box lavaRiverBox = new Box(2 * lavaRiverTranformComponent.Scale.X, 5f, 2 * lavaRiverTranformComponent.Scale.Z);
+
+        _physicsSimulation.AddShape("character1", characterCapsule1);
+        _physicsSimulation.AddShape("character2", characterCapsule2);
+        _physicsSimulation.AddShape("groundBox", groundBox);
+
+        _physicsSimulation.AddShape("upperWallBox", upperWallBox);
+        _physicsSimulation.AddShape("lowerWallBox", lowerWallBox);
+        _physicsSimulation.AddShape("leftWallBox", leftWallBox);
+        _physicsSimulation.AddShape("rightWallBox", rightWallBox);
+        _physicsSimulation.AddShape("waterRiverBox", waterRiverBox);
+        _physicsSimulation.AddShape("lavaRiverBox", lavaRiverBox);
+
+
+        _physicsSimulation.AddDynamicEntity(player1, "character1", new Vector3(playerTransformComponent1.Position.X, playerTransformComponent1.Position.Y, playerTransformComponent1.Position.Z), CollisionLayerMask.FireTeam | CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
+        _physicsSimulation.AddDynamicEntity(player2, "character2", new Vector3(playerTransformComponent2.Position.X, playerTransformComponent2.Position.Y, playerTransformComponent2.Position.Z), CollisionLayerMask.WaterTeam | CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
+        _physicsSimulation.AddStaticEntity(map, "groundBox", new Vector3(mapTransformComponent.Position.X, mapTransformComponent.Position.Y, mapTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+
+        _physicsSimulation.AddStaticEntity(upperWall, "upperWallBox", new Vector3(upperWallTransformComponent.Position.X, upperWallTransformComponent.Position.Y, upperWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(lowerWall, "lowerWallBox", new Vector3(lowerWallTransformComponent.Position.X, lowerWallTransformComponent.Position.Y, lowerWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(leftWall, "leftWallBox", new Vector3(leftWallTransformComponent.Position.X, leftWallTransformComponent.Position.Y, leftWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(rightWall, "rightWallBox", new Vector3(rightWallTransformComponent.Position.X, rightWallTransformComponent.Position.Y, rightWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(waterRiver, "waterRiverBox", new Vector3(waterRiverTransformComponent.Position.X, waterRiverTransformComponent.Position.Y, waterRiverTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.FireTeam, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(lavaRiver, "lavaRiverBox", new Vector3(lavaRiverTranformComponent.Position.X, lavaRiverTranformComponent.Position.Y, lavaRiverTranformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.WaterTeam, PhysicsObjectType.Environment);
+
+        // ----------------------------------- Create Lights -----------------------------------
+
+        PointLightComponent pl1_c = new PointLightComponent(
+                        new Vector3(6.0f, 2.0f, 1.0f),
+                        new Vector3(1.0f, 1.0f, 1.0f),
+                        1.0f,
+                        15.0f);
+
+        PointLightComponent pl2_c = new PointLightComponent(
+                       new Vector3(-6.0f, 2.0f, 1.0f),
+                       new Vector3(1.0f, 1.0f, 1.0f),
+                       1.0f,
+                       15.0f);
+
+        PointLightComponent pl3_c = new PointLightComponent(
+                        new Vector3(6.0f, 2.0f, -18.0f),
+                        new Vector3(1.0f, 1.0f, 1.0f),
+                        1.0f,
+                        15.0f);
+
+        PointLightComponent pl4_c = new PointLightComponent(
+                        new Vector3(-6.0f, 2.0f, -18.0f),
+                        new Vector3(1.0f, 1.0f, 1.0f),
+                        1.0f,
+                        15.0f);
+
+        PointLightComponent pl5_c = new PointLightComponent(
+                        new Vector3(6.0f, 2.0f, 18.0f),
+                        new Vector3(1.0f, 1.0f, 1.0f),
+                        1.0f,
+                        15.0f);
+
+        PointLightComponent pl6_c = new PointLightComponent(
+                        new Vector3(-6.0f, 2.0f, 18.0f),
+                        new Vector3(1.0f, 1.0f, 1.0f),
+                        1.0f,
+                        15.0f);
+
+        var pl1 = _world.CreateEntity();
+        var pl2 = _world.CreateEntity();
+        var pl3 = _world.CreateEntity();
+        var pl4 = _world.CreateEntity();
+        var pl5 = _world.CreateEntity();
+        var pl6 = _world.CreateEntity();
+
+        pl1.Attach(pl1_c);
+        pl2.Attach(pl2_c);
+        pl3.Attach(pl3_c);
+        pl4.Attach(pl4_c);
+        pl5.Attach(pl5_c);
+        pl6.Attach(pl6_c);
+
+
+        // ----------------------------------- Create Forges -----------------------------------
+        ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge);
+        ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BasicForge);
+        ForgeComponent forgeComponent3 = new ForgeComponent(Enums.ForgeTypes.BombForge);
+        ForgeComponent forgeComponent4 = new ForgeComponent(Enums.ForgeTypes.BombForge);
+
+        // Create forge fsm
+        ForgeStateMachineComponent forgeFSM1 = new ForgeStateMachineComponent(Enums.ForgeTypes.BasicForge);
+        ForgeStateMachineComponent forgeFSM2 = new ForgeStateMachineComponent(Enums.ForgeTypes.BasicForge);
+        ForgeStateMachineComponent forgeFSM3 = new ForgeStateMachineComponent(Enums.ForgeTypes.BombForge);
+        ForgeStateMachineComponent forgeFSM4 = new ForgeStateMachineComponent(Enums.ForgeTypes.BombForge);
+
+        TransformComponent transformComponentForge1 = new TransformComponent(
+                        new Vector3(-GameConfig.Map.WIDTH + GameConfig.Map.WALLWIDTH, 1f, -(GameConfig.Map.RIVERS + 7.0f)),
+                        Matrix.Identity,
+                        new Vector3(1f)
+        );
+
+        TransformComponent transformComponentForge2 = new TransformComponent(
+                        new Vector3(-GameConfig.Map.WIDTH + GameConfig.Map.WALLWIDTH, 1f, GameConfig.Map.RIVERS + 7.0f),
+                        Matrix.Identity,
+                        new Vector3(1f)
+        );
+
+        TransformComponent transformComponentForge3 = new TransformComponent(
+                        new Vector3(-GameConfig.Map.WIDTH, 1f, -(GameConfig.Map.RIVERS + 13.0f)),
+                        Matrix.Identity,
+                        new Vector3(1f)
+        );
+
+        TransformComponent transformComponentForge4 = new TransformComponent(
+                        new Vector3(-GameConfig.Map.WIDTH, 1f, GameConfig.Map.RIVERS + 13.0f),
+                        Matrix.Identity,
+                        new Vector3(1f)
+        );
+
+        var entityForge1 = _world.CreateEntity();
+        entityForge1.Attach(transformComponentForge1);
+        entityForge1.Attach(renderForgeInstanceComponent);
+        entityForge1.Attach(forgeComponent1);
+        entityForge1.Attach(forgeFSM1);
+
+        var entityForge2 = _world.CreateEntity();
+        entityForge2.Attach(transformComponentForge2);
+        entityForge2.Attach(renderForgeInstanceComponent);
+        entityForge2.Attach(forgeComponent2);
+        entityForge2.Attach(forgeFSM2);
+
+        var entityForge3 = _world.CreateEntity();
+        entityForge3.Attach(transformComponentForge3);
+        entityForge3.Attach(renderBombForgeInstanceComponent);
+        entityForge3.Attach(forgeComponent3);
+        entityForge3.Attach(forgeFSM3);
+
+        var entityForge4 = _world.CreateEntity();
+        entityForge4.Attach(transformComponentForge4);
+        entityForge4.Attach(renderBombForgeInstanceComponent);
+        entityForge4.Attach(forgeComponent4);
+        entityForge4.Attach(forgeFSM4);
+
+        Box forgeBox_1 = new Box(2 * transformComponentForge1.Scale.X, 2 * transformComponentForge1.Scale.Y, 2 * transformComponentForge1.Scale.Z);
+        Box forgeBox_2 = new Box(2 * transformComponentForge2.Scale.X, 2 * transformComponentForge2.Scale.Y, 2 * transformComponentForge2.Scale.Z);
+        Box forgeBox_3 = new Box(2 * transformComponentForge3.Scale.X, 2 * transformComponentForge3.Scale.Y, 2 * transformComponentForge3.Scale.Z);
+        Box forgeBox_4 = new Box(2 * transformComponentForge4.Scale.X, 2 * transformComponentForge4.Scale.Y, 2 * transformComponentForge4.Scale.Z);
+
+        _physicsSimulation.AddShape("forgeBox_1", forgeBox_1);
+        _physicsSimulation.AddShape("forgeBox_2", forgeBox_2);
+        _physicsSimulation.AddShape("forgeBox_3", forgeBox_3);
+        _physicsSimulation.AddShape("forgeBox_4", forgeBox_4);
+
+        _physicsSimulation.AddStaticEntity(entityForge1, "forgeBox_1", new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y, transformComponentForge1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(entityForge2, "forgeBox_2", new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y, transformComponentForge2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(entityForge3, "forgeBox_3", new Vector3(transformComponentForge3.Position.X, transformComponentForge3.Position.Y, transformComponentForge3.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        _physicsSimulation.AddStaticEntity(entityForge4, "forgeBox_4", new Vector3(transformComponentForge4.Position.X, transformComponentForge4.Position.Y, transformComponentForge4.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+
+        // ----------------------------------- Create Altar -----------------------------------
 
         TransformComponent transformComponentAltar = new TransformComponent(
-                        new Vector3(3f, .5f, 3.0f),
+                        new Vector3(0f, 0f, 0f),
                         Matrix.Identity,
-                        new Vector3(0.5f)
+                        new Vector3(2f, 0.1f, 2f)
         );
 
         AltarComponent altarComponent = new AltarComponent();
+        AltarStateMachineComponent altarFSM = new AltarStateMachineComponent();
 
-        var entity6 = _world.CreateEntity();
-        entity6.Attach(transformComponentAltar);
-        entity6.Attach(renderInstanceComponent);
-        entity6.Attach(altarComponent);
-        entity6.Attach(altarFSM);
-        **/
+        var entityAltar = _world.CreateEntity();
+        entityAltar.Attach(coalRenderInstanceComponent);
+        entityAltar.Attach(transformComponentAltar);
+        entityAltar.Attach(altarComponent);
+        entityAltar.Attach(altarFSM);
 
-        PointLightComponent pl2 = new PointLightComponent(
-                        new Vector3(0.0f, 2.0f, 1.0f),
-                        new Vector3(1.0f, 1.0f, 1.0f),
-                        1.0f,
-                        9.0f);
+        Box altarBox = new Box(0.5f * transformComponentAltar.Scale.X, 0.5f * transformComponentAltar.Scale.Y, 0.5f * transformComponentAltar.Scale.Z);
+        _physicsSimulation.AddShape("altarBox", altarBox);
 
-        var entity4 = _world.CreateEntity();
-        entity4.Attach(pl2);
+        _physicsSimulation.AddStaticEntity(entityAltar, "altarBox", new Vector3(transformComponentAltar.Position.X, transformComponentAltar.Position.Y, transformComponentAltar.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
-        //item
+
+        Box wall = new Box(0.5f, 0.5f, 0.5f);
+        _physicsSimulation.AddShape("wall", wall);
 
         TransformComponent itemTransformComponent = new TransformComponent(
-                        new Vector3(-5f, 1f, 1.0f),
+                        new Vector3(GameConfig.Map.WIDTH - 5f, 1f, -(GameConfig.Map.RIVERS + 8f)),
                         Matrix.Identity,
                         new Vector3(0.25f)
         );
         ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
-        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.Coal);
-        
-        RenderInstanceComponent itemRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "Purple");
-
-
+        ItemComponent itemComponent = new ItemComponent(Enums.ItemTypes.OrbLarge, _physicsSimulation);
+        RenderInstanceComponent renderInstanceComponentCoal1 = new RenderInstanceComponent(renderComponent, "DarkGray");
         MovementComponent itemMovementComponent = new MovementComponent(0f);
+
 
         Entity newItem = _world.CreateEntity();
         newItem.Attach(itemTransformComponent);
         newItem.Attach(itemComponent);
         newItem.Attach(itemFSM);
-        newItem.Attach(itemRenderInstanceComponent);
+        newItem.Attach(renderInstanceComponentCoal1);
         newItem.Attach(itemMovementComponent);
 
-        //bomb
 
-        TransformComponent bombTransformComponent = new TransformComponent(
-                        new Vector3(-2f, 0.25f, 1.0f),
-                        Matrix.Identity,
-                        new Vector3(0.25f)
-        );
-        BombStateMachineComponent bombFSM = new BombStateMachineComponent();
-        BombComponent bombComponent = new BombComponent(Enums.BombTypes.StandardBomb);
-
-
-        RenderInstanceComponent bombRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "Green");
-
-
-        MovementComponent bombMovementComponent = new MovementComponent(0f);
-
-        Entity newBomb = _world.CreateEntity();
-        newBomb.Attach(bombTransformComponent);
-        newBomb.Attach(bombComponent);
-        newBomb.Attach(bombFSM);
-        newBomb.Attach(bombRenderInstanceComponent);
-        newBomb.Attach(bombMovementComponent);
-
-        var stateMachinePlayer1 = new PlayerStateMachineComponent(characterComponent1);
-        var stateMachinePlayer2 = new PlayerStateMachineComponent(characterComponent2);
-
-        Capsule characterCapsule = new Capsule(.5f, 1.0f); // Height 2, radius 1
-        Box groundBox = new Box(14, 1, 14);
-        Box wall = new Box(0.5f, 0.5f, 0.5f);
-
-        _physicsSimulation.AddShape("character", characterCapsule);
-        _physicsSimulation.AddShape("groundBox", groundBox);
-        _physicsSimulation.AddShape("wall", wall);
-
-        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
-        // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
-        _physicsSimulation.AddKinematicEntity(newBomb, "wall", new Vector3(-0.5f, .5f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
-        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-5f, 1f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
-
-        _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
-        _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
-
-        entity1.Attach(stateMachinePlayer1);
-        entity2.Attach(stateMachinePlayer2);
-
-
+        _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(-2f, 0.25f, 1.0f), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
     }
 }

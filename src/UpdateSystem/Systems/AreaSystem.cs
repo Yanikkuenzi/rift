@@ -78,7 +78,7 @@ namespace Rift.UpdateSystem.Systems
                 var entity = ActiveEntities[i];
                 var area = _areaMapper.Get(entity);
 
-                if (area == null)
+                if ((area == null) || (!area.SpawnTriggered))
                 {
                     continue;
                 }

@@ -9,6 +9,7 @@ public abstract class BaseControllerComponent
 {
 
     public Vector3 Direction = Vector3.Zero;
+    public Vector3 Aim = Vector3.One;
     public bool IsDashPressed { get; set; } = false;
     public bool IsInteractPressed { get; set; } = false;
     public bool IsForgeInteractPressed { get; set; } = false;
@@ -16,6 +17,11 @@ public abstract class BaseControllerComponent
 
     public bool WasDashPressed { get; set; } = false;
     public bool WasForgeInteractPressed { get; set; } = false;
+
+    public bool IsThrowPressed { get; protected set; } = false;
+    public bool WasThrowReleased { get; protected set; } = false;
+    public float ThrowChargeAmount { get; protected set; } = 0f;
+    public bool IsCharging { get; protected set; } = false;
     public abstract void Update();
     public BaseControllerComponent(){}
 
@@ -36,6 +42,7 @@ public abstract class BaseControllerComponent
         {
             itemState.Update(stateMachine, itemId);
         }
+        
     }
 
     public void Update(PlayerStateMachineComponent stateMachine, BombStateMachineComponent bombState, int bombId)
@@ -44,6 +51,39 @@ public abstract class BaseControllerComponent
         {
             bombState.Update(stateMachine, bombId);
         }
+        else if (stateMachine.IsCarrying && stateMachine.IsBomb) {
+            if (IsThrowPressed && !IsCharging)
+            {
+                IsCharging = true;
+                ThrowChargeAmount = 0f;
+                Logger.Maddie("Bomb").Information("Charging throw..");
+            }
+            if (IsCharging && IsThrowPressed)
+            {
+                ThrowChargeAmount += 0.05f; 
+                if (ThrowChargeAmount > 1.0f) ThrowChargeAmount = 1.0f;
+                if (ThrowChargeAmount * 100 % 20 == 0) Logger.Maddie("Bomb").Information("Charge amount.. {amount}", ThrowChargeAmount);
+            }
+            if (IsCharging && WasThrowReleased)
+            {
+                float minForce = 1.0f;
+                float maxForce = 5.0f;
+                float throwForce = minForce + (maxForce - minForce) * ThrowChargeAmount;
+                
+                bombState.Fire(BombTrigger.Throw);
+                stateMachine.DropItem();
+                bombState.ThrowForce = throwForce;
+                bombState.ThrowDirection = Aim;
+                bombState.StartThrow = true;
+
+                Logger.Maddie("Bomb").Information("Bomb released");
+
+                IsCharging = false;
+                ThrowChargeAmount = 0f;
+
+            }
+        }
+        
     }
 
     public void UpdateForge(CharacterComponent character, PlayerStateMachineComponent stateMachine, int characterId, ForgeComponent forge, ForgeStateMachineComponent forgeFSM, int forgeId, 
@@ -61,6 +101,7 @@ public abstract class BaseControllerComponent
 
     public void Reset(){
         Direction = Vector3.Zero;
+        Aim = Vector3.Zero;
         IsDashPressed = false;
         IsInteractPressed = false;
         WasInteractPressed = false;

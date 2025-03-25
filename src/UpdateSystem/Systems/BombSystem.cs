@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Numerics;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
@@ -7,6 +8,7 @@ using MonoGame.Extended.ECS.Systems;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Config;
+using SharpGen.Runtime.Win32;
 using Vector3 = System.Numerics.Vector3;
 
 namespace Rift.UpdateSystem.Systems
@@ -17,12 +19,11 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<BombStateMachineComponent> _bombFsmMapper;
         private ComponentMapper<PlayerStateMachineComponent> _playerFSMMapper;
         private ComponentMapper<TransformComponent> _transformMapper;
+        private ComponentMapper<KinematicPhysicsComponent> _kinematicPhysicsMapper;
+        private ComponentMapper<DynamicPhysicsComponent> _dynamicPhysicsMapper;
+        private ComponentMapper<DynamicPhysicsComponent> _physicsMapper;
 
-        private PhysicsSimulation _physicsSimulation;
-        //Gonna need also kinematic and dynamic physics component
-
-        public BombSystem(PhysicsSimulation physicsSimulation) : base(Aspect.All(typeof(BombComponent), typeof(BombStateMachineComponent))) {
-            _physicsSimulation = physicsSimulation;
+        public BombSystem() : base(Aspect.All(typeof(BombComponent), typeof(BombStateMachineComponent))) {
             Logger.Maddie("Bomb").Information("BombSystem created");
         }
         
@@ -32,11 +33,14 @@ namespace Rift.UpdateSystem.Systems
             _bombFsmMapper = mapperService.GetMapper<BombStateMachineComponent>();
             _playerFSMMapper = mapperService.GetMapper<PlayerStateMachineComponent>();
             _transformMapper = mapperService.GetMapper<TransformComponent>();
+            _kinematicPhysicsMapper = mapperService.GetMapper<KinematicPhysicsComponent>();
+            _dynamicPhysicsMapper = mapperService.GetMapper<DynamicPhysicsComponent>();
         }
 
         public override void Update(GameTime gameTime) {
 
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            var physicsSimulation = PhysicsSimulation.Singleton;
             
 
             if (ActiveEntities == null)
@@ -54,20 +58,59 @@ namespace Rift.UpdateSystem.Systems
 
                 switch (bombFsm.CurrentState) {
                     case BombState.Thrown:
+                        var entityOb = GetEntity(entity);
+
+                        if (bombFsm.StartThrow) {
+                            if (_kinematicPhysicsMapper.Has(entity))
+                            {
+                                physicsSimulation.RemoveKinematicPhysicsEntity(entity);
+                                entityOb.Detach<KinematicPhysicsComponent>();
+                            }
+                            physicsSimulation.AddDynamicEntity(entityOb, "bomb", _transformMapper.Get(entity).Position, CollisionLayerMask.Item | CollisionLayerMask.Environment, PhysicsObjectType.Item);
+                            bombFsm.StartThrow = false;
+                            
+                            Logger.Maddie("Bomb").Information($"Removed kinematic component from bomb and added dynamic");
+                            Throw(entity, bombFsm, physicsSimulation);
+                        }
+                        Logger.Maddie("Bomb").Information($"Being thrown : {_transformMapper.Get(entity).Position}");
+                        
+
+
                         break;
-                    case BombState.Dropped:
 
                     case BombState.Exploding:
                         if (bombFsm.Explode) {
                             if (bomb.BombType == Enums.BombTypes.StandardBomb) 
                             {
-                                triggerStandardExplodingEffects(entity, bomb);
+                                triggerStandardExplodingEffects(entity, bomb, physicsSimulation);
+                            } else if (bomb.BombType == Enums.BombTypes.RiverBomb) {
+                                triggerRiverBlockingEffects(entity, bomb, physicsSimulation);
                             }
                             bombFsm.Explode = false;
                         }
                     
                         break;
+
                     case BombState.Expired:
+                        
+                        var entityObject = GetEntity(entity);
+                        if (_kinematicPhysicsMapper.Has(entity))
+                        {
+                            physicsSimulation.RemoveKinematicPhysicsEntity(entity);
+                            entityObject.Detach<KinematicPhysicsComponent>();
+                        }
+                            
+                        if (_dynamicPhysicsMapper.Has(entity))
+                        {
+                            var dynamicComponent = _dynamicPhysicsMapper.Get(entity);
+                            physicsSimulation.PhysicsSim.Bodies.Remove(dynamicComponent.Body.Handle);
+                            entityObject.Detach<DynamicPhysicsComponent>();
+                        }
+
+                        entityObject.Detach<ItemComponent>();
+                        entityObject.Detach<ItemStateMachineComponent>();
+                        entityObject.Detach<TransformComponent>();
+
                         DestroyEntity(entity);
                         break;
                     default:
@@ -78,7 +121,7 @@ namespace Rift.UpdateSystem.Systems
             }
         }
 
-        public void triggerStandardExplodingEffects(int entityId, BombComponent bomb) 
+        public void triggerStandardExplodingEffects(int entityId, BombComponent bomb, PhysicsSimulation physicsSimulation) 
         {
             Logger.Maddie("Bomb").Information("Bomb effectes are triggering");
 
@@ -90,7 +133,7 @@ namespace Rift.UpdateSystem.Systems
             }
             
             var bombPosition = transform.Position;
-            var entities = _physicsSimulation.GetAllNearbyEntitiesSphere(bombPosition, bomb.ExplosionRadius);
+            var entities = physicsSimulation.GetAllNearbyEntitiesSphere(bombPosition, bomb.ExplosionRadius);
 
             foreach (var nearbyEntity in entities)
             {
@@ -100,16 +143,25 @@ namespace Rift.UpdateSystem.Systems
                     playerFsm.Stun();
                     Logger.Maddie("Bomb").Information($"Player stunned!");
                 }
-                /**
-                if (_itemFSMMapper.Has(nearbyEntity.entityId))
-                {
-                    DestroyEntity(nearbyEntity);
-                    //break; -- commented out for now cause we could have close item and close bomb ?
-                }**/
 
             }
-
     
+        }
+
+        public void triggerRiverBlockingEffects(int entityId, BombComponent bomb, PhysicsSimulation physicsSimulation) {}
+
+        private void Throw(int entityId, BombStateMachineComponent bombFsm, PhysicsSimulation physicsSimulation) 
+        {
+            var physics = _dynamicPhysicsMapper.Get(entityId);
+            var bodyHandle = physics.Body.Handle;
+            var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
+            physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
+            Vector3 throwVector = bombFsm.ThrowDirection * bombFsm.ThrowForce;
+            throwVector.Y = 5f;
+
+            bodyReference.ApplyLinearImpulse(throwVector); 
+            Logger.Maddie("Bomb").Information($"Bomb Thrown in direction : {throwVector}");
+
         }
 
         public void throwMovement(PhysicsSimulation physicsSimulation) {}
@@ -117,20 +169,9 @@ namespace Rift.UpdateSystem.Systems
 
        
 
-        //Drop Bomb
-        public void DropBomb()
-        {
-            
-        }
 
         //ThrowBomb
         public void ThrowBomb()
-        {
-            
-        }
-
-        //Arm Bomb
-        public void ArmBomb()
         {
             
         }

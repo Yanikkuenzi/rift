@@ -21,6 +21,7 @@ public class MovementSystemManager
     private AltarSystem _altarSystem;
     private AreaSystem _areaSystem;
     private MapSystem _mapSystem;
+    private BombSystem _bombSystem;
     
     public MovementSystemManager(WorldBuilder worldBuilder){
         _movementUpdateSystem = new MovementUpdateSystem();
@@ -35,6 +36,7 @@ public class MovementSystemManager
         _altarSystem = new AltarSystem();
         _areaSystem = new AreaSystem();
         _mapSystem = new MapSystem();
+        _bombSystem = new BombSystem();
 
         worldBuilder.AddSystem(_movementUpdateSystem);
         worldBuilder.AddSystem(_transformUpdateSystem);
@@ -48,6 +50,7 @@ public class MovementSystemManager
         worldBuilder.AddSystem(_altarSystem);
         worldBuilder.AddSystem(_areaSystem);
         worldBuilder.AddSystem(_mapSystem);
+        worldBuilder.AddSystem(_bombSystem);
     }
 
         public void Update(GameTime gameTime)
@@ -79,6 +82,7 @@ public class MovementSystemManager
         _mapSystem.Update(gameTime);
         _altarSystem.Update(gameTime);
         _areaSystem.Update(gameTime);
+        _bombSystem.Update(gameTime);
 
     }
 }
