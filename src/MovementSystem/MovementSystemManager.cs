@@ -76,7 +76,7 @@ public class MovementSystemManager
         _dynamicBodyTransformUpdateSystem.Update(gameTime);
         _transformUpdateSystem.Update(gameTime);
 
-        _colorUpdateSystem.Update(gameTime);
+        // _colorUpdateSystem.Update(gameTime);
         _itemSystem.Update(gameTime);
         _forgeSystem.Update(gameTime);
         _mapSystem.Update(gameTime);

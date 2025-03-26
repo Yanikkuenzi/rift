@@ -3,23 +3,34 @@ using Stateless;
 namespace Rift.Components.FiniteStateMachines;
 
     // component wrapping a state machine
-public class StateMachineComponent<TState, TTrigger> 
+using Stateless;
+
+public class StateMachineComponent<TState, TTrigger>
     where TState : struct
     where TTrigger : struct
-    {
-    // state machine attribute
+{
     protected StateMachine<TState, TTrigger> _stateMachine { get; }
-    
-    //getter
+
+    private TState _lastState;
+
     public TState CurrentState => _stateMachine.State;
-    
-    //constructor
+    public TState LastState => _lastState;
+
+    public void SetLastState(TState lastState){
+        _lastState = lastState;
+    }
     public StateMachineComponent(TState initialState)
     {
+        _lastState = initialState;
         _stateMachine = new StateMachine<TState, TTrigger>(initialState);
+
+        // Track last state before transition
+        _stateMachine.OnTransitioned(t =>
+        {
+            _lastState = t.Source;
+        });
     }
-    
-    // method to trigger state transition
+
     public void Fire(TTrigger trigger)
     {
         if (_stateMachine.CanFire(trigger))
@@ -27,6 +38,7 @@ public class StateMachineComponent<TState, TTrigger>
             _stateMachine.Fire(trigger);
         }
     }
-    
+
     public virtual void Update(Microsoft.Xna.Framework.GameTime gameTime) {}
 }
+

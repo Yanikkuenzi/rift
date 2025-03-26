@@ -1,20 +1,51 @@
+using System;
+using System.Windows.Forms;
+using MonoGame.Extended.ECS;
 using Rift.Components.FiniteStateMachines;
 
-public static class GameState {
+public class GameState {
 
-    private static GameStateMachineComponent GameStateFSM;
+    private GameStateMachineComponent GameStateFSM;
 
-    private static bool initialized = false;
+    private static GameState _instance;
+
+
     public static void Initialize(){
-        initialized = true;
+        if (_instance != null){
+            throw new InvalidOperationException("GameState Is already Initialized");
+        }
+        _instance = new GameState();
+        _instance.InitalizeInternal();
+    }
+
+     public static GameState Singleton{
+        get{
+            if (_instance == null){
+                throw new System.Exception("PhysicsSimulation not Initialized");
+            }
+            return _instance;
+        }
+    }
+
+    private void InitalizeInternal(){
+    }
+
+    private GameState(){
         GameStateFSM = new GameStateMachineComponent();
     }
 
     public static GameStateMachineComponent GetGameStateFSM(){
-        if (!initialized) {
-            Logger.Bruce("Game").Error("Game State not initialized yet");
-            throw new System.Exception("Game State not initialized yet");
-        }
-        return GameStateFSM;
+        return _instance.GameStateFSM;
     }
+
+    public void Pause(){
+        ItemServices.Singleton.Pause();
+        ForgeServices.Singleton.Pause();
+    }
+    public void Unpause(){
+        ItemServices.Singleton.UnPause();
+        ForgeServices.Singleton.UnPause();
+    }
+
+    
 }

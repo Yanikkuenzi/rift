@@ -2,6 +2,7 @@
 using System;
 using Microsoft.Xna.Framework;
 using Rift.Components;
+using Rift.Config;
 
 namespace Rift.Components.FiniteStateMachines
 {
@@ -12,10 +13,7 @@ namespace Rift.Components.FiniteStateMachines
      {
 
        
-        private const int ThresholdPhase1 = 25;
-        private const int ThresholdPhase2 = 50;
-        private const int ThresholdPhase3 = 75;
-        private const int ThresholdFull = 100;
+
 
         public AltarStateMachineComponent() : base(AltarState.Empty)
         {
@@ -47,6 +45,11 @@ namespace Rift.Components.FiniteStateMachines
         public void UpdateState(AltarComponent altarComponent)
         {
 
+            int ThresholdPhase1 = GameConfig.Altar.ThresholdPhase1;
+            int ThresholdPhase2 = GameConfig.Altar.ThresholdPhase2;
+            int ThresholdPhase3 = GameConfig.Altar.ThresholdPhase3;
+            int ThresholdFull = GameConfig.Altar.ThresholdFull;
+
             int fireProgress = altarComponent.FireProgress;
             int waterProgress = altarComponent.WaterProgress;
 
@@ -67,7 +70,7 @@ namespace Rift.Components.FiniteStateMachines
                         Fire(AltarTrigger.Offer);
                     }
                
-                if (fireProgress <= ThresholdPhase1 && waterProgress <= ThresholdPhase1)
+                if (fireProgress < ThresholdPhase1 && waterProgress < ThresholdPhase1)
                     {
                         Fire(AltarTrigger.Debuff);
                     }
@@ -80,7 +83,7 @@ namespace Rift.Components.FiniteStateMachines
                         Fire(AltarTrigger.Offer);
                     }
                 
-                 if (fireProgress <= ThresholdPhase2 && waterProgress <= ThresholdPhase2)
+                 if (fireProgress < ThresholdPhase2 && waterProgress < ThresholdPhase2)
                     {
                         Fire(AltarTrigger.Debuff);
                     }
@@ -94,7 +97,7 @@ namespace Rift.Components.FiniteStateMachines
                         Fire(AltarTrigger.Offer);
                     }
 
-                if (fireProgress <= ThresholdPhase3 && waterProgress <= ThresholdPhase3)
+                if (fireProgress < ThresholdPhase3 && waterProgress < ThresholdPhase3)
                     {
                         Fire(AltarTrigger.Debuff);
                     }
@@ -103,7 +106,18 @@ namespace Rift.Components.FiniteStateMachines
 
 
                 case AltarState.Full:
-                //Todo Reset Game
+                    altarComponent.FireProgress = 0;
+                    altarComponent.WaterProgress = 0;
+                    Fire(AltarTrigger.Reset);
+                    
+                if (fireProgress >= ThresholdFull && fireProgress > waterProgress){
+                    GameState.GetGameStateFSM().Fire(EGameTrigger.FireWins);
+                }else if (waterProgress >= ThresholdFull && waterProgress > fireProgress){
+                    GameState.GetGameStateFSM().Fire(EGameTrigger.WaterWins);
+                }else{
+                    throw new Exception("Was there a tie??");
+                }
+                   
 
                 break;
             }

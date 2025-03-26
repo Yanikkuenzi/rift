@@ -98,7 +98,7 @@ public class Rift : Game
         _renderSystem.Draw(gameTime);
     }
     
-    private void InitializeSingletons(){
+    private void InitializeSingletons(WorldBuilder worldBuilder){
         uint width = (uint)GraphicsDevice.PresentationParameters.BackBufferWidth;
         uint height = (uint)GraphicsDevice.PresentationParameters.BackBufferHeight;
         
@@ -111,6 +111,8 @@ public class Rift : Game
         ShaderLoader.Initialize();
         AssetLoader.Initialize();
         GameState.Initialize();
+        ItemServices.Initialize(worldBuilder);
+        ForgeServices.Initialize(worldBuilder);
 
 
         _dx11Params = DX11Params.Singleton;
@@ -127,11 +129,11 @@ public class Rift : Game
         _graphics.PreferredBackBufferHeight = 1080;
 
         _graphics.ApplyChanges();
-        InitializeSingletons();
+        
 
 
         WorldBuilder worldBuilder = new WorldBuilder();
-       
+       InitializeSingletons(worldBuilder);
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
         _renderSystem = new FullPassRenderer( worldBuilder, _camera);
         _movementSystem = new MovementSystemManager(worldBuilder);
@@ -238,11 +240,11 @@ private void InitializeAimen()
         _graphics.PreferredBackBufferHeight = 900;
 
         _graphics.ApplyChanges();
-        InitializeSingletons();
 
         
         WorldBuilder worldBuilder = new WorldBuilder();
-       
+        InitializeSingletons(worldBuilder);
+
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
         _renderSystem = new FullPassRenderer( worldBuilder, _camera);
 
@@ -744,11 +746,11 @@ private void InitializeAimen()
         _graphics.PreferredBackBufferHeight = 900;
 
         _graphics.ApplyChanges();
-        InitializeSingletons();
 
       
 
         WorldBuilder worldBuilder = new WorldBuilder();
+       InitializeSingletons(worldBuilder);
 
       
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
@@ -999,13 +1001,13 @@ private void InitializeAimen()
 
         _graphics.ApplyChanges();
         // base.Initialize();
-        InitializeSingletons();
 
 
 
 
         WorldBuilder worldBuilder = new WorldBuilder();
-        
+        InitializeSingletons(worldBuilder);
+
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
         _renderSystem = new FullPassRenderer( worldBuilder, _camera);
         _movementSystem = new MovementSystemManager(worldBuilder);
@@ -1354,11 +1356,11 @@ private void InitializeAimen()
         _graphics.PreferredBackBufferHeight = 1080;
 
         _graphics.ApplyChanges();
-        InitializeSingletons();
 
 
         WorldBuilder worldBuilder = new WorldBuilder();
-       
+        InitializeSingletons(worldBuilder);
+
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
         _renderSystem = new FullPassRenderer( worldBuilder, _camera);
         _movementSystem = new MovementSystemManager(worldBuilder);
@@ -1476,11 +1478,12 @@ private void InitializeAimen()
         _graphics.PreferredBackBufferHeight = 900;
 
         _graphics.ApplyChanges();
-        InitializeSingletons();
+        // base.Initialize();
 
         
         WorldBuilder worldBuilder = new WorldBuilder();
-       
+        InitializeSingletons(worldBuilder);
+
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
         _renderSystem = new FullPassRenderer( worldBuilder, _camera);
 

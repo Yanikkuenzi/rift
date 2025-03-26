@@ -29,7 +29,7 @@ namespace Rift.UpdateSystem.Systems
 
         private ComponentMapper<KeyboardControllerComponent> _keyboardMapper;
 
-
+        private ComponentMapper<AltarStateMachineComponent> _altarStateMachine;
         public AltarSystem() : base(Aspect.All(typeof(AltarStateMachineComponent), typeof(AltarComponent), typeof(TransformComponent)))
         {
         }
@@ -45,6 +45,7 @@ namespace Rift.UpdateSystem.Systems
             _itemFSMMapper = mapperService.GetMapper<ItemStateMachineComponent>();
             _playerFSMMapper = mapperService.GetMapper<PlayerStateMachineComponent>();
             _keyboardMapper = mapperService.GetMapper<KeyboardControllerComponent>();
+            _altarStateMachine = mapperService.GetMapper<AltarStateMachineComponent>();
         }
 
         public override void Update(GameTime gameTime)
@@ -55,6 +56,10 @@ namespace Rift.UpdateSystem.Systems
                 var transformComponent = _transformMapper.Get(altarEntityId);
 
                 ProcessNearbyCharacters(altarEntityId, altarComponent, transformComponent);
+                var altarStateMachine = _altarStateMachine.Get(altarEntityId);
+                altarStateMachine.UpdateState(altarComponent);
+                HUDDataCollector.Singleton.WaterTeam = altarComponent.WaterProgress;
+                HUDDataCollector.Singleton.FireTeam = altarComponent.FireProgress;
             }
 
         }

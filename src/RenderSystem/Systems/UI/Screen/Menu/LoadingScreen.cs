@@ -4,9 +4,7 @@ using MonoGame.Extended.ECS;
 using Rift.Components.FiniteStateMachines;
 public class LoadingScreen : IScreenBase{
 
-    ToggleItemTimerProcessingSystem _itemToggle;
-    public LoadingScreen(ToggleItemTimerProcessingSystem itemToggle) {
-        _itemToggle = itemToggle;
+    public LoadingScreen() {
     }
 
   
@@ -17,7 +15,7 @@ public class LoadingScreen : IScreenBase{
               if (ImGui.Button("Continue To Game"))
             {
                 GameState.GetGameStateFSM().Fire(EGameTrigger.StartGame);
-                _itemToggle.UnPause();
+                GameState.Singleton.Unpause();
                 Logger.Bruce("UI").Information("clicked buttton");
             }
         }

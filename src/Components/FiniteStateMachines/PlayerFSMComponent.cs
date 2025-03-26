@@ -19,6 +19,11 @@ namespace Rift.Components.FiniteStateMachines
 
         private bool _isBomb;
 
+
+        private bool _canDash = true;
+        private double dashCoolDownTimer;
+        private double maxDashCoolDown;
+
         
         
         // getter
@@ -48,6 +53,7 @@ namespace Rift.Components.FiniteStateMachines
         
         public PlayerStateMachineComponent(CharacterComponent player) : base(PlayerState.Idle)
         {
+            maxDashCoolDown = GameConfig.Player.DashCoolDown;
             Player = player;
             
             // all state transitions
@@ -158,8 +164,17 @@ namespace Rift.Components.FiniteStateMachines
             DropItem();
         }
         
+        private void UpdateDashCoolDownState(GameTime gameTime){
+                if (!_canDash) dashCoolDownTimer += gameTime.ElapsedGameTime.TotalSeconds;
+                if (dashCoolDownTimer >= maxDashCoolDown){
+                    dashCoolDownTimer = 0;
+                    _canDash = true;
+                }
+        }
 
         public void UpdateState(BaseControllerComponent controllerComponent, GameTime gameTime){
+            UpdateDashCoolDownState(gameTime);
+
             switch (CurrentState)
             {
                 case PlayerState.Idle:
@@ -174,9 +189,11 @@ namespace Rift.Components.FiniteStateMachines
                     break;
                    
                 case PlayerState.Walking:
-                    if (controllerComponent.WasDashPressed)
+                    if (controllerComponent.WasDashPressed && _canDash)
                     {
-                        Fire(PlayerTrigger.StartDash);
+                        if (_canDash){
+                            Fire(PlayerTrigger.StartDash);
+                        }
                     }
                     else if (controllerComponent.Direction.LengthSquared() < GameConfig.Epsilon)
                     {
@@ -190,8 +207,10 @@ namespace Rift.Components.FiniteStateMachines
                     {
                         _dashTimer = 0;
                         if (controllerComponent.Direction.LengthSquared() >= GameConfig.Epsilon){
+                            _canDash = false;
                             Fire(PlayerTrigger.StopDash);
                         }else{
+                            _canDash = false;
                             Fire(PlayerTrigger.StopDashIdle);
                         }
                     }
