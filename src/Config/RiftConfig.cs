@@ -9,7 +9,7 @@ namespace Rift.Config
     {
 
         public const float Epsilon = 1e-5f;
-        public static string AssetDirectory =  AppDomain.CurrentDomain.BaseDirectory;
+        public static string AssetDirectory = AppDomain.CurrentDomain.BaseDirectory;
         public static class Player
         {
             public const float DashDuration = 0.5f;
@@ -62,8 +62,18 @@ namespace Rift.Config
 
         public static class Area
         {
-            public const float SpawnInterval = 15f;
+            public const float SpawnInterval = 5f;
             public const float SpawnChance = 1.0f;
+
+            public const float TeamAreaWidth = 0.5f;
+            public const float TeamAreaHeight = 0.5f;
+            public const float TeamItemGridRows = 5;
+            public const float TeamItemGridCols = 5;
+
+            public const float MixedAreaWidth = 0.5f;
+            public const float MixedAreaHeight = 0.5f;
+            public const float MixedAreaItemGridRows = 5;
+            public const float MixedAreaItemGridCols = 5;
         }
         public static class Crystal
         {
@@ -76,8 +86,9 @@ namespace Rift.Config
 
         }
 
-        public static class Altar {
-            
+        public static class Altar
+        {
+
             public const int ThresholdPhase1 = 5;
             public const int ThresholdPhase2 = 10;
             public const int ThresholdPhase3 = 15;
@@ -89,12 +100,12 @@ namespace Rift.Config
         {
             public const float StandardBombCountdown = 3.0f;
             public const float RiverBombCountdown = 2.0f;
-            
+
             public const float StandardBombRadius = 10.0f;
             public const float RiverBombRadius = 5.0f;
 
             public const float ExplosionDuration = 0.5f; // Same for both types of bombs
-            
+
             public const float StandardBombEffectDuration = 3.0f;
             public const float RiverBombEffectDuration = 10.0f;
         }

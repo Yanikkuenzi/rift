@@ -1,4 +1,5 @@
 using MonoGame.Extended.ECS;
+using System.Numerics;
 
 namespace Rift.Components
 {
@@ -7,23 +8,20 @@ namespace Rift.Components
         public World _world;
         public PhysicsSimulation _physicsSimulation;
         public Enums.Areas _area { get; private set; }
-        public ItemComponent[] _items;
+        public Vector3 _position_offest = new Vector3(0, 0, 0);
+        public bool SpawnTriggered { get; set; } = true;
 
-        public bool SpawnTriggered {get; set;} = true;
 
-        public AreaComponent(Enums.Areas area, World world, PhysicsSimulation physicsSimulation)
+        public AreaComponent(Enums.Areas area, Vector3 position_offest, bool spawnTriggered = true)
         {
-            _world = world;
-            _physicsSimulation = physicsSimulation;
             _area = area;
-            _items = []; // will be replaced by a item list
+            SpawnTriggered = spawnTriggered;
+            _position_offest = position_offest;
         }
-        public AreaComponent(Enums.Areas area, World world, PhysicsSimulation physicsSimulation, bool spawnTriggered)
+
+        public AreaComponent(Enums.Areas area, bool spawnTriggered = true)
         {
-            _world = world;
-            _physicsSimulation = physicsSimulation;
             _area = area;
-            _items = []; // will be replaced by a item list
             SpawnTriggered = spawnTriggered;
         }
     }

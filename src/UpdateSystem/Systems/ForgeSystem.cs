@@ -20,9 +20,7 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<ForgeComponent> _forgeMapper;
         private ComponentMapper<ForgeStateMachineComponent> _stateMachineMapper;
         private ComponentMapper<ItemStateMachineComponent> _itemStateMachineMapper;
-        private ComponentMapper<MapComponent> _mapMapper;
 
-        private AssetLoader _assetLoader;
         //private PhysicsSimulation _physicsSimulation;
 
         bool alternateOutput = false;
@@ -30,7 +28,7 @@ namespace Rift.UpdateSystem.Systems
         //Box wall = new Box(0.5f, 0.5f, 0.5f);
 
         public ForgeSystem()
-            : base(Aspect.One(typeof(ForgeComponent), typeof(MapComponent))) { }
+            : base(Aspect.One(typeof(ForgeComponent))) { }
 
         public override void Initialize(IComponentMapperService mapperService)
         {
@@ -38,25 +36,11 @@ namespace Rift.UpdateSystem.Systems
             _forgeMapper = mapperService.GetMapper<ForgeComponent>();
             _stateMachineMapper = mapperService.GetMapper<ForgeStateMachineComponent>();
             _itemStateMachineMapper = mapperService.GetMapper<ItemStateMachineComponent>();
-            _mapMapper = mapperService.GetMapper<MapComponent>();
         }
 
 
         public override void Update(GameTime gameTime)
         {
-            foreach (var entity in ActiveEntities)
-            {
-                var map = _mapMapper.Get(entity);
-
-                if (map == null)
-                {
-                    continue;
-                }
-
-                _assetLoader = map._assetLoader;
-                //_physicsSimulation = map._physicsSimulation;
-                //_physicsSimulation.AddShape("wall", wall);
-            }
 
             foreach (var entity in ActiveEntities)
             {

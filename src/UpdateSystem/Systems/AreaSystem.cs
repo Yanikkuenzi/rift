@@ -21,22 +21,17 @@ namespace Rift.UpdateSystem.Systems
     {
 
         private ComponentMapper<AreaComponent> _areaMapper;
-        private ComponentMapper<MapComponent> _mapMapper;
-        private RenderInstanceComponent _itemsInstanceComponent;
-        private RenderInstanceComponent _coalInstanceComponent;
-        public RenderInstanceComponent _ironRenderInstanceComponent;
 
         private double lastSpawnTime = 0;
 
         public AreaSystem()
-                    : base(Aspect.One(typeof(AreaComponent), typeof(MapComponent)))
+                    : base(Aspect.All(typeof(AreaComponent)))
         {
         }
 
         public override void Initialize(IComponentMapperService mapperService)
         {
             _areaMapper = mapperService.GetMapper<AreaComponent>();
-            _mapMapper = mapperService.GetMapper<MapComponent>();
         }
 
         public override void Update(GameTime gameTime)
@@ -44,22 +39,6 @@ namespace Rift.UpdateSystem.Systems
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             Random random = new Random();
-
-            for (int i = 0; i < ActiveEntities.Count; i++)
-            {
-                var entity = ActiveEntities[i];
-                var map = _mapMapper.Get(entity);
-
-                if (map == null)
-                {
-                    continue;
-                }
-
-                _itemsInstanceComponent = map._itemsInstanceComponent;
-                _coalInstanceComponent = map._coalInstanceComponent;
-                _ironRenderInstanceComponent = map._ironRenderInstanceComponent;
-            }
-
 
             double currentTime = gameTime.TotalGameTime.TotalSeconds;
 
@@ -116,6 +95,8 @@ namespace Rift.UpdateSystem.Systems
 
         private void SpawnItem(Enums.ItemTypes itemType, float min, float max, AreaComponent area, Random random)
         {
+            RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
+
             double spawnChance = random.NextDouble();
             if (spawnChance > GameConfig.Area.SpawnChance)
             {
@@ -125,43 +106,44 @@ namespace Rift.UpdateSystem.Systems
             float x = random.NextFloat(-GameConfig.Map.WIDTH + GameConfig.Map.SPAWNPADDING, GameConfig.Map.WIDTH - GameConfig.Map.SPAWNPADDING);
             float y = random.NextFloat(min, max);
 
-            ItemStateMachineComponent itemFSM = new ItemStateMachineComponent();
-            ItemComponent itemComponent = new ItemComponent(itemType, area._physicsSimulation);
             TransformComponent itemTransformComponent = new TransformComponent(
                     new Vector3(x, 0.25f, y),
                     Matrix.Identity,
                     new Vector3(0.25f)
                 );
-            MovementComponent itemMovementComponent = new MovementComponent(0f);
 
-
-            Entity newItem = area._world.CreateEntity();
-            newItem.Attach(itemTransformComponent);
-            newItem.Attach(itemComponent);
-            newItem.Attach(itemFSM);
-            newItem.Attach(itemMovementComponent);
+            var material = "Red";
 
             switch (itemType)
             {
                 case Enums.ItemTypes.Coal:
-                    newItem.Attach(_coalInstanceComponent);
+                    material = "Green";
                     break;
                 case Enums.ItemTypes.Iron:
-                    newItem.Attach(_ironRenderInstanceComponent);
+                    material = "Red";
                     break;
                 case Enums.ItemTypes.CrystalWeak:
-                    newItem.Attach(_itemsInstanceComponent);
+                    material = "Blue";
                     break;
                 default:
                     break;
             }
 
-            string itemId = "item_" + newItem.Id;
+            var physicsSimulation = PhysicsSimulation.Singleton;
 
             Box itemBox = new Box(2 * itemTransformComponent.Scale.X, 2 * itemTransformComponent.Scale.Y, 2 * itemTransformComponent.Scale.Z);
+            physicsSimulation.AddShape("item", itemBox);
 
-            area._physicsSimulation.AddShape(itemId, itemBox);
-            area._physicsSimulation.AddKinematicEntity(newItem, itemId, new Vector3(itemTransformComponent.Position.X, itemTransformComponent.Position.Y, itemTransformComponent.Position.Z), CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+            EntityFactory.CreateItem(
+            itemTransformComponent.Position,
+            Matrix.Identity,
+            itemTransformComponent.Scale,
+            itemTransformComponent.Position,
+            "item",
+            material,
+            Enums.ItemTypes.OrbSmall,
+            renderComponent
+            );
         }
     }
 }

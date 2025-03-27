@@ -14,21 +14,26 @@ public static class EntityFactory
     private static World _world;
 
     private static bool _isInit = false;
-    public static void Initialize(World world){
+    public static void Initialize(World world)
+    {
         _world = world;
         _isInit = true;
     }
 
-    private static Entity CreateEmptyEntity(){
-        if (!_isInit){
+    private static Entity CreateEmptyEntity()
+    {
+        if (!_isInit)
+        {
             throw new Exception("The Entity Factory Must first be initialized before creating entities");
         }
         return _world.CreateEntity();
     }
-    public static Entity CreateCharacterEntity(Vector3 position, Matrix4x4 rotation, Vector3 scale, string characterName, Rift.Enums.Players player,  string material, RenderComponent renderComponent, bool isGamePad = false){
+
+    public static Entity CreateCharacterEntity(Vector3 position, Matrix4x4 rotation, Vector3 scale, string characterName, Rift.Enums.Players player, string material, RenderComponent renderComponent, bool isGamePad = false)
+    {
         var physicsSimulation = PhysicsSimulation.Singleton;
         var entity = CreateEmptyEntity();
-        
+
 
         var transformComponent = new TransformComponent(position, rotation, scale);
         var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
@@ -53,19 +58,22 @@ public static class EntityFactory
         entity.Attach(renderInstanceComponent);
         entity.Attach(stateMachineComponent);
 
-        if (!physicsSimulation.hasShape("character")){
+        if (!physicsSimulation.hasShape("character"))
+        {
             Capsule characterCapsule = new Capsule(1.0f, 2.0f); // Height 2, radius 1
             physicsSimulation.AddShape("character", characterCapsule);
         }
 
-        physicsSimulation.AddDynamicEntity(entity, "character", position,CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character );
+        physicsSimulation.AddDynamicEntity(entity, "character", position, CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
 
         return entity;
     }
 
-    public static Entity CreateWall(Vector3 position, Matrix4x4 rotation, Vector3 scale, Vector3 physicsPos, string physicsShapeKey, string material, RenderComponent renderComponent){
+    public static Entity CreateWall(Vector3 position, Matrix4x4 rotation, Vector3 scale, Vector3 physicsPos, string physicsShapeKey, string material, RenderComponent renderComponent)
+    {
         var physicsSimulation = PhysicsSimulation.Singleton;
-        if (!physicsSimulation.hasShape(physicsShapeKey)){
+        if (!physicsSimulation.hasShape(physicsShapeKey))
+        {
             throw new Exception($"No physics Object with key '{physicsShapeKey}' in physics simulation");
         }
         var entity = CreateEmptyEntity();
@@ -79,9 +87,11 @@ public static class EntityFactory
         return entity;
     }
 
-    public static Entity CreateItem(Vector3 position, Matrix4x4 rotation, Vector3 scale, Vector3 physicsPos, string physicsShapeKey, string material, Rift.Enums.ItemTypes itemType, RenderComponent renderComponent){
+    public static Entity CreateItem(Vector3 position, Matrix4x4 rotation, Vector3 scale, Vector3 physicsPos, string physicsShapeKey, string material, Rift.Enums.ItemTypes itemType, RenderComponent renderComponent)
+    {
         var physicsSimulation = PhysicsSimulation.Singleton;
-        if (!physicsSimulation.hasShape(physicsShapeKey)){
+        if (!physicsSimulation.hasShape(physicsShapeKey))
+        {
             throw new Exception($"No physics Object with key '{physicsShapeKey}' in physics simulation");
         }
         var entity = CreateEmptyEntity();
@@ -96,7 +106,7 @@ public static class EntityFactory
         entity.Attach(stateMachineComponent);
         entity.Attach(movementComponent);
         entity.Attach(itemComponent);
-        
+
         physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
         return entity;
