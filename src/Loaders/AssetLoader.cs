@@ -38,14 +38,14 @@ public class AssetLoader{
 
 
 
-    public ID3D11VertexShader GetVertexShader(string key) => ShaderLoader.Singleton.GetVertexShader(key);
-    public ID3D11InputLayout GetInputLayout(string key) => ShaderLoader.Singleton.GetInputLayout(key);
-    public ID3D11PixelShader GetPixelShader(string key) => ShaderLoader.Singleton.GetPixelShader(key);
-    public ID3D11ComputeShader GetComputeShader(string key) => ShaderLoader.Singleton.GetComputeShader(key);
-    public InputElementDescription[] GetInputLayoutDescription(string key) => ShaderLoader.Singleton.GetInputLayoutDescription(key);
-    public byte[] GetVertexShaderBytecode(string key) => ShaderLoader.Singleton.GetVertexShaderBytecode(key);
-    public byte[] GetPixelShaderBytecode(string key) => ShaderLoader.Singleton.GetPixelShaderBytecode(key);
-    public byte[] GetComputeShaderByteCode(string key) => ShaderLoader.Singleton.GetComputeShaderByteCode(key);
+
+    public void SetInputLayout(ID3D11DeviceContext context, string key) => ShaderLoader.Singleton.SetInputLayout(context, key);
+
+    public void SetComputeShader(ID3D11DeviceContext context, string key) => ShaderLoader.Singleton.SetComputeShader(context, key);
+
+    public void SetVertexShader(ID3D11DeviceContext context, string key) => ShaderLoader.Singleton.SetVertexShader(context, key);
+
+    public void SetPixelShader(ID3D11DeviceContext context, string key) => ShaderLoader.Singleton.SetPixelShader(context, key);
 
     public ID3D11ShaderResourceView GetTextureShaderResourceView(string key) => TextureLoader.Singleton.GetTextureShaderResourceView(key);
 

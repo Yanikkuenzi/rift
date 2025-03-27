@@ -34,6 +34,11 @@ namespace Rift.RenderSystem.Utils
 
         private void InitalizeInternal(){
             InitializeDirectX();
+            BlendStates.Initialize(Singleton.Device);
+            SamplerStates.Initialize(Singleton.Device);
+            RasterizerStates.Initialize(Singleton.Device);
+            DepthStencilStates.Initialize(Singleton.Device);
+
         }
 
         public IntPtr windowHandle {get; private set;}

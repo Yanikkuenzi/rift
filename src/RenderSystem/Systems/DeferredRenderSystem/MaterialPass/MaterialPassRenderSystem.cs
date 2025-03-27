@@ -47,6 +47,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
          private void BeginDraw(){
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
             GBuffer gBuffer = GBuffer.Singleton;
+
             context.ClearRenderTargetView(DX11Params.Singleton.BackBufferRTV, new Color4(0.0f, 0, 0, 0.0f));
             context.ClearRenderTargetView(gBuffer.AlbedoRTV, new Color4(0, 0, 0, 0));
             context.ClearRenderTargetView(gBuffer.NormalRoughnessMetallicRTV, new Color4(0, 0, 0, 0));
@@ -76,86 +77,10 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
         }
 
         private void InitRenderStates(){
-            InitBlendState();
-            InitRasterizerState();
-            InitDepthStencilState();
-            InitSamplerState();
-        }
-
-
-        private void InitBlendState(){
-            
-          BlendDescription blendDesc = new BlendDescription
-            {
-                AlphaToCoverageEnable = false,  
-                IndependentBlendEnable = false 
-            };
-
-
-            for (int i = 0; i < 5; i++)  
-            {
-                blendDesc.RenderTarget[i] = new RenderTargetBlendDescription
-                {
-                    BlendEnable = false,
-                    SourceBlend = Blend.One,
-                    DestinationBlend = Blend.Zero,
-                    BlendOperation = BlendOperation.Add,
-                    SourceBlendAlpha = Blend.One,
-                    DestinationBlendAlpha = Blend.Zero,
-                    BlendOperationAlpha = BlendOperation.Add,
-                    RenderTargetWriteMask = ColorWriteEnable.All
-                };
-            }
-
-            _blendState = DX11Params.Singleton.Device.CreateBlendState(blendDesc);
-
-        }
-
-        private void InitRasterizerState(){
-            RasterizerDescription rasterDesc = new RasterizerDescription
-                {
-                    FillMode = FillMode.Solid,  
-                    CullMode = CullMode.Back,   
-                    DepthClipEnable = true,     
-                    ScissorEnable = false,     
-                    MultisampleEnable = false, 
-                    AntialiasedLineEnable = false
-                };
-
-            _rasterState = DX11Params.Singleton.Device.CreateRasterizerState(rasterDesc);
-
-        }
-
-        private void InitDepthStencilState(){
-       
-       DepthStencilDescription depthDesc = new DepthStencilDescription
-        {
-            DepthEnable = true,                    
-            DepthWriteMask = DepthWriteMask.All,     
-            DepthFunc = ComparisonFunction.LessEqual, 
-            StencilEnable = false                    
-        };
-
-            _depthStencilState = DX11Params.Singleton.Device.CreateDepthStencilState(depthDesc);
-
-
-        }
-
-        private void InitSamplerState() {
-
-           SamplerDescription samplerDesc = new SamplerDescription
-                {
-                    Filter = Filter.MinMagMipLinear,  
-                    AddressU = TextureAddressMode.Clamp,  
-                    AddressV = TextureAddressMode.Clamp,
-                    AddressW = TextureAddressMode.Clamp,
-                    MipLODBias = 0f,  
-                    ComparisonFunc = ComparisonFunction.Never, 
-                    MinLOD = 0f,
-                    MaxLOD = float.MaxValue
-                };
-            _samplerState = DX11Params.Singleton.Device.CreateSamplerState(samplerDesc);
-
+            _blendState = BlendStates.BlendDisabled;
+            _rasterState = RasterizerStates.BackFaceCull;
+            _depthStencilState = DepthStencilStates.DepthWriteEnabled;
+            _samplerState = SamplerStates.LinearClamp;
         }
     }
 }

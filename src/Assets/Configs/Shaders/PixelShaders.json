@@ -1,74 +1,84 @@
 {
-    "shaders": [
+    "Shaders": [
         {
-            "key": "debug",
-            "path": "Base/FullScreenQuadPixelShader.cso",
-            "entry": "PS",
-            "type": "ps_5_0",
-            "compiled": true
+            "Key": "debug",
+            "Path": "Base",
+            "FileName": "FullScreenQuadPixelShader",
+            "Debug": "PS",
+            "Type": "ps_5_0",
+            "Compiled": true
         },
         {
-            "key": "basicMat",
-            "path": "MaterialPass/BasicMaterialPixelShader.cso",
-            "entry": "PS",
-            "type": "ps_5_0",
-            "compiled": true
+            "Key": "basicMat",
+            "Path": "MaterialPass",
+            "FileName": "BasicMaterialPixelShader",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": true
         },
         {
-            "key": "pointLight",
-            "path": "LightingPass/PointLightPixelShader.cso",
-            "entry": "PS",
-            "type": "ps_5_0",
-            "compiled": true
+            "Key": "pointLight",
+            "Path": "LightingPass",
+            "FileName": "PointLightPixelShader",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": true
         },
         {
-            "key": "combine",
-            "path": "LightingPass/PixelShaderCombine.cso",
-            "entry": "PS",
-            "type": "ps_5_0",
-            "compiled": true
+            "Key": "combine",
+            "Path": "LightingPass",
+            "FileName": "PixelShaderCombine",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": true
         },
         {
-            "key": "ImGui",
-            "path": "UI/ImGuiPixelShader.cso",
-            "entry": "PS",
-            "type": "ps_5_0",
-            "compiled": true
+            "Key": "ImGui",
+            "Path": "UI",
+            "FileName": "ImGuiPixelShader",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
         },
         {
-            "key": "TextureDebug",
-            "path": "Texture/DebugTexturePS.cso",
-            "entry": "PS",
-            "type": "ps_5_0",
-            "compiled": true
+            "Key": "TextureDebug",
+            "Path": "Texture",
+            "FileName": "DebugTexturePS",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": true
         },
         {
-            "key": "CubeMap",
-            "path": "Texture/DebugCubeMapPixel.cso",
-            "entry": "PS",
-            "type": "ps_5_0",
-            "compiled": true
+            "Key": "CubeMap",
+            "Path": "Texture",
+            "FileName": "DebugCubeMapPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": true
         },
         {
-            "key": "ambient",
-            "path": "LightingPass/AmbientLightPixelShader.cso",
-            "entry": "PS",
-            "type": "ps_5_0",
-            "compiled": true
+            "Key": "ambient",
+            "Path": "LightingPass",
+            "FileName": "AmbientLightPixelShader",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": true
         },
         {
-            "key": "MatBlinn",
-            "path": "Test/BlinnPhongMatPixelShader.cso",
-            "entry": "PS",
-            "type": "ps_5_0",
-            "compiled": true
+            "Key": "MatBlinn",
+            "Path": "Test",
+            "FileName": "BlinnPhongMatPixelShader",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": true
         },
         {
-            "key": "LightBlinn",
-            "path": "Test/BlinnPhongLightPixelShader.cso",
-            "entry": "PS",
-            "type": "ps_5_0",
-            "compiled": true
+            "Key": "LightBlinn",
+            "Path": "Test",
+            "FileName": "BlinnPhongLightPixelShader",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": true
         }
     ]
 }

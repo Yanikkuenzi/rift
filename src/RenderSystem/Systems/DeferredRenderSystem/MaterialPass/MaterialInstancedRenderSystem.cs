@@ -54,6 +54,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
         {
 
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
+            AssetLoader assetLoader = AssetLoader.Singleton;
 
             try
             {
@@ -83,22 +84,24 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                         continue; // No instances, skip
 
                     // **Update instance buffer**
-                    _instanceBuffer.UpdateBuffer(instances);
-                    _instanceMaterialBuffer.UpdateBuffer(materials);
+                    _instanceBuffer.UpdateBuffer(context, instances);
+                    _instanceMaterialBuffer.UpdateBuffer(context, materials);
 
                     // **Bind instance buffer as Shader Resource**
-                    _instanceBuffer.VSSetShaderResource(0);
-                    _instanceMaterialBuffer.PSSetShaderResource(2);
+                    _instanceBuffer.VSSetShaderResource(context, 0);
+                    _instanceMaterialBuffer.PSSetShaderResource(context, 2);
                     // **Set pipeline state**
-                    context.IASetInputLayout(renderData.InputLayout);
+
+                    assetLoader.SetInputLayout(context, renderData.InputLayout);
                     context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
                     context.IASetVertexBuffer(0, renderData.VertexBuffer,  (uint)Marshal.SizeOf<VertexData>());
 
                     context.IASetIndexBuffer(renderData.IndexBuffer, Format.R32_UInt, 0);
 
                     // **Set shaders**
-                    context.VSSetShader(renderData.VertexShader);
-                    context.PSSetShader(renderData.PixelShader);
+                    assetLoader.SetVertexShader(context, renderData.VertexShader);
+                    assetLoader.SetPixelShader(context, renderData.PixelShader);
+                 
 
                     context.VSSetConstantBuffer(0, _camera.ConstantBuffer);
 
@@ -134,10 +137,10 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                 }
             };
 
-            _instanceBuffer = new StructuredBuffer<Matrix4x4>(instanceBufferDesc,
-                srvDesc, DX11Params.Singleton, maxInstances);
+            _instanceBuffer = new StructuredBuffer<Matrix4x4>(DX11Params.Singleton.Device, instanceBufferDesc,
+                srvDesc, maxInstances);
 
-            _instanceMaterialBuffer = new StructuredBuffer<int>(instanceBufferDesc, srvDesc, DX11Params.Singleton, maxInstances);
+            _instanceMaterialBuffer = new StructuredBuffer<int>(DX11Params.Singleton.Device, instanceBufferDesc, srvDesc, maxInstances);
         }
 
 

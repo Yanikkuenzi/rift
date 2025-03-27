@@ -1,67 +1,76 @@
 {
-    "shaders": [
+    "Shaders": [
         {
-            "key": "debug",
-            "path": "Base/FullScreenQuadVertexShader.cso",
-            "entry": "VS",
-            "type": "vs_5_0",
-            "compiled": true
+            "Key": "debug",
+            "Path": "Base",
+            "FileName": "FullScreenQuadVertexShader",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": true
         },
         {
-            "key": "basicMat",
-            "path": "MaterialPass/BasicMaterialVertexShader.cso",
-            "entry": "VS",
-            "type": "vs_5_0",
-            "compiled": true
+            "Key": "basicMat",
+            "Path": "MaterialPass",
+            "FileName": "BasicMaterialVertexShader",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": true
         },
         {
-            "key": "pointLight",
-            "path": "LightingPass/FullscreenQuadLightVertexShader.cso",
-            "entry": "VS",
-            "type": "vs_5_0",
-            "compiled": true
+            "Key": "pointLight",
+            "Path": "LightingPass",
+            "FileName": "FullscreenQuadLightVertexShader",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": true
         },
         {
-            "key": "ImGui",
-            "path": "UI/ImGuiVertexShader.cso",
-            "entry": "VS",
-            "type": "vs_5_0",
-            "compiled": true
+            "Key": "ImGui",
+            "Path": "UI",
+            "FileName": "ImGuiVertexShader",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
         },
         {
-            "key": "TextureDebug",
-            "path": "Texture/DebugTextureVS.cso",
-            "entry": "VS",
-            "type": "vs_5_0",
-            "compiled": true
+            "Key": "TextureDebug",
+            "Path": "Texture",
+            "FileName": "DebugTextureVS",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": true
         },
         {
-            "key": "CubeMap",
-            "path": "Texture/DebugCubeMapVertex.cso",
-            "entry": "VS",
-            "type": "vs_5_0",
-            "compiled": true
+            "Key": "CubeMap",
+            "Path": "Texture",
+            "FileName": "DebugCubeMapVertex",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": true
         },
         {
-            "key": "ambient",
-            "path": "LightingPass/AmbientLightVertexShader.cso",
-            "entry": "VS",
-            "type": "vs_5_0",
-            "compiled": true
+            "Key": "ambient",
+            "Path": "LightingPass",
+            "FileName": "AmbientLightVertexShader",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": true
         },
         {
-            "key": "MatBlinn",
-            "path": "Test/BlinnPhongMatVertexShader.cso",
-            "entry": "VS",
-            "type": "vs_5_0",
-            "compiled": true
+            "Key": "MatBlinn",
+            "Path": "Test",
+            "FileName": "BlinnPhongMatVertexShader",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": true
         },
         {
-            "key": "LightBlinn",
-            "path": "Test/BlinnPhongLightVertexShader.cso",
-            "entry": "VS",
-            "type": "vs_5_0",
-            "compiled": true
+            "Key": "LightBlinn",
+            "Path": "Test",
+            "FileName": "BlinnPhongLightVertexShader",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": true
         }
     ]
 }

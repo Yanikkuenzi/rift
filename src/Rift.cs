@@ -103,6 +103,7 @@ public class Rift : Game
         uint height = (uint)GraphicsDevice.PresentationParameters.BackBufferHeight;
         
         DX11Params.Initialize(Window.Handle, height, width);
+      
         PhysicsSimulation.Initialize();
         GBuffer.Initialize();
         TextureLoader.Initialize();
@@ -233,7 +234,7 @@ public class Rift : Game
 
 private void InitializeAimen()
     {
-        Logger.SetActiveUser("Leroy");
+        Logger.SetActiveUser("Bruce");
 
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;

@@ -9,9 +9,12 @@ namespace Rift.Components.Render
     {
         public ID3D11Buffer VertexBuffer;
         public ID3D11Buffer IndexBuffer;
-        public ID3D11InputLayout InputLayout;
-        public ID3D11VertexShader VertexShader;
-        public ID3D11PixelShader PixelShader;
+
+        public string PixelShader;
+        public string VertexShader;
+        public string InputLayout;
+
+
         public uint IndexCount;
 
 
@@ -30,10 +33,21 @@ namespace Rift.Components.Render
             IndexCount = assetLoader.GetIndexCount(modelName);
             VertexBuffer = assetLoader.GetVertexBuffer(modelName);
             IndexBuffer = assetLoader.GetIndexBuffer(modelName);
+            PixelShader = shaderName;
+            VertexShader = shaderName;
+            InputLayout = shaderName;
+        }
 
-            VertexShader = assetLoader.GetVertexShader(shaderName);
-            PixelShader = assetLoader.GetPixelShader(shaderName);
-            InputLayout = assetLoader.GetInputLayout(shaderName);
+        public RenderComponent(string modelName, string vertexShaderName, string PixelShaderName, string InputLayoutName)
+        {
+
+            AssetLoader assetLoader = AssetLoader.Singleton;
+            IndexCount = assetLoader.GetIndexCount(modelName);
+            VertexBuffer = assetLoader.GetVertexBuffer(modelName);
+            IndexBuffer = assetLoader.GetIndexBuffer(modelName);
+            PixelShader = PixelShaderName;
+            VertexShader = vertexShaderName;
+            InputLayout = InputLayoutName;
 
         }
 

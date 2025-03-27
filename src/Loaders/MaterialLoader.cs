@@ -74,8 +74,8 @@ public class MaterialLoader{
             }
         };
 
-        _materialBuffer = new StructuredBuffer<MaterialData>(instanceBufferDesc,
-            srvDesc, _dx11Params, maxInstances);
+        _materialBuffer = new StructuredBuffer<MaterialData>(_dx11Params.Device, instanceBufferDesc,
+            srvDesc, maxInstances);
     }
 
     private void LoadMaterialsFromConfig(string configFile){
@@ -95,7 +95,7 @@ public class MaterialLoader{
             counter ++;
         }
         MaterialData[] data = [.. config.Materials.Select(e => e.Data)];
-        _materialBuffer.UpdateBuffer(data);
+        _materialBuffer.UpdateBuffer(_dx11Params.Context, data);
     }
 
     private class MaterialConfig{

@@ -11,9 +11,7 @@ using Rift.RenderSystem.Buffers;
 namespace Rift.RenderSystem;
 public class TextureRenderSystem
 {
-    private ID3D11VertexShader _vertexShader;
-    private ID3D11PixelShader _pixelShader;
-    private ID3D11InputLayout _inputLayout;
+
     private ID3D11Buffer _vertexBuffer;
     private ID3D11Buffer _indexBuffer;
     private ID3D11ShaderResourceView _textureSRV;
@@ -25,15 +23,15 @@ public class TextureRenderSystem
 
     private uint _indexCount = 6; // 2 Triangles for a full-screen quad
 
-
+    private string _vertexShader = "TextureDebug";
+    private string _pixelShader = "TextureDebug";
+    private string _inputLayout = "TextureDebug";
     public TextureRenderSystem(CameraBuffer camera)
     {
         AssetLoader assetLoader = AssetLoader.Singleton;
         _textureSRV = assetLoader.GetTextureShaderResourceView("TextureDebug");
         _cameraBuffer = camera;
-        _vertexShader = assetLoader.GetVertexShader("TextureDebug");
-        _pixelShader = assetLoader.GetPixelShader("TextureDebug");
-        _inputLayout = assetLoader.GetInputLayout("TextureDebug");
+
 
 
         CreateBuffers();
@@ -71,26 +69,29 @@ public class TextureRenderSystem
     public void Draw()
     {   
         ID3D11DeviceContext context = DX11Params.Singleton.Context;
+        AssetLoader assetLoader = AssetLoader.Singleton;
 
         BeginDraw();
 
         
         _cameraBuffer.UpdateCameraBuffer(context);
         // 🔥 **Set Pipeline States**
-         context.IASetInputLayout(_inputLayout);
-         context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData5>());
-         context.IASetIndexBuffer(_indexBuffer, Format.R32_UInt, 0);
-         context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-         context.VSSetShader(_vertexShader);
-         context.PSSetShader(_pixelShader);
-         context.VSSetConstantBuffer(0, _cameraBuffer.ConstantBuffer);
+        assetLoader.SetInputLayout(context, _inputLayout);
+
+        context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData5>());
+        context.IASetIndexBuffer(_indexBuffer, Format.R32_UInt, 0);
+        context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+
+        assetLoader.SetVertexShader(context, _vertexShader);
+        assetLoader.SetPixelShader(context, _pixelShader);
+        context.VSSetConstantBuffer(0, _cameraBuffer.ConstantBuffer);
 
         // 🔥 **Bind Texture**
-         context.PSSetShaderResource(0, _textureSRV);
-         context.PSSetSampler(0, _samplerState);
+        context.PSSetShaderResource(0, _textureSRV);
+        context.PSSetSampler(0, _samplerState);
 
         // 🔥 **Draw**
-         context.DrawIndexed(_indexCount, 0, 0);
+        context.DrawIndexed(_indexCount, 0, 0);
     }
 
     private void BeginDraw(){
