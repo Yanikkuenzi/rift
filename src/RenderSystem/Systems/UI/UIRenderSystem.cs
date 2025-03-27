@@ -129,6 +129,8 @@ namespace Rift.RenderSystem.Systems.UI
                 _victoryScreen.Draw(gameTime);
             }
 
+            DebugScreen.Singleton.Draw(gameTime);
+
             ImGui.Render();
 
             DX11Params.Singleton.Context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV);

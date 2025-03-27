@@ -13,6 +13,7 @@ using Vortice.Direct3D11.Shader;
 using System.Security.Policy;
 using SharpDX.Win32;
 using SharpDX.Direct2D1;
+using System.Linq;
 
 namespace Rift.Loaders
 {
@@ -56,8 +57,6 @@ namespace Rift.Loaders
             LoadInputLayoutsFromConfig(inputLayoutConfigFile);
         }
         private readonly Dictionary<string, byte[]> _vertexShaderByteCode = new Dictionary<string, byte[]>();
-
-
 
         private readonly Dictionary<string, ID3D11VertexShader> _vertexShaders = new Dictionary<string, ID3D11VertexShader>(); 
         private readonly Dictionary<string, ID3D11PixelShader> _pixelShaders = new Dictionary<string, ID3D11PixelShader>(); 
@@ -274,6 +273,70 @@ namespace Rift.Loaders
                 Logger.Bruce("AssetLoader").Information($"Input layout '{entry.Key}' loaded successfully.");
             }
 
+        }
+
+        public void CompileAndReloadPixelShader(string key){
+
+            if (!_pixelShaderSourceData.TryGetValue(key, out ShaderCompileData data)){
+                throw new KeyNotFoundException($"Pixel shader '{key}' not found.");
+            }
+
+            if (!_pixelShaders.TryGetValue(key, out ID3D11PixelShader oldShader)){
+                throw new KeyNotFoundException($"Pixel shader '{key}' not found.");
+            }
+            try {
+                byte [] newCompiledShader = CompileShader(data);
+                ID3D11PixelShader newShader = DX11Params.Singleton.Device.CreatePixelShader(newCompiledShader);
+
+                _pixelShaders[key] = newShader;
+            }catch(Exception ex){
+                Logger.Bruce("AssetLoader").Error($"Pixel shader reload {key} failed with exception {ex}");
+            }finally{
+                _pixelShaders[key] = oldShader;
+            }
+           
+        }
+
+        public void CompileAndReloadVertexShader(string key){
+            if (!_vertexShaderSourceData.TryGetValue(key, out ShaderCompileData data)){
+                throw new KeyNotFoundException($"Vertex shader '{key}' not found.");
+            }
+
+            if (!_vertexShaders.TryGetValue(key, out ID3D11VertexShader oldShader)){
+                throw new KeyNotFoundException($"Vertex shader '{key}' not found.");
+            }
+
+            try {
+                byte [] newCompiledShader = CompileShader(data);
+                ID3D11VertexShader newShader = DX11Params.Singleton.Device.CreateVertexShader(newCompiledShader);
+
+                _vertexShaders[key] = newShader;
+            }catch(Exception ex){
+                Logger.Bruce("AssetLoader").Error($"Vertex shader reload {key} failed with exception {ex}");
+            }finally{
+                _vertexShaders[key] = oldShader;
+            }
+        }
+
+        public void CompileAndReloadComputeShader(string key){
+            if (!_computeShaderSourceData.TryGetValue(key, out ShaderCompileData data)){
+                throw new KeyNotFoundException($"Pixel shader '{key}' not found.");
+            }
+
+            if (!_computeShaders.TryGetValue(key, out ID3D11ComputeShader oldShader)){
+                throw new KeyNotFoundException($"Pixel shader '{key}' not found.");
+            }
+
+            try {
+                byte [] newCompiledShader = CompileShader(data);
+                ID3D11ComputeShader newShader = DX11Params.Singleton.Device.CreateComputeShader(newCompiledShader);
+
+                _computeShaders[key] = newShader;
+            }catch(Exception ex){
+                Logger.Bruce("AssetLoader").Error($"Vertex shader reload {key} failed with exception {ex}");
+            }finally{
+                _computeShaders[key] = oldShader;
+            }
         }
 
         public void SetVertexShader(ID3D11DeviceContext context, string key){

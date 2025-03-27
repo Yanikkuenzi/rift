@@ -112,6 +112,7 @@ public class Rift : Game
         ShaderLoader.Initialize();
         AssetLoader.Initialize();
         GameState.Initialize();
+        DebugScreen.Initialize(worldBuilder); // must be done before all other render systems
         ItemServices.Initialize(worldBuilder);
         ForgeServices.Initialize(worldBuilder);
 

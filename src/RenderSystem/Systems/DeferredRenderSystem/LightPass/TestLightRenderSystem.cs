@@ -27,9 +27,10 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
     public class TestLightRenderSystem : EntityDrawSystem
     {
 
-        public Color4 ambientColor = new Color4(0.2f, 0.2f, 0.2f, 0.0f);
-
-
+        public Vector4 ambientColor = new Vector4(0.2f, 0.2f, 0.2f, 0.0f);
+        public Vector3 LightDirection =  new Vector3(0.0f, -1.0f, -0.5f);
+        public Vector3 LightColor =  new Vector3(1.0f, 1.0f, 0.8f);
+        public float LightIntensity = 0.3f;
 
         private ComponentMapper<PointLightComponent> _pointLightMapper;
         private ComponentMapper<SpotLightComponent> _spotLightMapper;
@@ -58,7 +59,10 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         public TestLightRenderSystem()
             : base(Aspect.One(typeof(PointLightComponent), typeof(SpotLightComponent)))
         {
-
+            DebugScreen.Singleton.Register("ambientColor", () => ambientColor, v => ambientColor = v);
+            DebugScreen.Singleton.Register("LightDirection", () => LightDirection, v => LightDirection = v, Vector3Semantic.Direction);
+            DebugScreen.Singleton.Register("LightColor", () => LightColor, v => LightColor = v, Vector3Semantic.Color);
+            DebugScreen.Singleton.Register("LightIntensity", () => LightIntensity, v => LightIntensity = v);
         }
 
         public override void Initialize(IComponentMapperService mapperService)
@@ -126,6 +130,13 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
 
             context.UpdateSubresource(ambientColor, _ambientLightBuffer);
+            DirectionalLightData globalDirectionalLight = new DirectionalLightData(
+                Vector3.Normalize(LightDirection),  // Light pointing downward (like the sun)
+                LightColor,   // Slightly yellowish sunlight
+                LightIntensity                              // Intensity
+            );
+
+            context.UpdateSubresource(globalDirectionalLight, _directionalLightBuffer);
 
             var v = new Vector4(5.0f, 5.0f, 5.0f, 0.0f);
             context.UpdateSubresource(v, _cameraPositionBuffer);
