@@ -47,6 +47,8 @@ public class AssetLoader{
 
     public void SetPixelShader(ID3D11DeviceContext context, string key) => ShaderLoader.Singleton.SetPixelShader(context, key);
 
+    public void CompileAndReloadPixelShader(string key) => ShaderLoader.Singleton.CompileAndReloadPixelShader(key);
+
     public ID3D11ShaderResourceView GetTextureShaderResourceView(string key) => TextureLoader.Singleton.GetTextureShaderResourceView(key);
 
     public ID3D11Buffer GetVertexBuffer(string key) => ModelLoader.Singleton.GetVertexBuffer(key);

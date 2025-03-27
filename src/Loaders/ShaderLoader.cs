@@ -291,8 +291,8 @@ namespace Rift.Loaders
                 _pixelShaders[key] = newShader;
             }catch(Exception ex){
                 Logger.Bruce("AssetLoader").Error($"Pixel shader reload {key} failed with exception {ex}");
-            }finally{
                 _pixelShaders[key] = oldShader;
+
             }
            
         }
