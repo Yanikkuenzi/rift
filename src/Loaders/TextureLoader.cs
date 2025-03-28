@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using Newtonsoft.Json;
 using System.Collections;
 using Rift.Config;
+using ImGuiNET;
 
 
 namespace Rift.RenderSystem.Utils;
@@ -43,10 +44,14 @@ public class TextureLoader
 
     private void InitalizeInternal(){
         string TextureConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Textures", "Textures.json");
-        LoadTexturesFromConfig(TextureConfigFile, _textures);    
+        LoadTexturesFromConfig(TextureConfigFile, _textures); 
+        InitImGuiFontsTexture();   
     }
 
     Dictionary<string, ID3D11ShaderResourceView> _textures = new Dictionary<string, ID3D11ShaderResourceView>();
+
+    private readonly Dictionary<IntPtr, ID3D11ShaderResourceView> _imGuiTextureResources = new Dictionary<IntPtr, ID3D11ShaderResourceView>();
+    private readonly Dictionary<string, IntPtr> _imGuiTexturePointers = new Dictionary<string, IntPtr>();
 
     private readonly ID3D11Device _device;
     private string _projectDirectory;
@@ -67,16 +72,26 @@ public class TextureLoader
                 var textureType = texture.type.ToLower();
                 string texturePath = Path.Combine(_projectDirectory, "Assets", "Textures", texture.Path);
 
-
+                ID3D11ShaderResourceView srv;
                 try{
 
                 switch (textureType){
                     case "dds":
-                        dictionary[texture.Key] = LoadDDSFile(_device, texturePath);
+                        srv = LoadDDSFile(_device, texturePath);
                         break;
                     default: 
                         throw new ArgumentException($"{textureType} is not unknown.");
+
+
                 }
+                if (texture.UI){
+                    var ptr = RegisterImGuiTexture(srv);
+                    _imGuiTexturePointers.Add(texture.Key, ptr);
+                }else{
+                    _textures.Add(texture.Key, srv);
+                }
+
+
                 }catch(Exception ex){
 
                     Logger.Bruce("AssetLoader").Error($"failed to load texture {texturePath}: {ex.Message}");
@@ -197,12 +212,53 @@ public class TextureLoader
         image.Release();
     }
 
-        public ID3D11ShaderResourceView GetTextureShaderResourceView(string key){
-              if (!_textures.TryGetValue(key, out ID3D11ShaderResourceView value))
-                throw new KeyNotFoundException($"Texture shader resource '{key}' not found.");
-            return value;
+        
+
+    unsafe void InitImGuiFontsTexture(){
+
+            string key = "ImGuiFont";
+            var io = ImGui.GetIO();
+            io.Fonts.GetTexDataAsRGBA32(out byte* pixels, out var width, out var height);
+            var texDesc = new Texture2DDescription(Format.R8G8B8A8_UNorm, (uint)width, (uint)height, 1, 1);
+            var subResource = new SubresourceData(pixels, texDesc.Width * 4);
+            var texture = DX11Params.Singleton.Device.CreateTexture2D(texDesc, new[] { subResource });
+            var resViewDesc = new ShaderResourceViewDescription(
+                texture,
+                ShaderResourceViewDimension.Texture2D,
+                Format.R8G8B8A8_UNorm,
+                0,
+                texDesc.MipLevels);
+            var srv = DX11Params.Singleton.Device.CreateShaderResourceView(texture, resViewDesc);
+            var pointer = RegisterImGuiTexture(srv);
+            io.Fonts.TexID = pointer;
+            _imGuiTexturePointers.Add(key, pointer);
+
+            texture.Release();
     }
 
+    private IntPtr RegisterImGuiTexture(ID3D11ShaderResourceView texture)
+    {
+        var imguiID = texture.NativePointer;
+        _imGuiTextureResources.Add(imguiID, texture);
+
+        return imguiID;
+    }
+
+    public ID3D11ShaderResourceView GetTextureShaderResourceView(string key){
+        if (!_textures.TryGetValue(key, out ID3D11ShaderResourceView value))
+            throw new KeyNotFoundException($"Texture shader resource '{key}' not found.");
+        return value;
+    }
+
+    public bool GetImGuiTextureFromPointer(IntPtr ptr, out ID3D11ShaderResourceView value){
+        return _imGuiTextureResources.TryGetValue(ptr, out  value);
+    }
+
+    public IntPtr GetImGuiPointer(string key){
+        if (!_imGuiTexturePointers.TryGetValue(key, out IntPtr value))
+            throw new KeyNotFoundException($"ImGui Texture shader resource  not found.");
+        return value;
+    }
 
 
 
@@ -214,6 +270,7 @@ public class TextureLoader
         public string Key{ get; set; }
         public string Path{ get; set; }
         public string type { get; set; }
+        public bool UI {get; set;}
     }
 }
     
