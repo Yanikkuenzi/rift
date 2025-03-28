@@ -39,7 +39,6 @@ public class TextureLoader
         }
         _instance = new TextureLoader();
         _instance.InitalizeInternal();
-
     }
 
     private void InitalizeInternal(){
@@ -85,32 +84,34 @@ public class TextureLoader
 
             }
     }
-
-    private unsafe ID3D11ShaderResourceView LoadDDSFile(ID3D11Device device, string filePath)
+    private ID3D11ShaderResourceView LoadDDSFile(ID3D11Device device, string filePath)
     {
         if (!File.Exists(filePath))
             throw new FileNotFoundException($"DDS file not found: {filePath}");
 
-        // Load DDS file
         ScratchImage image = DirectXTex.CreateScratchImage();
         TexMetadata metadata = default;
 
         try
         {
-            DirectXTex.LoadFromDDSFile(filePath, DDSFlags.None, ref metadata, ref image); 
+            DirectXTex.LoadFromDDSFile(filePath, DDSFlags.None, ref metadata, ref image);
         }
         catch (Exception ex)
         {
-
             Logger.Bruce("AssetLoader").Error($"failed to load texture {filePath}: {ex.Message}");
-
+            throw;
         }
 
-        // Determine if the texture is a cube map
-        bool isCubeMap = metadata.IsCubemap();
+        // Route to appropriate loader
+        if (metadata.IsCubemap())
+            return LoadDDSCubeMap(device, image, metadata);
+        else
+            return LoadDDSTexture2D(device, image, metadata);
+    }
 
-        // Describe the texture
-        Texture2DDescription texDesc = new Texture2DDescription
+    private ID3D11ShaderResourceView LoadDDSTexture2D(ID3D11Device device, ScratchImage image, TexMetadata metadata)
+    {
+        var texDesc = new Texture2DDescription
         {
             Width = (uint)metadata.Width,
             Height = (uint)metadata.Height,
@@ -121,65 +122,88 @@ public class TextureLoader
             Usage = ResourceUsage.Default,
             BindFlags = BindFlags.ShaderResource,
             CPUAccessFlags = CpuAccessFlags.None,
-            MiscFlags = isCubeMap ? ResourceOptionFlags.TextureCube : ResourceOptionFlags.None
+            MiscFlags = ResourceOptionFlags.None
         };
 
-        // Create Texture on GPU
         ID3D11Texture2D texture = device.CreateTexture2D(texDesc);
 
-        // 🚀 **Optimized Copying using UpdateSubresource()**
-        for (ulong arraySlice = 0; arraySlice < metadata.ArraySize; arraySlice++)
-        {
-            for (ulong mip = 0; mip < metadata.MipLevels; mip++)
-            {
+        UploadTextureData(device, texture, image, metadata);
 
-                 var img = image.GetImage(mip, arraySlice, 0);
-                    if (img == null) 
-                        throw new Exception($"Failed to retrieve image data for mip {mip}, arraySlice {arraySlice}.");
-
-                    ReadOnlySpan<byte> dataSpan = new ReadOnlySpan<byte>(img->Pixels, (int)img->SlicePitch);
-
-                    var subresourceIndex = D3D11.CalculateSubResourceIndex((uint) mip, (uint) arraySlice, (uint) metadata.MipLevels);
-                    device.ImmediateContext.UpdateSubresource(dataSpan, texture, subresourceIndex, (uint) img->RowPitch, (uint) img->SlicePitch);
-
-            }
-        }
-
-        // Release ScratchImage (not needed anymore)
-        image.Release();
-
-        // Create Shader Resource View (SRV)
         ShaderResourceViewDescription srvDesc = new ShaderResourceViewDescription
         {
             Format = (Format)metadata.Format,
-            ViewDimension = isCubeMap ? ShaderResourceViewDimension.TextureCube : ShaderResourceViewDimension.Texture2D,
+            ViewDimension = ShaderResourceViewDimension.Texture2D,
+            Texture2D = new Texture2DShaderResourceView
+            {
+                MipLevels = (uint)metadata.MipLevels,
+                MostDetailedMip = 0
+            }
         };
-
-        if (isCubeMap)
-        {
-            srvDesc.TextureCube = new TextureCubeShaderResourceView
-            {
-                MipLevels = (uint)metadata.MipLevels,
-                MostDetailedMip = 0
-            };
-        }
-        else
-        {
-            srvDesc.Texture2D = new Texture2DShaderResourceView
-            {
-                MipLevels = (uint)metadata.MipLevels,
-                MostDetailedMip = 0
-            };
-        }
 
         return device.CreateShaderResourceView(texture, srvDesc);
     }
 
-    public ID3D11ShaderResourceView GetTextureShaderResourceView(string key){
+    private ID3D11ShaderResourceView LoadDDSCubeMap(ID3D11Device device, ScratchImage image, TexMetadata metadata)
+    {
+        var texDesc = new Texture2DDescription
+        {
+            Width = (uint)metadata.Width,
+            Height = (uint)metadata.Height,
+            MipLevels = (uint)metadata.MipLevels,
+            ArraySize = (uint)metadata.ArraySize,
+            Format = (Format)metadata.Format,
+            SampleDescription = new SampleDescription(1, 0),
+            Usage = ResourceUsage.Default,
+            BindFlags = BindFlags.ShaderResource,
+            CPUAccessFlags = CpuAccessFlags.None,
+            MiscFlags = ResourceOptionFlags.TextureCube
+        };
+
+        ID3D11Texture2D texture = device.CreateTexture2D(texDesc);
+
+        UploadTextureData(device, texture, image, metadata);
+
+        ShaderResourceViewDescription srvDesc = new ShaderResourceViewDescription
+        {
+            Format = (Format)metadata.Format,
+            ViewDimension = ShaderResourceViewDimension.TextureCube,
+            TextureCube = new TextureCubeShaderResourceView
+            {
+                MipLevels = (uint)metadata.MipLevels,
+                MostDetailedMip = 0
+            }
+        };
+
+        return device.CreateShaderResourceView(texture, srvDesc);
+    }
+
+
+   private unsafe void UploadTextureData(ID3D11Device device, ID3D11Texture2D texture, ScratchImage image, TexMetadata metadata)
+    {
+        for (ulong arraySlice = 0; arraySlice < metadata.ArraySize; arraySlice++)
+        {
+            for (ulong mip = 0; mip < metadata.MipLevels; mip++)
+            {
+                var img = image.GetImage(mip, arraySlice, 0);
+                if (img == null)
+                    throw new Exception($"Failed to retrieve image data for mip {mip}, arraySlice {arraySlice}.");
+
+                ReadOnlySpan<byte> dataSpan = new ReadOnlySpan<byte>(img->Pixels, (int)img->SlicePitch);
+                var subresourceIndex = D3D11.CalculateSubResourceIndex((uint)mip, (uint)arraySlice, (uint)metadata.MipLevels);
+                device.ImmediateContext.UpdateSubresource(dataSpan, texture, subresourceIndex, (uint)img->RowPitch, (uint)img->SlicePitch);
+            }
+        }
+
+        image.Release();
+    }
+
+        public ID3D11ShaderResourceView GetTextureShaderResourceView(string key){
               if (!_textures.TryGetValue(key, out ID3D11ShaderResourceView value))
                 throw new KeyNotFoundException($"Texture shader resource '{key}' not found.");
             return value;
     }
+
+
 
 
     private class TextureConfig{

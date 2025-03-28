@@ -30,6 +30,7 @@ using Rift.Components.FiniteStateMachines;
 using Rift.UpdateSystem.Systems;
 using Rift.Config;
 using ImGuiNET;
+using Rift.RenderSystem.Systems.UI;
 
 namespace Rift;
 
@@ -103,7 +104,7 @@ public class Rift : Game
         uint height = (uint)GraphicsDevice.PresentationParameters.BackBufferHeight;
         
         DX11Params.Initialize(Window.Handle, height, width);
-      
+        ImGuiManager.Initialize();
         PhysicsSimulation.Initialize();
         GBuffer.Initialize();
         TextureLoader.Initialize();
