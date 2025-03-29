@@ -109,16 +109,12 @@ namespace Rift.UpdateSystem.Systems
             if (_gamePadMapper.Has(characterEntityId))
             {
                 var gamePadComponent = _gamePadMapper.Get(characterEntityId);
-                Logger.Leroy("Altar").Information("Gamepad close to alter {IsForgeInteractPressed}a",
-                    gamePadComponent.IsForgeInteractPressed);
                 return (gamePadComponent.IsForgeInteractPressed);
             }
 
             if (_keyboardMapper.Has(characterEntityId))
             {
                 var keyboardComponent = _keyboardMapper.Get(characterEntityId);
-                Logger.Leroy("Altar").Information("Keyboard close to altar {IsForgeInteractPressed}",
-                    keyboardComponent.IsForgeInteractPressed);
                 return (keyboardComponent.IsForgeInteractPressed);
             }
 
