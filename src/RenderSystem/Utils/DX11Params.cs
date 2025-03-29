@@ -47,7 +47,6 @@ namespace Rift.RenderSystem.Utils
                 if (!char.IsControl(args.Character))
                     ImGui.GetIO().AddInputCharacter(args.Character);
             };
-
         }
 
         private GameWindow _window; 
