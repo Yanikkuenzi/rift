@@ -46,28 +46,15 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
          private void BeginDraw(){
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
-            GBuffer gBuffer = GBuffer.Singleton;
 
             context.ClearRenderTargetView(DX11Params.Singleton.BackBufferRTV, new Color4(0.0f, 0, 0, 0.0f));
-            context.ClearRenderTargetView(gBuffer.AlbedoRTV, new Color4(0, 0, 0, 0));
-            context.ClearRenderTargetView(gBuffer.NormalRoughnessMetallicRTV, new Color4(0, 0, 0, 0));
-            context.ClearRenderTargetView(gBuffer.EmissiveAORTV, new Color4(0, 0, 0, 0));
-            context.ClearRenderTargetView(gBuffer.SpecularRTV, new Color4(0, 0, 0, 0));
-            context.ClearRenderTargetView(gBuffer.PositionRTV, new Color4(0, 0, 0, 0));
-            context.ClearDepthStencilView(gBuffer.DepthStencil, DepthStencilClearFlags.Depth, 1.0f, 0);
+            RenderTargetManager.Singleton.gBuffer.ClearRenderTargets(context, new Color4(0.0f, 0.0f, 0.0f, 0.0f));
+            RenderTargetManager.Singleton.gBuffer.ClearDepthStencil(context);
 
 
             context.RSSetViewport(0, 0, DX11Params.Singleton.Width, DX11Params.Singleton.Height, 0.0f, 1.0f);
-
-            context.OMSetRenderTargets(new ID3D11RenderTargetView[]
-            {
-                        gBuffer.AlbedoRTV,
-                        gBuffer.NormalRoughnessMetallicRTV,
-                        gBuffer.SpecularRTV,
-                        gBuffer.EmissiveAORTV,
-                        gBuffer.PositionRTV
-            }, gBuffer.DepthStencil);
-
+            
+            RenderTargetManager.Singleton.gBuffer.SetRenderTargets(context, true);
 
             context.OMSetBlendState(_blendState);
             context.OMSetDepthStencilState(_depthStencilState);

@@ -82,7 +82,7 @@ namespace Rift.RenderSystem.Utils
             Stereo = false,
             SampleDescription = new SampleDescription(1, 0), // No MSAA
             BufferUsage = Usage.RenderTargetOutput,
-            BufferCount = 5, // Same as SharpDX
+            BufferCount =3, 
             Scaling = Scaling.Stretch,
             SwapEffect = SwapEffect.FlipDiscard,
             AlphaMode = AlphaMode.Ignore,

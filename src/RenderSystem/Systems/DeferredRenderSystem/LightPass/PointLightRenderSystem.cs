@@ -53,9 +53,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV);
             //context.ClearRenderTargetView(_dx11Params.BackBufferRTV, new Vortice.Mathematics.Color4(0, 0, 0, 1));
             // **Bind GBuffer Textures**
-            context.PSSetShaderResource(0, GBuffer.Singleton.AlbedoSRV);
-            context.PSSetShaderResource(1, GBuffer.Singleton.NormalRoughnessMetallicSRV);
-            context.PSSetShaderResource(2, GBuffer.Singleton.PositionSRV);
+            // context.PSSetShaderResource(0, GBuffer.Singleton.AlbedoSRV);
+            // context.PSSetShaderResource(1, GBuffer.Singleton.NormalRoughnessMetallicSRV);
+            // context.PSSetShaderResource(2, GBuffer.Singleton.PositionSRV);
 
 
             // **Bind Light Buffer as Structured Buffer**

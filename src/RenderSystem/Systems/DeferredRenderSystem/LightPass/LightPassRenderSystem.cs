@@ -49,33 +49,29 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         {
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
 
-            BeginCompute();
+            // BeginCompute();
 
-            _pointLightComputeRenderSystem.Draw(gameTime);
-            _spotLightComputeRenderSystem.Draw(gameTime);
+            // _pointLightComputeRenderSystem.Draw(gameTime);
+            // _spotLightComputeRenderSystem.Draw(gameTime);
 
-            EndCompute();
+            // EndCompute();
 
-           
+            ID3D11DepthStencilView depthStencilView = RenderTargetManager.Singleton.gBuffer.getDepthStencil();
+
             context.OMSetRenderTargets(new ID3D11RenderTargetView[]
             {
                 DX11Params.Singleton.BackBufferRTV
-            }, GBuffer.Singleton.DepthStencil);
+            }, depthStencilView);
 
             BeginDraw();
-            // context.PSSetShaderResource(0, _gBuffer.AlbedoSRV);
-            // context.PSSetShaderResource(1, _pointLightComputeRenderSystem._outputSRV);
-            // context.PSSetShaderResource(2, _spotLightComputeRenderSystem._outputSRV);
 
 
             // _ambientLightRenderSystem.Draw();
 
 
-            context.PSSetShaderResource(0, GBuffer.Singleton.AlbedoSRV);
-            context.PSSetShaderResource(1, GBuffer.Singleton.NormalRoughnessMetallicSRV);
-            context.PSSetShaderResource(2, GBuffer.Singleton.SpecularSRV);
-            context.PSSetShaderResource(3, GBuffer.Singleton.EmissiveAOSRV);
-            context.PSSetShaderResource(4, GBuffer.Singleton.PositionSRV);
+
+            RenderTargetManager.Singleton.gBuffer.PSSetShaderResources(context, 0);
+
 
             _testLightRenderSystem.Draw(gameTime);
 
@@ -106,9 +102,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             ///// IMPORTANTT FOR COMPUTE SHADERS TO UNSET THE RENDER TARGETS
             context.UnsetRenderTargets();
 
-            context.CSSetShaderResource(0, GBuffer.Singleton.AlbedoSRV);
-            context.CSSetShaderResource(1, GBuffer.Singleton.NormalRoughnessMetallicSRV);
-            context.CSSetShaderResource(2, GBuffer.Singleton.PositionSRV);
+            // context.CSSetShaderResource(0, GBuffer.Singleton.AlbedoSRV);
+            // context.CSSetShaderResource(1, GBuffer.Singleton.NormalRoughnessMetallicSRV);
+            // context.CSSetShaderResource(2, GBuffer.Singleton.PositionSRV);
         }
 
         private void EndCompute()

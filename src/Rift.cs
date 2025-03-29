@@ -37,7 +37,7 @@ namespace Rift;
 public class Rift : Game
 {
     private GraphicsDeviceManager _graphics;
-    private GBuffer _gBuffer;
+    // private GBuffer _gBuffer;
     private DX11Params _dx11Params;
     private CameraBuffer _camera;
     private World _world;
@@ -101,9 +101,9 @@ public class Rift : Game
         
         DX11Params.Initialize(Window.Handle, height, width, Window);
         BufferManager.Initialize();
+        RenderTargetManager.Initialize();
         ImGuiManager.Initialize();
         PhysicsSimulation.Initialize();
-        GBuffer.Initialize();
         TextureLoader.Initialize();
         MaterialLoader.Initialize();
         ModelLoader.Initialize();
@@ -116,7 +116,7 @@ public class Rift : Game
 
 
         _dx11Params = DX11Params.Singleton;
-        _gBuffer = GBuffer.Singleton;
+        // _gBuffer = GBuffer.Singleton;
         _physicsSimulation = PhysicsSimulation.Singleton;
         
     }
