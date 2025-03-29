@@ -190,27 +190,25 @@ public class MapServices : EntitySystem
                           new Vector3(GameConfig.Area.MixedAreaWidth, 1f, GameConfig.Area.MixedAreaLegnth)
         );
 
-        AreaComponent fireArea = new AreaComponent(Rift.Enums.Areas.Fire, fireAreaPositionOffset, _world);
-        AreaComponent waterArea = new AreaComponent(Rift.Enums.Areas.Water, waterAreaPositionOffset, _world);
-        AreaComponent middleArea = new AreaComponent(Rift.Enums.Areas.Middle, mixedAreaPositionOffset, _world);
+        AreaComponent.Initialize(_world);
 
         TerrainGenerator.Initialize();
-        fireArea.InitializeArea();
-        waterArea.InitializeArea();
-        middleArea.InitializeArea();
+        AreaComponent.FireAreaInstance.InitializeArea();
+        AreaComponent.WaterAreaInstance.InitializeArea();
+        AreaComponent.MiddleAreaInstance.InitializeArea();
 
         var fire = _world.CreateEntity();
-        fire.Attach(fireArea);
+        fire.Attach(AreaComponent.FireAreaInstance);
         fire.Attach(mapRenderInstanceComponent);
         fire.Attach(fireAreaTransformComponent);
 
         var water = _world.CreateEntity();
-        water.Attach(waterArea);
+        water.Attach(AreaComponent.WaterAreaInstance);
         water.Attach(mapRenderInstanceComponent);
         water.Attach(waterAreaTransformComponent);
 
         var middle = _world.CreateEntity();
-        middle.Attach(middleArea);
+        middle.Attach(AreaComponent.MiddleAreaInstance);
         middle.Attach(mapRenderInstanceComponent);
         middle.Attach(mixedAreaTransformComponent);
     }

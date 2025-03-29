@@ -16,6 +16,48 @@ namespace Rift.Components
 {
     public class AreaComponent
     {
+
+        private static AreaComponent _waterAreaiInstance;
+        private static AreaComponent _fireAreaInstance;
+        private static AreaComponent _middleAreaInstance;
+
+        public static AreaComponent WaterAreaInstance
+        {
+            get
+            {
+                if (_waterAreaiInstance == null)
+                {
+                    throw new System.Exception("AreaComponent not Initialized");
+                }
+                return _waterAreaiInstance;
+            }
+        }
+
+        public static AreaComponent FireAreaInstance
+        {
+            get
+            {
+                if (_fireAreaInstance == null)
+                {
+                    throw new System.Exception("AreaComponent not Initialized");
+                }
+                return _fireAreaInstance;
+            }
+        }
+
+        public static AreaComponent MiddleAreaInstance
+        {
+            get
+            {
+                if (_middleAreaInstance == null)
+                {
+                    throw new System.Exception("AreaComponent not Initialized");
+                }
+                return _middleAreaInstance;
+            }
+        }
+
+
         public World _world;
         public Enums.Areas _area_type { get; private set; }
         public Vector3 _position_offest = new Vector3(0, 0, 0);
@@ -24,6 +66,17 @@ namespace Rift.Components
 
         private PhysicsSimulation _physicsSimulation = PhysicsSimulation.Singleton;
 
+        public static void Initialize(World world, bool spawnTriggered = true)
+        {
+            Vector3 waterAreaPositionOffset = new Vector3(0f, 2f, GameConfig.Area.MixedAreaLegnth + GameConfig.Area.TeamAreaLength + 2 * GameConfig.Map.RiverWidth);
+            Vector3 fireAreaPositionOffset = new Vector3(0f, 2f, -GameConfig.Area.MixedAreaLegnth - GameConfig.Area.TeamAreaLength - 2 * GameConfig.Map.RiverWidth);
+            Vector3 mixedAreaPositionOffset = new Vector3(0f, 2f, 0f);
+
+            _waterAreaiInstance = new AreaComponent(Enums.Areas.Water, waterAreaPositionOffset, world, spawnTriggered);
+            _fireAreaInstance = new AreaComponent(Enums.Areas.Fire, fireAreaPositionOffset, world, spawnTriggered);
+            _middleAreaInstance = new AreaComponent(Enums.Areas.Middle, mixedAreaPositionOffset, world, spawnTriggered);
+
+        }
 
         public AreaComponent(Enums.Areas area_type, Vector3 position_offest, World world, bool spawnTriggered = true)
         {
@@ -32,6 +85,9 @@ namespace Rift.Components
             _world = world;
             SpawnTriggered = spawnTriggered;
             _itemGrid = new ItemGrid(area_type);
+
+
+
         }
 
         public AreaComponent(Enums.Areas area_type, World world, bool spawnTriggered = true)
@@ -141,13 +197,19 @@ namespace Rift.Components
             ForgeStateMachineComponent forgeFSM1 = new ForgeStateMachineComponent(Enums.ForgeTypes.BasicForge);
             ForgeStateMachineComponent forgeFSM2 = new ForgeStateMachineComponent(Enums.ForgeTypes.BombForge);
 
+            var entityForge1 = _world.CreateEntity();
+            var entityForge2 = _world.CreateEntity();
+
+            var forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, 0).Item2;
+            var forge2Pos = _itemGrid.PlaceEntity(entityForge2, 9, 9).Item2;
+
             TransformComponent transformComponentForge1 = new TransformComponent(
-                            new Vector3(_position_offest.X - GameConfig.Area.TeamAreaWidth + 2, _position_offest.Y + 2, _position_offest.Z + 3.0f),
+                            new Vector3(_position_offest.X - forge1Pos.X, _position_offest.Y + forge1Pos.Y, _position_offest.Z + forge1Pos.Z),
                             Matrix.Identity,
                             new Vector3(1f)
             );
             TransformComponent transformComponentForge2 = new TransformComponent(
-                            new Vector3(_position_offest.X - GameConfig.Area.TeamAreaWidth + 2, _position_offest.Y + 2, _position_offest.Z - 3.0f),
+                            new Vector3(_position_offest.X - forge2Pos.X, _position_offest.Y + forge2Pos.Y, _position_offest.Z - forge2Pos.Z),
                             Matrix.Identity,
                             new Vector3(1f)
             );
@@ -155,13 +217,12 @@ namespace Rift.Components
             RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(forgesRenderComponent, "Red");
             RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(forgesRenderComponent, "Blue");
 
-            var entityForge1 = _world.CreateEntity();
+
             entityForge1.Attach(transformComponentForge1);
             entityForge1.Attach(renderForgeInstanceComponent1);
             entityForge1.Attach(forgeComponent1);
             entityForge1.Attach(forgeFSM1);
 
-            var entityForge2 = _world.CreateEntity();
             entityForge2.Attach(transformComponentForge2);
             entityForge2.Attach(renderForgeInstanceComponent2);
             entityForge2.Attach(forgeComponent2);
