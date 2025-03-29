@@ -1,8 +1,8 @@
 
 using System;
-using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
 using Rift.Config;
+using Vector3 = System.Numerics.Vector3;
 
 namespace Rift.DataStructures
 {
@@ -35,8 +35,38 @@ namespace Rift.DataStructures
                 COLS = GameConfig.Area.MixedAreaItemGridCols;
             }
 
+
             grid = new Cell[(int)ROWS, (int)COLS];
+            for (int i = 0; i < ROWS; i++)
+            {
+                for (int j = 0; j < COLS; j++)
+                {
+                    grid[i, j] = new Cell(i * WIDTH / ROWS, j * HEIGHT / COLS);
+                }
+            }
         }
+
+        public Vector3 GetRandomFreePosition()
+        {
+            Random random = new Random();
+            int x = random.Next(0, (int)ROWS);
+            int y = random.Next(0, (int)COLS);
+
+            while (grid[x, y].isOccupied)
+            {
+                x = random.Next(0, (int)ROWS);
+                y = random.Next(0, (int)COLS);
+            }
+
+            return new Vector3(x * WIDTH / ROWS, 0, y * HEIGHT / COLS);
+        }
+
+        public Vector3[] GenerateTerrain()
+        {
+            TerrainGenerator terrainGenerator = TerrainGenerator.Singleton;
+            return terrainGenerator.GenerateTerrain(grid, GameConfig.Area.TerrainFillFactor);
+        }
+
 
         public void setItem(int x, int y, Entity entity)
         {
@@ -48,23 +78,23 @@ namespace Rift.DataStructures
             return grid[x, y].getItem();
         }
 
-        public void GenerateTerrain()
+
+
+        public bool canPlaceEntity(Entity entity, int x, int y, float width, float height)
         {
-            Random random = new Random();
-            for (int i = 0; i < WIDTH; i++)
+            for (int i = x; i < x + width; i++)
             {
-                for (int j = 0; j < HEIGHT; j++)
+                for (int j = y; j < y + height; j++)
                 {
-                    if (random.Next(0, 100) < 10)
+                    if (i >= ROWS || j >= COLS || grid[i, j].isOccupied)
                     {
-                        grid[i, j] = new Cell(i, j, WIDTH, HEIGHT);
+                        return false;
                     }
                 }
             }
+            return true;
         }
 
-
-        // Place Item with x and y as top left corner 
         public bool placeEntity(Entity entity, int x, int y, float width, float height)
         {
             var oldGridCopy = grid;
@@ -86,20 +116,23 @@ namespace Rift.DataStructures
         }
     }
 
+
     public class Cell
     {
-        public float x { get; private set; }
-        public float y { get; private set; }
+        public float x;
+        public float y;
 
-        public bool isOccupied { get; private set; }
+        public bool isOccupied;
 
         public Entity entity { get; private set; }
 
 
-        public Cell(float x, float y, float WIDTH, float HEIGHT)
+        public Cell(float x, float y)
         {
             this.x = x;
             this.y = y;
+            isOccupied = false;
+            entity = null;
         }
 
 

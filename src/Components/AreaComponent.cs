@@ -8,7 +8,7 @@ using System;
 using Rift.Components.FiniteStateMachines;
 using BepuPhysics.Collidables;
 using Quaternion = System.Numerics.Quaternion;
-using Microsoft.Xna.Framework;
+
 
 
 
@@ -42,7 +42,39 @@ namespace Rift.Components
             _itemGrid = new ItemGrid(area_type);
         }
 
-        private void createPlayers()
+        private void CreateTerrain()
+        {
+            Vector3[] positions = _itemGrid.GenerateTerrain();
+
+            RenderComponent terrainRenderComponent = new RenderComponent(
+                            "cube",
+                            "MatBlinn"
+            );
+            RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(terrainRenderComponent, "Silver");
+
+            for (int i = 0; i < positions.Length; i++)
+            {
+                Vector3 position = positions[i];
+                TransformComponent terrainTransformComponent = new TransformComponent(
+                            new Vector3(position.X + _position_offest.X, position.Y + _position_offest.Y, position.Z + _position_offest.Z),
+                            Matrix.Identity,
+                            new Vector3(0.5f)
+                );
+
+                var entityTerrain = _world.CreateEntity();
+                entityTerrain.Attach(terrainTransformComponent);
+                entityTerrain.Attach(renderInstanceComponent);
+
+                if (!_physicsSimulation.hasShape("terrainBox"))
+                {
+                    Box terrainBox = new Box(2 * terrainTransformComponent.Scale.X, 2 * terrainTransformComponent.Scale.Y, 2 * terrainTransformComponent.Scale.Z);
+                    _physicsSimulation.AddShape("terrainBox", terrainBox);
+                }
+
+                _physicsSimulation.AddStaticEntity(entityTerrain, "terrainBox", new Vector3(terrainTransformComponent.Position.X, terrainTransformComponent.Position.Y, terrainTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+            }
+        }
+        private void CreatePlayers()
         {
             string material;
             string name1;
@@ -95,7 +127,7 @@ namespace Rift.Components
             EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity, playerTransformComponent2.Scale, name2, player_2, material, characterRenderComponent, true);
         }
 
-        private void createForges()
+        private void CreateForges()
         {
             RenderComponent forgesRenderComponent = new RenderComponent(
                            "cube",
@@ -147,7 +179,7 @@ namespace Rift.Components
             _physicsSimulation.AddStaticEntity(entityForge2, "forgeBox", new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y, transformComponentForge2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
         }
 
-        private void initializeMiddleArea()
+        private void InitializeMiddleArea()
         {
             RenderComponent altarRenderComponent = new RenderComponent(
                                        "cube",
@@ -177,16 +209,17 @@ namespace Rift.Components
 
         }
 
-        public void initializeArea()
+        public void InitializeArea()
         {
             if (_area_type == Enums.Areas.Middle)
             {
-                initializeMiddleArea();
+                InitializeMiddleArea();
                 return;
             }
 
-            createPlayers();
-            createForges();
+            CreatePlayers();
+            CreateForges();
+            CreateTerrain();
         }
     }
 }

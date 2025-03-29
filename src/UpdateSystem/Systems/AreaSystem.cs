@@ -63,33 +63,24 @@ namespace Rift.UpdateSystem.Systems
                 }
 
 
-                if (area._area_type == Enums.Areas.Fire)
+                if (area._area_type == Enums.Areas.Fire || area._area_type == Enums.Areas.Water)
+                {
+                    float max = GameConfig.Area.TeamAreaLength - GameConfig.Area.SpawnPadding;
+                    float min = -GameConfig.Area.TeamAreaLength + GameConfig.Area.SpawnPadding;
+
+                    SpawnItem(Enums.ItemTypes.Coal, min, max, area, random);
+                    SpawnItem(Enums.ItemTypes.Iron, min, max, area, random);
+                    SpawnItem(Enums.ItemTypes.CrystalWeak, min, max, area, random);
+                }
+                else if (area._area_type == Enums.Areas.Middle)
                 {
                     float max = -(GameConfig.Area.MixedAreaLegnth + GameConfig.Map.RiverWidth + GameConfig.Area.SpawnPadding);
                     float min = -GameConfig.Map.MapLength + GameConfig.Area.SpawnPadding;
 
-                    SpawnItem(Enums.ItemTypes.Coal, min, max, area, random);
-                    SpawnItem(Enums.ItemTypes.Iron, min, max, area, random);
-                    SpawnItem(Enums.ItemTypes.CrystalWeak, min, max, area, random);
-                }
-                else if (area._area_type == Enums.Areas.Water)
-                {
-                    float max = GameConfig.Area.MixedAreaLegnth - GameConfig.Area.SpawnPadding;
-                    float min = -GameConfig.Area.MixedAreaLegnth + GameConfig.Area.SpawnPadding;
-
                     SpawnItem(Enums.ItemTypes.CrystalStrong, min, max, area, random);
                     SpawnItem(Enums.ItemTypes.Diamond, min, max, area, random);
                 }
-                else if (area._area_type == Enums.Areas.Middle)
-                {
-                    float max = GameConfig.Map.MapLength - GameConfig.Area.SpawnPadding;
-                    float min = GameConfig.Area.MixedAreaLegnth + GameConfig.Map.RiverWidth + GameConfig.Area.SpawnPadding;
 
-                    SpawnItem(Enums.ItemTypes.Coal, min, max, area, random);
-                    SpawnItem(Enums.ItemTypes.Iron, min, max, area, random);
-                    SpawnItem(Enums.ItemTypes.CrystalWeak, min, max, area, random);
-
-                }
             }
         }
 

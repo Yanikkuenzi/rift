@@ -62,6 +62,7 @@ public class MapServices : EntitySystem
 
     public void BuildMap()
     {
+
         var physicsSimulation = PhysicsSimulation.Singleton;
 
         MapStateMachineComponent mapStateMachine = new MapStateMachineComponent();
@@ -193,9 +194,10 @@ public class MapServices : EntitySystem
         AreaComponent waterArea = new AreaComponent(Rift.Enums.Areas.Water, waterAreaPositionOffset, _world);
         AreaComponent middleArea = new AreaComponent(Rift.Enums.Areas.Middle, mixedAreaPositionOffset, _world);
 
-        fireArea.initializeArea();
-        waterArea.initializeArea();
-        middleArea.initializeArea();
+        TerrainGenerator.Initialize();
+        fireArea.InitializeArea();
+        waterArea.InitializeArea();
+        middleArea.InitializeArea();
 
         var fire = _world.CreateEntity();
         fire.Attach(fireArea);
