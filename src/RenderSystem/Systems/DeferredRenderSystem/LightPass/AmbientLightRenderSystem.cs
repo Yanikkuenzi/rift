@@ -16,15 +16,9 @@ public class AmbientLightRenderSystem{
     private ID3D11Buffer _vertexBuffer;
     private ID3D11Buffer _indexBuffer;
 
-
-    private ID3D11VertexShader _vertexShader;
-    private ID3D11PixelShader _pixelShader;
-    private ID3D11InputLayout _inputLayout;
-
-
-    private ID3D11BlendState _blendState;
-    private ID3D11RasterizerState _rasterizerState; 
-    private ID3D11DepthStencilState _depthStencilState;
+    private string _vertexShader = "ambient";
+    private string _pixelShader = "ambient";
+    private string _inputLayout = "ambient";
     private ID3D11SamplerState _samplerState;
 
     private uint _indexCount = 6; // 2 Triangles for a full-screen quad
@@ -32,20 +26,13 @@ public class AmbientLightRenderSystem{
 
 
     public AmbientLightRenderSystem(){
-
-
-        _vertexShader = AssetLoader.Singleton.GetVertexShader("ambient");
-        _inputLayout = AssetLoader.Singleton.GetInputLayout("ambient");
-        _pixelShader = AssetLoader.Singleton.GetPixelShader("ambient");
-
-        InitStates();
         CreateBuffers();
     }
     
     public void Draw(){
 
         ID3D11DeviceContext context = DX11Params.Singleton.Context;
-
+        AssetLoader assetLoader = AssetLoader.Singleton;
         // BeginDraw();
         context.UpdateSubresource(ambientColor, _constantBuffer);
 
@@ -54,104 +41,18 @@ public class AmbientLightRenderSystem{
         context.IASetIndexBuffer(_indexBuffer, Vortice.DXGI.Format.R32_UInt, 0);
         context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
 
-        context.IASetInputLayout(_inputLayout);
+        assetLoader.SetInputLayout(context, _inputLayout);
 
-        context.VSSetShader(_vertexShader);
+        assetLoader.SetVertexShader(context, _vertexShader);
+        assetLoader.SetPixelShader(context, _pixelShader);
 
 
-        context.PSSetShader(_pixelShader);
         context.PSSetConstantBuffer(0, _constantBuffer);
         context.PSSetSampler(0, _samplerState);
 
 
         context.DrawIndexed(_indexCount, 0, 0);
 
-
-    }
-
-    private void BeginDraw(){
-        ID3D11DeviceContext context = DX11Params.Singleton.Context;
-
-        context.OMSetBlendState(_blendState);
-        context.RSSetState(_rasterizerState);
-        context.OMSetDepthStencilState(_depthStencilState, 0);
-        context.PSSetSampler(0, _samplerState);
-
-        context.UpdateSubresource(ambientColor, _constantBuffer);
-    }
-
-    private void InitStates(){
-        InitBlendState();
-        InitRasterizationState();
-        InitDepthStencilState();
-        InitSamplerState();
-    }
-
-
-    private void InitBlendState(){
-       BlendDescription blendDesc = new BlendDescription
-        {
-            AlphaToCoverageEnable = false,  // Enable for MSAA (set true if MSAA is used)
-            IndependentBlendEnable = false  // One blend state for all render targets
-        };
-
-        blendDesc.RenderTarget[0] = new RenderTargetBlendDescription
-        {
-            BlendEnable = false,  // Disable blending for fullscreen effects
-            SourceBlend = Blend.SourceAlpha,
-            DestinationBlend = Blend.InverseSourceAlpha,
-            BlendOperation = BlendOperation.Add,
-            SourceBlendAlpha = Blend.One,
-            DestinationBlendAlpha = Blend.Zero,
-            BlendOperationAlpha = BlendOperation.Add,
-            RenderTargetWriteMask = ColorWriteEnable.All
-        };
-
-        _blendState = DX11Params.Singleton.Device.CreateBlendState(blendDesc);
-
-    }
-
-    private void InitRasterizationState(){
-        RasterizerDescription rasterDesc = new RasterizerDescription
-        {
-            FillMode = FillMode.Solid,
-            CullMode = CullMode.Back,  //  No culling, since it's a fullscreen quad
-            DepthClipEnable = true,   //  Prevents clipping at near/far plane
-            ScissorEnable = false,
-            MultisampleEnable =true,
-            AntialiasedLineEnable = false
-        };
-
-        _rasterizerState= DX11Params.Singleton.Device.CreateRasterizerState(rasterDesc);
-    }
-
-     private void InitDepthStencilState(){
-
-        DepthStencilDescription depthStencilDesc = new DepthStencilDescription
-        {
-            DepthEnable = true,  // Disable depth testing
-            DepthWriteMask = DepthWriteMask.All,
-            DepthFunc = ComparisonFunction.LessEqual,
-        };
-
-     _depthStencilState = DX11Params.Singleton.Device.CreateDepthStencilState(depthStencilDesc);
-    }
-
-     private void InitSamplerState()
-    {
-        var samplerDesc = new SamplerDescription
-        {
-            Filter = Filter.Anisotropic,  // Smooth filtering
-            AddressU = TextureAddressMode.Wrap,
-            AddressV = TextureAddressMode.Wrap,
-            AddressW = TextureAddressMode.Wrap,
-            MipLODBias = 0,
-            MaxAnisotropy = 16,
-            MinLOD = 0,
-            MaxLOD = float.MaxValue,
-            ComparisonFunc = ComparisonFunction.Never
-        };
-        _samplerState = DX11Params.Singleton.Device.CreateSamplerState(samplerDesc);
     }
 
       private void CreateBuffers()

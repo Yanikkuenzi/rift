@@ -1,142 +1,129 @@
-﻿using System;
+﻿
+using System.Collections.Generic;
 using Rift.RenderSystem.Utils;
+using Vortice.Mathematics;
 using Vortice.Direct3D11;
+using System;
 using Vortice.DXGI;
+using Rift.RenderSystem.Buffers;
 
-namespace Rift.RenderSystem.Buffers
-{
-    public class GBuffer : IDisposable
-    {
 
-        private static GBuffer _instance;
+class GBuffer{
+    
+    private  ID3D11RenderTargetView[] _renderTargetViews;
+    private  ID3D11ShaderResourceView[] _shaderResourceViews;
+    private  Texture2DDescription[] _texture2DDescriptions;
+    private ID3D11DepthStencilView _depthStencil;
+    private  Dictionary<string, int> _indices; 
+    private int _size;
+    public GBuffer(Texture2DDescription [] texture2DDescriptions, Dictionary<string, int> indices, int size){
+        _indices = indices;
+        _size = size;
+        _texture2DDescriptions = texture2DDescriptions;
+        _renderTargetViews = new ID3D11RenderTargetView[_size - 1];
+        _shaderResourceViews = new ID3D11ShaderResourceView[_size - 1];
+        ResetBuffer();
+    }
 
-        public static GBuffer Singleton{
-            get{
-                if (_instance == null){
-                    throw new System.Exception("GBuffer not Initialized");
-                }
-                return _instance;
-            }
+    private void CreateBuffer(ID3D11Device device, uint Height, uint Width){
+        for (int i = 0; i < _size - 1; i++){
+            var texture2DDescription = _texture2DDescriptions[i];
+            texture2DDescription.Height = Height;
+            texture2DDescription.Width = Width;
+            ID3D11Texture2D texture = device.CreateTexture2D(texture2DDescription);
+            // if (_renderTargetViews[i] != null || _shaderResourceViews != null){
+            //     throw new System.Exception("Must must clear resources before setting them");
+            // }
+            _renderTargetViews[i] = device.CreateRenderTargetView(texture);
+            _shaderResourceViews[i] = device.CreateShaderResourceView(texture);
+            texture.Release();
         }
+        var depthDescription = _texture2DDescriptions[_size-1];
+        depthDescription.Height = Height;
+        depthDescription.Width = Width;
 
-        private GBuffer(){
+        ID3D11Texture2D depthStencilTexture = device.CreateTexture2D(depthDescription);
+
+        _depthStencil = device.CreateDepthStencilView(depthStencilTexture);
+        depthStencilTexture.Release();
+
+    }
+
+    private void CleanBuffer(){
+        for (int i = 0; i < _size - 1; i ++){
+            _renderTargetViews[i]?.Release();
+            _renderTargetViews[i] = null;
+
+            _shaderResourceViews[i]?.Release();
+            _shaderResourceViews[i] = null;
         }
+        _depthStencil?.Release();
+        _depthStencil = null;
+    }
 
-        public static void Initialize(){
-            if (_instance != null){
-                throw new InvalidOperationException("AssetLoader Is already Initialized");
-            }
-            _instance = new GBuffer();
-            _instance.InitalizeInternal();
-        }
-
-        private void InitalizeInternal(){
-            ID3D11Device device = DX11Params.Singleton.Device;
-            uint width = DX11Params.Singleton.Width;
-            uint height = DX11Params.Singleton.Height; 
-
-            var albedoDesc = new Texture2DDescription
-            {
-                Width = width,
-                Height = height,
-                MipLevels = 1,
-                ArraySize = 1,
-                Format = Format.R8G8B8A8_UNorm, // Albedo needs only 8-bit color
-                SampleDescription = new SampleDescription(1, 0),
-                Usage = ResourceUsage.Default,
-                BindFlags = BindFlags.RenderTarget | BindFlags.ShaderResource,
-                CPUAccessFlags = CpuAccessFlags.None,
-            };
-
-            _albedoTexture = device.CreateTexture2D(albedoDesc);
-            AlbedoRTV = device.CreateRenderTargetView(_albedoTexture);
-            AlbedoSRV = device.CreateShaderResourceView(_albedoTexture);
-
-            var normalRoughnessMetallicDesc = albedoDesc;
-            normalRoughnessMetallicDesc.Format = Format.R16G16B16A16_Float; // 16-bit for precision
-            _normalRoughnessMetallicTexture = device.CreateTexture2D(normalRoughnessMetallicDesc);
-            NormalRoughnessMetallicRTV = device.CreateRenderTargetView(_normalRoughnessMetallicTexture);
-            NormalRoughnessMetallicSRV = device.CreateShaderResourceView(_normalRoughnessMetallicTexture);
-
-            var emissiveAODesc = normalRoughnessMetallicDesc;
-            _emissiveAOTexture = device.CreateTexture2D(emissiveAODesc);
-            EmissiveAORTV = device.CreateRenderTargetView(_emissiveAOTexture);
-            EmissiveAOSRV = device.CreateShaderResourceView(_emissiveAOTexture);
-
-            var positionDesc = normalRoughnessMetallicDesc;
-            _positionTexture = device.CreateTexture2D(positionDesc);
-            PositionRTV = device.CreateRenderTargetView(_positionTexture);
-            PositionSRV = device.CreateShaderResourceView(_positionTexture);
-
-             var specularDesc = normalRoughnessMetallicDesc;
-            _specularTexture = device.CreateTexture2D(specularDesc);
-            SpecularRTV = device.CreateRenderTargetView(_specularTexture);
-            SpecularSRV = device.CreateShaderResourceView(_specularTexture);
-
-            var depthDesc = new Texture2DDescription
-            {
-                Width = width,
-                Height = height,
-                MipLevels = 1,
-                ArraySize = 1,
-                Format = Format.D32_Float, // 32-bit precision for depth
-                SampleDescription = new SampleDescription(1, 0),
-                Usage = ResourceUsage.Default,
-                BindFlags = BindFlags.DepthStencil,
-                CPUAccessFlags = CpuAccessFlags.None,
-            };
-
-            _depthStencilBuffer = device.CreateTexture2D(depthDesc);
-            DepthStencil = device.CreateDepthStencilView(_depthStencilBuffer);
-        }
-
-        public ID3D11RenderTargetView AlbedoRTV { get; private set; }
-        public ID3D11ShaderResourceView AlbedoSRV { get; private set; }
-
-        public ID3D11RenderTargetView NormalRoughnessMetallicRTV { get; private set; }
-        public ID3D11ShaderResourceView NormalRoughnessMetallicSRV { get; private set; }
-
-        public ID3D11RenderTargetView EmissiveAORTV { get; private set; }
-        public ID3D11ShaderResourceView EmissiveAOSRV { get; private set; }
-
-        public ID3D11RenderTargetView PositionRTV { get; private set; }
-        public ID3D11ShaderResourceView PositionSRV { get; private set; }
-
-
-        public ID3D11RenderTargetView SpecularRTV { get; private set; }
-        public ID3D11ShaderResourceView SpecularSRV { get; private set; }
-
-        public ID3D11DepthStencilView DepthStencil { get; private set; }
-
-        private ID3D11Texture2D _albedoTexture;
-        private ID3D11Texture2D _normalRoughnessMetallicTexture;
-        private ID3D11Texture2D _emissiveAOTexture;
-
-        private ID3D11Texture2D _specularTexture;
-
-
-        private ID3D11Texture2D _positionTexture;
-        private ID3D11Texture2D _depthStencilBuffer;
-
-
-        public void Dispose()
-        {
-            AlbedoRTV?.Dispose();
-            NormalRoughnessMetallicRTV?.Dispose();
-            EmissiveAORTV?.Dispose();
-            PositionRTV?.Dispose();
-            DepthStencil?.Dispose();
-
-            AlbedoSRV?.Dispose();
-            NormalRoughnessMetallicSRV?.Dispose();
-            EmissiveAOSRV?.Dispose();
-            PositionSRV?.Dispose();
-
-            _albedoTexture?.Dispose();
-            _normalRoughnessMetallicTexture?.Dispose();
-            _emissiveAOTexture?.Dispose();
-            _positionTexture?.Dispose();
-            _depthStencilBuffer?.Dispose();
+    public void ClearDepthStencil(ID3D11DeviceContext context, DepthStencilClearFlags flags = DepthStencilClearFlags.Depth){
+        context.ClearDepthStencilView(_depthStencil, flags , 1.0f, 0);
+    }
+    public void ClearRenderTargets(ID3D11DeviceContext context, Color4 color){
+        for (int i = 0; i < _size - 1; i ++){
+            context.ClearRenderTargetView(_renderTargetViews[i], color);
         }
     }
+
+    public void ClearRenderTargets(ID3D11DeviceContext context, string[] keys, Color4 color){
+        foreach(string key in keys){
+           ClearRenderTarget(context, key, color);
+        }
+    }
+
+    public void ClearRenderTarget(ID3D11DeviceContext context, string key, Color4 color){
+        if (!_indices.TryGetValue(key, out var index)){
+            throw new KeyNotFoundException($"Did not find Render Target with key '{key}'");
+        }
+        context.ClearRenderTargetView(_renderTargetViews[index], color);
+        
+    }
+
+    public ID3D11DepthStencilView getDepthStencil(){
+        return _depthStencil;
+    }
+
+    public void PSSetShaderResources(ID3D11DeviceContext context, uint startSlot){
+        context.PSSetShaderResources(startSlot, _shaderResourceViews);
+    }
+
+    public void SetRenderTargets(ID3D11DeviceContext context, string[] keys, bool useDepthStencil)
+    {
+        var targets = new ID3D11RenderTargetView[keys.Length];
+
+        for (int i = 0; i < keys.Length; i++)
+        {
+            targets[i] = _renderTargetViews[_indices[keys[i]]];
+        }
+        if (useDepthStencil){
+            context.OMSetRenderTargets((uint)keys.Length, targets, _depthStencil);
+        }else{
+            context.OMSetRenderTargets((uint)keys.Length, targets, null);
+        }
+    }
+
+    public void SetRenderTargets(ID3D11DeviceContext context, bool useDepthStencil)
+    {
+        if (useDepthStencil){
+            context.OMSetRenderTargets((uint)_size - 1, _renderTargetViews, _depthStencil);
+        }else{
+            context.OMSetRenderTargets((uint)_size-1, _renderTargetViews, null);
+        }
+    }
+
+    public void ResetBuffer(){
+
+        ID3D11Device device = DX11Params.Singleton.Device;
+        uint Height = DX11Params.Singleton.Height;
+        uint Width = DX11Params.Singleton.Width;
+
+        CleanBuffer();
+        CreateBuffer(device, Height, Width);
+    }
+
 }

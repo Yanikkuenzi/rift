@@ -9,9 +9,70 @@ using Vortice.Direct3D11;
 using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using Rift.Config;
+using System.Linq;
+using Assimp.Configs;
 
 namespace Rift.Loaders
 {
+    
+    public static class AssimpInspector
+{
+    public static void DumpSceneInfo(Scene scene)
+    {
+        if (scene == null)
+        {
+            Console.WriteLine("No scene loaded.");
+            return;
+        }
+
+        Console.WriteLine("==== Scene Info ====");
+        Console.WriteLine($"Meshes: {scene.MeshCount}");
+        Console.WriteLine($"Animations: {scene.AnimationCount}");
+
+        Console.WriteLine("\n== Animations ==");
+        for (int i = 0; i < scene.Animations.Count; i++)
+        {
+            var anim = scene.Animations[i];
+            Console.WriteLine($"Animation {i}: {anim.Name}, Duration: {anim.DurationInTicks}, TicksPerSecond: {anim.TicksPerSecond}");
+            foreach (var channel in anim.NodeAnimationChannels)
+            {
+                Console.WriteLine($"  - Affects Node: {channel.NodeName} | PosKeys: {channel.PositionKeyCount}, RotKeys: {channel.RotationKeyCount}, ScaleKeys: {channel.ScalingKeyCount}");
+            }
+        }
+
+        Console.WriteLine("\n== Node Tree ==");
+        TraverseNode(scene.RootNode, scene, 0);
+    }
+
+    private static void TraverseNode(Node node, Scene scene, int depth)
+    {
+        string indent = new string(' ', depth * 2);
+        Console.WriteLine($"{indent}Node: {node.Name} - Meshes: {node.MeshCount}");
+
+        foreach (int meshIndex in node.MeshIndices)
+        {
+            var mesh = scene.Meshes[meshIndex];
+            Console.WriteLine($"{indent}  - Mesh[{meshIndex}]: {mesh.Name}, Vertices: {mesh.VertexCount}");
+        }
+
+        // Find matching animation channels
+        foreach (var anim in scene.Animations)
+        {
+            foreach (var channel in anim.NodeAnimationChannels)
+            {
+                if (channel.NodeName == node.Name)
+                {
+                    Console.WriteLine($"{indent}  - Affected by Animation: {anim.Name}");
+                }
+            }
+        }
+
+        foreach (var child in node.Children)
+        {
+            TraverseNode(child, scene, depth + 1);
+        }
+    }
+}
     public class ModelLoader
     {
         private static ModelLoader _instance;
@@ -72,7 +133,40 @@ namespace Rift.Loaders
                 if (!File.Exists(modelPath))
                     throw new FileNotFoundException($"Model file not found: {modelPath}");
 
-                try
+                if (!model.Animation){
+                    AddModel(importer, modelPath, model);
+                }else{
+                    ProcessAnimatedModel(importer, modelPath, model);
+                }
+
+
+               
+            }
+        }
+
+        private void ProcessAnimatedModel(AssimpContext importer, string modelPath, ModelEntry model){
+            try {
+                  var scene = importer.ImportFile(modelPath,
+                PostProcessSteps.Triangulate | PostProcessSteps.JoinIdenticalVertices |
+                PostProcessSteps.GenerateNormals | PostProcessSteps.FlipWindingOrder | PostProcessSteps.CalculateTangentSpace);
+
+                var mesh = scene.Meshes[0];
+                AssimpInspector.DumpSceneInfo(scene);
+
+
+
+                Logger.Bruce("Animation").Information($"loaded model {model.Key}");
+
+            }  catch (Exception ex)
+            {
+                Logger.Bruce("AssetLoader").Error($"Failed to load model '{model.Key}': {ex.Message}");
+            }
+        }
+
+       
+
+        private void AddModel(AssimpContext importer, string modelPath, ModelEntry model ){
+            try
                 {
                     PostProcessSteps ppostPostProcessFlags = ParsePostProcessSteps(model.PostProcess);
 
@@ -83,17 +177,15 @@ namespace Rift.Loaders
                     Mesh mesh = scene.Meshes[0];
 
                     VertexData[] vertices = GetVertexData(mesh);
-                    uint [] indices = mesh.GetUnsignedIndices();
+                    
+                    uint [] indices = mesh.GetUnsignedIndices().ToArray();
                     uint indexCount = (uint) indices.Length;
 
                     _vertexBuffers[model.Key] = _device.CreateBuffer(vertices, BindFlags.VertexBuffer, ResourceUsage.Default);
                     _indexBuffers[model.Key] = _device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
                     _indexCounts[model.Key] = indexCount;
 
-                    List<Vector3> vertexList = new List<Vector3>();
-                    foreach (Vector3D vertex in mesh.Vertices){
-                        vertexList.Add(ToNumerics(vertex));
-                    }
+
                     List<int> indexList = new List<int>();
 
                     foreach (var face in mesh.Faces){
@@ -102,7 +194,7 @@ namespace Rift.Loaders
                         indexList.Add(face.Indices[2]);
                     }
 
-                    _meshVertices[model.Key] = vertexList.ToArray();
+                    _meshVertices[model.Key] = mesh.Vertices.ToArray();
                     _meshIndices[model.Key] = indexList.ToArray();
 
                     _models[model.Key] = mesh;
@@ -113,7 +205,6 @@ namespace Rift.Loaders
                 {
                     Logger.Bruce("AssetLoader").Error($"Failed to load model '{model.Key}': {ex.Message}");
                 }
-            }
         }
 
         private static PostProcessSteps ParsePostProcessSteps(List<string> steps)
@@ -160,22 +251,20 @@ namespace Rift.Loaders
             {
                 ref VertexData data = ref vertexData[i]; // Use ref to avoid extra copies
 
-                data.Vertex = ToNumerics(vertices[i]);
+                data.Vertex = vertices[i];
 
-                if (hasNormals) data.Normal = Vector3.Normalize(new Vector3(-mesh.Normals[i].X, -mesh.Normals[i].Y, -mesh.Normals[i].Z));
-                if (hasTexCoords) data.TexCoords = ToNumerics(texCoords[i]);
+                if (hasNormals) data.Normal = normals[i];
+                if (hasTexCoords) data.TexCoords = texCoords[i];
                 if (hasTangents)
                 {
-                    data.Tangent = ToNumerics(tangents[i]);
-                    data.BiTangent = ToNumerics(bitangents[i]);
+                    data.Tangent = tangents[i];
+                    data.BiTangent = bitangents[i];
                 }
             }
 
             return vertexData;
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static Vector3 ToNumerics(Vector3D vec) => new Vector3(vec.X, vec.Y, vec.Z);
 
        
         public ID3D11Buffer GetVertexBuffer(string key){
@@ -243,6 +332,7 @@ namespace Rift.Loaders
             public string Key { get; set; }
             public string Path { get; set; }
 
+            public bool Animation {get; set;}
             public List<string> PostProcess { get; set; }
 
         }

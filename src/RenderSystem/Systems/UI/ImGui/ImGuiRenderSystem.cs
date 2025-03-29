@@ -22,9 +22,7 @@ namespace Rift.RenderSystem.Systems.UI
         const int VertexConstantBufferSize = 16 * 4;
         readonly BACKUP_DX11_STATE old = new BACKUP_DX11_STATE();
 
-        ID3D11VertexShader _vertexShader;
-        ID3D11PixelShader _pixelShader;
-        ID3D11InputLayout _inputLayout;
+
         ID3D11Buffer _vertexBuffer;
         ID3D11Buffer _indexBuffer;
         int vertexBufferSize = 5000, indexBufferSize = 10000;
@@ -38,8 +36,6 @@ namespace Rift.RenderSystem.Systems.UI
         ID3D11DepthStencilState _depthStencilState;
 
         ID3D11SamplerState _fontSampler;
-        ID3D11ShaderResourceView _fontTextureView;
-        private readonly Dictionary<IntPtr, ID3D11ShaderResourceView> textureResources = new Dictionary<IntPtr, ID3D11ShaderResourceView>();
 
 
         public ImGuiRenderSystem()
@@ -155,9 +151,8 @@ namespace Rift.RenderSystem.Systems.UI
                             (int)cmd.ClipRect.Y,
                             (int)(cmd.ClipRect.Z - cmd.ClipRect.X),
                             (int)(cmd.ClipRect.W - cmd.ClipRect.Y));
-
-                        if (textureResources.TryGetValue(cmd.GetTexID(), out var texture))
-                        {
+                        var texId = cmd.GetTexID();
+                        if (AssetLoader.Singleton.GetImGuiTextureFromPointer(texId, out ID3D11ShaderResourceView texture)){
                             ctx.PSSetShaderResources(0, new[] { texture });
                         }
 
@@ -173,9 +168,7 @@ namespace Rift.RenderSystem.Systems.UI
 
         private void Init()
         {
-            _vertexShader = AssetLoader.Singleton.GetVertexShader("ImGui");
-            _pixelShader = AssetLoader.Singleton.GetPixelShader("ImGui");
-            _inputLayout = AssetLoader.Singleton.GetInputLayout("ImGui");
+
             InitConstantBuffer();
             InitBlendState();
             InitRasterizerState();
@@ -237,21 +230,6 @@ namespace Rift.RenderSystem.Systems.UI
 
         unsafe void InitFontsTexture()
         {
-            var io = ImGui.GetIO();
-            io.Fonts.GetTexDataAsRGBA32(out byte* pixels, out var width, out var height);
-            var texDesc = new Texture2DDescription(Format.R8G8B8A8_UNorm, (uint)width, (uint)height, 1, 1);
-            var subResource = new SubresourceData(pixels, texDesc.Width * 4);
-            var texture = DX11Params.Singleton.Device.CreateTexture2D(texDesc, new[] { subResource });
-            var resViewDesc = new ShaderResourceViewDescription(
-                texture,
-                ShaderResourceViewDimension.Texture2D,
-                Format.R8G8B8A8_UNorm,
-                0,
-                texDesc.MipLevels);
-            _fontTextureView = DX11Params.Singleton.Device.CreateShaderResourceView(texture, resViewDesc);
-            texture.Release();
-
-            io.Fonts.TexID = RegisterTexture(_fontTextureView);
 
             var samplerDesc = new SamplerDescription(
                 Filter.MinMagMipLinear,
@@ -268,28 +246,20 @@ namespace Rift.RenderSystem.Systems.UI
         }
 
 
-        IntPtr RegisterTexture(ID3D11ShaderResourceView texture)
-        {
-            var imguiID = texture.NativePointer;
-            textureResources.Add(imguiID, texture);
-
-            return imguiID;
-        }
-
-
         unsafe void SetupRenderState(ImDrawDataPtr drawData, ID3D11DeviceContext ctx)
         {
+            AssetLoader assetLoader = AssetLoader.Singleton;
             var viewport = new Viewport(0f, 0f, drawData.DisplaySize.X, drawData.DisplaySize.Y, 0f, 1f);
             ctx.RSSetViewports(new[] { viewport });
             uint stride = (uint)sizeof(ImDrawVert);
             uint offset = 0;
-            ctx.IASetInputLayout(_inputLayout);
+            assetLoader.SetInputLayout(ctx, "ImGui");
             ctx.IASetVertexBuffers(0, 1, new[] { _vertexBuffer }, new[] { stride }, new[] { offset });
             ctx.IASetIndexBuffer(_indexBuffer, sizeof(ImDrawIdx) == 2 ? Format.R16_UInt : Format.R32_UInt, 0);
             ctx.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-            ctx.VSSetShader(_vertexShader);
+            assetLoader.SetVertexShader(ctx, "ImGui");
             ctx.VSSetConstantBuffers(0, new[] { _constantBuffer });
-            ctx.PSSetShader(_pixelShader);
+            assetLoader.SetPixelShader(ctx, "ImGui");
             ctx.PSSetSamplers(0, new[] { _fontSampler });
             ctx.GSSetShader(null);
             ctx.HSSetShader(null);

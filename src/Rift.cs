@@ -30,13 +30,14 @@ using Rift.Components.FiniteStateMachines;
 using Rift.UpdateSystem.Systems;
 using Rift.Config;
 using ImGuiNET;
+using Rift.RenderSystem.Systems.UI;
 
 namespace Rift;
 
 public class Rift : Game
 {
     private GraphicsDeviceManager _graphics;
-    private GBuffer _gBuffer;
+    // private GBuffer _gBuffer;
     private DX11Params _dx11Params;
     private CameraBuffer _camera;
     private World _world;
@@ -71,11 +72,7 @@ public class Rift : Game
         Logger.Initialize();
         InitializeAimen();
         // In your Game class (or wherever you construct ImGuiInputManager)
-        Window.TextInput += (sender, args) =>
-        {
-            if (!char.IsControl(args.Character))
-                ImGui.GetIO().AddInputCharacter(args.Character);
-        };
+
 
     }
 
@@ -104,22 +101,25 @@ public class Rift : Game
         uint width = (uint)GraphicsDevice.PresentationParameters.BackBufferWidth;
         uint height = (uint)GraphicsDevice.PresentationParameters.BackBufferHeight;
 
-        DX11Params.Initialize(Window.Handle, height, width);
+        DX11Params.Initialize(Window.Handle, height, width, Window);
+        BufferManager.Initialize();
+        RenderTargetManager.Initialize();
+        ImGuiManager.Initialize();
         PhysicsSimulation.Initialize();
-        GBuffer.Initialize();
         TextureLoader.Initialize();
         MaterialLoader.Initialize();
         ModelLoader.Initialize();
         ShaderLoader.Initialize();
         AssetLoader.Initialize();
         GameState.Initialize();
+        DebugScreen.Initialize(worldBuilder); // must be done before all other render systems
         ItemServices.Initialize(worldBuilder);
         ForgeServices.Initialize(worldBuilder);
         MapServices.Initialize(worldBuilder);
 
 
         _dx11Params = DX11Params.Singleton;
-        _gBuffer = GBuffer.Singleton;
+        // _gBuffer = GBuffer.Singleton;
         _physicsSimulation = PhysicsSimulation.Singleton;
 
     }
@@ -238,14 +238,13 @@ public class Rift : Game
 
     private void InitializeAimen()
     {
-        Logger.SetActiveUser("Leroy");
+        Logger.SetActiveUser("Bruce");
 
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
         _graphics.PreferredBackBufferHeight = 900;
 
         _graphics.ApplyChanges();
-
 
         WorldBuilder worldBuilder = new WorldBuilder();
         InitializeSingletons(worldBuilder);

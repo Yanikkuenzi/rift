@@ -20,7 +20,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
         private ComponentMapper<SpotLightComponent> _lightMapper;
 
-        private ID3D11ComputeShader _computeShader;
+
 
         private StructuredBuffer<SpotLightData> _lightBuffer;
 
@@ -28,7 +28,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         private ID3D11Texture2D _outputTexture;
         public ID3D11ShaderResourceView _outputSRV;
 
-
+        private string _computeShader = "spotLightCompute";
         public SpotLightComputeRenderSystem()
             : base(Aspect.All(typeof(SpotLightComponent)))
         {
@@ -40,7 +40,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             _lightMapper = mapperService.GetMapper<SpotLightComponent>();
 
             // Load Compute Shader
-            _computeShader = AssetLoader.Singleton.GetComputeShader("spotLightCompute");
 
             // Initialize Buffers
             InitializeLightBuffer();
@@ -50,14 +49,15 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         public override void Draw(GameTime gameTime)
         {
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
+            AssetLoader assetLoader = AssetLoader.Singleton;
 
             var spotLights = ActiveEntities.Select(e => _lightMapper.Get(e).LightData).ToArray();
-            _lightBuffer.UpdateBuffer(spotLights);
+            _lightBuffer.Update(context, spotLights);
 
 
-            _lightBuffer.CSSetShaderResource(3);
+            _lightBuffer.CSSetShaderResource(context, 3);
 
-            context.CSSetShader(_computeShader);
+            assetLoader.SetComputeShader(context, _computeShader);
             context.CSSetUnorderedAccessView(0, _outputUAV);
 
             // **Dispatch Compute Shader**
@@ -92,7 +92,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
                 }
             };
 
-            _lightBuffer = new StructuredBuffer<SpotLightData>(bufferDesc, srvDesc, DX11Params.Singleton, maxLights);
+            _lightBuffer = new StructuredBuffer<SpotLightData>(DX11Params.Singleton.Device, bufferDesc, srvDesc, maxLights);
         }
 
         private void InitializeOutputTexture()

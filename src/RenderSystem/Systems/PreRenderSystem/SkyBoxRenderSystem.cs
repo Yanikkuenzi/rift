@@ -18,12 +18,6 @@ public class SkyBoxRenderSystem{
     private ID3D11Buffer _indexBuffer;
     private ID3D11Buffer _constantBuffer;
 
-
-    private ID3D11PixelShader _pixelShader;
-    private ID3D11VertexShader _vertexShader;
-
-    private ID3D11InputLayout _inputLayout;
-
     private ID3D11SamplerState _samplerState;
 
     private ID3D11RasterizerState _rasterizerState;
@@ -34,6 +28,10 @@ public class SkyBoxRenderSystem{
     private ID3D11ShaderResourceView _cubemapSRV;
     private CameraBuffer _cameraBuffer;
 
+    private string _vertexShader = "CubeMap";
+    private string _pixelShader = "CubeMap";
+    private string _inputLayout = "CubeMap";
+
     private uint _indexCount;
     public SkyBoxRenderSystem(CameraBuffer camera){
         AssetLoader assetLoader = AssetLoader.Singleton;
@@ -43,9 +41,6 @@ public class SkyBoxRenderSystem{
         InitStates();
         CreateBuffers();
         _cubemapSRV = assetLoader.GetTextureShaderResourceView("CubeMap");
-        _vertexShader = assetLoader.GetVertexShader("CubeMap");
-        _pixelShader = assetLoader.GetPixelShader("CubeMap");
-        _inputLayout = assetLoader.GetInputLayout("CubeMap");
         
         _vertexBuffer = assetLoader.GetVertexBuffer("cube");
         _indexBuffer = assetLoader.GetIndexBuffer("cube");
@@ -56,17 +51,19 @@ public class SkyBoxRenderSystem{
      public void Draw()
     {           
     ID3D11DeviceContext context = DX11Params.Singleton.Context;
+    AssetLoader assetLoader = AssetLoader.Singleton;
 
         BeginDraw();
         
         _cameraBuffer.UpdateCameraBuffer(context);
         // 🔥 **Set Pipeline States**
-         context.IASetInputLayout(_inputLayout);
+         assetLoader.SetInputLayout(context, _inputLayout);
+         
          context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData>());
          context.IASetIndexBuffer(_indexBuffer, Format.R32_UInt, 0);
          context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-         context.VSSetShader(_vertexShader);
-         context.PSSetShader(_pixelShader);
+         assetLoader.SetVertexShader(context, _vertexShader);
+         assetLoader.SetPixelShader(context, _pixelShader);
 
         Matrix4x4 world = Matrix4x4.Transpose(Matrix4x4.CreateScale(0.5f) * Matrix4x4.CreateRotationX(-1.5708f) * Matrix4x4.CreateTranslation(Vector3.Zero));
         context.UpdateSubresource(world, _constantBuffer);
