@@ -71,10 +71,10 @@ namespace Rift.Config
 
             public const float MixedAreaWidth = 10.0f;
             public const float MixedAreaLegnth = 5f;
-            public const float MixedAreaItemGridRows = 10;
-            public const float MixedAreaItemGridCols = 10;
+            public const float MixedAreaItemGridRows = 20;
+            public const float MixedAreaItemGridCols = 20;
 
-            public const float TerrainFillFactor = 0.1f;
+            public const float TerrainFillFactor = 0.2f;
         }
         public static class Crystal
         {

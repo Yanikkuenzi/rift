@@ -41,7 +41,7 @@ namespace Rift.DataStructures
             {
                 for (int j = 0; j < COLS; j++)
                 {
-                    grid[i, j] = new Cell(i * WIDTH / ROWS, j * HEIGHT / COLS);
+                    grid[i, j] = new Cell(i, j, WIDTH / ROWS, HEIGHT / COLS);
                 }
             }
         }
@@ -119,18 +119,21 @@ namespace Rift.DataStructures
 
     public class Cell
     {
-        public float x;
-        public float y;
+        public float x_pos;
+        public float y_pos;
+        public float row;
+        public float col;
 
         public bool isOccupied;
 
         public Entity entity { get; private set; }
 
-
-        public Cell(float x, float y)
+        public Cell(float row, float col, float cell_width, float cell_height)
         {
-            this.x = x;
-            this.y = y;
+            this.row = row;
+            this.col = col;
+            x_pos = row * cell_width - GameConfig.Area.TeamAreaWidth / 2 + cell_width / 2;
+            y_pos = col * cell_height - GameConfig.Area.TeamAreaLength / 2 + cell_height / 2;
             isOccupied = false;
             entity = null;
         }

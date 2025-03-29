@@ -34,48 +34,72 @@ public class TerrainGenerator
 
     public Vector3[] GenerateTerrain(Cell[,] grid, float fillFactor = 0.2f)
     {
-        int width = grid.GetLength(0);
-        int height = grid.GetLength(1);
+        int branchCount = 1; // Number of branches to create
+        int rows = grid.GetLength(0);
+        int cols = grid.GetLength(1);
         List<Vector3> terrainPositions = new List<Vector3>();
 
         // Estimate number of wall cells to generate
-        int totalCells = width * height;
+        int totalCells = rows * cols;
         int wallTarget = (int)(totalCells * fillFactor);
 
-        // Simple growth-based wall generator
-        Queue<Point> frontier = new Queue<Point>();
-        bool[,] visited = new bool[width, height];
+        List<Point> rootPoints = new List<Point>();
 
-        // Find random starting free cell
-        Point start = GetRandomFreeCell(grid);
-        if (start == Point.Zero) return terrainPositions.ToArray();
-
-        frontier.Enqueue(start);
-        visited[start.X, start.Y] = true;
-
-        int wallsCreated = 0;
-        while (frontier.Count > 0 && wallsCreated < wallTarget)
+        // Get multiple root points for "trees"
+        for (int i = 0; i < branchCount; i++)
         {
-            Point current = frontier.Dequeue();
+            Point root = GetRandomFreeCell(grid);
+            if (root == Point.Zero) continue;
+            rootPoints.Add(root);
+        }
 
-            // Place a wall
+        bool[,] visited = new bool[rows, cols];
+        int wallsCreated = 0;
+
+        foreach (Point root in rootPoints)
+        {
+            wallsCreated += BranchFrom(root, grid, visited, wallTarget - wallsCreated, terrainPositions);
+            if (wallsCreated >= wallTarget)
+                break;
+        }
+
+        return terrainPositions.ToArray();
+    }
+
+    private int BranchFrom(Point start, Cell[,] grid, bool[,] visited, int wallLimit, List<Vector3> terrain)
+    {
+        Stack<Point> stack = new Stack<Point>();
+        stack.Push(start);
+
+        int width = grid.GetLength(0);
+        int height = grid.GetLength(1);
+        int wallsPlaced = 0;
+
+        while (stack.Count > 0 && wallsPlaced < wallLimit)
+        {
+            Point current = stack.Pop();
+
+            if (!InBounds(current, width, height) || visited[current.X, current.Y] || grid[current.X, current.Y].isOccupied)
+                continue;
+
+            Cell cell = grid[current.X, current.Y];
+            visited[current.X, current.Y] = true;
             grid[current.X, current.Y].isOccupied = true;
-            terrainPositions.Add(new Vector3(current.X, 0, current.Y));
-            wallsCreated++;
+            terrain.Add(new Vector3(cell.x_pos, 0, cell.y_pos));
+            wallsPlaced++;
 
-            // Try to expand in random directions
             foreach (Point dir in ShuffleDirections())
             {
                 Point next = new Point(current.X + dir.X, current.Y + dir.Y);
-                if (InBounds(next, width, height) && !grid[next.X, next.Y].isOccupied && !visited[next.X, next.Y])
+                if (InBounds(next, width, height) && !visited[next.X, next.Y] && !grid[next.X, next.Y].isOccupied)
                 {
-                    frontier.Enqueue(next);
-                    visited[next.X, next.Y] = true;
+                    if (random.NextDouble() < 0.9) // High chance to go deeper before branching
+                        stack.Push(next);
                 }
             }
         }
 
-        return terrainPositions.ToArray();
+        return wallsPlaced;
     }
 
     private Point GetRandomFreeCell(Cell[,] grid)

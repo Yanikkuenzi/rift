@@ -56,9 +56,9 @@ namespace Rift.Components
             {
                 Vector3 position = positions[i];
                 TransformComponent terrainTransformComponent = new TransformComponent(
-                            new Vector3(position.X + _position_offest.X, position.Y + _position_offest.Y, position.Z + _position_offest.Z),
+                            new Vector3(2 * position.X + _position_offest.X, 2 * position.Y + _position_offest.Y, 2 * position.Z + _position_offest.Z),
                             Matrix.Identity,
-                            new Vector3(0.5f)
+                            new Vector3(0.95f)
                 );
 
                 var entityTerrain = _world.CreateEntity();
@@ -126,7 +126,6 @@ namespace Rift.Components
             EntityFactory.CreateCharacterEntity(playerTransformComponent1.Position, Matrix.Identity, playerTransformComponent1.Scale, name1, player_1, material, characterRenderComponent, true);
             EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity, playerTransformComponent2.Scale, name2, player_2, material, characterRenderComponent, true);
         }
-
         private void CreateForges()
         {
             RenderComponent forgesRenderComponent = new RenderComponent(
@@ -178,7 +177,6 @@ namespace Rift.Components
             _physicsSimulation.AddStaticEntity(entityForge1, "forgeBox", new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y, transformComponentForge1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
             _physicsSimulation.AddStaticEntity(entityForge2, "forgeBox", new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y, transformComponentForge2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
         }
-
         private void InitializeMiddleArea()
         {
             RenderComponent altarRenderComponent = new RenderComponent(
