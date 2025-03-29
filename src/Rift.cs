@@ -70,7 +70,7 @@ public class Rift : Game
     protected override void Initialize()
     {
         Logger.Initialize();
-        InitializeAimen();
+        InitializeBruce();
         // In your Game class (or wherever you construct ImGuiInputManager)
         Window.TextInput += (sender, args) =>
         {
@@ -243,7 +243,7 @@ private void InitializeAimen()
         _graphics.PreferredBackBufferHeight = 900;
 
         _graphics.ApplyChanges();
-
+        
         
         WorldBuilder worldBuilder = new WorldBuilder();
         InitializeSingletons(worldBuilder);

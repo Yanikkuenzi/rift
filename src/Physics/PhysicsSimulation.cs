@@ -169,6 +169,19 @@ public class PhysicsSimulation
 
     }
 
+    public void RemoveCollisionLayer(CollidableReference reference, CollisionLayerMask toRemove){
+        CollisionLayerMask original = LayerMask[reference];
+        CollisionLayerMask newMask = original & ~toRemove;
+        LayerMask[reference] = newMask;
+    }
+    public void AddCollisionLayer(CollidableReference reference, CollisionLayerMask toAdd){
+        
+        CollisionLayerMask original = LayerMask[reference];
+        CollisionLayerMask newMask = original | toAdd;
+        LayerMask[reference] = newMask;
+    }
+    
+
     public bool RemoveKinematicPhysicsEntity(BodyHandle handle)
     {
         PhysicsSim.Bodies.Remove(handle);
