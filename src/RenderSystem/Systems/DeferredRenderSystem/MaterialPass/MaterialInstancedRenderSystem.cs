@@ -64,8 +64,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                 {
                     RenderComponent renderData = renderGroup.Key;
                     
-
-                    context.UpdateSubresource(Matrix4x4.Transpose(renderData.MeshOffset), _renderComponentBuffer);
+                    Matrix4x4 temp =  Matrix4x4.Transpose(renderData.MeshOffset);
+                    UpdateRenderComponentBuffer(context, temp);
+                    // context.UpdateSubresource(temp, _renderComponentBuffer);
                     var instances = renderGroup.Select(e => _transformMapper.Get(e).WorldMatrix).ToArray();
                     var materials = renderGroup.Select(e => _instanceMapper.Get(e).CurrentMaterialIndex).ToArray();
                     renderGroup.Select(entity =>
@@ -112,6 +113,20 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                 Logger.Bruce("Render").Error($"Draw() failed: {ex.Message}");
             }
         }
+
+
+        public unsafe void UpdateRenderComponentBuffer(ID3D11DeviceContext context, Matrix4x4 offset)
+        {
+            // Map the constant buffer for writing
+            MappedSubresource mapped = context.Map(_renderComponentBuffer, 0, MapMode.WriteDiscard, MapFlags.None);
+
+            // Copy data to the mapped memory
+            Buffer.MemoryCopy(&offset, mapped.DataPointer.ToPointer(), sizeof(Matrix4x4), sizeof(Matrix4x4));
+
+            // Unmap when done
+            context.Unmap(_renderComponentBuffer, 0);
+        }
+
         private void InitializeInstanceBuffer()
         {
 

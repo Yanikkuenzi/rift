@@ -5,7 +5,7 @@ cbuffer ViewProjectionBuffer : register(b0)
 
 cbuffer MeshOffset : register(b1){
     matrix meshOffsetMatrix;
-}
+};
 
 
 struct InstanceData
@@ -43,8 +43,8 @@ VS_OUTPUT VS(VS_INPUT input)
     VS_OUTPUT output;
     
     matrix worldMatrix = InstanceBuffer[input.InstanceID].World;
-    
-    matrix worldOffset = worldMatrix;
+
+    matrix worldOffset =   mul(meshOffsetMatrix, worldMatrix);
 
     float4 worldPos = mul(float4(input.Position, 1.0), worldOffset);
     output.PositionCS = mul(worldPos, ViewProjection);

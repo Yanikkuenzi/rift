@@ -37,7 +37,7 @@ namespace Rift.Components.Render
             VertexShader = shaderName;
             InputLayout = shaderName;
 
-            MeshOffset = Matrix4x4.CreateScale(1,2,3);
+            MeshOffset = Matrix4x4.CreateScale(1);
         }
 
         public RenderComponent(string modelName, string vertexShaderName, string PixelShaderName, string InputLayoutName)
@@ -50,7 +50,7 @@ namespace Rift.Components.Render
             PixelShader = PixelShaderName;
             VertexShader = vertexShaderName;
             InputLayout = InputLayoutName;
-
+            MeshOffset = Matrix4x4.CreateScale(1);
         }
 
     }
