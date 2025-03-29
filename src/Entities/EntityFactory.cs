@@ -2,6 +2,9 @@ using System;
 using System.DirectoryServices;
 using System.Numerics;
 using BepuPhysics.Collidables;
+using Microsoft.Xna.Framework;
+using Vector3 = System.Numerics.Vector3;
+using Quaternion = System.Numerics.Quaternion;
 using MonoGame.Extended.ECS;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
@@ -43,7 +46,20 @@ public static class EntityFactory
 
         if (isGamePad)
         {
-            var controller = new GamepadControllerComponent();
+            PlayerIndex playerIndex = PlayerIndex.One;
+            if (Rift.Enums.Players.Player2 == player)
+            {
+                playerIndex = PlayerIndex.Two;
+            }
+            else if (Rift.Enums.Players.Player3 == player)
+            {
+                playerIndex = PlayerIndex.Three;
+            }
+            else if (Rift.Enums.Players.Player4 == player)
+            {
+                playerIndex = PlayerIndex.Four;
+            }
+            var controller = new GamepadControllerComponent(playerIndex);
             entity.Attach(controller);
         }
         else

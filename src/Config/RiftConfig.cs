@@ -51,27 +51,26 @@ namespace Rift.Config
         public static class Map
 
         {
-            public const float WIDTH = 10.0f;
-            public const float RIVERS = 5.0f;
-            public const float RIVERWIDTH = 0.5f;
-            public const float LENGTH = 25.0f;
-            public const float WALLWIDTH = 0.1f;
-
-            public const float SPAWNPADDING = 2.0f; // padding around the map where items can spawn
+            public const float MapWidth = 10.0f;
+            public const float MapLength = Area.TeamAreaLength * 2 + Area.MixedAreaLegnth + 2 * RiverWidth;
+            public const float RiverWidth = 0.5f;
+            public const float WallWidth = 0.1f;
+            // padding around the map where items can spawn
         }
 
         public static class Area
         {
             public const float SpawnInterval = 5f;
             public const float SpawnChance = 1.0f;
+            public const float SpawnPadding = 2.0f;
 
-            public const float TeamAreaWidth = 0.5f;
-            public const float TeamAreaHeight = 0.5f;
+            public const float TeamAreaWidth = 10.0f;
+            public const float TeamAreaLength = 10f;
             public const float TeamItemGridRows = 5;
             public const float TeamItemGridCols = 5;
 
-            public const float MixedAreaWidth = 0.5f;
-            public const float MixedAreaHeight = 0.5f;
+            public const float MixedAreaWidth = 10.0f;
+            public const float MixedAreaLegnth = 5f;
             public const float MixedAreaItemGridRows = 5;
             public const float MixedAreaItemGridCols = 5;
         }

@@ -23,14 +23,14 @@ namespace Rift.DataStructures
             if (area == Enums.Areas.Fire || area == Enums.Areas.Water)
             {
                 WIDTH = GameConfig.Area.TeamAreaWidth;
-                HEIGHT = GameConfig.Area.TeamAreaHeight;
+                HEIGHT = GameConfig.Area.TeamAreaLength;
                 ROWS = GameConfig.Area.TeamItemGridRows;
                 COLS = GameConfig.Area.TeamItemGridCols;
             }
             else if (area == Enums.Areas.Middle)
             {
                 WIDTH = GameConfig.Area.MixedAreaWidth;
-                HEIGHT = GameConfig.Area.MixedAreaHeight;
+                HEIGHT = GameConfig.Area.MixedAreaLegnth;
                 ROWS = GameConfig.Area.MixedAreaItemGridRows;
                 COLS = GameConfig.Area.MixedAreaItemGridCols;
             }

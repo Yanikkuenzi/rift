@@ -63,27 +63,27 @@ namespace Rift.UpdateSystem.Systems
                 }
 
 
-                if (area._area == Enums.Areas.Fire)
+                if (area._area_type == Enums.Areas.Fire)
                 {
-                    float max = -(GameConfig.Map.RIVERS + GameConfig.Map.RIVERWIDTH + GameConfig.Map.SPAWNPADDING);
-                    float min = -GameConfig.Map.LENGTH + GameConfig.Map.SPAWNPADDING;
+                    float max = -(GameConfig.Area.MixedAreaLegnth + GameConfig.Map.RiverWidth + GameConfig.Area.SpawnPadding);
+                    float min = -GameConfig.Map.MapLength + GameConfig.Area.SpawnPadding;
 
                     SpawnItem(Enums.ItemTypes.Coal, min, max, area, random);
                     SpawnItem(Enums.ItemTypes.Iron, min, max, area, random);
                     SpawnItem(Enums.ItemTypes.CrystalWeak, min, max, area, random);
                 }
-                else if (area._area == Enums.Areas.Water)
+                else if (area._area_type == Enums.Areas.Water)
                 {
-                    float max = GameConfig.Map.RIVERS - GameConfig.Map.SPAWNPADDING;
-                    float min = -GameConfig.Map.RIVERS + GameConfig.Map.SPAWNPADDING;
+                    float max = GameConfig.Area.MixedAreaLegnth - GameConfig.Area.SpawnPadding;
+                    float min = -GameConfig.Area.MixedAreaLegnth + GameConfig.Area.SpawnPadding;
 
                     SpawnItem(Enums.ItemTypes.CrystalStrong, min, max, area, random);
                     SpawnItem(Enums.ItemTypes.Diamond, min, max, area, random);
                 }
-                else if (area._area == Enums.Areas.Middle)
+                else if (area._area_type == Enums.Areas.Middle)
                 {
-                    float max = GameConfig.Map.LENGTH - GameConfig.Map.SPAWNPADDING;
-                    float min = GameConfig.Map.RIVERS + GameConfig.Map.RIVERWIDTH + GameConfig.Map.SPAWNPADDING;
+                    float max = GameConfig.Map.MapLength - GameConfig.Area.SpawnPadding;
+                    float min = GameConfig.Area.MixedAreaLegnth + GameConfig.Map.RiverWidth + GameConfig.Area.SpawnPadding;
 
                     SpawnItem(Enums.ItemTypes.Coal, min, max, area, random);
                     SpawnItem(Enums.ItemTypes.Iron, min, max, area, random);
@@ -103,7 +103,7 @@ namespace Rift.UpdateSystem.Systems
                 return;
             }
 
-            float x = random.NextFloat(-GameConfig.Map.WIDTH + GameConfig.Map.SPAWNPADDING, GameConfig.Map.WIDTH - GameConfig.Map.SPAWNPADDING);
+            float x = random.NextFloat(-GameConfig.Map.MapWidth + GameConfig.Area.SpawnPadding, GameConfig.Map.MapWidth - GameConfig.Area.SpawnPadding);
             float y = random.NextFloat(min, max);
 
             TransformComponent itemTransformComponent = new TransformComponent(

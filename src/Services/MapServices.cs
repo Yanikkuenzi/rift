@@ -71,44 +71,50 @@ public class MapServices : EntitySystem
         TransformComponent mapTransformComponent = new TransformComponent(
                        new Vector3(0f, .0f, 0f),
                        Matrix.Identity,
-                       new Vector3(GameConfig.Map.WIDTH, 1f, GameConfig.Map.LENGTH)
+                       new Vector3(GameConfig.Map.MapWidth, 1f, GameConfig.Map.MapLength)
         );
 
         TransformComponent lowerWallTransformComponent = new TransformComponent(
-                          new Vector3(GameConfig.Map.WIDTH + GameConfig.Map.WALLWIDTH, 0f, 0f),
+                          new Vector3(GameConfig.Map.MapWidth + GameConfig.Map.WallWidth, 0f, 0f),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.WALLWIDTH, 3f, GameConfig.Map.LENGTH)
+                          new Vector3(GameConfig.Map.WallWidth, 3f, GameConfig.Map.MapLength)
         );
 
         TransformComponent upperWallTransformComponent = new TransformComponent(
-                          new Vector3(-(GameConfig.Map.WIDTH + GameConfig.Map.WALLWIDTH), 0f, 0f),
+                          new Vector3(-(GameConfig.Map.MapWidth + GameConfig.Map.WallWidth), 0f, 0f),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.WALLWIDTH, 3f, GameConfig.Map.LENGTH)
+                          new Vector3(GameConfig.Map.WallWidth, 3f, GameConfig.Map.MapLength)
         );
 
         TransformComponent rightWallTransformComponent = new TransformComponent(
-                          new Vector3(0f, 0f, -(GameConfig.Map.LENGTH + GameConfig.Map.WALLWIDTH)),
+                          new Vector3(0f, 0f, -(GameConfig.Map.MapLength + GameConfig.Map.WallWidth)),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.WIDTH, 3f, GameConfig.Map.WALLWIDTH)
+                          new Vector3(GameConfig.Map.MapWidth, 3f, GameConfig.Map.WallWidth)
         );
 
         TransformComponent leftWallTransformComponent = new TransformComponent(
-                          new Vector3(0f, 0f, GameConfig.Map.LENGTH + GameConfig.Map.WALLWIDTH),
+                          new Vector3(0f, 0f, GameConfig.Map.MapLength + GameConfig.Map.WallWidth),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.WIDTH, 3f, GameConfig.Map.WALLWIDTH)
+                          new Vector3(GameConfig.Map.MapWidth, 3f, GameConfig.Map.WallWidth)
         );
 
         TransformComponent waterRiverTransformComponent = new TransformComponent(
-                          new Vector3(0f, 0f, GameConfig.Map.RIVERS),
+                          new Vector3(0f, 0.8f, GameConfig.Area.MixedAreaLegnth + GameConfig.Map.RiverWidth),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.WIDTH, 0.1f, GameConfig.Map.RIVERWIDTH)
+                          new Vector3(GameConfig.Map.MapWidth, 0.8f, GameConfig.Map.RiverWidth)
         );
 
         TransformComponent lavaRiverTranformComponent = new TransformComponent(
-                          new Vector3(0f, 0, -GameConfig.Map.RIVERS),
+                          new Vector3(0f, 0.8f, -GameConfig.Area.MixedAreaLegnth - GameConfig.Map.RiverWidth),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.WIDTH, 0.1f, GameConfig.Map.RIVERWIDTH)
+                          new Vector3(GameConfig.Map.MapWidth, 0.8f, GameConfig.Map.RiverWidth)
         );
+
+        RenderInstanceComponent waterRiverRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "Blue");
+
+        RenderInstanceComponent lavaRiverRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "Red");
+
+        RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
 
         var upperWall = _world.CreateEntity();
         upperWall.Attach(upperWallTransformComponent);
@@ -124,69 +130,18 @@ public class MapServices : EntitySystem
 
         var waterRiver = _world.CreateEntity();
         waterRiver.Attach(waterRiverTransformComponent);
+        waterRiver.Attach(waterRiverRenderInstanceComponent);
 
         var lavaRiver = _world.CreateEntity();
         lavaRiver.Attach(lavaRiverTranformComponent);
-
-        AreaComponent fireArea = new AreaComponent(Rift.Enums.Areas.Fire);
-        AreaComponent waterArea = new AreaComponent(Rift.Enums.Areas.Water);
-        AreaComponent middleArea = new AreaComponent(Rift.Enums.Areas.Middle);
-
-        var fire = _world.CreateEntity();
-        fire.Attach(fireArea);
-
-        var water = _world.CreateEntity();
-        water.Attach(waterArea);
-
-        var middle = _world.CreateEntity();
-        middle.Attach(middleArea);
-
-        RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
+        lavaRiver.Attach(lavaRiverRenderInstanceComponent);
 
         var map = _world.CreateEntity();
-        map.Attach(mapRenderInstanceComponent);
         map.Attach(mapComponent);
         map.Attach(mapStateMachine);
         map.Attach(mapTransformComponent);
 
         // Create transform components for instances
-        TransformComponent playerTransformComponent1 = new TransformComponent(
-                        new Vector3(GameConfig.Map.WIDTH - 5f, 10f, -(GameConfig.Map.RIVERS + 8f)),
-                        Matrix.Identity,
-                        new Vector3(0.5f)
-        );
-
-        TransformComponent playerTransformComponent2 = new TransformComponent(
-                        new Vector3(GameConfig.Map.WIDTH - 5f, 10f, GameConfig.Map.RIVERS + 8f),
-                        Matrix.Identity,
-                        new Vector3(0.5f)
-        );
-
-        TransformComponent playerTransformComponent3 = new TransformComponent(
-                       new Vector3(GameConfig.Map.WIDTH - 5f, 10f, -(GameConfig.Map.RIVERS + 12f)),
-                       Matrix.Identity,
-                       new Vector3(0.5f)
-       );
-
-        TransformComponent playerTransformComponent4 = new TransformComponent(
-                        new Vector3(GameConfig.Map.WIDTH - 5f, 10f, GameConfig.Map.RIVERS + 12f),
-                        Matrix.Identity,
-                        new Vector3(0.5f)
-        );
-
-
-        RenderComponent characterRenderComponent = new RenderComponent(
-                        "cube",
-                        "MatBlinn"
-        );
-
-        EntityFactory.CreateCharacterEntity(playerTransformComponent1.Position, Matrix.Identity, playerTransformComponent1.Scale, "Fi'ya", Rift.Enums.Players.Player1, "Red", characterRenderComponent, true);
-        EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity, playerTransformComponent2.Scale, "Woo'a", Rift.Enums.Players.Player2, "Blue", characterRenderComponent, true);
-        EntityFactory.CreateCharacterEntity(playerTransformComponent3.Position, Matrix.Identity, playerTransformComponent3.Scale, "Fi'yo", Rift.Enums.Players.Player3, "Red", characterRenderComponent, true);
-        EntityFactory.CreateCharacterEntity(playerTransformComponent4.Position, Matrix.Identity, playerTransformComponent4.Scale, "Woo'o", Rift.Enums.Players.Player4, "Blue", characterRenderComponent, true);
-
-
-
         Box groundBox = new Box(2 * mapTransformComponent.Scale.X, mapTransformComponent.Scale.Y, 2 * mapTransformComponent.Scale.Z);
         Box upperWallBox = new Box(2 * upperWallTransformComponent.Scale.X, 2 * upperWallTransformComponent.Scale.Y, 2 * upperWallTransformComponent.Scale.Z);
         Box lowerWallBox = new Box(2 * lowerWallTransformComponent.Scale.X, 2 * lowerWallTransformComponent.Scale.Y, 2 * lowerWallTransformComponent.Scale.Z);
@@ -211,13 +166,60 @@ public class MapServices : EntitySystem
         physicsSimulation.AddStaticEntity(waterRiver, "waterRiverBox", new Vector3(waterRiverTransformComponent.Position.X, waterRiverTransformComponent.Position.Y, waterRiverTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.FireTeam, PhysicsObjectType.Environment);
         physicsSimulation.AddStaticEntity(lavaRiver, "lavaRiverBox", new Vector3(lavaRiverTranformComponent.Position.X, lavaRiverTranformComponent.Position.Y, lavaRiverTranformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.WaterTeam, PhysicsObjectType.Environment);
 
-        // Some lights
 
-        /* PointLightComponent pl1_c = new PointLightComponent(
-                        new Vector3(6.0f, 2.0f, 1.0f),
-                        new Vector3(1.0f, 1.0f, 1.0f),
-                        1.0f,
-                        15.0f);
+        Vector3 fireAreaPositionOffset = new Vector3(0f, 2f, -GameConfig.Area.MixedAreaLegnth - GameConfig.Area.TeamAreaLength - 2 * GameConfig.Map.RiverWidth);
+        Vector3 waterAreaPositionOffset = new Vector3(0f, 2f, GameConfig.Area.MixedAreaLegnth + GameConfig.Area.TeamAreaLength + 2 * GameConfig.Map.RiverWidth);
+        Vector3 mixedAreaPositionOffset = new Vector3(0f, 2f, 0f);
+
+        TransformComponent fireAreaTransformComponent = new TransformComponent(
+                          new Vector3(fireAreaPositionOffset.X, fireAreaPositionOffset.Y - 1, fireAreaPositionOffset.Z),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Area.TeamAreaWidth, 1f, GameConfig.Area.TeamAreaLength)
+        );
+
+        TransformComponent waterAreaTransformComponent = new TransformComponent(
+                          new Vector3(waterAreaPositionOffset.X, waterAreaPositionOffset.Y - 1, waterAreaPositionOffset.Z),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Area.TeamAreaWidth, 1f, GameConfig.Area.TeamAreaLength)
+        );
+
+        TransformComponent mixedAreaTransformComponent = new TransformComponent(
+                          new Vector3(mixedAreaPositionOffset.X, mixedAreaPositionOffset.Y - 1, mixedAreaPositionOffset.Z),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Area.MixedAreaWidth, 1f, GameConfig.Area.MixedAreaLegnth)
+        );
+
+        AreaComponent fireArea = new AreaComponent(Rift.Enums.Areas.Fire, fireAreaPositionOffset, _world);
+        AreaComponent waterArea = new AreaComponent(Rift.Enums.Areas.Water, waterAreaPositionOffset, _world);
+        AreaComponent middleArea = new AreaComponent(Rift.Enums.Areas.Middle, mixedAreaPositionOffset, _world);
+
+        fireArea.initializeArea();
+        waterArea.initializeArea();
+        middleArea.initializeArea();
+
+        var fire = _world.CreateEntity();
+        fire.Attach(fireArea);
+        fire.Attach(mapRenderInstanceComponent);
+        fire.Attach(fireAreaTransformComponent);
+
+        var water = _world.CreateEntity();
+        water.Attach(waterArea);
+        water.Attach(mapRenderInstanceComponent);
+        water.Attach(waterAreaTransformComponent);
+
+        var middle = _world.CreateEntity();
+        middle.Attach(middleArea);
+        middle.Attach(mapRenderInstanceComponent);
+        middle.Attach(mixedAreaTransformComponent);
+    }
+
+    public void AddLightening()
+    {
+        PointLightComponent pl1_c = new PointLightComponent(
+                       new Vector3(6.0f, 2.0f, 1.0f),
+                       new Vector3(1.0f, 1.0f, 1.0f),
+                       1.0f,
+                       15.0f);
 
         PointLightComponent pl2_c = new PointLightComponent(
                        new Vector3(-6.0f, 2.0f, 1.0f),
@@ -247,7 +249,7 @@ public class MapServices : EntitySystem
                         new Vector3(-6.0f, 2.0f, 18.0f),
                         new Vector3(1.0f, 1.0f, 1.0f),
                         1.0f,
-                        15.0f); 
+                        15.0f);
 
         var pl1 = _world.CreateEntity();
         var pl2 = _world.CreateEntity();
@@ -261,108 +263,8 @@ public class MapServices : EntitySystem
         pl3.Attach(pl3_c);
         pl4.Attach(pl4_c);
         pl5.Attach(pl5_c);
-        pl6.Attach(pl6_c);*/
-
-
-        // Create forge components
-        ForgeComponent forgeComponent1 = new ForgeComponent(Rift.Enums.ForgeTypes.BasicForge);
-        ForgeComponent forgeComponent2 = new ForgeComponent(Rift.Enums.ForgeTypes.BasicForge);
-        ForgeComponent forgeComponent3 = new ForgeComponent(Rift.Enums.ForgeTypes.BombForge);
-        ForgeComponent forgeComponent4 = new ForgeComponent(Rift.Enums.ForgeTypes.BombForge);
-
-        // Create forge fsm
-        ForgeStateMachineComponent forgeFSM1 = new ForgeStateMachineComponent(Rift.Enums.ForgeTypes.BasicForge);
-        ForgeStateMachineComponent forgeFSM2 = new ForgeStateMachineComponent(Rift.Enums.ForgeTypes.BasicForge);
-        ForgeStateMachineComponent forgeFSM3 = new ForgeStateMachineComponent(Rift.Enums.ForgeTypes.BombForge);
-        ForgeStateMachineComponent forgeFSM4 = new ForgeStateMachineComponent(Rift.Enums.ForgeTypes.BombForge);
-
-        TransformComponent transformComponentForge1 = new TransformComponent(
-                        new Vector3(-GameConfig.Map.WIDTH + GameConfig.Map.WALLWIDTH, 1f, -(GameConfig.Map.RIVERS + 7.0f)),
-                        Matrix.Identity,
-                        new Vector3(1f)
-        );
-
-        TransformComponent transformComponentForge2 = new TransformComponent(
-                        new Vector3(-GameConfig.Map.WIDTH + GameConfig.Map.WALLWIDTH, 1f, GameConfig.Map.RIVERS + 7.0f),
-                        Matrix.Identity,
-                        new Vector3(1f)
-        );
-
-        TransformComponent transformComponentForge3 = new TransformComponent(
-                        new Vector3(-GameConfig.Map.WIDTH, 1f, -(GameConfig.Map.RIVERS + 13.0f)),
-                        Matrix.Identity,
-                        new Vector3(1f)
-        );
-
-        TransformComponent transformComponentForge4 = new TransformComponent(
-                        new Vector3(-GameConfig.Map.WIDTH, 1f, GameConfig.Map.RIVERS + 13.0f),
-                        Matrix.Identity,
-                        new Vector3(1f)
-        );
-
-
-        RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(renderComponent, "Red");
-        RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(renderComponent, "Red");
-        RenderInstanceComponent renderForgeInstanceComponent3 = new RenderInstanceComponent(renderComponent, "Blue");
-        RenderInstanceComponent renderForgeInstanceComponent4 = new RenderInstanceComponent(renderComponent, "Blue");
-        var entityForge1 = _world.CreateEntity();
-        entityForge1.Attach(transformComponentForge1);
-        entityForge1.Attach(renderForgeInstanceComponent1);
-        entityForge1.Attach(forgeComponent1);
-        entityForge1.Attach(forgeFSM1);
-
-        var entityForge2 = _world.CreateEntity();
-        entityForge2.Attach(transformComponentForge2);
-        entityForge2.Attach(renderForgeInstanceComponent2);
-        entityForge2.Attach(forgeComponent2);
-        entityForge2.Attach(forgeFSM2);
-
-        var entityForge3 = _world.CreateEntity();
-        entityForge3.Attach(transformComponentForge3);
-        entityForge3.Attach(renderForgeInstanceComponent3);
-        entityForge3.Attach(forgeComponent3);
-        entityForge3.Attach(forgeFSM3);
-
-        var entityForge4 = _world.CreateEntity();
-        entityForge4.Attach(transformComponentForge4);
-        entityForge4.Attach(renderForgeInstanceComponent4);
-        entityForge4.Attach(forgeComponent4);
-        entityForge4.Attach(forgeFSM4);
-
-        Box forgeBox = new Box(2 * transformComponentForge1.Scale.X, 2 * transformComponentForge1.Scale.Y, 2 * transformComponentForge1.Scale.Z);
-
-
-        physicsSimulation.AddShape("forgeBox", forgeBox);
-
-
-        physicsSimulation.AddStaticEntity(entityForge1, "forgeBox", new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y, transformComponentForge1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
-        physicsSimulation.AddStaticEntity(entityForge2, "forgeBox", new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y, transformComponentForge2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
-        physicsSimulation.AddStaticEntity(entityForge3, "forgeBox", new Vector3(transformComponentForge3.Position.X, transformComponentForge3.Position.Y, transformComponentForge3.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
-        physicsSimulation.AddStaticEntity(entityForge4, "forgeBox", new Vector3(transformComponentForge4.Position.X, transformComponentForge4.Position.Y, transformComponentForge4.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
-
-
-        TransformComponent transformComponentAltar = new TransformComponent(
-                        new Vector3(0f, 0f, 0f),
-                        Matrix.Identity,
-                        new Vector3(2f, 0.1f, 2f)
-        );
-
-        AltarComponent altarComponent = new AltarComponent();
-        AltarStateMachineComponent altarFSM = new AltarStateMachineComponent();
-        RenderInstanceComponent altarRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
-
-        var entityAltar = _world.CreateEntity();
-        entityAltar.Attach(altarRenderInstanceComponent);
-        entityAltar.Attach(transformComponentAltar);
-        entityAltar.Attach(altarComponent);
-        entityAltar.Attach(altarFSM);
-
-        Box altarBox = new Box(0.5f * transformComponentAltar.Scale.X, 0.5f * transformComponentAltar.Scale.Y, 0.5f * transformComponentAltar.Scale.Z);
-        physicsSimulation.AddShape("altarBox", altarBox);
-
-        physicsSimulation.AddStaticEntity(entityAltar, "altarBox", new Vector3(transformComponentAltar.Position.X, transformComponentAltar.Position.Y, transformComponentAltar.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        pl6.Attach(pl6_c);
     }
-
 
     public void Pause()
     {
