@@ -63,7 +63,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                         continue; // No instances, skip
 
                     // **Update instance buffer**
-                    _instanceBuffer.UpdateBuffer(context, instances);
+                    _instanceBuffer.Update(context, instances);
 
                     // **Bind instance buffer as Shader Resource**
                     _instanceBuffer.VSSetShaderResource(context, 0);

@@ -52,7 +52,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             AssetLoader assetLoader = AssetLoader.Singleton;
 
             var spotLights = ActiveEntities.Select(e => _lightMapper.Get(e).LightData).ToArray();
-            _lightBuffer.UpdateBuffer(context, spotLights);
+            _lightBuffer.Update(context, spotLights);
 
 
             _lightBuffer.CSSetShaderResource(context, 3);

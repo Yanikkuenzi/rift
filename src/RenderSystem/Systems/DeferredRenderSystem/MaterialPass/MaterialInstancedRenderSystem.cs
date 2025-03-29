@@ -28,11 +28,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
         private ComponentMapper<TransformComponent> _transformMapper;
         private CameraBuffer _camera;
 
-        private StructuredBuffer<Matrix4x4> _instanceBuffer;
 
-        private StructuredBuffer<int> _instanceMaterialBuffer;
 
-        private ID3D11Buffer _renderComponentBuffer;
         public MaterialInstanceRenderSystem(
             CameraBuffer cameraBuffer
         ) : base(Aspect.All(typeof(RenderInstanceComponent), typeof(TransformComponent)))
@@ -64,11 +61,10 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                 {
                     RenderComponent renderData = renderGroup.Key;
                     
-                    Matrix4x4 temp =  Matrix4x4.Transpose(renderData.MeshOffset);
-                    UpdateRenderComponentBuffer(context, temp);
-                    // context.UpdateSubresource(temp, _renderComponentBuffer);
+                    var offset =  Matrix4x4.Transpose(renderData.MeshOffset);
                     var instances = renderGroup.Select(e => _transformMapper.Get(e).WorldMatrix).ToArray();
                     var materials = renderGroup.Select(e => _instanceMapper.Get(e).CurrentMaterialIndex).ToArray();
+                    // reset the colors
                     renderGroup.Select(entity =>
                                 {
                                     var instance = _instanceMapper.Get(entity);
@@ -82,19 +78,18 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                     if (instanceCount == 0)
                         continue; // No instances, skip
 
-                    // **Update instance buffer**
-                    _instanceBuffer.UpdateBuffer(context, instances);
-                    _instanceMaterialBuffer.UpdateBuffer(context, materials);
+                    BufferManager.Singleton.UpdateConstantBuffer(context, "meshOffset", offset);
+                    BufferManager.Singleton.UpdateStructuredBuffer(context, "worldMatrices", instances);
+                    BufferManager.Singleton.UpdateStructuredBuffer(context, "materialIndices", materials);
+                    BufferManager.Singleton.VSSetStructuredBuffer(context, "worldMatrices", 0);
+                    BufferManager.Singleton.PSSetStructuredBuffer(context, "materialIndices", 2);
+                    BufferManager.Singleton.VSSetConstantBuffer(context, "meshOffset", 1);
 
-                    // **Bind instance buffer as Shader Resource**
-                    _instanceBuffer.VSSetShaderResource(context, 0);
-                    _instanceMaterialBuffer.PSSetShaderResource(context, 2);
-                    // **Set pipeline state**
 
                     assetLoader.SetInputLayout(context, renderData.InputLayout);
                     context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-                    context.IASetVertexBuffer(0, renderData.VertexBuffer,  (uint)Marshal.SizeOf<VertexData>());
 
+                    context.IASetVertexBuffer(0, renderData.VertexBuffer,  (uint)Marshal.SizeOf<VertexData>());
                     context.IASetIndexBuffer(renderData.IndexBuffer, Format.R32_UInt, 0);
 
                     // **Set shaders**
@@ -103,8 +98,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                  
 
                     context.VSSetConstantBuffer(0, _camera.ConstantBuffer);
-                    context.VSSetConstantBuffer(1, _renderComponentBuffer);
-                    // **Render all instances**
+
                     context.DrawIndexedInstanced(renderData.IndexCount, (uint)instanceCount, 0, 0, 0);
                 }
             }
@@ -114,18 +108,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             }
         }
 
-
-        public unsafe void UpdateRenderComponentBuffer(ID3D11DeviceContext context, Matrix4x4 offset)
-        {
-            // Map the constant buffer for writing
-            MappedSubresource mapped = context.Map(_renderComponentBuffer, 0, MapMode.WriteDiscard, MapFlags.None);
-
-            // Copy data to the mapped memory
-            Buffer.MemoryCopy(&offset, mapped.DataPointer.ToPointer(), sizeof(Matrix4x4), sizeof(Matrix4x4));
-
-            // Unmap when done
-            context.Unmap(_renderComponentBuffer, 0);
-        }
 
         private void InitializeInstanceBuffer()
         {
@@ -150,10 +132,10 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                 }
             };
 
-            _instanceBuffer = new StructuredBuffer<Matrix4x4>(DX11Params.Singleton.Device, instanceBufferDesc,
-                srvDesc, maxInstances);
+            ID3D11Device device = DX11Params.Singleton.Device;
+            BufferManager.Singleton.createStructuredBuffer<Matrix4x4>(device, "worldMatrices", instanceBufferDesc, srvDesc, maxInstances);
+            BufferManager.Singleton.createStructuredBuffer<int>(device, "materialIndices", instanceBufferDesc, srvDesc, maxInstances);
 
-            _instanceMaterialBuffer = new StructuredBuffer<int>(DX11Params.Singleton.Device, instanceBufferDesc, srvDesc, maxInstances);
         }
 
         private void InitializeRenderComponentBuffer(){
@@ -166,8 +148,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                 ByteWidth = (uint) Marshal.SizeOf<Matrix4x4>(), 
                 StructureByteStride = 0
             };
+            ID3D11Device device = DX11Params.Singleton.Device;
+            BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "meshOffset", BufferDesc);
 
-            _renderComponentBuffer = DX11Params.Singleton.Device.CreateBuffer(BufferDesc);
         }
     }
 }

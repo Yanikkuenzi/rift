@@ -72,11 +72,7 @@ public class Rift : Game
         Logger.Initialize();
         InitializeBruce();
         // In your Game class (or wherever you construct ImGuiInputManager)
-        Window.TextInput += (sender, args) =>
-        {
-            if (!char.IsControl(args.Character))
-                ImGui.GetIO().AddInputCharacter(args.Character);
-        };
+        
 
     }
 
@@ -103,7 +99,8 @@ public class Rift : Game
         uint width = (uint)GraphicsDevice.PresentationParameters.BackBufferWidth;
         uint height = (uint)GraphicsDevice.PresentationParameters.BackBufferHeight;
         
-        DX11Params.Initialize(Window.Handle, height, width);
+        DX11Params.Initialize(Window.Handle, height, width, Window);
+        BufferManager.Initialize();
         ImGuiManager.Initialize();
         PhysicsSimulation.Initialize();
         GBuffer.Initialize();

@@ -54,7 +54,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
             var pointLights = ActiveEntities.Select(e => _lightMapper.Get(e).LightData).ToArray();
             
-            _lightBuffer.UpdateBuffer(context, pointLights);
+            _lightBuffer.Update(context, pointLights);
             _lightBuffer.CSSetShaderResource(context, 3);
 
             assetLoader.SetComputeShader(context, _computeShader);

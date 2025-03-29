@@ -95,7 +95,7 @@ public class MaterialLoader{
             counter ++;
         }
         MaterialData[] data = [.. config.Materials.Select(e => e.Data)];
-        _materialBuffer.UpdateBuffer(_dx11Params.Context, data);
+        _materialBuffer.Update(_dx11Params.Context, data);
     }
 
     private class MaterialConfig{

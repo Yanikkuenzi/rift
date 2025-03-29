@@ -1,41 +1,53 @@
-using Rift.RenderSystem.Utils;
-using SharpGen.Runtime;
 using System;
 using System.Runtime.InteropServices;
 using Vortice.Direct3D11;
+using Vortice.Mathematics;
 
-namespace Rift.RenderSystem.Buffers
+
+public interface IConstantBuffer
 {
-class ConstantBuffer<T> : IDisposable where T : unmanaged
+    void VSSetConstantBuffer(ID3D11DeviceContext context, uint slot);
+    void PSSetConstantBuffer(ID3D11DeviceContext context, uint slot);
+    void CSSetConstantBuffer(ID3D11DeviceContext context, uint slot);
+}
+
+public class ConstantBuffer<T> : IDisposable, IConstantBuffer where T : unmanaged
+{
+    private readonly ResourceUsage _usage;
+
+    private ID3D11Buffer _buffer;
+
+
+    public ConstantBuffer(ID3D11Device device, BufferDescription bufferDescription){
+        _usage = bufferDescription.Usage;
+        bufferDescription.ByteWidth = (uint) Marshal.SizeOf<T>();
+        _buffer = device.CreateBuffer(bufferDescription);
+    }
+    
+    public unsafe void Update(ID3D11DeviceContext context, in T data)
     {
-
-        private ID3D11Buffer _buffer;
-        private uint _bufferSize;     // The size in bytes of each element (of type T) in the buffer
-
-        
-        public ConstantBuffer(
-            ID3D11Device device,
-            BufferDescription bufferDescription
-            ){
-
-            _bufferSize = (uint)Marshal.SizeOf<T>();
-
-            bufferDescription.ByteWidth = _bufferSize;
-            _buffer = device.CreateBuffer(bufferDescription);
+        if (_usage == ResourceUsage.Dynamic)
+        {
+            var mapped = context.Map(_buffer, 0, MapMode.WriteDiscard, MapFlags.None);
+            Marshal.StructureToPtr(data, mapped.DataPointer, false);
+            context.Unmap(_buffer, 0);
         }
-
-        public void UpdateBuffer(ID3D11DeviceContext context, T data){
+        else if (_usage == ResourceUsage.Default)
+        {
             context.UpdateSubresource(data, _buffer);
         }
-
-
-        public void VSSetConstantBuffer(ID3D11DeviceContext context, uint slot) => context.VSSetConstantBuffer(slot, _buffer);
-        public void PSSetConstantBuffer(ID3D11DeviceContext context, uint slot) => context.VSSetConstantBuffer(slot, _buffer);
-        public void CSSetConstantBuffer(ID3D11DeviceContext context, uint slot) => context.VSSetConstantBuffer(slot, _buffer);
-
-        public void Dispose()
+        else
         {
-            _buffer?.Dispose();
+            throw new InvalidOperationException("Unsupported buffer usage for constant buffer updates.");
         }
+    }
+
+    public void VSSetConstantBuffer(ID3D11DeviceContext context, uint slot) => context.VSSetConstantBuffer(slot, _buffer);
+    public void PSSetConstantBuffer(ID3D11DeviceContext context, uint slot) => context.PSSetConstantBuffer(slot, _buffer);
+    public void CSSetConstantBuffer(ID3D11DeviceContext context, uint slot) => context.CSSetConstantBuffer(slot, _buffer);
+
+    public void Dispose()
+    {
+        _buffer?.Dispose();
     }
 }

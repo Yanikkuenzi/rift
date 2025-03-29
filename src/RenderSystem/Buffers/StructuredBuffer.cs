@@ -6,7 +6,14 @@ using Vortice.Direct3D11;
 
 namespace Rift.RenderSystem.Buffers
 {
-    class StructuredBuffer<T> : IDisposable
+    public interface IStructuredBuffer
+    {
+        void VSSetShaderResource(ID3D11DeviceContext context, uint slot);
+        void PSSetShaderResource(ID3D11DeviceContext context, uint slot);
+        void CSSetShaderResource(ID3D11DeviceContext context, uint slot);
+    }
+
+    public class StructuredBuffer<T> : IDisposable,  IStructuredBuffer
     {
 
         private ID3D11Buffer _buffer;
@@ -35,7 +42,7 @@ namespace Rift.RenderSystem.Buffers
         }
 
 
-        public void UpdateBuffer(ID3D11DeviceContext context, T[] elements)
+        public void Update(ID3D11DeviceContext context, T[] elements)
         {
             if (elements.Length == 0) return;
 
@@ -62,5 +69,7 @@ namespace Rift.RenderSystem.Buffers
             _buffer?.Dispose();
             _bufferShaderResourceView?.Dispose();
         }
+
+       
     }
 }

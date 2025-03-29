@@ -103,8 +103,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         .ToArray();
 
             
-            _pointLightBuffer.UpdateBuffer(context, pointLights);
-            _spotLightBuffer.UpdateBuffer(context, spotLights);
+            _pointLightBuffer.Update(context, pointLights);
+            _spotLightBuffer.Update(context, spotLights);
             updateConstantBuffers();
 
             _pointLightBuffer.PSSetShaderResource(context, 5);
