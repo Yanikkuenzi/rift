@@ -114,9 +114,6 @@ public class PhysicsSimulation
         DynamicPhysicsComponent component = new DynamicPhysicsComponent(this, handle);
         entity.Attach(component);
 
-
-
-
     }
 
     public void AddKinematicEntity(Entity entity, string shapeKey, Vector3 startPosition, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
@@ -227,27 +224,7 @@ public class PhysicsSimulation
         return result;
     }
 
-    // public bool DestroyKinematicsPhysicsEntity(BodyHandle handle){
-    //     if (!_kinematicBodyToEntityMap.TryGetByKey(handle, out int entityId)) return false;
-    //     _world.DestroyEntity(entityId);
 
-    //     return RemoveKinematicPhysicsEntity(handle);
-    // }
-
-
-
-    // public bool DestroyDynamicPhysicsEntity(BodyHandle handle){
-    //     if (!_dynamicBodyToEntityMap.TryGetByKey(handle, out int entityId)) return false;
-    //     _world.DestroyEntity(entityId);
-    //     return RemoveDynamicPhysicsEntity(handle);
-    // }
-
-
-    //  public bool DestroyStaticPhysicsEntity(StaticHandle handle){
-    //     if (!_staticBodyToEntityMap.TryGetByKey(handle, out int entityId)) return false;
-    //     _world.DestroyEntity(entityId);
-    //     return RemoveStaticPhysicsEntity(handle);
-    // }
 
     public List<(int entityId, Vector3 position)> GetAllNearbyEntitiesBBox(Vector3 position, float radius, PhysicsObjectType targetType = PhysicsObjectType.All)
     {
@@ -277,25 +254,6 @@ public class PhysicsSimulation
         return _shapeIndexCache.ContainsKey(key);
     }
 
-    // public List<(int entityId, Vector3 position)> GetEntitiesInCone(Vector3 position, Vector3 forward, float coneAngle, float maxDistance)
-    // {
-
-    //     List<(int entityId, Vector3 position)> visibleEntities = GetAllNearbyEntitiesBBox(position, maxDistance);
-
-    //     float cosConeAngle = MathF.Cos(coneAngle);
-
-    //     return visibleEntities
-    //         .Where(tuple =>
-    //         {
-    //             Vector3 entityPos = tuple.position;
-    //             Vector3 toEntity = Vector3.Normalize(entityPos - position);
-    //             float dot = Vector3.Dot(forward, toEntity); // Check if inside cone
-
-    //             return dot >= cosConeAngle; // Entity is within cone
-    //         })
-    //         .OrderBy(tuple => Vector3.DistanceSquared(position, tuple.position)) // Sort by closest
-    //         .ToList();
-    // }
-
+    
 
 }

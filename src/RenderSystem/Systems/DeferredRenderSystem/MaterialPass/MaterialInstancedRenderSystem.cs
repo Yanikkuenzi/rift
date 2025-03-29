@@ -32,8 +32,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
         private StructuredBuffer<int> _instanceMaterialBuffer;
 
-        private ID3D11Buffer _constantBuffer;
-
+        private ID3D11Buffer _renderComponentBuffer;
         public MaterialInstanceRenderSystem(
             CameraBuffer cameraBuffer
         ) : base(Aspect.All(typeof(RenderInstanceComponent), typeof(TransformComponent)))
@@ -46,8 +45,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             _instanceMapper = mapperService.GetMapper<RenderInstanceComponent>();
             _transformMapper = mapperService.GetMapper<TransformComponent>();
             InitializeInstanceBuffer();
-            InitializeConstantBuffer();
-
+            InitializeRenderComponentBuffer();
         }
 
         public override void Draw(GameTime gameTime)
@@ -65,9 +63,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                 foreach (var renderGroup in renderGroups)
                 {
                     RenderComponent renderData = renderGroup.Key;
+                    
 
-
-
+                    context.UpdateSubresource(Matrix4x4.Transpose(renderData.MeshOffset), _renderComponentBuffer);
                     var instances = renderGroup.Select(e => _transformMapper.Get(e).WorldMatrix).ToArray();
                     var materials = renderGroup.Select(e => _instanceMapper.Get(e).CurrentMaterialIndex).ToArray();
                     renderGroup.Select(entity =>
@@ -104,7 +102,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                  
 
                     context.VSSetConstantBuffer(0, _camera.ConstantBuffer);
-
+                    context.VSSetConstantBuffer(1, _renderComponentBuffer);
                     // **Render all instances**
                     context.DrawIndexedInstanced(renderData.IndexCount, (uint)instanceCount, 0, 0, 0);
                 }
@@ -143,27 +141,18 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             _instanceMaterialBuffer = new StructuredBuffer<int>(DX11Params.Singleton.Device, instanceBufferDesc, srvDesc, maxInstances);
         }
 
-
-        
-        private void UpdateMaterial(ref MaterialData materialData)
-        {
-
-            ID3D11DeviceContext context = DX11Params.Singleton.Context;
-            context.UpdateSubresource(materialData, _constantBuffer);
-        }
-
-        private void InitializeConstantBuffer()
-        {
-            var bufferDesc = new BufferDescription
+        private void InitializeRenderComponentBuffer(){
+            BufferDescription BufferDesc = new BufferDescription
             {
-                ByteWidth = (uint)Marshal.SizeOf<MaterialData>(),  // 4x4 Matrix (16 floats) * 4 bytes per float = 64 bytes
-                Usage = ResourceUsage.Default,
-                BindFlags = BindFlags.ConstantBuffer,
-                CPUAccessFlags = CpuAccessFlags.None,
-                MiscFlags = ResourceOptionFlags.None
+                Usage = ResourceUsage.Dynamic,                
+                BindFlags = BindFlags.ConstantBuffer,         
+                CPUAccessFlags = CpuAccessFlags.Write,        
+                MiscFlags = ResourceOptionFlags.None,
+                ByteWidth = (uint) Marshal.SizeOf<Matrix4x4>(), 
+                StructureByteStride = 0
             };
 
-            _constantBuffer = DX11Params.Singleton.Device.CreateBuffer(bufferDesc);
+            _renderComponentBuffer = DX11Params.Singleton.Device.CreateBuffer(BufferDesc);
         }
     }
 }

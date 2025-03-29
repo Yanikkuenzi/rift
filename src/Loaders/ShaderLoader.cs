@@ -34,6 +34,7 @@ namespace Rift.Loaders
         private ShaderLoader(){
             _rootDirectory = GameConfig.AssetDirectory;
             _device = DX11Params.Singleton.Device;
+            _projectDirectory = FindProjectSrcRoot();
         }
         public static void Initialize(){
               if (_instance != null){
@@ -70,6 +71,8 @@ namespace Rift.Loaders
         private readonly ID3D11Device _device;
         private string _rootDirectory;
 
+        private string _projectDirectory; 
+
 
 
         private byte[] CompileShader(string filename, string entryPoint, string profile)
@@ -102,10 +105,12 @@ namespace Rift.Loaders
             if (config == null) return;
 
             foreach (var shader in config.Shaders){
-                string shaderSourcePath = Path.Combine(_rootDirectory, "Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".hlsl"));
+                string baseShaderSourcePath = Path.Combine("Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".hlsl"));
+
+                string shaderSourcePath = Path.Combine(_rootDirectory, baseShaderSourcePath);
                 string shaderPath = Path.Combine(_rootDirectory, "Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".cso"));
                 byte[] bytecode;
-                var compileData = new ShaderCompileData( shaderSourcePath, shader.Entry, shader.Type);
+                var compileData = new ShaderCompileData( baseShaderSourcePath, shader.Entry, shader.Type);
                 _vertexShaderSourceData[shader.Key] = compileData;
                 //{
                     if (!shader.Compiled)
@@ -146,10 +151,12 @@ namespace Rift.Loaders
             if (config == null) return;
 
             foreach (var shader in config.Shaders){
-                string shaderSourcePath = Path.Combine(_rootDirectory, "Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".hlsl"));
+                string baseShaderSourcePath = Path.Combine("Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".hlsl"));
+
+                string shaderSourcePath = Path.Combine(_rootDirectory, baseShaderSourcePath);
                 string shaderPath = Path.Combine(_rootDirectory, "Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".cso"));
                 byte[] bytecode;
-                var compileData = new ShaderCompileData( shaderSourcePath, shader.Entry, shader.Type);
+                var compileData = new ShaderCompileData( baseShaderSourcePath, shader.Entry, shader.Type);
                 _computeShaderSourceData[shader.Key] = compileData;
                 //{
                     if (!shader.Compiled)
@@ -157,7 +164,7 @@ namespace Rift.Loaders
                         if (!File.Exists(shaderSourcePath))
                             throw new FileNotFoundException($"Compute shader source file not found: {shaderSourcePath}");
                       
-                        bytecode = CompileShader(compileData);
+                        bytecode = CompileShader(shaderSourcePath, shader.Entry, shader.Type);
                        
                         Logger.Bruce("AssetLoader").Information($"Compilation of Compute Shader {shader.Key} Successful");
                     }  else
@@ -187,10 +194,12 @@ namespace Rift.Loaders
             if (config == null) return;
 
             foreach (var shader in config.Shaders){
-                string shaderSourcePath = Path.Combine(_rootDirectory, "Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".hlsl"));
+                string baseShaderSourcePath = Path.Combine("Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".hlsl"));
+
+                string shaderSourcePath = Path.Combine(_rootDirectory, baseShaderSourcePath);
                 string shaderPath = Path.Combine(_rootDirectory, "Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".cso"));
                 byte[] bytecode;
-                var compileData = new ShaderCompileData( shaderSourcePath, shader.Entry, shader.Type);
+                var compileData = new ShaderCompileData( baseShaderSourcePath, shader.Entry, shader.Type);
                 _pixelShaderSourceData[shader.Key] = compileData;
                 //{
                     if (!shader.Compiled)
@@ -198,7 +207,7 @@ namespace Rift.Loaders
                         if (!File.Exists(shaderSourcePath))
                             throw new FileNotFoundException($"Pixel shader source file not found: {shaderSourcePath}");
                       
-                        bytecode = CompileShader(compileData);
+                        bytecode = CompileShader(shaderSourcePath, shader.Entry, shader.Type);
                        
                         Logger.Bruce("AssetLoader").Information($"Compilation of Pixel Shader {shader.Key} Successful");
                     }  else
@@ -275,7 +284,7 @@ namespace Rift.Loaders
 
         }
 
-        public void CompileAndReloadPixelShader(string key){
+        public void CompileAndReloadPixelShader(string key, bool fromProject = true){
 
             if (!_pixelShaderSourceData.TryGetValue(key, out ShaderCompileData data)){
                 throw new KeyNotFoundException($"Pixel shader '{key}' not found.");
@@ -285,19 +294,32 @@ namespace Rift.Loaders
                 throw new KeyNotFoundException($"Pixel shader '{key}' not found.");
             }
             try {
-                byte [] newCompiledShader = CompileShader(data);
+
+                string filePath;
+                if (fromProject){
+                    filePath = Path.Combine(_projectDirectory, data.FullPath);
+                }else{
+                    filePath = Path.Combine(_rootDirectory, data.FullPath);
+                }
+                byte [] newCompiledShader = CompileShader(filePath, data.Entry, data.Type);
                 ID3D11PixelShader newShader = DX11Params.Singleton.Device.CreatePixelShader(newCompiledShader);
 
-                _pixelShaders[key] = newShader;
+                _pixelShaders.Remove(key);
+                _pixelShaders.Add(key, newShader);
             }catch(Exception ex){
                 Logger.Bruce("AssetLoader").Error($"Pixel shader reload {key} failed with exception {ex}");
-                _pixelShaders[key] = oldShader;
+                _pixelShaders.Add(key, oldShader);
 
             }
            
         }
 
-        public void CompileAndReloadVertexShader(string key){
+
+
+
+
+        public void CompileAndReloadVertexShader(string key, bool fromProject=true){
+              Logger.Bruce("AssetLoader").Error($"Vertex reload and compiel");
             if (!_vertexShaderSourceData.TryGetValue(key, out ShaderCompileData data)){
                 throw new KeyNotFoundException($"Vertex shader '{key}' not found.");
             }
@@ -307,14 +329,19 @@ namespace Rift.Loaders
             }
 
             try {
-                byte [] newCompiledShader = CompileShader(data);
+                  string filePath;
+                if (fromProject){
+                    filePath = Path.Combine(_projectDirectory, data.FullPath);
+                }else{
+                    filePath = Path.Combine(_rootDirectory, data.FullPath);
+                }
+                byte [] newCompiledShader = CompileShader(filePath, data.Entry, data.Type);
                 ID3D11VertexShader newShader = DX11Params.Singleton.Device.CreateVertexShader(newCompiledShader);
-
-                _vertexShaders[key] = newShader;
+                _vertexShaders.Remove(key);
+                _vertexShaders.Add(key, newShader);
             }catch(Exception ex){
                 Logger.Bruce("AssetLoader").Error($"Vertex shader reload {key} failed with exception {ex}");
-            }finally{
-                _vertexShaders[key] = oldShader;
+                _vertexShaders.Add(key, oldShader);
             }
         }
 
@@ -334,8 +361,6 @@ namespace Rift.Loaders
                 _computeShaders[key] = newShader;
             }catch(Exception ex){
                 Logger.Bruce("AssetLoader").Error($"Vertex shader reload {key} failed with exception {ex}");
-            }finally{
-                _computeShaders[key] = oldShader;
             }
         }
 
@@ -392,6 +417,21 @@ namespace Rift.Loaders
             if (!_inputLayoutDescriptions.TryGetValue(key, out InputElementDescription[] value))
                 throw new KeyNotFoundException($"Input Layout key '{key}' not found.");
             return value;
+        }
+
+        public static string FindProjectSrcRoot()
+        {
+            string? dir = AppContext.BaseDirectory;
+
+            while (dir != null && Path.GetFileName(dir) != "src")
+            {
+                dir = Directory.GetParent(dir)?.FullName;
+            }
+
+            if (dir == null)
+                throw new Exception("Could not locate 'src' directory from execution path.");
+
+            return dir;
         }
 
         private class ShaderCompileData{

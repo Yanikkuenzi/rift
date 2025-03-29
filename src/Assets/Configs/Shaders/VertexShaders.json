@@ -62,7 +62,7 @@
             "FileName": "BlinnPhongMatVertexShader",
             "Entry": "VS",
             "Type": "vs_5_0",
-            "Compiled": true
+            "Compiled": false
         },
         {
             "Key": "LightBlinn",

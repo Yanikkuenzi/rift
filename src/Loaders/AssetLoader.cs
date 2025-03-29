@@ -49,6 +49,7 @@ public class AssetLoader{
 
     public void CompileAndReloadPixelShader(string key) => ShaderLoader.Singleton.CompileAndReloadPixelShader(key);
 
+    public void CompileAndReloadVertexShader(string key) => ShaderLoader.Singleton.CompileAndReloadVertexShader(key);
     public ID3D11ShaderResourceView GetTextureShaderResourceView(string key) => TextureLoader.Singleton.GetTextureShaderResourceView(key);
 
     public bool GetImGuiTextureFromPointer(IntPtr ptr, out ID3D11ShaderResourceView value) => TextureLoader.Singleton.GetImGuiTextureFromPointer(ptr, out value);

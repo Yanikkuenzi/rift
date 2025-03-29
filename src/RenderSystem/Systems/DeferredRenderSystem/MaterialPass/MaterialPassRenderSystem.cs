@@ -69,7 +69,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             }, gBuffer.DepthStencil);
 
 
-           context.OMSetBlendState(_blendState);
+            context.OMSetBlendState(_blendState);
             context.OMSetDepthStencilState(_depthStencilState);
             context.RSSetState(_rasterState);
             context.PSSetSamplers(0, new[] { _samplerState });

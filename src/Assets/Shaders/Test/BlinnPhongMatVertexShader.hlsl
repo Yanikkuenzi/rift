@@ -3,6 +3,10 @@ cbuffer ViewProjectionBuffer : register(b0)
     matrix ViewProjection;
 };
 
+cbuffer MeshOffset : register(b1){
+    matrix meshOffsetMatrix;
+}
+
 
 struct InstanceData
 {
@@ -40,13 +44,15 @@ VS_OUTPUT VS(VS_INPUT input)
     
     matrix worldMatrix = InstanceBuffer[input.InstanceID].World;
     
-    float4 worldPos = mul(float4(input.Position, 1.0), worldMatrix);
+    matrix worldOffset = worldMatrix;
+
+    float4 worldPos = mul(float4(input.Position, 1.0), worldOffset);
     output.PositionCS = mul(worldPos, ViewProjection);
     
     output.WorldPos = worldPos.xyz;
-    output.NormalWS = normalize(mul(float4(input.Normal, 0.0), worldMatrix).xyz);
-    output.TangentWS = normalize(mul(input.Tangent, (float3x3) worldMatrix));
-    output.BiTangentWS = normalize(mul(input.BiTangent, (float3x3) worldMatrix));
+    output.NormalWS = normalize(mul(float4(input.Normal, 0.0), worldOffset).xyz);
+    output.TangentWS = normalize(mul(input.Tangent, (float3x3) worldOffset));
+    output.BiTangentWS = normalize(mul(input.BiTangent, (float3x3) worldOffset));
     
     output.TexCoords = input.TexCoords;
     

@@ -2,6 +2,7 @@
 using Vortice.Direct3D11;
 using Rift.RenderSystem.Utils;
 using Rift.Loaders;
+using System.Numerics;
 
 namespace Rift.Components.Render
 {
@@ -17,12 +18,11 @@ namespace Rift.Components.Render
 
         public uint IndexCount;
 
-
+        public Matrix4x4 MeshOffset;
 
         public MaterialData Material;
 
         public bool HasMaterial {get; private set;} = false;
-
 
 
 
@@ -36,6 +36,8 @@ namespace Rift.Components.Render
             PixelShader = shaderName;
             VertexShader = shaderName;
             InputLayout = shaderName;
+
+            MeshOffset = Matrix4x4.CreateScale(1,2,3);
         }
 
         public RenderComponent(string modelName, string vertexShaderName, string PixelShaderName, string InputLayoutName)
