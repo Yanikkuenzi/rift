@@ -40,11 +40,11 @@ namespace Rift.RenderSystem.Buffers
         {
             BufferDescription bufferDesc = new BufferDescription
             {
-                Usage = ResourceUsage.Dynamic,                
-                BindFlags = BindFlags.ConstantBuffer,         
-                CPUAccessFlags = CpuAccessFlags.Write,        
+                Usage = ResourceUsage.Dynamic,
+                BindFlags = BindFlags.ConstantBuffer,
+                CPUAccessFlags = CpuAccessFlags.Write,
                 MiscFlags = ResourceOptionFlags.None,
-                ByteWidth = (uint) Marshal.SizeOf<Matrix4x4>(), 
+                ByteWidth = (uint)Marshal.SizeOf<Matrix4x4>(),
                 StructureByteStride = 0
             };
 
@@ -55,7 +55,7 @@ namespace Rift.RenderSystem.Buffers
         private void InitializeCameraMatrices(float aspectRatio)
         {
             _worldMatrix = Matrix4x4.Identity;
-            _viewMatrix = Matrix4x4.CreateLookAt(new Vector3(20, 20, 20), new Vector3(0, 0, 0), new Vector3(0, 1, 0));
+            _viewMatrix = Matrix4x4.CreateLookAt(new Vector3(20, 40, 0), new Vector3(0, 0, 0), new Vector3(0, 1, 0));
             _projectionMatrix = Matrix4x4.CreatePerspectiveFieldOfView((float)Math.PI / 4.0f, aspectRatio, 0.1f, 100f);
         }
 

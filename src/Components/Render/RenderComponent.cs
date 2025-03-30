@@ -6,7 +6,7 @@ using System.Numerics;
 
 namespace Rift.Components.Render
 {
-    public class RenderComponent 
+    public class RenderComponent
     {
         public ID3D11Buffer VertexBuffer;
         public ID3D11Buffer IndexBuffer;
@@ -22,7 +22,7 @@ namespace Rift.Components.Render
 
         public MaterialData Material;
 
-        public bool HasMaterial {get; private set;} = false;
+        public bool HasMaterial { get; private set; } = false;
 
 
 
@@ -36,8 +36,11 @@ namespace Rift.Components.Render
             PixelShader = shaderName;
             VertexShader = shaderName;
             InputLayout = shaderName;
-
-            MeshOffset = Matrix4x4.CreateScale(1);
+            MeshOffset = Matrix4x4.CreateScale(1f);
+            if (modelName.Equals("cube"))
+            {
+                MeshOffset = Matrix4x4.CreateScale(0.5f);
+            }
         }
 
         public RenderComponent(string modelName, string vertexShaderName, string PixelShaderName, string InputLayoutName)

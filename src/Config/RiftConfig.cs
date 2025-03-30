@@ -51,10 +51,10 @@ namespace Rift.Config
         public static class Map
 
         {
-            public const float MapWidth = 10.0f;
-            public const float MapLength = Area.TeamAreaLength * 2 + Area.MixedAreaLegnth + 2 * RiverWidth;
-            public const float RiverWidth = 0.5f;
-            public const float WallWidth = 0.1f;
+            public const float MapWidth = Area.TeamAreaWidth * 2 + Area.MiddleAreaWidth + 2 * RiverWidth;
+            public const float MapDepth = 20f;
+            public const float RiverWidth = 1f;
+            public const float WallWidth = 1f;
             // padding around the map where items can spawn
         }
 
@@ -64,17 +64,17 @@ namespace Rift.Config
             public const float SpawnChance = 1.0f;
             public const float SpawnPadding = 2.0f;
 
-            public const float TeamAreaWidth = 10.0f;
-            public const float TeamAreaLength = 10f;
-            public const float TeamItemGridRows = 10;
-            public const float TeamItemGridCols = 10;
+            public const float TeamAreaWidth = 20f;
+            public const float TeamAreaDepth = Map.MapDepth;
+            public const float TeamGridRows = 20;
+            public const float TeamGridCols = 20;
 
-            public const float MixedAreaWidth = 10.0f;
-            public const float MixedAreaLegnth = 5f;
-            public const float MixedAreaItemGridRows = 20;
-            public const float MixedAreaItemGridCols = 20;
+            public const float MiddleAreaDepth = Map.MapDepth;
+            public const float MiddleAreaWidth = 10f;
+            public const float MiddleAreaGridRows = 10;
+            public const float MiddleAreaGridCols = 10;
 
-            public const float TerrainFillFactor = 0.2f;
+            public const float TerrainFillFactor = 0.3f;
         }
         public static class Crystal
         {

@@ -68,14 +68,13 @@ namespace Rift.Components
 
         public static void Initialize(World world, bool spawnTriggered = true)
         {
-            Vector3 waterAreaPositionOffset = new Vector3(0f, 2f, GameConfig.Area.MixedAreaLegnth + GameConfig.Area.TeamAreaLength + 2 * GameConfig.Map.RiverWidth);
-            Vector3 fireAreaPositionOffset = new Vector3(0f, 2f, -GameConfig.Area.MixedAreaLegnth - GameConfig.Area.TeamAreaLength - 2 * GameConfig.Map.RiverWidth);
-            Vector3 mixedAreaPositionOffset = new Vector3(0f, 2f, 0f);
+            Vector3 waterAreaPositionOffset = new Vector3(0f, 1f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Area.TeamAreaWidth / 2 + GameConfig.Map.RiverWidth);
+            Vector3 fireAreaPositionOffset = new Vector3(0f, 1f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Area.TeamAreaWidth / 2 - GameConfig.Map.RiverWidth);
+            Vector3 mixedAreaPositionOffset = new Vector3(0f, 1f, 0f);
 
             _waterAreaiInstance = new AreaComponent(Enums.Areas.Water, waterAreaPositionOffset, world, spawnTriggered);
             _fireAreaInstance = new AreaComponent(Enums.Areas.Fire, fireAreaPositionOffset, world, spawnTriggered);
             _middleAreaInstance = new AreaComponent(Enums.Areas.Middle, mixedAreaPositionOffset, world, spawnTriggered);
-
         }
 
         public AreaComponent(Enums.Areas area_type, Vector3 position_offest, World world, bool spawnTriggered = true)
@@ -85,9 +84,6 @@ namespace Rift.Components
             _world = world;
             SpawnTriggered = spawnTriggered;
             _itemGrid = new ItemGrid(area_type);
-
-
-
         }
 
         public AreaComponent(Enums.Areas area_type, World world, bool spawnTriggered = true)
@@ -112,7 +108,7 @@ namespace Rift.Components
             {
                 Vector3 position = positions[i];
                 TransformComponent terrainTransformComponent = new TransformComponent(
-                            new Vector3(2 * position.X + _position_offest.X, 2 * position.Y + _position_offest.Y, 2 * position.Z + _position_offest.Z),
+                            new Vector3(position.X + _position_offest.X, position.Y + _position_offest.Y, position.Z + _position_offest.Z),
                             Matrix.Identity,
                             new Vector3(0.95f)
                 );
@@ -123,7 +119,7 @@ namespace Rift.Components
 
                 if (!_physicsSimulation.hasShape("terrainBox"))
                 {
-                    Box terrainBox = new Box(2 * terrainTransformComponent.Scale.X, 2 * terrainTransformComponent.Scale.Y, 2 * terrainTransformComponent.Scale.Z);
+                    Box terrainBox = new Box(terrainTransformComponent.Scale.X, terrainTransformComponent.Scale.Y, terrainTransformComponent.Scale.Z);
                     _physicsSimulation.AddShape("terrainBox", terrainBox);
                 }
 
@@ -166,15 +162,15 @@ namespace Rift.Components
             );
 
             TransformComponent playerTransformComponent1 = new TransformComponent(
-                        new Vector3(_position_offest.X + GameConfig.Area.TeamAreaWidth - 2f, _position_offest.Y + 4, _position_offest.Z + 2f),
+                        new Vector3(_position_offest.X + GameConfig.Area.TeamAreaWidth / 2 - 2f, _position_offest.Y + 4, _position_offest.Z + 2f),
                         Matrix.Identity,
-                        new Vector3(0.5f)
+                        new Vector3(1f)
             );
 
             TransformComponent playerTransformComponent2 = new TransformComponent(
-                            new Vector3(_position_offest.X + GameConfig.Area.TeamAreaWidth - 2f, _position_offest.Y + 4, _position_offest.Z - 2f),
-                            Matrix.Identity,
-                            new Vector3(0.5f)
+                        new Vector3(_position_offest.X + GameConfig.Area.TeamAreaWidth / 2 - 2f, _position_offest.Y + 4, _position_offest.Z - 2f),
+                        Matrix.Identity,
+                        new Vector3(1f)
             );
 
 
@@ -200,22 +196,22 @@ namespace Rift.Components
             var entityForge1 = _world.CreateEntity();
             var entityForge2 = _world.CreateEntity();
 
-            var forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, 0).Item2;
-            var forge2Pos = _itemGrid.PlaceEntity(entityForge2, 9, 9).Item2;
+            var forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, 8).Item2;
+            var forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, 11).Item2;
 
             TransformComponent transformComponentForge1 = new TransformComponent(
-                            new Vector3(_position_offest.X - forge1Pos.X, _position_offest.Y + forge1Pos.Y, _position_offest.Z + forge1Pos.Z),
+                            new Vector3(_position_offest.X + forge1Pos.X, _position_offest.Y + forge1Pos.Y, _position_offest.Z + forge1Pos.Z),
                             Matrix.Identity,
                             new Vector3(1f)
             );
             TransformComponent transformComponentForge2 = new TransformComponent(
-                            new Vector3(_position_offest.X - forge2Pos.X, _position_offest.Y + forge2Pos.Y, _position_offest.Z - forge2Pos.Z),
+                            new Vector3(_position_offest.X + forge2Pos.X, _position_offest.Y + forge2Pos.Y, _position_offest.Z + forge2Pos.Z),
                             Matrix.Identity,
                             new Vector3(1f)
             );
 
-            RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(forgesRenderComponent, "Red");
-            RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(forgesRenderComponent, "Blue");
+            RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(forgesRenderComponent, "Purple");
+            RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(forgesRenderComponent, "GreenDark");
 
 
             entityForge1.Attach(transformComponentForge1);
@@ -230,7 +226,7 @@ namespace Rift.Components
 
             if (!_physicsSimulation.hasShape("forgeBox"))
             {
-                Box forgeBox = new Box(2 * transformComponentForge1.Scale.X, 2 * transformComponentForge1.Scale.Y, 2 * transformComponentForge1.Scale.Z);
+                Box forgeBox = new Box(transformComponentForge1.Scale.X, transformComponentForge1.Scale.Y, transformComponentForge1.Scale.Z);
                 _physicsSimulation.AddShape("forgeBox", forgeBox);
 
             }
@@ -261,7 +257,7 @@ namespace Rift.Components
             entityAltar.Attach(altarComponent);
             entityAltar.Attach(altarFSM);
 
-            Box altarBox = new Box(0.5f * transformComponentAltar.Scale.X, 0.5f * transformComponentAltar.Scale.Y, 0.5f * transformComponentAltar.Scale.Z);
+            Box altarBox = new Box(transformComponentAltar.Scale.X, transformComponentAltar.Scale.Y, transformComponentAltar.Scale.Z);
             _physicsSimulation.AddShape("altarBox", altarBox);
 
             _physicsSimulation.AddStaticEntity(entityAltar, "altarBox", new Vector3(transformComponentAltar.Position.X, transformComponentAltar.Position.Y, transformComponentAltar.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);

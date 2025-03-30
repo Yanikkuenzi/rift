@@ -1,5 +1,6 @@
 
 using System;
+using Microsoft.VisualBasic.Logging;
 using MonoGame.Extended.ECS;
 using Rift.Config;
 using Vector3 = System.Numerics.Vector3;
@@ -23,25 +24,27 @@ namespace Rift.DataStructures
             if (area == Enums.Areas.Fire || area == Enums.Areas.Water)
             {
                 WIDTH = GameConfig.Area.TeamAreaWidth;
-                HEIGHT = GameConfig.Area.TeamAreaLength;
-                ROWS = GameConfig.Area.TeamItemGridRows;
-                COLS = GameConfig.Area.TeamItemGridCols;
+                HEIGHT = GameConfig.Area.TeamAreaDepth;
+                ROWS = GameConfig.Area.TeamGridRows;
+                COLS = GameConfig.Area.TeamGridCols;
             }
             else if (area == Enums.Areas.Middle)
             {
-                WIDTH = GameConfig.Area.MixedAreaWidth;
-                HEIGHT = GameConfig.Area.MixedAreaLegnth;
-                ROWS = GameConfig.Area.MixedAreaItemGridRows;
-                COLS = GameConfig.Area.MixedAreaItemGridCols;
+                WIDTH = GameConfig.Area.MiddleAreaWidth;
+                HEIGHT = GameConfig.Area.MiddleAreaDepth;
+                ROWS = GameConfig.Area.MiddleAreaGridRows;
+                COLS = GameConfig.Area.MiddleAreaGridCols;
             }
 
 
+            Logger.Aimen("Grid").Information($"Creating grid with width {WIDTH}, height {HEIGHT}, rows {ROWS}, cols {COLS} for area {area}.");
             grid = new Cell[(int)ROWS, (int)COLS];
             for (int i = 0; i < ROWS; i++)
             {
                 for (int j = 0; j < COLS; j++)
                 {
-                    grid[i, j] = new Cell(i, j, WIDTH / ROWS, HEIGHT / COLS);
+                    grid[i, j] = new Cell(i, j, WIDTH / COLS, HEIGHT / ROWS);
+                    Logger.Aimen("Grid").Information($"Creating cell at {i}, {j} with position {grid[i, j].x_pos}, {grid[i, j].y_pos}.");
                 }
             }
         }
@@ -75,12 +78,16 @@ namespace Rift.DataStructures
 
         public (bool, Vector3) PlaceEntity(Entity entity, int row, int col, float width = 1, float height = 1)
         {
+            //Logger.Aimen("Grid").Information($"Calling PlaceEntity with row {row} and col {col}.");
             var oldGridCopy = grid;
-            for (int i = row; i < width; i++)
+            for (int i = 0; i < height; i++)
             {
-                for (int j = col; j < height; j++)
+                for (int j = 0; j < width; j++)
                 {
-                    bool added = grid[i, j].PlaceItem(entity);
+                    //Logger.Aimen("Grid").Information($"Placing entity at {row + i}, {col + j}.");
+                    bool added = grid[row + i, col + j].PlaceItem(entity);
+
+                    //Logger.Aimen("Grid").Information($"Added: {added}.");
                     if (!added)
                     {
                         grid = oldGridCopy;
@@ -89,6 +96,9 @@ namespace Rift.DataStructures
 
                 }
             }
+
+            //Logger.Aimen("Grid").Information($"Placed entity at {row}, {col}. Returning {grid[row, col].x_pos}, {grid[row, col].y_pos}.");
+            numItems++;
             return (true, new Vector3(grid[row, col].x_pos, 0, grid[row, col].y_pos)); // TODO, for now we assume the item is placed at the first cell, but this should be changed to the center of the entity
         }
 
@@ -147,14 +157,18 @@ namespace Rift.DataStructures
         {
             this.row = row;
             this.col = col;
-            x_pos = row * cell_width - GameConfig.Area.TeamAreaWidth + cell_width;
-            y_pos = col * cell_height - GameConfig.Area.TeamAreaLength + cell_height;
+
+            // Note its confusing but the x and y are inverted here, because the grid is rotated 90 degrees
+            x_pos = row * cell_height - GameConfig.Area.TeamAreaDepth / 2 + cell_height / 2;
+            y_pos = -col * cell_width + GameConfig.Area.TeamAreaWidth / 2 - cell_width / 2;
             entity = null;
         }
 
 
         public bool PlaceItem(Entity entity)
         {
+            //Logger.Aimen("Grid").Information($"Grid row {row}, Grid col {col} cooresponds to {x_pos}, {y_pos}.");
+
             if (isOccupied)
             {
                 return false;
