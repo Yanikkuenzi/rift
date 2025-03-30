@@ -17,7 +17,6 @@ namespace Rift.DataStructures
 
         public int numItems = 0;
 
-
         public ItemGrid(Enums.Areas area)
         {
 
@@ -67,7 +66,7 @@ namespace Rift.DataStructures
                 y = random.Next(0, (int)COLS);
             }
 
-            Logger.Aimen("Grid").Information($"Found free position at {x}, {y}.");
+            //Logger.Aimen("Grid").Information($"Found free position at {x}, {y}.");
             Cell cell = grid[x, y];
             return new Vector3(cell.x_pos, 0, cell.y_pos);
         }
@@ -107,6 +106,7 @@ namespace Rift.DataStructures
         {
             return new Vector3(grid[row, col].x_pos, 0, grid[row, col].y_pos);
         }
+
         public Vector3 PlaceEntityAtRandom(Entity entity, float width = 1, float height = 1)
         {
             Random random = new Random();
@@ -138,7 +138,19 @@ namespace Rift.DataStructures
             return newEntity.Item2;
         }
 
+        public (int, int) GetNearestCell(Vector3 position)
+        {
+            //Logger.Aimen("Grid").Information($"Getting nearest cell to {position}.");
+            int row = (int)((position.X + GameConfig.Area.TeamAreaDepth / 2) / (GameConfig.Area.TeamAreaDepth / GameConfig.Area.TeamGridRows));
+            int col = (int)((-position.Z + GameConfig.Area.TeamAreaWidth / 2) / (GameConfig.Area.TeamAreaWidth / GameConfig.Area.TeamGridCols));
 
+            if (row < 0 || row >= ROWS || col < 0 || col >= COLS)
+            {
+                return (-1, -1);
+            }
+
+            return (row, col);
+        }
         // TODO: this should be changed to remove the entity from all cells it occupies, not just the first one. This only works for 1x1 entities
         public void RemoveEntity(int row, int col)
         {

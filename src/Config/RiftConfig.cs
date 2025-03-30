@@ -60,9 +60,8 @@ namespace Rift.Config
 
         public static class Area
         {
-            public const float SpawnInterval = 5f;
-            public const float SpawnChance = 1.0f;
-            public const float SpawnPadding = 2.0f;
+            public const float SpawnInterval = 15f;
+            public const float SpawnChance = 0.8f;
 
             public const float TeamAreaWidth = 20f;
             public const float TeamAreaDepth = Map.MapDepth;
@@ -74,7 +73,7 @@ namespace Rift.Config
             public const float MiddleAreaGridRows = 10;
             public const float MiddleAreaGridCols = 10;
 
-            public const float TerrainFillFactor = 0.3f;
+            public const float TerrainFillFactor = 0.25f;
         }
         public static class Crystal
         {

@@ -277,7 +277,7 @@ namespace Rift.Components
 
             CreatePlayers();
             CreateForges();
-            //CreateTerrain();
+            CreateTerrain();
         }
     }
 }
