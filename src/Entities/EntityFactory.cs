@@ -129,4 +129,29 @@ public static class EntityFactory
         return entity;
 
     }
+
+    public static Entity CreateBomb(Vector3 position, Matrix4x4 rotation, Vector3 scale, Vector3 physicsPos, string physicsShapeKey, string material, Rift.Enums.BombTypes bombType, RenderComponent renderComponent)
+    {
+        var physicsSimulation = PhysicsSimulation.Singleton;
+        if (!physicsSimulation.hasShape(physicsShapeKey))
+        {
+            throw new Exception($"No physics Object with key '{physicsShapeKey}' in physics simulation");
+        }
+        var entity = CreateEmptyEntity();
+        var transformComponent = new TransformComponent(position, rotation, scale);
+        var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
+        var stateMachineComponent = new BombStateMachineComponent();
+        var itemComponent = new BombComponent(bombType);
+        var movementComponent = new MovementComponent(0f);
+
+        entity.Attach(transformComponent);
+        entity.Attach(renderInstanceComponent);
+        entity.Attach(stateMachineComponent);
+        entity.Attach(movementComponent);
+        entity.Attach(itemComponent);
+
+        physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item| CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+
+        return entity;
+    }
 }

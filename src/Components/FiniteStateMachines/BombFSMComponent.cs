@@ -22,6 +22,8 @@ namespace Rift.Components.FiniteStateMachines
 
         public System.Numerics.Vector3 ThrowDirection { get; set; }
         public float ThrowForce { get; set; }
+
+        public bool lockedForge = false;
        
         public BombStateMachineComponent() : base(BombState.Inactive)
         {
@@ -122,10 +124,11 @@ namespace Rift.Components.FiniteStateMachines
 
         public void Update(PlayerStateMachineComponent playerStateMachineComponent, int bombId){
             bool isCarrying = playerStateMachineComponent.IsCarrying;
-            if (isCarrying){
+            if (lockedForge) {
+            } else if (isCarrying){
                 Fire(BombTrigger.Drop);
                 playerStateMachineComponent.DropItem();
-            }else{
+            }else {
                 Fire(BombTrigger.Arm);
                 playerStateMachineComponent.PickupItem(bombId, true);
             }

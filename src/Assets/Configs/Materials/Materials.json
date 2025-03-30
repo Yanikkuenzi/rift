@@ -131,6 +131,30 @@
           "AmbientOcclusion": 1.0,
           "Emission": { "X": 0.1, "Y": 0.1, "Z": 0.1 }
         }
+      },
+      {
+        "Key": "Cyan",
+        "Data": {
+          "Albedo": { "X": 0, "Y": 1, "Z": 1 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.1, "Y": 0.1, "Z": 0.1 }
+        }
+      },
+      {
+        "Key": "Yellow",
+        "Data": {
+          "Albedo": { "X": 1, "Y": 1, "Z": 0 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.1, "Y": 0.1, "Z": 0.1 }
+        }
       }
     ]
   }

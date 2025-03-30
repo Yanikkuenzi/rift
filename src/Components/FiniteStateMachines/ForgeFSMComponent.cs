@@ -198,13 +198,25 @@ namespace Rift.Components.FiniteStateMachines
             }
         }
 
-        public void updateForgeOutputInteraction(int characterId, int forgeId, ForgeComponent forge, ComponentMapper<ItemStateMachineComponent> itemStateMapper, PlayerStateMachineComponent stateMachine) {
-            Logger.Samuel($"Player {characterId}").Information($"trying to get item from output of forge {forgeId}");
+        public void updateForgeOutputInteraction(int characterId, int forgeId, ForgeComponent forge, ComponentMapper<ItemStateMachineComponent> itemStateMapper, 
+        PlayerStateMachineComponent stateMachine, ComponentMapper<BombStateMachineComponent> bombStateMapper) {
+            if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
+                Logger.Samuel($"Player {characterId}").Information($"trying to get item from output of basic forge {forgeId}");
 
-            Entity craftedItem = forge.RemoveFromOutputBuffer();
-            ItemStateMachineComponent craftedItemState = itemStateMapper.Get(craftedItem.Id);
-            craftedItemState.lockedForge = false;
-            craftedItemState.Update(stateMachine, craftedItem.Id);
+                Entity craftedItem = forge.RemoveFromOutputBuffer();
+                ItemStateMachineComponent craftedItemState = itemStateMapper.Get(craftedItem.Id);
+                craftedItemState.lockedForge = false;
+                craftedItemState.Update(stateMachine, craftedItem.Id);
+            } else {
+                Logger.Samuel($"Player {characterId}").Information($"trying to get item from output of bomb forge {forgeId}");
+
+                Entity craftedBomb = forge.RemoveFromOutputBuffer();
+                BombStateMachineComponent craftedBombState = bombStateMapper.Get(craftedBomb.Id);
+                craftedBombState.lockedForge = false;
+                craftedBombState.Update(stateMachine, craftedBomb.Id);
+            }
+
+            
         }
 
         public void updateForgeInputInteraction(int characterId, CharacterComponent character, PlayerStateMachineComponent stateMachine, int forgeId, ForgeComponent forge, 
@@ -213,6 +225,7 @@ namespace Rift.Components.FiniteStateMachines
 
             ItemComponent item = itemMapper.Get(character.Item);
 
+            // add to coal buffer
             if (item.ItemType == Enums.ItemTypes.Coal)
             {
                 if (forge.IsCoalBufferFull())
@@ -243,11 +256,13 @@ namespace Rift.Components.FiniteStateMachines
                 return;
             }
 
+            // interact with basic forge
             if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
                 if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.CrystalStrong) {
                     if (forge.IsItemBufferFull()) {
-                        Logger.Samuel($"Forge {forgeId}").Information($"item input buffer is full");
+                        Logger.Samuel($"Basic Forge {forgeId}").Information($"item input buffer is full");
                     } else {
+                        // very ugly way to prevent duplicate items in input buffer
                         if (forge.IsItemBufferEmpty() || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.Iron && (forge.HasItem(Enums.ItemTypes.CrystalWeak) || forge.HasItem(Enums.ItemTypes.CrystalStrong)))
                             || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.CrystalWeak && forge.HasItem(Enums.ItemTypes.Iron))
                             || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.CrystalStrong && forge.HasItem(Enums.ItemTypes.Iron))) {
@@ -269,7 +284,41 @@ namespace Rift.Components.FiniteStateMachines
                             itemState.lockedForge = true;
 
                             itemState.Update(stateMachine, character.Item);
-                            Logger.Samuel($"Player {characterId}").Information($"added {item.ItemType} to forge {forgeId}");
+                            Logger.Samuel($"Player {characterId}").Information($"added {item.ItemType} to basic forge {forgeId}");
+                        }
+                    }
+                }
+            }
+
+            // interact with bomb forge
+            if (forge.ForgeType == Enums.ForgeTypes.BombForge) {
+                if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.Diamond) {
+                    if (forge.IsItemBufferFull()) {
+                        Logger.Samuel($"Bomb Forge {forgeId}").Information($"item input buffer is full");
+                    } else {
+                        // very ugly way to prevent duplicate items in input buffer
+                        if (forge.IsItemBufferEmpty() || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.Iron && (forge.HasItem(Enums.ItemTypes.CrystalWeak) || forge.HasItem(Enums.ItemTypes.Diamond)))
+                            || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.CrystalWeak && forge.HasItem(Enums.ItemTypes.Iron))
+                            || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.Diamond && forge.HasItem(Enums.ItemTypes.Iron))) {
+                            
+                            TransformComponent itemTransform = transformMapper.Get(character.Item);
+                            TransformComponent forgeTransform = transformMapper.Get(forgeId);
+
+                            if (alternateOreForge) {
+                                itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, 0.4f);
+                                alternateOreForge = false;
+                            } else {
+                                itemTransform.Position = forgeTransform.Position + new Vector3(0f, 1.0f, 0.4f);
+                                alternateOreForge = true;
+                            }
+
+                            forge.AddToItemBuffer(item);
+                            ItemStateMachineComponent itemState = itemStateMapper.Get(character.Item);
+                            forge.AddToItemBufferStates(itemState);
+                            itemState.lockedForge = true;
+
+                            itemState.Update(stateMachine, character.Item);
+                            Logger.Samuel($"Player {characterId}").Information($"added {item.ItemType} to bomb forge {forgeId}");
                         }
                     }
                 }

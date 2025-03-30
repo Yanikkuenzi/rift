@@ -87,13 +87,13 @@ public abstract class BaseControllerComponent
     }
 
     public void UpdateForge(CharacterComponent character, PlayerStateMachineComponent stateMachine, int characterId, ForgeComponent forge, ForgeStateMachineComponent forgeFSM, int forgeId, 
-    ComponentMapper<ItemComponent> itemMapper, ComponentMapper<ItemStateMachineComponent> itemStateMapper, ComponentMapper<TransformComponent> transformMapper) {
+    ComponentMapper<ItemComponent> itemMapper, ComponentMapper<ItemStateMachineComponent> itemStateMapper, ComponentMapper<TransformComponent> transformMapper, ComponentMapper<BombStateMachineComponent> bombStateMapper) {
         if (WasForgeInteractPressed) {
-            if (forgeId != -1 && character.Item == -1) {
+            if (forgeId != -1 && character.Item == -1 && character.Bomb == -1) {
                 if (!forge.IsOutputBufferEmpty()) {
-                    forgeFSM.updateForgeOutputInteraction(characterId, forgeId, forge, itemStateMapper, stateMachine);
+                    forgeFSM.updateForgeOutputInteraction(characterId, forgeId, forge, itemStateMapper, stateMachine, bombStateMapper);
                 }
-            } else if (forgeId != -1 && character.Item != -1) {
+            } else if (forgeId != -1 && character.Item != -1 && character.Bomb == -1) {
                 forgeFSM.updateForgeInputInteraction(characterId, character, stateMachine, forgeId, forge, itemMapper, itemStateMapper, transformMapper);
             }
         }
