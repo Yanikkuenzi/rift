@@ -127,7 +127,7 @@ namespace Rift.UpdateSystem.Systems
             itemTransformComponent.Position,
             "item",
             material,
-            Enums.ItemTypes.OrbSmall,
+            itemType,
             renderComponent
             );
         }

@@ -86,22 +86,28 @@ namespace Rift.UpdateSystem.Systems
 
                             if (alternateOutput)
                             {
-                                pos = new Vector3(1f, 0.0f, 0.0f);
+                                pos = new Vector3(1f, 0.0f, 0.4f);
                                 alternateOutput = false;
                             }
                             else
                             {
-                                pos = new Vector3(2f, 0.0f, 0.0f);
+                                pos = new Vector3(1f, 0.0f, -0.1f);
                                 alternateOutput = true;
                             }
 
+                            pos = transform.Position + pos;
+
+                            var physicsSimulation = PhysicsSimulation.Singleton;
+                            Box itemBox = new Box(pos.X, pos.Y, pos.Z);
+                            physicsSimulation.AddShape("item", itemBox);
+
                             Entity craftedItem = EntityFactory.CreateItem(
-                                transform.Position + pos,
+                                pos,
                                 Matrix.Identity,
                                 new Vector3(0.25f),
-                                new Vector3(3.0f, 0.5f, 0.0f),
-                                "wall",
-                                "Red",
+                                pos,
+                                "item",
+                                "Orange",
                                 Enums.ItemTypes.OrbSmall,
                                 renderComponent
                                 );
@@ -125,22 +131,28 @@ namespace Rift.UpdateSystem.Systems
 
                             if (alternateOutput)
                             {
-                                pos = new Vector3(1f, 0.0f, 0.0f);
+                                pos = new Vector3(1f, 0.0f, 0.4f);
                                 alternateOutput = false;
                             }
                             else
                             {
-                                pos = new Vector3(2f, 0.0f, 0.0f);
+                                pos = new Vector3(1f, 0.0f, -0.1f);
                                 alternateOutput = true;
                             }
 
+                            pos = transform.Position + pos;
+
+                            var physicsSimulation = PhysicsSimulation.Singleton;
+                            Box itemBox = new Box(pos.X, pos.Y, pos.Z);
+                            physicsSimulation.AddShape("item", itemBox);
+
                             Entity craftedItem = EntityFactory.CreateItem(
-                                transform.Position + pos,
+                                pos,
                                 Matrix.Identity,
                                 new Vector3(0.25f),
-                                new Vector3(3.0f, 0.5f, 0.0f),
-                                "wall",
-                                "Green",
+                                pos,
+                                "item",
+                                "Pink",
                                 Enums.ItemTypes.OrbLarge,
                                 renderComponent
                                 );

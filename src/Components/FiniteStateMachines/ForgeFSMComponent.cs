@@ -219,14 +219,16 @@ namespace Rift.Components.FiniteStateMachines
                 {
                     Logger.Samuel($"Forge {forgeId}").Information($"coal buffer is full");
                 } else {
+                    //Logger.Samuel($"Check: ").Information($"entered coal else block");
+
                     TransformComponent itemTransform = transformMapper.Get(character.Item);
                     TransformComponent forgeTransform = transformMapper.Get(forgeId);
 
                     if (alternateCoalForge) {
-                        itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, -0.5f);
+                        itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, -0.1f);
                         alternateCoalForge = false;
                     } else {
-                        itemTransform.Position = forgeTransform.Position + new Vector3(-0.5f, 1.0f, -0.5f);
+                        itemTransform.Position = forgeTransform.Position + new Vector3(0f, 1.0f, -0.1f);
                         alternateCoalForge = true;
                     }
 
@@ -246,24 +248,29 @@ namespace Rift.Components.FiniteStateMachines
                     if (forge.IsItemBufferFull()) {
                         Logger.Samuel($"Forge {forgeId}").Information($"item input buffer is full");
                     } else {
-                        TransformComponent itemTransform = transformMapper.Get(character.Item);
-                        TransformComponent forgeTransform = transformMapper.Get(forgeId);
+                        if (forge.IsItemBufferEmpty() || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.Iron && (forge.HasItem(Enums.ItemTypes.CrystalWeak) || forge.HasItem(Enums.ItemTypes.CrystalStrong)))
+                            || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.CrystalWeak && forge.HasItem(Enums.ItemTypes.Iron))
+                            || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.CrystalStrong && forge.HasItem(Enums.ItemTypes.Iron))) {
+                            
+                            TransformComponent itemTransform = transformMapper.Get(character.Item);
+                            TransformComponent forgeTransform = transformMapper.Get(forgeId);
 
-                        if (alternateOreForge) {
-                            itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, 0.5f);
-                            alternateOreForge = false;
-                        } else {
-                            itemTransform.Position = forgeTransform.Position + new Vector3(-0.5f, 1.0f, 0.5f);
-                            alternateOreForge = true;
+                            if (alternateOreForge) {
+                                itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, 0.4f);
+                                alternateOreForge = false;
+                            } else {
+                                itemTransform.Position = forgeTransform.Position + new Vector3(0f, 1.0f, 0.4f);
+                                alternateOreForge = true;
+                            }
+
+                            forge.AddToItemBuffer(item);
+                            ItemStateMachineComponent itemState = itemStateMapper.Get(character.Item);
+                            forge.AddToItemBufferStates(itemState);
+                            itemState.lockedForge = true;
+
+                            itemState.Update(stateMachine, character.Item);
+                            Logger.Samuel($"Player {characterId}").Information($"added {item.ItemType} to forge {forgeId}");
                         }
-
-                        forge.AddToItemBuffer(item);
-                        ItemStateMachineComponent itemState = itemStateMapper.Get(character.Item);
-                        forge.AddToItemBufferStates(itemState);
-                        itemState.lockedForge = true;
-
-                        itemState.Update(stateMachine, character.Item);
-                        Logger.Samuel($"Player {characterId}").Information($"added {item.ItemType} to forge {forgeId}");
                     }
                 }
             }
