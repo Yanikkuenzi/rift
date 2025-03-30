@@ -39,6 +39,11 @@ public class TerrainGenerator
         List<Vector3> terrain = new List<Vector3>();
         bool[,] used = new bool[rows, cols];
 
+        // Manually mark some cells as occupied so no terrain is placed there
+        for (int x = 0; x < 2; x++)
+            for (int y = 5; y < 15; y++)
+                used[x, y] = true;
+
         int totalCells = rows * cols;
         int maxTerrainCells = (int)(totalCells * fillFactor);
         int terrainPlaced = 0;
@@ -105,7 +110,15 @@ public class TerrainGenerator
         for (int x = 0; x < grid.GetLength(0); x++)
             for (int y = 0; y < grid.GetLength(1); y++)
                 if (!grid[x, y].isOccupied && !used[x, y])
+                {
+
+                    if (x > 0 && grid[x - 1, y].isOccupied) continue;
+                    if (x < grid.GetLength(0) - 1 && grid[x + 1, y].isOccupied) continue;
+                    if (y > 0 && grid[x, y - 1].isOccupied) continue;
+                    if (y < grid.GetLength(1) - 1 && grid[x, y + 1].isOccupied) continue;
+
                     free.Add(new Point(x, y));
+                }
 
         if (free.Count == 0) return Point.Zero;
         return free[random.Next(free.Count)];

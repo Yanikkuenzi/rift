@@ -73,6 +73,7 @@ namespace Rift.DataStructures
 
         public Entity PickUpEntity(int x, int y)
         {
+            numItems--;
             return grid[x, y].PickUpItem();
         }
 
