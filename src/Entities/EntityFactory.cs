@@ -76,7 +76,8 @@ public static class EntityFactory
 
         if (!physicsSimulation.hasShape("character"))
         {
-            Capsule characterCapsule = new Capsule(1.0f, 2.0f); // Height 2, radius 1
+            //Capsule characterCapsule = new Capsule(0.5f, 0.5f); // Height 2, radius 1
+            Box characterCapsule = new Box(scale.X, scale.Y, scale.Z); // Height 2, radius 1
             physicsSimulation.AddShape("character", characterCapsule);
         }
 

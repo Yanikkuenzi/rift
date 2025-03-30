@@ -37,14 +37,14 @@ namespace Rift.DataStructures
             }
 
 
-            Logger.Aimen("Grid").Information($"Creating grid with width {WIDTH}, height {HEIGHT}, rows {ROWS}, cols {COLS} for area {area}.");
+            //Logger.Aimen("Grid").Information($"Creating grid with width {WIDTH}, height {HEIGHT}, rows {ROWS}, cols {COLS} for area {area}.");
             grid = new Cell[(int)ROWS, (int)COLS];
             for (int i = 0; i < ROWS; i++)
             {
                 for (int j = 0; j < COLS; j++)
                 {
                     grid[i, j] = new Cell(i, j, WIDTH / COLS, HEIGHT / ROWS);
-                    Logger.Aimen("Grid").Information($"Creating cell at {i}, {j} with position {grid[i, j].x_pos}, {grid[i, j].y_pos}.");
+                    //Logger.Aimen("Grid").Information($"Creating cell at {i}, {j} with position {grid[i, j].x_pos}, {grid[i, j].y_pos}.");
                 }
             }
         }
@@ -67,6 +67,7 @@ namespace Rift.DataStructures
                 y = random.Next(0, (int)COLS);
             }
 
+            Logger.Aimen("Grid").Information($"Found free position at {x}, {y}.");
             Cell cell = grid[x, y];
             return new Vector3(cell.x_pos, 0, cell.y_pos);
         }
@@ -102,6 +103,10 @@ namespace Rift.DataStructures
             return (true, new Vector3(grid[row, col].x_pos, 0, grid[row, col].y_pos)); // TODO, for now we assume the item is placed at the first cell, but this should be changed to the center of the entity
         }
 
+        public Vector3 GetCoordinates(int row, int col)
+        {
+            return new Vector3(grid[row, col].x_pos, 0, grid[row, col].y_pos);
+        }
         public Vector3 PlaceEntityAtRandom(Entity entity, float width = 1, float height = 1)
         {
             Random random = new Random();

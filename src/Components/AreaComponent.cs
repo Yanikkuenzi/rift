@@ -161,16 +161,19 @@ namespace Rift.Components
                             "MatBlinn"
             );
 
+            var player1Pos = _itemGrid.GetCoordinates(13, 8);
+            var player2Pos = _itemGrid.GetCoordinates(13, 12);
+
             TransformComponent playerTransformComponent1 = new TransformComponent(
-                        new Vector3(_position_offest.X + GameConfig.Area.TeamAreaWidth / 2 - 2f, _position_offest.Y + 4, _position_offest.Z + 2f),
+                        new Vector3(_position_offest.X + player1Pos.X, _position_offest.Y + player1Pos.Y + 4, _position_offest.Z + player1Pos.Z),
                         Matrix.Identity,
-                        new Vector3(1f)
+                        new Vector3(0.75f)
             );
 
             TransformComponent playerTransformComponent2 = new TransformComponent(
-                        new Vector3(_position_offest.X + GameConfig.Area.TeamAreaWidth / 2 - 2f, _position_offest.Y + 4, _position_offest.Z - 2f),
+                        new Vector3(_position_offest.X + player2Pos.X, _position_offest.Y + player2Pos.Y + 4, _position_offest.Z + player2Pos.Z),
                         Matrix.Identity,
-                        new Vector3(1f)
+                        new Vector3(0.75f)
             );
 
 
@@ -274,7 +277,7 @@ namespace Rift.Components
 
             CreatePlayers();
             CreateForges();
-            CreateTerrain();
+            //CreateTerrain();
         }
     }
 }

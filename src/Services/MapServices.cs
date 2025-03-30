@@ -62,6 +62,9 @@ public class MapServices : EntitySystem
     {
         var physicsSimulation = PhysicsSimulation.Singleton;
 
+        RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
+        RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
+
         TransformComponent lowerWallTransformComponent = new TransformComponent(
                           new Vector3(GameConfig.Map.MapDepth / 2 + GameConfig.Map.WallWidth / 2, 0f, 0f),
                           Matrix.Identity,
@@ -69,13 +72,13 @@ public class MapServices : EntitySystem
         );
 
         TransformComponent upperWallTransformComponent = new TransformComponent(
-                          new Vector3(-(GameConfig.Map.MapDepth / 2 + GameConfig.Map.WallWidth / 2), 0f, 0f),
+                          new Vector3(-GameConfig.Map.MapDepth / 2 - GameConfig.Map.WallWidth / 2, 0f, 0f),
                           Matrix.Identity,
                           new Vector3(GameConfig.Map.WallWidth, 3f, GameConfig.Map.MapWidth)
         );
 
         TransformComponent rightWallTransformComponent = new TransformComponent(
-                          new Vector3(0f, 0f, -(GameConfig.Map.MapWidth / 2 + GameConfig.Map.WallWidth / 2)),
+                          new Vector3(0f, 0f, -GameConfig.Map.MapWidth / 2 - GameConfig.Map.WallWidth / 2),
                           Matrix.Identity,
                           new Vector3(GameConfig.Map.MapDepth, 3f, GameConfig.Map.WallWidth)
         );
@@ -88,30 +91,30 @@ public class MapServices : EntitySystem
 
         var upperWall = _world.CreateEntity();
         upperWall.Attach(upperWallTransformComponent);
+        //upperWall.Attach(renderInstanceComponent);
 
         var lowerWall = _world.CreateEntity();
         lowerWall.Attach(lowerWallTransformComponent);
+        //lowerWall.Attach(renderInstanceComponent);
 
         var leftWall = _world.CreateEntity();
         leftWall.Attach(leftWallTransformComponent);
+        //leftWall.Attach(renderInstanceComponent);
 
         var rightWall = _world.CreateEntity();
         rightWall.Attach(rightWallTransformComponent);
+        //rightWall.Attach(renderInstanceComponent);
 
-        Box upperWallBox = new Box(2 * upperWallTransformComponent.Scale.X, 2 * upperWallTransformComponent.Scale.Y, 2 * upperWallTransformComponent.Scale.Z);
-        Box lowerWallBox = new Box(2 * lowerWallTransformComponent.Scale.X, 2 * lowerWallTransformComponent.Scale.Y, 2 * lowerWallTransformComponent.Scale.Z);
-        Box leftWallBox = new Box(2 * leftWallTransformComponent.Scale.X, 2 * leftWallTransformComponent.Scale.Y, 2 * leftWallTransformComponent.Scale.Z);
-        Box rightWallBox = new Box(2 * rightWallTransformComponent.Scale.X, 2 * rightWallTransformComponent.Scale.Y, 2 * rightWallTransformComponent.Scale.Z);
+        Box horizontalWallBox = new Box(upperWallTransformComponent.Scale.X, upperWallTransformComponent.Scale.Y, upperWallTransformComponent.Scale.Z);
+        Box verticalWallBox = new Box(leftWallTransformComponent.Scale.X, leftWallTransformComponent.Scale.Y, leftWallTransformComponent.Scale.Z);
 
-        physicsSimulation.AddShape("upperWallBox", upperWallBox);
-        physicsSimulation.AddShape("lowerWallBox", lowerWallBox);
-        physicsSimulation.AddShape("leftWallBox", leftWallBox);
-        physicsSimulation.AddShape("rightWallBox", rightWallBox);
+        physicsSimulation.AddShape("horizontalWallBox", horizontalWallBox);
+        physicsSimulation.AddShape("verticalWallBox", verticalWallBox);
 
-        physicsSimulation.AddStaticEntity(upperWall, "upperWallBox", new Vector3(upperWallTransformComponent.Position.X, upperWallTransformComponent.Position.Y, upperWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
-        physicsSimulation.AddStaticEntity(lowerWall, "lowerWallBox", new Vector3(lowerWallTransformComponent.Position.X, lowerWallTransformComponent.Position.Y, lowerWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
-        physicsSimulation.AddStaticEntity(leftWall, "leftWallBox", new Vector3(leftWallTransformComponent.Position.X, leftWallTransformComponent.Position.Y, leftWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
-        physicsSimulation.AddStaticEntity(rightWall, "rightWallBox", new Vector3(rightWallTransformComponent.Position.X, rightWallTransformComponent.Position.Y, rightWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        physicsSimulation.AddStaticEntity(upperWall, "horizontalWallBox", new Vector3(upperWallTransformComponent.Position.X, upperWallTransformComponent.Position.Y, upperWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        physicsSimulation.AddStaticEntity(lowerWall, "horizontalWallBox", new Vector3(lowerWallTransformComponent.Position.X, lowerWallTransformComponent.Position.Y, lowerWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        physicsSimulation.AddStaticEntity(leftWall, "verticalWallBox", new Vector3(leftWallTransformComponent.Position.X, leftWallTransformComponent.Position.Y, leftWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        physicsSimulation.AddStaticEntity(rightWall, "verticalWallBox", new Vector3(rightWallTransformComponent.Position.X, rightWallTransformComponent.Position.Y, rightWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
     }
 
     public void BuildMap()
@@ -184,13 +187,13 @@ public class MapServices : EntitySystem
         TransformComponent fireAreaTransformComponent = new TransformComponent(
                           new Vector3(fireAreaPositionOffset.X, fireAreaPositionOffset.Y - 1, fireAreaPositionOffset.Z),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Area.TeamAreaWidth, 1f, GameConfig.Area.TeamAreaWidth)
+                          new Vector3(GameConfig.Area.TeamAreaDepth, 1f, GameConfig.Area.TeamAreaWidth)
         );
 
         TransformComponent waterAreaTransformComponent = new TransformComponent(
                           new Vector3(waterAreaPositionOffset.X, waterAreaPositionOffset.Y - 1, waterAreaPositionOffset.Z),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Area.TeamAreaWidth, 1f, GameConfig.Area.TeamAreaWidth)
+                          new Vector3(GameConfig.Area.TeamAreaDepth, 1f, GameConfig.Area.TeamAreaWidth)
         );
 
         TransformComponent mixedAreaTransformComponent = new TransformComponent(

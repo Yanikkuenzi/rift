@@ -1,19 +1,15 @@
-using System.Numerics;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
 using MonoGame.Extended.ECS.Systems;
 using Rift.Components;
 using Vector3 = System.Numerics.Vector3;
 using Matrix = System.Numerics.Matrix4x4;
-using Rift.Components.FiniteStateMachines;
-using Rift.Input;
 using Rift.Components.Render;
 using System;
 using SharpDX;
 
 using Rift.Config;
 using BepuPhysics.Collidables;
-using System.Diagnostics;
 //Aimen
 namespace Rift.UpdateSystem.Systems
 {
@@ -65,26 +61,20 @@ namespace Rift.UpdateSystem.Systems
 
                 if (area._area_type == Enums.Areas.Fire || area._area_type == Enums.Areas.Water)
                 {
-                    float max = GameConfig.Area.TeamAreaWidth / 2 - GameConfig.Area.SpawnPadding;
-                    float min = -GameConfig.Area.TeamAreaWidth / 2 + GameConfig.Area.SpawnPadding;
-
-                    SpawnItem(Enums.ItemTypes.Coal, min, max, area, random);
-                    SpawnItem(Enums.ItemTypes.Iron, min, max, area, random);
-                    SpawnItem(Enums.ItemTypes.CrystalWeak, min, max, area, random);
+                    SpawnItem(Enums.ItemTypes.Coal, area, random);
+                    SpawnItem(Enums.ItemTypes.Iron, area, random);
+                    SpawnItem(Enums.ItemTypes.CrystalWeak, area, random);
                 }
                 else if (area._area_type == Enums.Areas.Middle)
                 {
-                    float max = -(GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Map.RiverWidth + GameConfig.Area.SpawnPadding);
-                    float min = -GameConfig.Map.MapWidth + GameConfig.Area.SpawnPadding;
-
-                    SpawnItem(Enums.ItemTypes.CrystalStrong, min, max, area, random);
-                    SpawnItem(Enums.ItemTypes.Diamond, min, max, area, random);
+                    SpawnItem(Enums.ItemTypes.CrystalStrong, area, random);
+                    SpawnItem(Enums.ItemTypes.Diamond, area, random);
                 }
 
             }
         }
 
-        private void SpawnItem(Enums.ItemTypes itemType, float min, float max, AreaComponent area, Random random)
+        private void SpawnItem(Enums.ItemTypes itemType, AreaComponent area, Random random)
         {
             RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
 
@@ -94,11 +84,10 @@ namespace Rift.UpdateSystem.Systems
                 return;
             }
 
-            float x = random.NextFloat(-GameConfig.Map.MapWidth + GameConfig.Area.SpawnPadding, GameConfig.Map.MapWidth - GameConfig.Area.SpawnPadding);
-            float y = random.NextFloat(min, max);
+            Vector3 randomPosition = area._itemGrid.GetRandomFreePosition();
 
             TransformComponent itemTransformComponent = new TransformComponent(
-                    new Vector3(x, 0.25f, y),
+                    new Vector3(area._position_offest.X + randomPosition.X, area._position_offest.Y + randomPosition.Y, area._position_offest.Z + randomPosition.Z),
                     Matrix.Identity,
                     new Vector3(0.25f)
                 );
@@ -108,13 +97,19 @@ namespace Rift.UpdateSystem.Systems
             switch (itemType)
             {
                 case Enums.ItemTypes.Coal:
-                    material = "Green";
+                    material = "DarkGray";
                     break;
                 case Enums.ItemTypes.Iron:
-                    material = "Red";
+                    material = "Silver";
                     break;
                 case Enums.ItemTypes.CrystalWeak:
-                    material = "Blue";
+                    material = "BluePlastic";
+                    break;
+                case Enums.ItemTypes.CrystalStrong:
+                    material = "Red";
+                    break;
+                case Enums.ItemTypes.Diamond:
+                    material = "Green";
                     break;
                 default:
                     break;
@@ -122,7 +117,7 @@ namespace Rift.UpdateSystem.Systems
 
             var physicsSimulation = PhysicsSimulation.Singleton;
 
-            Box itemBox = new Box(2 * itemTransformComponent.Scale.X, 2 * itemTransformComponent.Scale.Y, 2 * itemTransformComponent.Scale.Z);
+            Box itemBox = new Box(itemTransformComponent.Scale.X, itemTransformComponent.Scale.Y, itemTransformComponent.Scale.Z);
             physicsSimulation.AddShape("item", itemBox);
 
             EntityFactory.CreateItem(
