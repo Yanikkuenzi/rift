@@ -12,29 +12,29 @@ namespace Rift.Config
         public static string AssetDirectory = AppDomain.CurrentDomain.BaseDirectory;
         public static class Player
         {
-            public const float DashDuration = 0.5f;
-            public const float StunDuration = 5f;
+            public static float DashDuration = 0.5f;
+            public static float StunDuration = 5f;
 
-            public const float BaseMovementSpeed = 2.0f;
-            public const float DashSpeed = 10.0f;
+            public static float BaseMovementSpeed = 2.0f;
+            public static float DashSpeed = 10.0f;
 
-            public const double DashCoolDown = 1.5;
-            public const float CarryingSpeedMultiplier = 0.7f;
+            public static double DashCoolDown = 1.5;
+            public static float CarryingSpeedMultiplier = 0.7f;
         }
 
         public static class Forge
         {
-            public const float heatDuration = 45.0f;
+            public static float heatDuration = 45.0f;
 
             // for now 1 simple value, might add new ones depending on items
-            public const float craftingDuration = 10.0f;
+            public static float craftingDuration = 10.0f;
         }
 
 
         public static class Item
         {
             // Number of seconds an item stays on the map before it disappears
-            public const float ItemDuration = 60.0f;
+            public static float ItemDuration = 60.0f;
 
             // TODO: Add config to determine how many items of each type are spawned.
             // Maybe different parameters of an exponential distribution for each 
@@ -60,8 +60,6 @@ namespace Rift.Config
 
         public static class Area
         {
-            public const float SpawnInterval = 15f;
-            public const float SpawnChance = 0.8f;
 
             public const float TeamAreaWidth = 20f;
             public const float TeamAreaDepth = Map.MapDepth;
@@ -74,13 +72,15 @@ namespace Rift.Config
             public const float MiddleAreaGridCols = 10;
 
             public const float TerrainFillFactor = 0.25f;
+            public static float SpawnInterval = 15f;
+            public static float SpawnChance = 1.0f;
         }
         public static class Crystal
         {
             // Amount of Points that a Crystal adds to Altar
-            public const int StrongPoints = 25;
+            public static int StrongPoints = 25;
 
-            public const int WeakPoints = 10;
+            public static int WeakPoints = 10;
 
 
 
@@ -89,25 +89,25 @@ namespace Rift.Config
         public static class Altar
         {
 
-            public const int ThresholdPhase1 = 5;
-            public const int ThresholdPhase2 = 10;
-            public const int ThresholdPhase3 = 15;
-            public const int ThresholdFull = 30;
+            public const int ThresholdPhase1 = 25;
+            public const int ThresholdPhase2 = 50;
+            public const int ThresholdPhase3 = 75;
+            public const int ThresholdFull = 100;
         }
 
 
         public static class Bomb
         {
-            public const float StandardBombCountdown = 3.0f;
-            public const float RiverBombCountdown = 2.0f;
+            public static float StandardBombCountdown = 3.0f;
+            public static float RiverBombCountdown = 2.0f;
 
-            public const float StandardBombRadius = 10.0f;
-            public const float RiverBombRadius = 5.0f;
+            public static float StandardBombRadius = 10.0f;
+            public static float RiverBombRadius = 5.0f;
 
-            public const float ExplosionDuration = 0.5f; // Same for both types of bombs
+            public static float ExplosionDuration = 0.5f; // Same for both types of bombs
 
-            public const float StandardBombEffectDuration = 3.0f;
-            public const float RiverBombEffectDuration = 10.0f;
+            public static float StandardBombEffectDuration = 3.0f;
+            public static float RiverBombEffectDuration = 10.0f;
         }
     }
 }
