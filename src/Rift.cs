@@ -70,7 +70,7 @@ public class Rift : Game
     protected override void Initialize()
     {
         Logger.Initialize();
-        InitializeAimen();
+        InitializeMaddie();
         // In your Game class (or wherever you construct ImGuiInputManager)
 
 
@@ -263,6 +263,36 @@ public class Rift : Game
         var map = MapServices.Singleton;
 
         map.BuildMap();
+    }
+
+    private void InitializeMaddie()
+    {
+        Logger.SetActiveUser("Samuel");
+
+        _graphics.IsFullScreen = false;
+        _graphics.PreferredBackBufferWidth = 1920;
+        _graphics.PreferredBackBufferHeight = 900;
+
+        _graphics.ApplyChanges();
+
+        WorldBuilder worldBuilder = new WorldBuilder();
+        InitializeSingletons(worldBuilder);
+
+        _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
+        _renderSystem = new FullPassRenderer(worldBuilder, _camera);
+
+
+        _movementSystem = new MovementSystemManager(worldBuilder);
+        _world = worldBuilder.Build();
+
+        EntityFactory.Initialize(_world);
+        MapServices.InitializeWorld(_world);
+        // Create shared render component
+
+        var map = MapServices.Singleton;
+
+        map.BuildMap();
+        map.AddLightening();
     }
 
     /*

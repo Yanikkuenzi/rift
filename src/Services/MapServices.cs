@@ -265,6 +265,14 @@ public class MapServices : EntitySystem
                         1.0f,
                         15.0f);
 
+        PointLightComponent redPointLight_c = new PointLightComponent(
+                new Vector3(0.0f, 5.5f, 0.0f),    // Position at 0,3,0
+                new Vector3(1.0f, 0.6f, 0.6f),    // Slightly reddish color
+                1.0f,                            // Intensity
+                1f                             // Range/radius
+                );
+
+        /**
         var pl1 = _world.CreateEntity();
         var pl2 = _world.CreateEntity();
         var pl3 = _world.CreateEntity();
@@ -278,6 +286,9 @@ public class MapServices : EntitySystem
         pl4.Attach(pl4_c);
         pl5.Attach(pl5_c);
         pl6.Attach(pl6_c);
+        **/
+        var redPointLight = _world.CreateEntity();
+        redPointLight.Attach(redPointLight_c);
     }
 
     public void Pause()

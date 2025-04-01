@@ -155,6 +155,18 @@
           "AmbientOcclusion": 1.0,
           "Emission": { "X": 0.1, "Y": 0.1, "Z": 0.1 }
         }
+      },
+      {
+        "Key": "White",
+        "Data": {
+          "Albedo": { "X": 0.95, "Y": 0.95, "Z": 0.92 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.4, "Y": 0.4, "Z": 0.4 },
+          "Shininess": 64.0,
+          "AmbientOcclusion": 0.9,
+          "Emission": { "X": 0.0, "Y": 0.0, "Z": 0.0 }
+        }
       }
     ]
   }
