@@ -11,6 +11,13 @@ namespace Rift.Backend
         private System.Numerics.Vector2 _lastMousePosition;
         private bool _initialized;
 
+        private bool _previousAButtonState = false;
+        private bool _previousBButtonState = false;  
+
+        private float _previousLeftThumbstickX = 0.0f;
+        private float _previousLeftThumbstickY = 0.0f;
+
+
         public ImGuiInputManager()
         {
         }
@@ -54,8 +61,71 @@ namespace Rift.Backend
             io.AddKeyEvent(ImGuiKey.ModAlt, keyboard.IsKeyDown(Keys.LeftAlt) || keyboard.IsKeyDown(Keys.RightAlt));
             io.AddKeyEvent(ImGuiKey.ModSuper, keyboard.IsKeyDown(Keys.LeftWindows) || keyboard.IsKeyDown(Keys.RightWindows));
 
-            // TODO: Optional gamepad support
+            // Enable gamepad navigation
+            io.ConfigFlags |= ImGuiConfigFlags.NavEnableGamepad;
+            io.ConfigFlags |= ImGuiConfigFlags.NavEnableKeyboard;
+            io.BackendFlags |= ImGuiBackendFlags.HasGamepad;
+
+            // Get gamepad state
+            var gamepad = GamePad.GetState(PlayerIndex.One);
+
+            if (gamepad.IsConnected)
+            {
+                // Map D-pad for navigation
+                io.AddKeyEvent(ImGuiKey.GamepadDpadUp, gamepad.IsButtonDown(Buttons.DPadUp));
+                io.AddKeyEvent(ImGuiKey.GamepadDpadDown, gamepad.IsButtonDown(Buttons.DPadDown));
+                io.AddKeyEvent(ImGuiKey.GamepadDpadLeft, gamepad.IsButtonDown(Buttons.DPadLeft));
+                io.AddKeyEvent(ImGuiKey.GamepadDpadRight, gamepad.IsButtonDown(Buttons.DPadRight));
+
+                // Define deadzone threshold
+                float deadzone = 0.2f;
+
+                // Retrieve current thumbstick positions
+                float currentLeftThumbstickX = gamepad.ThumbSticks.Left.X;
+                float currentLeftThumbstickY = gamepad.ThumbSticks.Left.Y;
+
+                // Detect transitions and trigger events
+                if (Math.Abs(currentLeftThumbstickY) > deadzone && Math.Abs(_previousLeftThumbstickY) <= deadzone)
+                {
+                    if (currentLeftThumbstickY > 0)
+                        io.AddKeyEvent(ImGuiKey.UpArrow, true);
+                    else
+                        io.AddKeyEvent(ImGuiKey.DownArrow, true);
+                }
+
+                if (Math.Abs(currentLeftThumbstickX) > deadzone && Math.Abs(_previousLeftThumbstickX) <= deadzone)
+                {
+                    if (currentLeftThumbstickX > 0)
+                        io.AddKeyEvent(ImGuiKey.RightArrow, true);
+                    else
+                        io.AddKeyEvent(ImGuiKey.LeftArrow, true);
+                }
+
+                // Update previous thumbstick states
+                _previousLeftThumbstickX = currentLeftThumbstickX;
+                _previousLeftThumbstickY = currentLeftThumbstickY;
+
+                // Handle A and B button events
+                bool currentAButtonState = gamepad.IsButtonDown(Buttons.A);
+                bool currentBButtonState = gamepad.IsButtonDown(Buttons.B);
+
+                if (currentAButtonState && !_previousAButtonState)
+                {
+                    io.AddKeyEvent(ImGuiKey.Enter, true);  // A button pressed event
+                }
+
+                if (currentBButtonState && !_previousBButtonState)
+                {
+                    io.AddKeyEvent(ImGuiKey.Escape, true); // B button pressed event
+                }
+
+                // Update previous button states
+                _previousAButtonState = currentAButtonState;
+                _previousBButtonState = currentBButtonState;
+            }
         }
+
+         
 
         private int _previousScrollValue = 0;
 

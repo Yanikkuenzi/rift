@@ -39,6 +39,7 @@ public class StartMenu : IScreenBase{
         
     
         float cursorPosX = (ImGui.GetWindowWidth() - buttonWidth) * 0.5f;
+        ImGui.GetIO().NavActive = true;
         
       
         ImGui.SetCursorPosX(cursorPosX);
@@ -48,6 +49,12 @@ public class StartMenu : IScreenBase{
             Logger.Leroy("UI").Information("clicked start game button");
         }
 
+       
+
+        ImGui.SetItemDefaultFocus();
+
+        
+
         ImGui.Spacing(); 
         ImGui.SetCursorPosX(cursorPosX); //set horizontal position for next button
         if (ImGui.Button("Tutorial", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
@@ -55,6 +62,7 @@ public class StartMenu : IScreenBase{
             Logger.Leroy("UI").Information("clicked Tutorial button");
           
         }
+        
         
         
         ImGui.Spacing(); 
@@ -71,7 +79,6 @@ public class StartMenu : IScreenBase{
         if (ImGui.Button("Quit Game", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
         {
             Logger.Leroy("UI").Information("clicked quit game button");
-            Logger.Leroy("UI").Information("GameState.GetGameStateFSM().CurrentState: " + GameState.GetGameStateFSM().CurrentState.ToString());
             GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
         }
     }
