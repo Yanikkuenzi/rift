@@ -1,0 +1,11 @@
+using System;
+using Microsoft.Xna.Framework;
+using Stateless;
+using Rift.Input;
+using Rift.Config;
+using System.Runtime.InteropServices;
+using MonoGame.Extended.ECS;
+
+namespace Rift.Components.Audio {
+    public class MusicComponent : EntityComponent {}
+}
