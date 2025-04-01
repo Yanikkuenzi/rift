@@ -18,9 +18,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         private SpotLightComputeRenderSystem _spotLightComputeRenderSystem;
         private PointLightComputeRenderSystem _pointLightComputeRenderSystem;
 
-        private ID3D11VertexShader _fullscreenQuadVertexShader;
-        private ID3D11PixelShader _combinePixelShader;
-
         private AmbientLightRenderSystem _ambientLightRenderSystem;
         private TestLightRenderSystem _testLightRenderSystem;
 
@@ -32,10 +29,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         public LightPassRenderSystem( WorldBuilder worldBuilder)
         {
 
-
-
-            _combinePixelShader = AssetLoader.Singleton.GetPixelShader("combine");
-            _fullscreenQuadVertexShader = AssetLoader.Singleton.GetVertexShader("debug");
 
             InitializeAccumulationBuffer();
             InitRenderStates();
@@ -56,33 +49,29 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         {
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
 
-            BeginCompute();
+            // BeginCompute();
 
-            _pointLightComputeRenderSystem.Draw(gameTime);
-            _spotLightComputeRenderSystem.Draw(gameTime);
+            // _pointLightComputeRenderSystem.Draw(gameTime);
+            // _spotLightComputeRenderSystem.Draw(gameTime);
 
-            EndCompute();
+            // EndCompute();
 
-           
+            ID3D11DepthStencilView depthStencilView = RenderTargetManager.Singleton.gBuffer.getDepthStencil();
+
             context.OMSetRenderTargets(new ID3D11RenderTargetView[]
             {
                 DX11Params.Singleton.BackBufferRTV
-            }, GBuffer.Singleton.DepthStencil);
+            }, depthStencilView);
 
             BeginDraw();
-            // context.PSSetShaderResource(0, _gBuffer.AlbedoSRV);
-            // context.PSSetShaderResource(1, _pointLightComputeRenderSystem._outputSRV);
-            // context.PSSetShaderResource(2, _spotLightComputeRenderSystem._outputSRV);
 
 
             // _ambientLightRenderSystem.Draw();
 
 
-            context.PSSetShaderResource(0, GBuffer.Singleton.AlbedoSRV);
-            context.PSSetShaderResource(1, GBuffer.Singleton.NormalRoughnessMetallicSRV);
-            context.PSSetShaderResource(2, GBuffer.Singleton.SpecularSRV);
-            context.PSSetShaderResource(3, GBuffer.Singleton.EmissiveAOSRV);
-            context.PSSetShaderResource(4, GBuffer.Singleton.PositionSRV);
+
+            RenderTargetManager.Singleton.gBuffer.PSSetShaderResources(context, 0);
+
 
             _testLightRenderSystem.Draw(gameTime);
 
@@ -113,9 +102,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             ///// IMPORTANTT FOR COMPUTE SHADERS TO UNSET THE RENDER TARGETS
             context.UnsetRenderTargets();
 
-            context.CSSetShaderResource(0, GBuffer.Singleton.AlbedoSRV);
-            context.CSSetShaderResource(1, GBuffer.Singleton.NormalRoughnessMetallicSRV);
-            context.CSSetShaderResource(2, GBuffer.Singleton.PositionSRV);
+            // context.CSSetShaderResource(0, GBuffer.Singleton.AlbedoSRV);
+            // context.CSSetShaderResource(1, GBuffer.Singleton.NormalRoughnessMetallicSRV);
+            // context.CSSetShaderResource(2, GBuffer.Singleton.PositionSRV);
         }
 
         private void EndCompute()
@@ -150,89 +139,10 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
 
         private void InitRenderStates(){
-            InitBlendState();
-            InitRasterizerState();
-            InitDepthStencilState();
-            InitSamplerState();
-        }
-
-
-        private void InitBlendState(){
-            
-            BlendDescription blendDesc = new BlendDescription
-            {
-                AlphaToCoverageEnable = false,  // No need for MSAA alpha coverage
-                IndependentBlendEnable = false  // Use the same blend settings for all render targets
-            };
-
-            // Additive blending: Used to accumulate lighting contributions
-            blendDesc.RenderTarget[0] = new RenderTargetBlendDescription
-            {
-                BlendEnable = true,
-                SourceBlend = Blend.One,              // Add source color directly
-                DestinationBlend = Blend.One,         // Add destination color directly
-                BlendOperation = BlendOperation.Add,  // Sum both
-                SourceBlendAlpha = Blend.Zero,        // Ignore alpha blending
-                DestinationBlendAlpha = Blend.One,    // Keep existing alpha
-                BlendOperationAlpha = BlendOperation.Add,
-                RenderTargetWriteMask = ColorWriteEnable.All
-            };
-
-            // Create the blend state
-            _blendState = DX11Params.Singleton.Device.CreateBlendState(blendDesc);
-
-        }
-
-        private void InitRasterizerState(){
-
-            RasterizerDescription rasterDesc = new RasterizerDescription
-            {
-                FillMode = FillMode.Solid,  // Standard rendering
-                CullMode = CullMode.None,   // No backface culling (fullscreen pass)
-                ScissorEnable = false,      // No scissor testing needed
-                DepthClipEnable = false     // Depth clipping not needed for a fullscreen pass
-            };
-
-            _rasterState = DX11Params.Singleton.Device.CreateRasterizerState(rasterDesc);
-
-        }
-
-        private void InitDepthStencilState(){
-       
-        DepthStencilDescription depthDesc = new DepthStencilDescription
-        {
-            DepthEnable = false,               // No depth writes needed
-            DepthWriteMask = DepthWriteMask.Zero,  // Prevent modification of depth buffer
-            DepthFunc = ComparisonFunction.Always, // Always apply lighting regardless of depth
-
-            StencilEnable = false // Stencil testing is not needed in basic lighting pass
-        };
-
-        // Create the depth stencil state
-        _depthStencilState = DX11Params.Singleton.Device.CreateDepthStencilState(depthDesc);
-
-
-        }
-
-        private void InitSamplerState() {
-            
-
-
-            SamplerDescription samplerDesc = new SamplerDescription
-            {
-                Filter = Filter.MinMagMipLinear,  // Bilinear filtering for smooth lighting
-                AddressU = TextureAddressMode.Clamp,
-                AddressV = TextureAddressMode.Clamp,
-                AddressW = TextureAddressMode.Clamp,
-                MipLODBias = 0f,
-                ComparisonFunc = ComparisonFunction.Never,
-                MinLOD = 0f,
-                MaxLOD = float.MaxValue
-            };
-
-            // Create the sampler state
-            _samplerState = DX11Params.Singleton.Device.CreateSamplerState(samplerDesc);
-
+            _blendState = BlendStates.AdditiveBlend;
+            _rasterState = RasterizerStates.NoCullNoMS;
+            _depthStencilState = DepthStencilStates.DepthDisabled;
+            _samplerState = SamplerStates.LinearClamp;
         }
     }
 }

@@ -9,10 +9,14 @@ using Vortice.DXGI;
 using System.CodeDom;
 using Rift.RenderSystem.Utils;
 using Rift.Config;
+using Vortice.Direct3D11.Shader;
+using System.Security.Policy;
+using SharpDX.Win32;
+using SharpDX.Direct2D1;
+using System.Linq;
 
 namespace Rift.Loaders
 {
-
 
     public class ShaderLoader
     {
@@ -30,6 +34,7 @@ namespace Rift.Loaders
         private ShaderLoader(){
             _rootDirectory = GameConfig.AssetDirectory;
             _device = DX11Params.Singleton.Device;
+            _projectDirectory = FindProjectSrcRoot();
         }
         public static void Initialize(){
               if (_instance != null){
@@ -46,24 +51,51 @@ namespace Rift.Loaders
             string computeConfigFile = Path.Combine(_rootDirectory, "Assets", "Configs", "Shaders", "ComputeShaders.json");
             string inputLayoutConfigFile = Path.Combine(_rootDirectory, "Assets", "Configs", "Shaders", "InputLayouts.json");
 
-            LoadShadersFromConfig(pixelConfigFile, _pixelShaderByteCode);
-            LoadShadersFromConfig(vertexConfigFile, _vertexShaderByteCode);
-            LoadShadersFromConfig(computeConfigFile, _computeShaderByteCode);
+            LoadVertexShadersFromConfig(vertexConfigFile);
+            LoadPixelShadersFromConfig(pixelConfigFile);
+            LoadComputeShadersFromConfig(computeConfigFile);
 
             LoadInputLayoutsFromConfig(inputLayoutConfigFile);
         }
         private readonly Dictionary<string, byte[]> _vertexShaderByteCode = new Dictionary<string, byte[]>();
-        private readonly Dictionary<string, byte[]> _pixelShaderByteCode = new Dictionary<string, byte[]>();
-        private readonly Dictionary<string, byte[]> _computeShaderByteCode = new Dictionary<string, byte[]>();
 
+        private readonly Dictionary<string, ID3D11VertexShader> _vertexShaders = new Dictionary<string, ID3D11VertexShader>(); 
+        private readonly Dictionary<string, ID3D11PixelShader> _pixelShaders = new Dictionary<string, ID3D11PixelShader>(); 
+        private readonly Dictionary<string, ID3D11ComputeShader> _computeShaders = new Dictionary<string, ID3D11ComputeShader>(); 
+        private readonly Dictionary<string, ID3D11InputLayout> _inputLayouts = new Dictionary<string, ID3D11InputLayout>(); 
+
+        private  Dictionary<string, ShaderCompileData> _vertexShaderSourceData = new Dictionary<string, ShaderCompileData>();
+        private  Dictionary<string, ShaderCompileData> _computeShaderSourceData = new Dictionary<string, ShaderCompileData>();
+        private  Dictionary<string, ShaderCompileData> _pixelShaderSourceData = new Dictionary<string, ShaderCompileData>();
         private readonly Dictionary<string, InputElementDescription[]> _inputLayoutDescriptions = new Dictionary<string, InputElementDescription[]>();
-
         private readonly ID3D11Device _device;
         private string _rootDirectory;
 
+        private string _projectDirectory; 
 
-        private void LoadShadersFromConfig(string configFile, Dictionary<string, byte[]> dictionary)
+
+
+        private byte[] CompileShader(string filename, string entryPoint, string profile)
         {
+            if (!File.Exists(filename))
+                throw new FileNotFoundException($"Shader file not found: {filename}");
+
+            var result = Compiler.CompileFromFile(filename, entryPoint, profile, out Blob bytecode, out Blob errorBlob);
+   
+            if (result.Failure)
+            {
+                throw new Exception($"Shader compilation failed ({result.ToString()}):");
+            }
+
+            return bytecode.AsBytes();
+        }
+
+        private byte[] CompileShader(ShaderCompileData compileData){
+            return CompileShader(compileData.FullPath, compileData.Entry, compileData.Type);
+        }
+    
+
+        private void LoadVertexShadersFromConfig(string configFile){
             if (!File.Exists(configFile))
                 throw new FileNotFoundException($"Shader config file not found: {configFile}");
 
@@ -72,47 +104,130 @@ namespace Rift.Loaders
 
             if (config == null) return;
 
-            foreach (var shader in config.Shaders)
-            {
-                string shaderPath = Path.Combine(_rootDirectory, "Assets", "Shaders", shader.Path);
+            foreach (var shader in config.Shaders){
+                string baseShaderSourcePath = Path.Combine("Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".hlsl"));
 
-                if (!File.Exists(shaderPath))
-                    throw new FileNotFoundException($"Shader file not found: {shaderPath}");
-                //try
+                string shaderSourcePath = Path.Combine(_rootDirectory, baseShaderSourcePath);
+                string shaderPath = Path.Combine(_rootDirectory, "Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".cso"));
+                byte[] bytecode;
+                var compileData = new ShaderCompileData( baseShaderSourcePath, shader.Entry, shader.Type);
+                _vertexShaderSourceData[shader.Key] = compileData;
                 //{
                     if (!shader.Compiled)
                     {
-                        byte[] compiledShader = CompileShader(shaderPath, shader.Entry, shader.Type);
-                        dictionary[shader.Key] = compiledShader;
-                        Logger.Bruce("AssetLoader").Information($"Shader '{shader.Key}' loaded successfully.");
+                        if (!File.Exists(shaderSourcePath))
+                            throw new FileNotFoundException($"Vertex shader source file not found: {shaderSourcePath}");
 
+                      
 
-                    }
-                    else
+                        bytecode = CompileShader(shaderSourcePath, shader.Entry, shader.Type);
+                       
+                        Logger.Bruce("AssetLoader").Information($"Compilation of Vertex Shader {shader.Key} Successful");
+                    }  else
                     {
-                        byte[] bytecode = File.ReadAllBytes(shaderPath);
-                        dictionary[shader.Key] = bytecode;
-                        Logger.Bruce("AssetLoader").Information($"Shader '{shader.Key}' loaded successfully.");
+                        if (!File.Exists(shaderPath))
+                            throw new FileNotFoundException($"Vertex shader Shader file not found: {shaderPath}");
+                        
+                        bytecode = File.ReadAllBytes(shaderPath);
                     }
 
+                    if (bytecode == null){
+                        throw new Exception("For some reason the shader bytecode is null");
+                    }
+
+                    _vertexShaderByteCode[shader.Key] = bytecode;
+                    _vertexShaders[shader.Key] = _device.CreateVertexShader(bytecode);
+                    Logger.Bruce("AssetLoader").Information($"Vertex Shader '{shader.Key}' loaded successfully.");
             }
         }
 
-        private byte[] CompileShader(string filename, string entryPoint, string profile)
-        {
-            if (!File.Exists(filename))
-                throw new FileNotFoundException($"Shader file not found: {filename}");
+        private void LoadComputeShadersFromConfig(string configFile){
+            if (!File.Exists(configFile))
+                throw new FileNotFoundException($"Shader config file not found: {configFile}");
 
-            string shaderSource = File.ReadAllText(filename);
-            var result = Compiler.CompileFromFile(shaderSource, entryPoint, profile, out Blob bytecode, out Blob errorBlob);
-   
-            if (result.Failure)
-            {
-                throw new Exception($"Shader compilation failed ({filename}):");
+            string json = File.ReadAllText(configFile);
+            var config = JsonConvert.DeserializeObject<ShaderConfig>(json);
+
+            if (config == null) return;
+
+            foreach (var shader in config.Shaders){
+                string baseShaderSourcePath = Path.Combine("Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".hlsl"));
+
+                string shaderSourcePath = Path.Combine(_rootDirectory, baseShaderSourcePath);
+                string shaderPath = Path.Combine(_rootDirectory, "Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".cso"));
+                byte[] bytecode;
+                var compileData = new ShaderCompileData( baseShaderSourcePath, shader.Entry, shader.Type);
+                _computeShaderSourceData[shader.Key] = compileData;
+                //{
+                    if (!shader.Compiled)
+                    {
+                        if (!File.Exists(shaderSourcePath))
+                            throw new FileNotFoundException($"Compute shader source file not found: {shaderSourcePath}");
+                      
+                        bytecode = CompileShader(shaderSourcePath, shader.Entry, shader.Type);
+                       
+                        Logger.Bruce("AssetLoader").Information($"Compilation of Compute Shader {shader.Key} Successful");
+                    }  else
+                    {
+                        if (!File.Exists(shaderPath))
+                            throw new FileNotFoundException($"Compute shader Shader file not found: {shaderPath}");
+                        
+                        bytecode = File.ReadAllBytes(shaderPath);
+                    }
+
+                    if (bytecode == null){
+                        throw new Exception("For some reason the shader bytecode is null");
+                    }
+
+                    _computeShaders[shader.Key] = _device.CreateComputeShader(bytecode);
+                    Logger.Bruce("AssetLoader").Information($"Compute Shader '{shader.Key}' loaded successfully.");
             }
-
-            return bytecode.AsBytes();
         }
+
+        private void LoadPixelShadersFromConfig(string configFile){
+            if (!File.Exists(configFile))
+                throw new FileNotFoundException($"Shader config file not found: {configFile}");
+
+            string json = File.ReadAllText(configFile);
+            var config = JsonConvert.DeserializeObject<ShaderConfig>(json);
+
+            if (config == null) return;
+
+            foreach (var shader in config.Shaders){
+                string baseShaderSourcePath = Path.Combine("Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".hlsl"));
+
+                string shaderSourcePath = Path.Combine(_rootDirectory, baseShaderSourcePath);
+                string shaderPath = Path.Combine(_rootDirectory, "Assets", "Shaders", shader.Path, Path.ChangeExtension(shader.FileName, ".cso"));
+                byte[] bytecode;
+                var compileData = new ShaderCompileData( baseShaderSourcePath, shader.Entry, shader.Type);
+                _pixelShaderSourceData[shader.Key] = compileData;
+                //{
+                    if (!shader.Compiled)
+                    {
+                        if (!File.Exists(shaderSourcePath))
+                            throw new FileNotFoundException($"Pixel shader source file not found: {shaderSourcePath}");
+                      
+                        bytecode = CompileShader(shaderSourcePath, shader.Entry, shader.Type);
+                       
+                        Logger.Bruce("AssetLoader").Information($"Compilation of Pixel Shader {shader.Key} Successful");
+                    }  else
+                    {
+                        if (!File.Exists(shaderPath))
+                            throw new FileNotFoundException($"Pixel shader Shader file not found: {shaderPath}");
+                        
+                        bytecode = File.ReadAllBytes(shaderPath);
+                    }
+
+                    if (bytecode == null){
+                        throw new Exception("For some reason the shader bytecode is null");
+                    }
+
+                    _pixelShaders[shader.Key] = _device.CreatePixelShader(bytecode);
+                    Logger.Bruce("AssetLoader").Information($"Pixel Shader '{shader.Key}' loaded successfully.");
+            }
+        }
+
+
 
         private void LoadInputLayoutsFromConfig(string configFile)
         {
@@ -163,39 +278,133 @@ namespace Rift.Loaders
                 }
 
                 _inputLayoutDescriptions[entry.Key] = descriptions.ToArray();
+                _inputLayouts[entry.Key] = _device.CreateInputLayout(descriptions.ToArray(), _vertexShaderByteCode[entry.Key]);
                 Logger.Bruce("AssetLoader").Information($"Input layout '{entry.Key}' loaded successfully.");
             }
 
         }
 
-        public ID3D11VertexShader GetVertexShader(string key)
+        public void CompileAndReloadPixelShader(string key, bool fromProject = true){
+
+            if (!_pixelShaderSourceData.TryGetValue(key, out ShaderCompileData data)){
+                throw new KeyNotFoundException($"Pixel shader '{key}' not found.");
+            }
+
+            if (!_pixelShaders.TryGetValue(key, out ID3D11PixelShader oldShader)){
+                throw new KeyNotFoundException($"Pixel shader '{key}' not found.");
+            }
+            try {
+
+                string filePath;
+                if (fromProject){
+                    filePath = Path.Combine(_projectDirectory, data.FullPath);
+                }else{
+                    filePath = Path.Combine(_rootDirectory, data.FullPath);
+                }
+                byte [] newCompiledShader = CompileShader(filePath, data.Entry, data.Type);
+                ID3D11PixelShader newShader = DX11Params.Singleton.Device.CreatePixelShader(newCompiledShader);
+
+                _pixelShaders.Remove(key);
+                _pixelShaders.Add(key, newShader);
+            }catch(Exception ex){
+                Logger.Bruce("AssetLoader").Error($"Pixel shader reload {key} failed with exception {ex}");
+                _pixelShaders.Add(key, oldShader);
+
+            }
+           
+        }
+
+
+
+
+
+        public void CompileAndReloadVertexShader(string key, bool fromProject=true){
+              Logger.Bruce("AssetLoader").Error($"Vertex reload and compiel");
+            if (!_vertexShaderSourceData.TryGetValue(key, out ShaderCompileData data)){
+                throw new KeyNotFoundException($"Vertex shader '{key}' not found.");
+            }
+
+            if (!_vertexShaders.TryGetValue(key, out ID3D11VertexShader oldShader)){
+                throw new KeyNotFoundException($"Vertex shader '{key}' not found.");
+            }
+
+            try {
+                  string filePath;
+                if (fromProject){
+                    filePath = Path.Combine(_projectDirectory, data.FullPath);
+                }else{
+                    filePath = Path.Combine(_rootDirectory, data.FullPath);
+                }
+                byte [] newCompiledShader = CompileShader(filePath, data.Entry, data.Type);
+                ID3D11VertexShader newShader = DX11Params.Singleton.Device.CreateVertexShader(newCompiledShader);
+                _vertexShaders.Remove(key);
+                _vertexShaders.Add(key, newShader);
+            }catch(Exception ex){
+                Logger.Bruce("AssetLoader").Error($"Vertex shader reload {key} failed with exception {ex}");
+                _vertexShaders.Add(key, oldShader);
+            }
+        }
+
+        public void CompileAndReloadComputeShader(string key){
+            if (!_computeShaderSourceData.TryGetValue(key, out ShaderCompileData data)){
+                throw new KeyNotFoundException($"Pixel shader '{key}' not found.");
+            }
+
+            if (!_computeShaders.TryGetValue(key, out ID3D11ComputeShader oldShader)){
+                throw new KeyNotFoundException($"Pixel shader '{key}' not found.");
+            }
+
+            try {
+                byte [] newCompiledShader = CompileShader(data);
+                ID3D11ComputeShader newShader = DX11Params.Singleton.Device.CreateComputeShader(newCompiledShader);
+
+                _computeShaders[key] = newShader;
+            }catch(Exception ex){
+                Logger.Bruce("AssetLoader").Error($"Vertex shader reload {key} failed with exception {ex}");
+            }
+        }
+
+        public void SetVertexShader(ID3D11DeviceContext context, string key){
+            if (!_vertexShaders.TryGetValue(key, out ID3D11VertexShader value)){
+                throw new KeyNotFoundException($"Vertex shader '{key}' not found.");
+            }
+            context.VSSetShader(value);
+        }
+
+        public void SetComputeShader(ID3D11DeviceContext context, string key){
+            if (!_computeShaders.TryGetValue(key, out ID3D11ComputeShader value)){
+                throw new KeyNotFoundException($"Compute shader '{key}' not found.");
+            }
+            context.CSSetShader(value);
+        }
+
+        public void SetPixelShader(ID3D11DeviceContext context, string key){
+            if (!_pixelShaders.TryGetValue(key, out ID3D11PixelShader value)){
+                throw new KeyNotFoundException($"Pixel shader '{key}' not found.");
+            }
+            context.PSSetShader(value);
+        }
+
+        public void SetInputLayout(ID3D11DeviceContext context, string key){
+            if (!_inputLayouts.TryGetValue(key, out ID3D11InputLayout value)){
+                throw new KeyNotFoundException($"InputLayout shader '{key}' not found.");
+            }
+            context.IASetInputLayout(value);
+        }        
+        
+        
+        private byte[] GetVertexShaderBytecode(string key)
         {
             if (!_vertexShaderByteCode.TryGetValue(key, out byte[] value))
-                throw new KeyNotFoundException($"Vertex shader key '{key}' not found.");
-
-            return _device.CreateVertexShader(value);
+                throw new KeyNotFoundException($"Vertex Shader key '{key}' not found.");
+            return value;
         }
 
-        public ID3D11PixelShader GetPixelShader(string key)
-        {
-            if (!_pixelShaderByteCode.TryGetValue(key, out byte[] value))
-                throw new KeyNotFoundException($"Pixel Shader key '{key}' not found.");
 
-            return _device.CreatePixelShader(value);
-        }
-            
-        public ID3D11ComputeShader GetComputeShader(string key)
-        {
-            if (!_computeShaderByteCode.TryGetValue(key, out byte[] value))
-                throw new KeyNotFoundException($"Compute Shader key '{key}' not found.");
-
-            return _device.CreateComputeShader(value);
-        }
 
         public ID3D11InputLayout GetInputLayout(string key)
         {
-            if (!_vertexShaderByteCode.TryGetValue(key, out byte[] vsBytecode))
-                throw new KeyNotFoundException($"Vertex Shader key '{key}' not found.");
+            var vsBytecode = GetVertexShaderBytecode(key);
 
             if (!_inputLayoutDescriptions.TryGetValue(key, out InputElementDescription[] inputElements))
                 throw new KeyNotFoundException($"Input Layout key '{key}' not found.");
@@ -203,33 +412,40 @@ namespace Rift.Loaders
             return _device.CreateInputLayout(inputElements, vsBytecode);
         }
 
-        public byte[] GetPixelShaderBytecode(string key)
-        {
-
-            if (!_pixelShaderByteCode.TryGetValue(key, out byte[] value))
-                throw new KeyNotFoundException($"Pixel shader key '{key}' not found.");
-            return value;
-        }
-
-        public byte[] GetVertexShaderBytecode(string key)
-        {
-            if (!_vertexShaderByteCode.TryGetValue(key, out byte[] value))
-                throw new KeyNotFoundException($"Vertex Shader key '{key}' not found.");
-            return value;
-        }
-
-        public byte[] GetComputeShaderByteCode(string key)
-        {
-            if (!_computeShaderByteCode.TryGetValue(key, out byte[] value))
-                throw new KeyNotFoundException($"Compute Shader key '{key}' not found.");
-            return value;
-        }
-
         public InputElementDescription[] GetInputLayoutDescription(string key)
         {
             if (!_inputLayoutDescriptions.TryGetValue(key, out InputElementDescription[] value))
                 throw new KeyNotFoundException($"Input Layout key '{key}' not found.");
             return value;
+        }
+
+        public static string FindProjectSrcRoot()
+        {
+            string? dir = AppContext.BaseDirectory;
+
+            while (dir != null && Path.GetFileName(dir) != "src")
+            {
+                dir = Directory.GetParent(dir)?.FullName;
+            }
+
+            if (dir == null)
+                throw new Exception("Could not locate 'src' directory from execution path.");
+
+            return dir;
+        }
+
+        private class ShaderCompileData{
+            public string FullPath {get; private set;}
+
+            public string Entry {get; private set;}
+
+            public string Type {get; private set;}
+
+            public ShaderCompileData(string fullPath, string entry, string type){
+                FullPath = fullPath;
+                Entry = entry;
+                Type = type;
+            }
         }
 
         private class ShaderConfig
@@ -241,6 +457,7 @@ namespace Rift.Loaders
         {
             public string Key { get; set; }
             public string Path { get; set; }
+            public string FileName {get; set;}
             public string Entry { get; set; }
             public string Type { get; set; }
             public bool Compiled { get; set; }

@@ -22,11 +22,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
 
         private readonly CameraBuffer _camera;
 
-        private ID3D11VertexShader _fullscreenQuadVertexShader;
-        private ID3D11PixelShader _fullscreenQuadPixelShader;
+
 
         public MaterialPassRenderSystem MaterialPassRenderSystem;
-
 
         public LightPassRenderSystem LightPassRenderSystem;
         public DeferredRenderSystem(
@@ -36,10 +34,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
         {
         
             _camera = cameraBuffer;
-           
-
-            _fullscreenQuadVertexShader = AssetLoader.Singleton.GetVertexShader("debug");
-            _fullscreenQuadPixelShader = AssetLoader.Singleton.GetPixelShader("debug");
 
             MaterialPassRenderSystem = new MaterialPassRenderSystem( cameraBuffer, worldBuilder);
             LightPassRenderSystem = new LightPassRenderSystem(worldBuilder);
@@ -65,19 +59,20 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
         }
 
 
-        private void DrawDebug()
-        {
-            ID3D11DeviceContext context = DX11Params.Singleton.Context;
+        // private void DrawDebug()
+        // {
+        //     ID3D11DeviceContext context = DX11Params.Singleton.Context;
+        //     AssetLoader assetLoader = AssetLoader.Singleton;
 
-            context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV);
-            context.ClearRenderTargetView(DX11Params.Singleton.BackBufferRTV, new Color4(0, 0, 0, 0));  // Transparent
-            context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-            context.PSSetShaderResource(2, GBuffer.Singleton.AlbedoSRV);
-            context.PSSetShaderResource(1, GBuffer.Singleton.NormalRoughnessMetallicSRV);
-            context.PSSetShaderResource(0, GBuffer.Singleton.EmissiveAOSRV);
-            context.VSSetShader(_fullscreenQuadVertexShader);
-            context.PSSetShader(_fullscreenQuadPixelShader);
-            context.Draw(3, 0);
-        }
+        //     context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV);
+        //     context.ClearRenderTargetView(DX11Params.Singleton.BackBufferRTV, new Color4(0, 0, 0, 0));  // Transparent
+        //     context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+        //     context.PSSetShaderResource(2, GBuffer.Singleton.AlbedoSRV);
+        //     context.PSSetShaderResource(1, GBuffer.Singleton.NormalRoughnessMetallicSRV);
+        //     context.PSSetShaderResource(0, GBuffer.Singleton.EmissiveAOSRV);
+        //     assetLoader.SetVertexShader(context, "debug");
+        //     assetLoader.SetPixelShader(context, "debug");
+        //     context.Draw(3, 0);
+        // }
     }
 }

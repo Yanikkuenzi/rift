@@ -1,33 +1,47 @@
 {
-    "models": [
+    "Models": [
       {
-        "key": "fire",
-        "path": "Fire.obj"
+        "Key": "fire",
+        "Path": "Fire.obj",
+        "Animation": false
+        
       },
       {
-        "key": "plane",
-        "path": "Plane_Old.obj"
+        "Key": "plane",
+        "Path": "Plane_Old.obj",
+        "Animation": false
       },
       {
-        "key": "cube",
-        "path": "Cube.obj"
+        "Key": "cube",
+        "Path": "Cube.obj",
+        "Animation": false
       },
       {
-        "key": "map",
-        "path": "mapground.obj"
+        "Key": "map",
+        "Path": "mapground.obj",
+        "Animation": false
       },
       {
-        "key": "donut",
-        "path": "donut.obj"
+        "Key": "donut",
+        "Path": "donut.obj",
+        "Animation": false
       },
       {
-        "key": "monkey",
-        "path": "monkey.obj"
+        "Key": "monkey",
+        "Path": "monkey.obj",
+        "Animation": false
       },
       {
-        "key": "ico",
-        "path": "Ico.obj"
+        "Key": "ico",
+        "Path": "Ico.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "BoxAnimated",
+        "Path": "BoxAnimated.glb",
+        "Animation": true
       }
+      
     ]
   }
   

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework.Input;
 using System;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Vortice.Direct3D11;
 
 namespace Rift.RenderSystem.Buffers
@@ -31,18 +32,20 @@ namespace Rift.RenderSystem.Buffers
         public void UpdateCameraBuffer(ID3D11DeviceContext context)
         {
             Matrix4x4 wvpMatrix = Matrix4x4.Transpose(_worldMatrix * _viewMatrix * _projectionMatrix);
-            context.UpdateSubresource(wvpMatrix, ConstantBuffer);
+            UpdateCameraBuffer(context, wvpMatrix);
+            // context.UpdateSubresource(wvpMatrix, ConstantBuffer);
         }
 
         private void InitializeConstantBuffer(ID3D11Device device)
         {
-            var bufferDesc = new BufferDescription
+            BufferDescription bufferDesc = new BufferDescription
             {
-                ByteWidth = 64,  // 4x4 Matrix (16 floats) * 4 bytes per float = 64 bytes
-                Usage = ResourceUsage.Default,
+                Usage = ResourceUsage.Dynamic,
                 BindFlags = BindFlags.ConstantBuffer,
-                CPUAccessFlags = CpuAccessFlags.None,
-                MiscFlags = ResourceOptionFlags.None
+                CPUAccessFlags = CpuAccessFlags.Write,
+                MiscFlags = ResourceOptionFlags.None,
+                ByteWidth = (uint)Marshal.SizeOf<Matrix4x4>(),
+                StructureByteStride = 0
             };
 
             ConstantBuffer = device.CreateBuffer(bufferDesc);
@@ -52,8 +55,20 @@ namespace Rift.RenderSystem.Buffers
         private void InitializeCameraMatrices(float aspectRatio)
         {
             _worldMatrix = Matrix4x4.Identity;
-            _viewMatrix = Matrix4x4.CreateLookAt(new Vector3(15, 40, 0), new Vector3(0, 0, 0), new Vector3(0, 1, 0));
+            _viewMatrix = Matrix4x4.CreateLookAt(new Vector3(15, 35, 0), new Vector3(0, 0, 0), new Vector3(0, 1, 0));
             _projectionMatrix = Matrix4x4.CreatePerspectiveFieldOfView((float)Math.PI / 4.0f, aspectRatio, 0.1f, 100f);
+        }
+
+        public unsafe void UpdateCameraBuffer(ID3D11DeviceContext context, Matrix4x4 offset)
+        {
+            // Map the constant buffer for writing
+            MappedSubresource mapped = context.Map(ConstantBuffer, 0, MapMode.WriteDiscard, MapFlags.None);
+
+            // Copy data to the mapped memory
+            Buffer.MemoryCopy(&offset, mapped.DataPointer.ToPointer(), sizeof(Matrix4x4), sizeof(Matrix4x4));
+
+            // Unmap when done
+            context.Unmap(ConstantBuffer, 0);
         }
 
         //         private void InitializeCameraMatrices(float aspectRatio)

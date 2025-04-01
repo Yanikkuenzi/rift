@@ -2,24 +2,27 @@
 using Vortice.Direct3D11;
 using Rift.RenderSystem.Utils;
 using Rift.Loaders;
+using System.Numerics;
 
 namespace Rift.Components.Render
 {
-    public class RenderComponent 
+    public class RenderComponent
     {
         public ID3D11Buffer VertexBuffer;
         public ID3D11Buffer IndexBuffer;
-        public ID3D11InputLayout InputLayout;
-        public ID3D11VertexShader VertexShader;
-        public ID3D11PixelShader PixelShader;
+
+        public string PixelShader;
+        public string VertexShader;
+        public string InputLayout;
+
+
         public uint IndexCount;
 
-
+        public Matrix4x4 MeshOffset;
 
         public MaterialData Material;
 
-        public bool HasMaterial {get; private set;} = false;
-
+        public bool HasMaterial { get; private set; } = false;
 
 
 
@@ -30,11 +33,27 @@ namespace Rift.Components.Render
             IndexCount = assetLoader.GetIndexCount(modelName);
             VertexBuffer = assetLoader.GetVertexBuffer(modelName);
             IndexBuffer = assetLoader.GetIndexBuffer(modelName);
+            PixelShader = shaderName;
+            VertexShader = shaderName;
+            InputLayout = shaderName;
+            MeshOffset = Matrix4x4.CreateScale(1f);
+            if (modelName.Equals("cube"))
+            {
+                MeshOffset = Matrix4x4.CreateScale(0.5f);
+            }
+        }
 
-            VertexShader = assetLoader.GetVertexShader(shaderName);
-            PixelShader = assetLoader.GetPixelShader(shaderName);
-            InputLayout = assetLoader.GetInputLayout(shaderName);
+        public RenderComponent(string modelName, string vertexShaderName, string PixelShaderName, string InputLayoutName)
+        {
 
+            AssetLoader assetLoader = AssetLoader.Singleton;
+            IndexCount = assetLoader.GetIndexCount(modelName);
+            VertexBuffer = assetLoader.GetVertexBuffer(modelName);
+            IndexBuffer = assetLoader.GetIndexBuffer(modelName);
+            PixelShader = PixelShaderName;
+            VertexShader = vertexShaderName;
+            InputLayout = InputLayoutName;
+            MeshOffset = Matrix4x4.CreateScale(1);
         }
 
     }

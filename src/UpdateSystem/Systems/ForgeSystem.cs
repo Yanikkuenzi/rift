@@ -20,9 +20,8 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<ForgeComponent> _forgeMapper;
         private ComponentMapper<ForgeStateMachineComponent> _stateMachineMapper;
         private ComponentMapper<ItemStateMachineComponent> _itemStateMachineMapper;
-        private ComponentMapper<MapComponent> _mapMapper;
+        private ComponentMapper<BombStateMachineComponent> _bombStateMachineMapper;
 
-        private AssetLoader _assetLoader;
         //private PhysicsSimulation _physicsSimulation;
 
         bool alternateOutput = false;
@@ -30,7 +29,7 @@ namespace Rift.UpdateSystem.Systems
         //Box wall = new Box(0.5f, 0.5f, 0.5f);
 
         public ForgeSystem()
-            : base(Aspect.One(typeof(ForgeComponent), typeof(MapComponent))) { }
+            : base(Aspect.One(typeof(ForgeComponent))) { }
 
         public override void Initialize(IComponentMapperService mapperService)
         {
@@ -38,25 +37,12 @@ namespace Rift.UpdateSystem.Systems
             _forgeMapper = mapperService.GetMapper<ForgeComponent>();
             _stateMachineMapper = mapperService.GetMapper<ForgeStateMachineComponent>();
             _itemStateMachineMapper = mapperService.GetMapper<ItemStateMachineComponent>();
-            _mapMapper = mapperService.GetMapper<MapComponent>();
+            _bombStateMachineMapper = mapperService.GetMapper<BombStateMachineComponent>();
         }
 
 
         public override void Update(GameTime gameTime)
         {
-            foreach (var entity in ActiveEntities)
-            {
-                var map = _mapMapper.Get(entity);
-
-                if (map == null)
-                {
-                    continue;
-                }
-
-                _assetLoader = map._assetLoader;
-                //_physicsSimulation = map._physicsSimulation;
-                //_physicsSimulation.AddShape("wall", wall);
-            }
 
             foreach (var entity in ActiveEntities)
             {
@@ -102,22 +88,28 @@ namespace Rift.UpdateSystem.Systems
 
                             if (alternateOutput)
                             {
-                                pos = new Vector3(1f, 0.0f, 0.0f);
+                                pos = new Vector3(1f, 0.0f, 0.4f);
                                 alternateOutput = false;
                             }
                             else
                             {
-                                pos = new Vector3(2f, 0.0f, 0.0f);
+                                pos = new Vector3(1f, 0.0f, -0.1f);
                                 alternateOutput = true;
                             }
 
+                            pos = transform.Position + pos;
+
+                            var physicsSimulation = PhysicsSimulation.Singleton;
+                            Box itemBox = new Box(pos.X, pos.Y, pos.Z);
+                            physicsSimulation.AddShape("item", itemBox);
+
                             Entity craftedItem = EntityFactory.CreateItem(
-                                transform.Position + pos,
+                                pos,
                                 Matrix.Identity,
                                 new Vector3(0.25f),
-                                new Vector3(3.0f, 0.5f, 0.0f),
-                                "wall",
-                                "Red",
+                                pos,
+                                "item",
+                                "Orange",
                                 Enums.ItemTypes.OrbSmall,
                                 renderComponent
                                 );
@@ -127,7 +119,7 @@ namespace Rift.UpdateSystem.Systems
                             craftedItemFSM.Fire(ItemTrigger.UseItem);
 
                             forge.AddToOutputBuffer(craftedItem);
-                            Logger.Samuel($"Forge: {forge}").Information($"crafted small Orb");
+                            Logger.Samuel($"Forge: {forge}").Information($"crafted small orb");
                         }
 
                         if (forge.HasItemCombination(Enums.ItemTypes.CrystalStrong, Enums.ItemTypes.Iron))
@@ -141,22 +133,28 @@ namespace Rift.UpdateSystem.Systems
 
                             if (alternateOutput)
                             {
-                                pos = new Vector3(1f, 0.0f, 0.0f);
+                                pos = new Vector3(1f, 0.0f, 0.4f);
                                 alternateOutput = false;
                             }
                             else
                             {
-                                pos = new Vector3(2f, 0.0f, 0.0f);
+                                pos = new Vector3(1f, 0.0f, -0.1f);
                                 alternateOutput = true;
                             }
 
+                            pos = transform.Position + pos;
+
+                            var physicsSimulation = PhysicsSimulation.Singleton;
+                            Box itemBox = new Box(pos.X, pos.Y, pos.Z);
+                            physicsSimulation.AddShape("item", itemBox);
+
                             Entity craftedItem = EntityFactory.CreateItem(
-                                transform.Position + pos,
+                                pos,
                                 Matrix.Identity,
                                 new Vector3(0.25f),
-                                new Vector3(3.0f, 0.5f, 0.0f),
-                                "wall",
-                                "Green",
+                                pos,
+                                "item",
+                                "Pink",
                                 Enums.ItemTypes.OrbLarge,
                                 renderComponent
                                 );
@@ -166,10 +164,104 @@ namespace Rift.UpdateSystem.Systems
                             craftedItemFSM.Fire(ItemTrigger.UseItem);
 
                             forge.AddToOutputBuffer(craftedItem);
-                            Logger.Samuel($"Forge: {forge}").Information($"crafted large Orb");
+                            Logger.Samuel($"Forge: {forge}").Information($"crafted large orb");
 
                         }
                     }
+
+
+                    if (forge.ForgeType == Enums.ForgeTypes.BombForge)
+                    {
+                        if (forge.HasItemCombination(Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.Iron))
+                        {
+                            RenderComponent renderComponent = new RenderComponent(
+                                "cube",
+                                "MatBlinn");
+
+                            Vector3 pos;
+
+                            if (alternateOutput)
+                            {
+                                pos = new Vector3(1f, 0.0f, 0.4f);
+                                alternateOutput = false;
+                            }
+                            else
+                            {
+                                pos = new Vector3(1f, 0.0f, -0.1f);
+                                alternateOutput = true;
+                            }
+
+                            pos = transform.Position + pos;
+
+                            var physicsSimulation = PhysicsSimulation.Singleton;
+                            Box bombBox = new Box(pos.X, pos.Y, pos.Z);
+                            physicsSimulation.AddShape("bomb", bombBox);
+
+                            Entity craftedBomb = EntityFactory.CreateBomb(
+                                pos,
+                                Matrix.Identity,
+                                new Vector3(0.5f),
+                                pos,
+                                "bomb",
+                                "Cyan",
+                                Enums.BombTypes.StandardBomb,
+                                renderComponent
+                                );
+
+                            BombStateMachineComponent craftedBombFSM = _bombStateMachineMapper.Get(craftedBomb.Id);
+                            craftedBombFSM.lockedForge = true;
+
+                            forge.AddToOutputBuffer(craftedBomb);
+                            Logger.Samuel($"Forge: {forge}").Information($"crafted standard bomb");
+                        }
+
+                        if (forge.HasItemCombination(Enums.ItemTypes.Diamond, Enums.ItemTypes.Iron))
+                        {
+                            RenderComponent renderComponent = new RenderComponent(
+                                "cube",
+                                "MatBlinn"
+                            );
+
+                            Vector3 pos;
+
+                            if (alternateOutput)
+                            {
+                                pos = new Vector3(1f, 0.0f, 0.4f);
+                                alternateOutput = false;
+                            }
+                            else
+                            {
+                                pos = new Vector3(1f, 0.0f, -0.1f);
+                                alternateOutput = true;
+                            }
+
+                            pos = transform.Position + pos;
+
+                            var physicsSimulation = PhysicsSimulation.Singleton;
+                            Box bombBox = new Box(pos.X, pos.Y, pos.Z);
+                            physicsSimulation.AddShape("bomb", bombBox);
+
+                            Entity craftedBomb = EntityFactory.CreateBomb(
+                                pos,
+                                Matrix.Identity,
+                                new Vector3(0.5f),
+                                pos,
+                                "bomb",
+                                "Yellow",
+                                Enums.BombTypes.RiverBomb,
+                                renderComponent
+                                );
+
+                            BombStateMachineComponent craftedBombFSM = _bombStateMachineMapper.Get(craftedBomb.Id);
+                            craftedBombFSM.lockedForge = true;
+
+                            forge.AddToOutputBuffer(craftedBomb);
+                            Logger.Samuel($"Forge: {forge}").Information($"crafted river bomb");
+
+                        }
+                    }
+
+
 
                     ItemComponent item1 = forge.RemoveFromItemBuffer();
                     ItemComponent item2 = forge.RemoveFromItemBuffer();
@@ -177,29 +269,7 @@ namespace Rift.UpdateSystem.Systems
                     ItemStateMachineComponent itemState2 = forge.RemoveFromItemBufferStates();
                     itemState1.Fire(ItemTrigger.DestroyItem);
                     itemState2.Fire(ItemTrigger.DestroyItem);
-
-
-
-
-
-                    // ADD BOMBS WHEN AVAILABLE
-                    // if (forge.ForgeType == Enums.ForgeTypes.BombForge)
-                    // {
-                    //     if (forge.HasItemCombination(Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.Iron))
-                    //     {
-                    //         ItemComponent craftedItem = new ItemComponent(Enums.ItemTypes.OrbSmall);
-                    //         forge.AddToItemBuffer(craftedItem);
-                    //     }
-
-                    //     if (forge.HasItemCombination(Enums.ItemTypes.CrystalStrong, Enums.ItemTypes.Diamond))
-                    //     {
-                    //         ItemComponent craftedItem = new ItemComponent(Enums.ItemTypes.OrbLarge);
-                    //         forge.AddToItemBuffer(craftedItem);
-                    //     }
-                    // }
                 }
-
-                //_stateMachineMapper.Put(entity, stateMachine);
             }
         }
     }

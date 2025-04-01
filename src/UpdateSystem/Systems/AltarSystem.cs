@@ -58,8 +58,6 @@ namespace Rift.UpdateSystem.Systems
                 ProcessNearbyCharacters(altarEntityId, altarComponent, transformComponent);
                 var altarStateMachine = _altarStateMachine.Get(altarEntityId);
                 altarStateMachine.UpdateState(altarComponent);
-                HUDDataCollector.Singleton.WaterTeam = altarComponent.WaterProgress;
-                HUDDataCollector.Singleton.FireTeam = altarComponent.FireProgress;
             }
 
         }
@@ -131,10 +129,12 @@ namespace Rift.UpdateSystem.Systems
             if (itemType == ItemTypes.OrbSmall)
             {
                 progressPoints = GameConfig.Crystal.WeakPoints;
+                HUDDataCollector.Singleton.TrackSmallOrbs(team);
             }
             else if (itemType == ItemTypes.OrbLarge)
             {
                 progressPoints = GameConfig.Crystal.StrongPoints;
+                 HUDDataCollector.Singleton.TrackLargeOrbs(team);
             }
             else
             {
@@ -149,11 +149,13 @@ namespace Rift.UpdateSystem.Systems
             if (team == Teams.FireTeam)
             {
                 altarComponent.FireProgress += progressPoints;
+                HUDDataCollector.Singleton.UpdateFireProgress(progressPoints);
                 Console.WriteLine($"Fire team  crystal deposited. Fire progress is now: {altarComponent.FireProgress}");
             }
             else if (team == Teams.WaterTeam)
             {
                 altarComponent.WaterProgress += progressPoints;
+                HUDDataCollector.Singleton.UpdateWaterProgress(progressPoints);
                 Console.WriteLine($"Water team  crystal deposited. Water progress is now: {altarComponent.WaterProgress}");
             }
             playerFSMComponent.DropItem();

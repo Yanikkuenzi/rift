@@ -144,6 +144,7 @@ namespace Rift.Components.FiniteStateMachines
                 Fire(ItemTrigger.UseItem);
                 playerStateMachineComponent.DropItem();
                 running = false;
+                //Logger.Samuel($"Check").Information($"Entered Item Update state");
             } else if (isCarrying){
                 Fire(ItemTrigger.StartTimer);
                 playerStateMachineComponent.DropItem();

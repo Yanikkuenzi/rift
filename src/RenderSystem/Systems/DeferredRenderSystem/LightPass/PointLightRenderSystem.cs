@@ -19,65 +19,68 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 {
     public class PointLightRenderSystem : EntityDrawSystem
     {
-        private DX11Params _dx11Params;
-        private GBuffer _gBuffer;
         private ComponentMapper<PointLightComponent> _lightMapper;
 
-        private ID3D11VertexShader _lightVertexShader;
-        private ID3D11PixelShader _lightPixelShader;
         private ID3D11Buffer _lightBuffer;
         private ID3D11ShaderResourceView _lightResourceView;
 
-        private ShaderLoader _shaderLoader;
+        private string _pixelShader = "pointLight";
+        private string _vertexShader = "pointLight";
 
-        public PointLightRenderSystem(DX11Params dx11Params, GBuffer gBuffer, ShaderLoader shaderLoader)
+        public PointLightRenderSystem()
             : base(Aspect.All(typeof(PointLightComponent)))
         {
-            _dx11Params = dx11Params;
-            _gBuffer = gBuffer;
-            _shaderLoader = shaderLoader;
+
         }
 
         public override void Initialize(IComponentMapperService mapperService)
         {
             _lightMapper = mapperService.GetMapper<PointLightComponent>();
-
-            _lightVertexShader = _shaderLoader.GetVertexShader("pointLight");
-            _lightPixelShader = _shaderLoader.GetPixelShader("pointLight");
+         
             InitializeLightBuffer();
         }
 
         public override void Draw(GameTime gameTime)
         {
+            ID3D11DeviceContext context = DX11Params.Singleton.Context;
+
+            AssetLoader assetLoader = AssetLoader.Singleton;
+
+
+
             var pointLights = ActiveEntities.Select(e => _lightMapper.Get(e).LightData).ToArray();
             UpdateLightBuffer(pointLights);
-            _dx11Params.Context.OMSetRenderTargets(_dx11Params.BackBufferRTV);
-            //_dx11Params.Context.ClearRenderTargetView(_dx11Params.BackBufferRTV, new Vortice.Mathematics.Color4(0, 0, 0, 1));
+            context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV);
+            //context.ClearRenderTargetView(_dx11Params.BackBufferRTV, new Vortice.Mathematics.Color4(0, 0, 0, 1));
             // **Bind GBuffer Textures**
-            _dx11Params.Context.PSSetShaderResource(0, _gBuffer.AlbedoSRV);
-            _dx11Params.Context.PSSetShaderResource(1, _gBuffer.NormalRoughnessMetallicSRV);
-            _dx11Params.Context.PSSetShaderResource(2, _gBuffer.PositionSRV);
+            // context.PSSetShaderResource(0, GBuffer.Singleton.AlbedoSRV);
+            // context.PSSetShaderResource(1, GBuffer.Singleton.NormalRoughnessMetallicSRV);
+            // context.PSSetShaderResource(2, GBuffer.Singleton.PositionSRV);
 
 
             // **Bind Light Buffer as Structured Buffer**
-            _dx11Params.Context.PSSetShaderResource(3, _lightResourceView);
+            context.PSSetShaderResource(3, _lightResourceView);
 
+            assetLoader.SetVertexShader(context, _vertexShader);
             // **Set Shaders**
-            _dx11Params.Context.VSSetShader(_lightVertexShader);
-            _dx11Params.Context.PSSetShader(_lightPixelShader);
 
+            assetLoader.SetVertexShader(context, _vertexShader);
+            assetLoader.SetPixelShader(context, _pixelShader);
+       
             // **Draw Fullscreen Quad**
-            _dx11Params.Context.Draw(3, 0);
+            context.Draw(3, 0);
         }
 
         private void UpdateLightBuffer(PointLightData[] pointLights)
         {
+                        ID3D11DeviceContext context = DX11Params.Singleton.Context;
+
             if (pointLights.Length == 0) return;
             int dataSize = Marshal.SizeOf<PointLightData>();
 
 
             // **Map the buffer for writing**
-            MappedSubresource mappedResource = _dx11Params.Context.Map(_lightBuffer, 0, MapMode.WriteDiscard, MapFlags.None);
+            MappedSubresource mappedResource = context.Map(_lightBuffer, 0, MapMode.WriteDiscard, MapFlags.None);
             unsafe
             {
                 fixed (PointLightData* pData = pointLights)
@@ -86,7 +89,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
                         pointLights.Length * dataSize, pointLights.Length * dataSize);
                 }
             }
-            _dx11Params.Context.Unmap(_lightBuffer, 0);
+            context.Unmap(_lightBuffer, 0);
         }
 
         private void InitializeLightBuffer()
@@ -104,7 +107,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
                 MiscFlags = ResourceOptionFlags.BufferStructured
             };
 
-            _lightBuffer = _dx11Params.Device.CreateBuffer(bufferDesc);
+            _lightBuffer = DX11Params.Singleton.Device.CreateBuffer(bufferDesc);
 
             // **Create Shader Resource View (SRV)**
             ShaderResourceViewDescription srvDesc = new ShaderResourceViewDescription
@@ -118,7 +121,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
                 }
             };
 
-            _lightResourceView = _dx11Params.Device.CreateShaderResourceView(_lightBuffer, srvDesc);
+            _lightResourceView = DX11Params.Singleton.Device.CreateShaderResourceView(_lightBuffer, srvDesc);
         }
     }
 }

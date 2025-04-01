@@ -1,47 +1,81 @@
 using ImGuiNET;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
+using Rift.Config;
 using Rift.Components.FiniteStateMachines;
-public class PauseScreen : IScreenBase    {
-   
 
-    public PauseScreen(){
-
-    }
+public class PauseScreen : IScreenBase
+{
+    public PauseScreen() { }
 
     public override void Draw(GameTime gameTime)
     {
         if (ImGui.Begin("Pause Screen"))
         {
-              if (ImGui.Button("Back To Game"))
+            if (ImGui.Button("Back To Game"))
             {
                 GameState.GetGameStateFSM().Fire(EGameTrigger.Unpause);
                 GameState.Singleton.Unpause();
-                Logger.Bruce("UI").Information("clicked buttton");
+                Logger.Bruce("UI").Information("Clicked Back To Game");
             }
 
-               if (ImGui.Button("Quit Game"))
+            if (ImGui.Button("Quit Game"))
             {
                 GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
                 GameState.Singleton.Pause();
-                Logger.Bruce("UI").Information("clicked buttton");
+                Logger.Bruce("UI").Information("Clicked Quit Game");
+            }
+
+            ImGui.Separator();
+            ImGui.Text("Developer Config UI");
+
+            // Player settings
+            if (ImGui.CollapsingHeader("Player Settings"))
+            {
+                ImGui.InputFloat("Dash Duration", ref GameConfig.Player.DashDuration);
+                ImGui.InputFloat("Stun Duration", ref GameConfig.Player.StunDuration);
+                ImGui.InputFloat("Base Movement Speed", ref GameConfig.Player.BaseMovementSpeed);
+                ImGui.InputFloat("Dash Speed", ref GameConfig.Player.DashSpeed);
+                ImGui.InputFloat("Carrying Speed Multiplier", ref GameConfig.Player.CarryingSpeedMultiplier);
+            }
+
+            // Forge settings
+            if (ImGui.CollapsingHeader("Forge Settings"))
+            {
+                ImGui.InputFloat("Heat Duration", ref GameConfig.Forge.heatDuration);
+                ImGui.InputFloat("Crafting Duration", ref GameConfig.Forge.craftingDuration);
+            }
+
+            // Area settings
+            if (ImGui.CollapsingHeader("Area Settings"))
+            {
+                ImGui.InputFloat("Spawn Interval", ref GameConfig.Area.SpawnInterval);
+                ImGui.InputFloat("Spawn Chance", ref GameConfig.Area.SpawnChance);
+            }
+
+            // Crystal settings
+            if (ImGui.CollapsingHeader("Crystal Settings"))
+            {
+                ImGui.InputInt("Strong Points", ref GameConfig.Crystal.StrongPoints);
+                ImGui.InputInt("Weak Points", ref GameConfig.Crystal.WeakPoints);
+            }
+
+            // Bomb settings
+            if (ImGui.CollapsingHeader("Bomb Settings"))
+            {
+                ImGui.InputFloat("Standard Bomb Countdown", ref GameConfig.Bomb.StandardBombCountdown);
+                ImGui.InputFloat("River Bomb Countdown", ref GameConfig.Bomb.RiverBombCountdown);
+                ImGui.InputFloat("Standard Bomb Radius", ref GameConfig.Bomb.StandardBombRadius);
+                ImGui.InputFloat("River Bomb Radius", ref GameConfig.Bomb.RiverBombRadius);
+                ImGui.InputFloat("Explosion Duration", ref GameConfig.Bomb.ExplosionDuration);
+                ImGui.InputFloat("Standard Bomb Effect Duration", ref GameConfig.Bomb.StandardBombEffectDuration);
+                ImGui.InputFloat("River Bomb Effect Duration", ref GameConfig.Bomb.RiverBombEffectDuration);
             }
         }
-
-        
         ImGui.End();
     }
 
-  
-
     public override void Update(GameTime gameTime)
     {
-        if (GameState.GetGameStateFSM().CurrentState == EGameState.Pausing){
-            IsActive = true;
-        }else{
-            IsActive = false;
-        }
-        
+        IsActive = (GameState.GetGameStateFSM().CurrentState == EGameState.Pausing);
     }
 }

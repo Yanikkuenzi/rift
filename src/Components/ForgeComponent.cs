@@ -141,5 +141,13 @@ namespace Rift.Components
             var types = _itemBuffer.Select(item => item.ItemType).ToList();
             return types.Contains(type1) && types.Contains(type2);
         }
+
+        public bool HasItem(Enums.ItemTypes type)
+        {
+            if (IsItemBufferEmpty()) return false;
+
+            var types = _itemBuffer.Select(item => item.ItemType).ToList();
+            return types.Contains(type);
+        }
     }
 }

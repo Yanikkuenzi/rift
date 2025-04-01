@@ -20,8 +20,11 @@ public class GameHUD : IScreenBase{
                 Logger.Bruce("UI").Information("clicked buttton");
             }
 
-            ImGui.Text($"Fire Team: {HUDDataCollector.Singleton.FireTeam}");
-            ImGui.Text($"Water Team: {HUDDataCollector.Singleton.WaterTeam}");
+            ImGui.Text($"Fire Team: {HUDDataCollector.Singleton.FireProgress}");
+            ImGui.Text($"Water Team: {HUDDataCollector.Singleton.WaterProgress}");
+
+            ImGui.Text($"Water Team Small Orbs: {HUDDataCollector.Singleton.SmallOrbWaterTeam}");
+            ImGui.Text($"Water Team Large Orbs: {HUDDataCollector.Singleton.LargeOrbWaterTeam}");
             
         }
         ImGui.End();

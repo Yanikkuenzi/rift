@@ -1,4 +1,6 @@
 ﻿using System;
+using ImGuiNET;
+using Microsoft.Xna.Framework;
 using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
@@ -18,24 +20,36 @@ namespace Rift.RenderSystem.Utils
             }
         }
 
-        private DX11Params(IntPtr hwnd, uint height, uint width){
+        private DX11Params(IntPtr hwnd, uint height, uint width, GameWindow window){
             windowHandle = hwnd;
             Height = height;
             Width = width;
+            _window = window;
         }
-        public static void Initialize(IntPtr hwnd, uint height, uint width){
+        public static void Initialize(IntPtr hwnd, uint height, uint width, GameWindow window){
             if (_instance != null){
                 throw new InvalidOperationException("DX11 Params Is already Initialized");
             }
-            _instance = new DX11Params(hwnd, height, width);
+            _instance = new DX11Params(hwnd, height, width, window);
             _instance.InitalizeInternal();
 
         }
 
         private void InitalizeInternal(){
             InitializeDirectX();
+            BlendStates.Initialize(Singleton.Device);
+            SamplerStates.Initialize(Singleton.Device);
+            RasterizerStates.Initialize(Singleton.Device);
+            DepthStencilStates.Initialize(Singleton.Device);
+
+            _window.TextInput += (sender, args) =>
+            {
+                if (!char.IsControl(args.Character))
+                    ImGui.GetIO().AddInputCharacter(args.Character);
+            };
         }
 
+        private GameWindow _window; 
         public IntPtr windowHandle {get; private set;}
         public ID3D11Device Device { get; private set; }
         public ID3D11DeviceContext Context { get; private set; }
@@ -67,7 +81,7 @@ namespace Rift.RenderSystem.Utils
             Stereo = false,
             SampleDescription = new SampleDescription(1, 0), // No MSAA
             BufferUsage = Usage.RenderTargetOutput,
-            BufferCount = 5, // Same as SharpDX
+            BufferCount =3, 
             Scaling = Scaling.Stretch,
             SwapEffect = SwapEffect.FlipDiscard,
             AlphaMode = AlphaMode.Ignore,
