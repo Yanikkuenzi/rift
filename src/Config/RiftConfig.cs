@@ -15,7 +15,7 @@ namespace Rift.Config
             public static float DashDuration = 0.5f;
             public static float StunDuration = 5f;
 
-            public static float BaseMovementSpeed = 2.0f;
+            public static float BaseMovementSpeed = 5.0f;
             public static float DashSpeed = 10.0f;
 
             public static double DashCoolDown = 1.5;
@@ -24,17 +24,17 @@ namespace Rift.Config
 
         public static class Forge
         {
-            public static float heatDuration = 45.0f;
+            public static float heatDuration = 45000.0f;
 
             // for now 1 simple value, might add new ones depending on items
-            public static float craftingDuration = 10.0f;
+            public static float craftingDuration = .1f;
         }
 
 
         public static class Item
         {
             // Number of seconds an item stays on the map before it disappears
-            public static float ItemDuration = 60.0f;
+            public static float ItemDuration = 30f;
 
             // TODO: Add config to determine how many items of each type are spawned.
             // Maybe different parameters of an exponential distribution for each 

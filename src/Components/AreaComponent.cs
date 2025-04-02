@@ -179,7 +179,7 @@ namespace Rift.Components
 
 
             EntityFactory.CreateCharacterEntity(playerTransformComponent1.Position, Matrix.Identity, playerTransformComponent1.Scale, name1, player_1, material, characterRenderComponent, true);
-            EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity, playerTransformComponent2.Scale, name2, player_2, material, characterRenderComponent, true);
+            EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity, playerTransformComponent2.Scale, name2, player_2, material, characterRenderComponent, false);
         }
         private void CreateForges()
         {

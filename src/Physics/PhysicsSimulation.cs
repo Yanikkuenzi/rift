@@ -203,6 +203,7 @@ public class PhysicsSimulation
     public bool RemoveKinematicPhysicsEntity(int entityId)
     {
         if (!_kinematicBodyToEntityMap.TryGetByValue(entityId, out BodyHandle handle)) return false;
+        Logger.Yanik("Bomb system").Information($"Removed KinematicPhysicsEntity: {entityId} --");
         PhysicsSim.Bodies.Remove(handle);
         bool result = _kinematicBodyToEntityMap.RemoveByKey(handle);
         return result;

@@ -118,6 +118,8 @@ public static class EntityFactory
         var itemComponent = new ItemComponent(itemType, physicsSimulation);
         var movementComponent = new MovementComponent(0f);
 
+        stateMachineComponent.Fire(ItemTrigger.StartTimer);
+
         entity.Attach(transformComponent);
         entity.Attach(renderInstanceComponent);
         entity.Attach(stateMachineComponent);

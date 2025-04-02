@@ -27,7 +27,6 @@ namespace Rift.Components.FiniteStateMachines
 
         bool locked = false;
 
-        public bool running = true; 
         public bool lockedForge = false;
 
         
@@ -92,9 +91,9 @@ namespace Rift.Components.FiniteStateMachines
                     break;
                 case ItemState.Paused:
                     Fire(ItemTrigger.StartTimer); // bug alert: if the player is carrying an item
-                                                //              after the game was won 
-                                                //              and then we press play again the timer will restart
-                                                //              even though it shouldn't. Doesn't matter as restarting the game should happen
+                                                  //            after the game was won 
+                                                  //            and then we press play again the timer will restart
+                                                  //            even though it shouldn't. Doesn't matter as restarting the game should happen
                     break;
                 default:
                     throw new Exception($"{LastState} not handled for pausing");
@@ -107,10 +106,10 @@ namespace Rift.Components.FiniteStateMachines
             {
                 case ItemState.TimerRunning:
                     _itemTimer += gameTime.ElapsedGameTime.TotalSeconds;
-                    if (Math.Floor(_itemTimer) != Math.Floor(_itemTimer - gameTime.ElapsedGameTime.TotalSeconds))
-                    {
-                       Logger.Yanik("Item").Information($"Timer {_itemTimer}");
-                    }
+                    // if (Math.Floor(_itemTimer) != Math.Floor(_itemTimer - gameTime.ElapsedGameTime.TotalSeconds))
+                    // {
+                    //    Logger.Yanik("Item").Information($"Timer {_itemTimer}");
+                    // }
                     // TODO: Probably want to have different durations for different items
                     if (_itemTimer >= GameConfig.Item.ItemDuration)
                     {
@@ -143,15 +142,12 @@ namespace Rift.Components.FiniteStateMachines
             if (lockedForge) {
                 Fire(ItemTrigger.UseItem);
                 playerStateMachineComponent.DropItem();
-                running = false;
                 //Logger.Samuel($"Check").Information($"Entered Item Update state");
             } else if (isCarrying){
                 Fire(ItemTrigger.StartTimer);
                 playerStateMachineComponent.DropItem();
-                running = true;
             }else{
                 Fire(ItemTrigger.StopTimer);
-                running = false;
                 playerStateMachineComponent.PickupItem(itemId, false);
             }
         }
