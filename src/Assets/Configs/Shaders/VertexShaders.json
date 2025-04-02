@@ -71,6 +71,14 @@
             "Entry": "VS",
             "Type": "vs_5_0",
             "Compiled": true
+        },
+        {
+            "Key": "animTest",
+            "Path": "Test",
+            "FileName": "AnimVertexTest",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
         }
     ]
 }

@@ -187,6 +187,56 @@
                     "StepRate": 0
                 }
             ]
+        },
+        {
+            "Key": "animTest",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "NORMAL",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 16,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }, 
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 32,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TANGENT",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 48,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "BITANGENT",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 64,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
         }
     ]
 }

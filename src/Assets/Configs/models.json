@@ -3,43 +3,57 @@
       {
         "Key": "fire",
         "Path": "Fire.obj",
-        "Animation": false
-        
+        "Animation": false,
+        "Skeletal": false
+
       },
       {
         "Key": "plane",
         "Path": "Plane_Old.obj",
-        "Animation": false
+        "Animation": false,
+        "Skeletal": false
       },
       {
         "Key": "cube",
         "Path": "Cube.obj",
-        "Animation": false
+        "Animation": false,
+        "Skeletal": false
       },
       {
         "Key": "map",
         "Path": "mapground.obj",
-        "Animation": false
+        "Animation": false,
+        "Skeletal": false
       },
       {
         "Key": "donut",
         "Path": "donut.obj",
-        "Animation": false
+        "Animation": false,
+        "Skeletal": false
       },
       {
         "Key": "monkey",
         "Path": "monkey.obj",
-        "Animation": false
+        "Animation": false,
+        "Skeletal": false
       },
       {
         "Key": "ico",
         "Path": "Ico.obj",
-        "Animation": false
+        "Animation": false,
+        "Skeletal": false
       },
       { 
         "Key": "BoxAnimated",
         "Path": "BoxAnimated.glb",
-        "Animation": true
+        "Animation": true,
+        "Skeletal": false
+      },
+      { 
+        "Key": "RiggedSimple",
+        "Path": "RiggedSimple.glb",
+        "Animation": true,
+        "Skeletal": true
       }
       
     ]

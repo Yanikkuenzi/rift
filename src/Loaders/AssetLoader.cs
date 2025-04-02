@@ -1,5 +1,7 @@
 using System;
 using System.Numerics;
+using Microsoft.Xna.Framework.Graphics;
+using Rift.Components.Render;
 using Rift.Config;
 using Rift.Loaders;
 using Rift.RenderSystem.Utils;
@@ -58,9 +60,21 @@ public class AssetLoader{
     public ID3D11Buffer GetVertexBuffer(string key) => ModelLoader.Singleton.GetVertexBuffer(key);
     public ID3D11Buffer GetIndexBuffer(string key) => ModelLoader.Singleton.GetIndexBuffer(key);
     public uint GetIndexCount(string key) => ModelLoader.Singleton.GetIndexCount(key);
+    public uint GetVertexCount(string key) => ModelLoader.Singleton.GetVertexCount(key);
+
     public int[] GetFaceIndices(string key) => ModelLoader.Singleton.GetFaceIndices(key);
     public Vector3[] GetVertices(string key) => ModelLoader.Singleton.GetVertices(key);
 
+    public static string GetSceneAnimationKey(string sceneKey, int animationIndex) => ModelLoader.GetSceneAnimationKey(sceneKey, animationIndex);
+    public static string GetSceneMeshKey(string sceneKey, int meshIndex) => ModelLoader.GetSceneMeshKey(sceneKey, meshIndex);
+
+    public NodeAnimation GetNodeAnimation(string animationKey) => ModelLoader.Singleton.GetNodeAnimation(animationKey);
+
+    public NodeAnimation GetNodeAnimation(string sceneKey, int animationIndex) => ModelLoader.Singleton.GetNodeAnimation(sceneKey, animationIndex);
+    
+    public void SetVertexBuffer(ID3D11DeviceContext context, string key, uint slot) => ModelLoader.Singleton.SetVertexBuffer(context, key, slot);
+
+    public void SetIndexBuffer(ID3D11DeviceContext context, string key, uint offset = 0) => ModelLoader.Singleton.SetIndexBuffer(context, key, offset);
     public ID3D11ShaderResourceView GetMaterialBuffer() => MaterialLoader.Singleton.GetMaterialBuffer();
     public int GetMaterialIndex(string key) => MaterialLoader.Singleton.GetMaterialIndex(key);
 

@@ -21,6 +21,8 @@ public class MovementSystemManager
     private AltarSystem _altarSystem;
     private AreaSystem _areaSystem;
     private MapSystem _mapSystem;
+
+    private NodeAnimationUpdateSystem _nodeAnimationUpdateSystem;
     
     public MovementSystemManager(WorldBuilder worldBuilder){
         _movementUpdateSystem = new MovementUpdateSystem();
@@ -35,6 +37,7 @@ public class MovementSystemManager
         _altarSystem = new AltarSystem();
         _areaSystem = new AreaSystem();
         _mapSystem = new MapSystem();
+        _nodeAnimationUpdateSystem = new NodeAnimationUpdateSystem();
 
         worldBuilder.AddSystem(_movementUpdateSystem);
         worldBuilder.AddSystem(_transformUpdateSystem);
@@ -48,6 +51,7 @@ public class MovementSystemManager
         worldBuilder.AddSystem(_altarSystem);
         worldBuilder.AddSystem(_areaSystem);
         worldBuilder.AddSystem(_mapSystem);
+        worldBuilder.AddSystem(_nodeAnimationUpdateSystem);
     }
 
         public void Update(GameTime gameTime)
@@ -79,6 +83,9 @@ public class MovementSystemManager
         _mapSystem.Update(gameTime);
         _altarSystem.Update(gameTime);
         _areaSystem.Update(gameTime);
+
+        // Must be done last after the transforms are updated
+        _nodeAnimationUpdateSystem.Update(gameTime);
 
     }
 }

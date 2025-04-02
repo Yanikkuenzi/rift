@@ -79,6 +79,14 @@
             "Entry": "PS",
             "Type": "ps_5_0",
             "Compiled": true
+        },
+        {
+            "Key": "animTest",
+            "Path": "Test",
+            "FileName": "AnimPixelTest",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
         }
     ]
 }
