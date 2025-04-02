@@ -11,6 +11,77 @@ public class PauseScreen : IScreenBase
     {
         if (ImGui.Begin("Pause Screen"))
         {
+
+            ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar | 
+                                  ImGuiWindowFlags.NoResize | 
+                                  ImGuiWindowFlags.NoMove | 
+                                  ImGuiWindowFlags.NoScrollbar;
+    
+    // Center the window on screen
+    
+    float screenWidth = 1920;
+    float screenHeight = 900;
+    float windowWidth = 300;
+    float windowHeight = 200;
+    
+    // Using System.Numerics.Vector2 instead of Microsoft.Xna.Framework.Vector2
+    ImGui.SetNextWindowPos(new System.Numerics.Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
+    ImGui.SetNextWindowSize(new System.Numerics.Vector2(windowWidth, windowHeight));
+    
+    if (ImGui.Begin("PauseMenu", windowFlags))
+    {
+        
+            float buttonWidth = 200;
+            float buttonHeight = 40;
+            
+        
+            float cursorPosX = (ImGui.GetWindowWidth() - buttonWidth) * 0.5f;
+            ImGui.GetIO().NavActive = true;
+            
+        
+            ImGui.SetCursorPosX(cursorPosX);
+            if (ImGui.Button("Resume", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
+            {
+                GameState.GetGameStateFSM().Fire(EGameTrigger.Unpause);
+                GameState.Singleton.Unpause();
+                Logger.Leroy("UI").Information("clicked Resume Button");
+            }
+
+        
+
+            ImGui.SetItemDefaultFocus();
+
+            
+
+            ImGui.Spacing(); 
+            ImGui.SetCursorPosX(cursorPosX); //set horizontal position for next button
+            if (ImGui.Button("Main Menu", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
+            {
+                Logger.Leroy("UI").Information("clicked Main Menu button");
+            
+            }
+            
+            
+            
+            ImGui.Spacing(); 
+            ImGui.SetCursorPosX(cursorPosX); //set horizontal position for next button
+            if (ImGui.Button("Options", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
+            {
+                Logger.Leroy("UI").Information("clicked options button");
+            
+            }
+            
+            
+            ImGui.Spacing(); 
+            ImGui.SetCursorPosX(cursorPosX);
+            if (ImGui.Button("Quit Game", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
+            {
+                Logger.Leroy("UI").Information("clicked quit game button");
+                GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
+            }
+            }
+            ImGui.End();
+        
             if (ImGui.Button("Back To Game"))
             {
                 GameState.GetGameStateFSM().Fire(EGameTrigger.Unpause);

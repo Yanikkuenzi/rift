@@ -2,7 +2,8 @@
 using System;
 using Microsoft.Xna.Framework;
 using Rift.Input;
-
+using Microsoft.Xna.Framework.Input;
+using System.Collections.Generic;
 
 namespace Rift.Components.FiniteStateMachines
 {
@@ -11,6 +12,7 @@ namespace Rift.Components.FiniteStateMachines
 
      public class GameStateMachineComponent : StateMachineComponent<EGameState, EGameTrigger>
      {
+          private Dictionary<PlayerIndex, bool> previousButtonStates = new();
           public GameStateMachineComponent() : base(EGameState.Menu)
           {
 
@@ -54,13 +56,14 @@ namespace Rift.Components.FiniteStateMachines
                _stateMachine.Configure(EGameState.Pausing)
                     .Permit(EGameTrigger.Unpause, EGameState.Playing)
                     .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
+                    .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
                     .OnEntry(() => Logger.Leroy($"Game").Information("Entered Game Pausing State"));
                
                _stateMachine.Configure(EGameState.ExitGame)
                     .OnEntry(() => System.Environment.Exit(0));
           }
 
-          public void UpdateState(InputState inputState, GameTime gameTime)
+          public void UpdateState(GameTime gameTime)
           {
                switch(CurrentState)
                {
@@ -76,8 +79,13 @@ namespace Rift.Components.FiniteStateMachines
                     break;
 
                     case EGameState.Playing:
-                    // Todo: If pause button is pressed -> pausing
-                    // If fire altar is full-> 
+
+                    if(CheckPauseState())
+                    {
+                         Fire(EGameTrigger.Pause);
+                         GameState.Singleton.Pause();
+                         Logger.Leroy("Game").Information("Paused Game");
+                    }
                     break;
 
                     case EGameState.VictoryFire:
@@ -91,14 +99,44 @@ namespace Rift.Components.FiniteStateMachines
                     break;
 
                     case EGameState.Pausing:
-                    // Todo: pause button is pressed or unpause chosen -> playing
-                    // If menu is chosen -> menu
+
+                    if(CheckPauseState())
+                    {
+                         Fire(EGameTrigger.Unpause);
+                         GameState.Singleton.Unpause();
+                         Logger.Leroy("Game").Information("Unpaused Game");
+                    }
+                   
                     break;
 
                
 
                }
 
+          }
+
+          private bool CheckPauseState()
+          {
+          foreach (PlayerIndex playerIndex in Enum.GetValues(typeof(PlayerIndex)))
+          {
+               var gamepad = GamePad.GetState(playerIndex);
+               bool pauseState = false;
+
+               if (!gamepad.IsConnected) 
+                    continue;
+
+               bool isCurrentlyPressed = gamepad.IsButtonDown(Buttons.Start);
+               bool wasPreviouslyPressed = previousButtonStates.TryGetValue(playerIndex, out bool prevState) && prevState;
+               if (isCurrentlyPressed && !wasPreviouslyPressed)
+               {
+                    pauseState = true;
+               }
+
+               previousButtonStates[playerIndex] = isCurrentlyPressed;
+
+               return pauseState;
+          }
+          return false;
           }
      }
 

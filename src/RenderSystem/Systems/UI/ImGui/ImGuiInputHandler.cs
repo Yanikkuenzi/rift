@@ -2,7 +2,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System;
-using System.Numerics;
+
 
 namespace Rift.Backend
 {
@@ -13,9 +13,12 @@ namespace Rift.Backend
 
         private bool _previousAButtonState = false;
         private bool _previousBButtonState = false;  
+        private bool _previousStartButtonState = false;
 
         private float _previousLeftThumbstickX = 0.0f;
         private float _previousLeftThumbstickY = 0.0f;
+
+        public event EventHandler PauseButtonPressed;
 
 
         public ImGuiInputManager()
@@ -108,6 +111,7 @@ namespace Rift.Backend
                 // Handle A and B button events
                 bool currentAButtonState = gamepad.IsButtonDown(Buttons.A);
                 bool currentBButtonState = gamepad.IsButtonDown(Buttons.B);
+                bool currentStartButtonState = gamepad.IsButtonDown(Buttons.Start);
 
                 if (currentAButtonState && !_previousAButtonState)
                 {
@@ -119,9 +123,15 @@ namespace Rift.Backend
                     io.AddKeyEvent(ImGuiKey.Escape, true); // B button pressed event
                 }
 
+                 if (currentStartButtonState && !_previousStartButtonState)
+                {
+                    io.AddKeyEvent(ImGuiKey.Escape, true);
+                }
+
                 // Update previous button states
                 _previousAButtonState = currentAButtonState;
                 _previousBButtonState = currentBButtonState;
+                _previousStartButtonState = currentStartButtonState;
             }
         }
 

@@ -3,6 +3,8 @@ using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
 using MonoGame.Extended.ECS.Systems;
 using Rift.Components.FiniteStateMachines;
+using Microsoft.Xna.Framework.Input;
+using System;
 public class GameHUD : IScreenBase{
 
     public GameHUD() {
@@ -13,13 +15,6 @@ public class GameHUD : IScreenBase{
     {
         if (ImGui.Begin("GameHUD"))
         {
-              if (ImGui.Button("Pause Game"))
-            {
-                GameState.GetGameStateFSM().Fire(EGameTrigger.Pause);
-                GameState.Singleton.Pause();
-                Logger.Bruce("UI").Information("clicked buttton");
-            }
-
             ImGui.Text($"Fire Team: {HUDDataCollector.Singleton.FireProgress}");
             ImGui.Text($"Water Team: {HUDDataCollector.Singleton.WaterProgress}");
 
@@ -39,4 +34,6 @@ public class GameHUD : IScreenBase{
         }
         
     }
+
+       
 }
