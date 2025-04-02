@@ -8,6 +8,8 @@ using System;
 using Rift.Components.FiniteStateMachines;
 using BepuPhysics.Collidables;
 using Quaternion = System.Numerics.Quaternion;
+using Rift.Enums;
+using BepuPhysics;
 
 
 
@@ -17,7 +19,7 @@ namespace Rift.Components
     public class AreaComponent
     {
 
-        private static AreaComponent _waterAreaiInstance;
+        private static AreaComponent _waterAreaInstance;
         private static AreaComponent _fireAreaInstance;
         private static AreaComponent _middleAreaInstance;
 
@@ -25,11 +27,11 @@ namespace Rift.Components
         {
             get
             {
-                if (_waterAreaiInstance == null)
+                if (_waterAreaInstance == null)
                 {
                     throw new System.Exception("AreaComponent not Initialized");
                 }
-                return _waterAreaiInstance;
+                return _waterAreaInstance;
             }
         }
 
@@ -63,27 +65,30 @@ namespace Rift.Components
         public Vector3 _position_offest = new Vector3(0, 0, 0);
         public bool SpawnTriggered { get; set; } = true;
         public ItemGrid _itemGrid { get; private set; } = null;
+        public StaticHandle? PhysicsHandle { get; private set; }
 
         private PhysicsSimulation _physicsSimulation = PhysicsSimulation.Singleton;
 
-        public static void Initialize(World world, bool spawnTriggered = true)
+        public static void Initialize(World world, StaticHandle waterRiverHandle,
+                                        StaticHandle lavaRiverHandle, bool spawnTriggered = true)
         {
             Vector3 waterAreaPositionOffset = new Vector3(0f, 1f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Area.TeamAreaWidth / 2 + GameConfig.Map.RiverWidth);
             Vector3 fireAreaPositionOffset = new Vector3(0f, 1f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Area.TeamAreaWidth / 2 - GameConfig.Map.RiverWidth);
             Vector3 mixedAreaPositionOffset = new Vector3(0f, 1f, 0f);
 
-            _waterAreaiInstance = new AreaComponent(Enums.Areas.Water, waterAreaPositionOffset, world, spawnTriggered);
-            _fireAreaInstance = new AreaComponent(Enums.Areas.Fire, fireAreaPositionOffset, world, spawnTriggered);
-            _middleAreaInstance = new AreaComponent(Enums.Areas.Middle, mixedAreaPositionOffset, world, spawnTriggered);
+            _waterAreaInstance = new AreaComponent(Enums.Areas.Water, waterAreaPositionOffset, world, waterRiverHandle, spawnTriggered);
+            _fireAreaInstance = new AreaComponent(Enums.Areas.Fire, fireAreaPositionOffset, world, lavaRiverHandle, spawnTriggered);
+            _middleAreaInstance = new AreaComponent(Enums.Areas.Middle, mixedAreaPositionOffset, world, null, spawnTriggered);
         }
 
-        public AreaComponent(Enums.Areas area_type, Vector3 position_offest, World world, bool spawnTriggered = true)
+        public AreaComponent(Enums.Areas area_type, Vector3 position_offest, World world, StaticHandle? handle, bool spawnTriggered = true)
         {
             _area_type = area_type;
             _position_offest = position_offest;
             _world = world;
             SpawnTriggered = spawnTriggered;
             _itemGrid = new ItemGrid(area_type);
+            PhysicsHandle = handle;
         }
 
         public AreaComponent(Enums.Areas area_type, World world, bool spawnTriggered = true)
@@ -133,6 +138,7 @@ namespace Rift.Components
             string name2;
             Enums.Players player_1;
             Enums.Players player_2;
+            Teams team;
 
             switch (_area_type)
             {
@@ -140,6 +146,7 @@ namespace Rift.Components
                     material = "Red";
                     player_1 = Enums.Players.Player1;
                     player_2 = Enums.Players.Player2;
+                    team = Teams.FireTeam;
                     name1 = "Fi'ya";
                     name2 = "Fi'yo";
                     break;
@@ -147,6 +154,7 @@ namespace Rift.Components
                     material = "Blue";
                     player_1 = Enums.Players.Player3;
                     player_2 = Enums.Players.Player4;
+                    team = Teams.WaterTeam;
                     name1 = "Woo'a";
                     name2 = "Woo'o";
                     break;
@@ -178,8 +186,12 @@ namespace Rift.Components
 
 
 
-            EntityFactory.CreateCharacterEntity(playerTransformComponent1.Position, Matrix.Identity, playerTransformComponent1.Scale, name1, player_1, material, characterRenderComponent, true);
-            EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity, playerTransformComponent2.Scale, name2, player_2, material, characterRenderComponent, false);
+            EntityFactory.CreateCharacterEntity(playerTransformComponent1.Position, Matrix.Identity,
+                                                playerTransformComponent1.Scale, name1, player_1, material,
+                                                characterRenderComponent, team, true);
+            EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity,
+                                                playerTransformComponent2.Scale, name2, player_2, material,
+                                                characterRenderComponent, team, false);
         }
         private void CreateForges()
         {

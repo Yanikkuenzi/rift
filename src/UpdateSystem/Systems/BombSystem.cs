@@ -21,7 +21,8 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<TransformComponent> _transformMapper;
         private ComponentMapper<KinematicPhysicsComponent> _kinematicPhysicsMapper;
         private ComponentMapper<DynamicPhysicsComponent> _dynamicPhysicsMapper;
-        private ComponentMapper<DynamicPhysicsComponent> _physicsMapper;
+        private ComponentMapper<AreaComponent> _areaMapper;
+        private ComponentMapper<AreaStateMachineComponent> _areaFSMMapper;
 
         public BombSystem() : base(Aspect.All(typeof(BombComponent), typeof(BombStateMachineComponent))) {
             Logger.Maddie("Bomb").Information("BombSystem created");
@@ -35,6 +36,8 @@ namespace Rift.UpdateSystem.Systems
             _transformMapper = mapperService.GetMapper<TransformComponent>();
             _kinematicPhysicsMapper = mapperService.GetMapper<KinematicPhysicsComponent>();
             _dynamicPhysicsMapper = mapperService.GetMapper<DynamicPhysicsComponent>();
+            _areaMapper = mapperService.GetMapper<AreaComponent>();
+            _areaFSMMapper = mapperService.GetMapper<AreaStateMachineComponent>();
         }
 
         public override void Update(GameTime gameTime) {
@@ -148,7 +151,39 @@ namespace Rift.UpdateSystem.Systems
     
         }
 
-        public void triggerRiverBlockingEffects(int entityId, BombComponent bomb, PhysicsSimulation physicsSimulation) {}
+        public void triggerRiverBlockingEffects(int entityId, BombComponent bomb, PhysicsSimulation physicsSimulation) {
+            Logger.Yanik("Bomb").Information("River bomb effectes are triggering");
+
+            var transform = _transformMapper.Get(entityId);
+            if (transform == null)
+            {
+                Logger.Yanik("Bomb").Error($"No transform found for entity {entityId}!");
+                return;
+            }
+            
+            var bombPosition = transform.Position;
+            var entities = physicsSimulation.GetAllNearbyEntitiesSphere(bombPosition, bomb.ExplosionRadius);
+            Logger.Yanik("Bomb").Information($"Explosion radius: {bomb.ExplosionRadius}");
+
+            // TODO: work on collision detection
+            foreach (var nearbyEntity in entities)
+            {
+                // Logger.Yanik("Bomb").Information($"Entity in explosion radius: {nearbyEntity.entityId}");
+                if (_areaMapper.Has(nearbyEntity.entityId))
+                {
+                    Logger.Yanik("Bomb").Information($"Found area in explosion radius: {nearbyEntity.entityId}");
+                    var area = _areaMapper.Get(nearbyEntity.entityId);
+                    // Don't affect the middle area
+                    if (area._area_type == Enums.Areas.Middle) continue;
+                    var areaFsm = _areaFSMMapper.Get(nearbyEntity.entityId);
+                    areaFsm.Fire(AreaTrigger.Block);
+                    string area_name = area._area_type == Enums.Areas.Fire ? "Fire" : "Water";
+                    Logger.Yanik("Bomb").Information($"Area {area_name} blocked!");
+                }
+
+            }
+
+        }
 
         private void Throw(int entityId, BombStateMachineComponent bombFsm, PhysicsSimulation physicsSimulation) 
         {

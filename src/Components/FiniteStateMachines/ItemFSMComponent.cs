@@ -20,7 +20,6 @@ namespace Rift.Components.FiniteStateMachines
     // item has not been put into the forge yet.
     public enum ItemState { TimerRunning, TimerStopped, Destroyed, InForge, Paused };
     public enum ItemTrigger { StartTimer, StopTimer, DestroyItem, UseItem, Pause, Unpause };
-   
     public class ItemStateMachineComponent : StateMachineComponent<ItemState, ItemTrigger>
     {
         private double _itemTimer;
@@ -39,34 +38,30 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(ItemTrigger.StopTimer, ItemState.TimerStopped) // on pickup
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed) // on timer run out
                 .Permit(ItemTrigger.UseItem, ItemState.InForge)// on forge interaction
-                .Permit(ItemTrigger.Pause, ItemState.Paused) 
-                .OnEntry(() => Logger.Yanik("Item").Information("Entered Timer Running State"));
+                .Permit(ItemTrigger.Pause, ItemState.Paused);
+                // .OnEntry(() => Logger.Yanik("Item").Information("Entered Timer Running State"));
                
             _stateMachine.Configure(ItemState.TimerStopped)
                 .Permit(ItemTrigger.StartTimer, ItemState.TimerRunning) // on drop
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed) // on bomb hit
                 .Permit(ItemTrigger.UseItem, ItemState.InForge)
-                .Permit(ItemTrigger.Pause, ItemState.Paused) 
-                .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Stopped State"));
+                .Permit(ItemTrigger.Pause, ItemState.Paused);
+                // .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Stopped State"));
                
             _stateMachine.Configure(ItemState.Destroyed)
-                .Permit(ItemTrigger.Pause, ItemState.Paused) 
-                .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Destroyed State"));
+                .Permit(ItemTrigger.Pause, ItemState.Paused) ;
+                // .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Destroyed State"));
                
             _stateMachine.Configure(ItemState.InForge)
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed)
-                .Permit(ItemTrigger.Pause, ItemState.Paused) 
-                .OnEntry(() => {
-                     Logger.Yanik("Item").Information("Entered InForge State");
-                });
+                .Permit(ItemTrigger.Pause, ItemState.Paused);
+                // .OnEntry(() => Logger.Yanik("Item").Information("Entered InForge State"));
             _stateMachine.Configure(ItemState.Paused)
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed)
                 .Permit(ItemTrigger.UseItem, ItemState.InForge)
                 .Permit(ItemTrigger.StartTimer, ItemState.TimerRunning) // on drop
-                .Permit(ItemTrigger.StopTimer, ItemState.TimerStopped) // on pickup
-                .OnEntry(() => {
-                     Logger.Yanik("Item").Information("Entered Paused State");
-                });
+                .Permit(ItemTrigger.StopTimer, ItemState.TimerStopped); // on pickup
+                // .OnEntry(() => Logger.Yanik("Item").Information("Entered Paused State"));
 
 
         }

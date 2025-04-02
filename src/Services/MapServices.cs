@@ -13,6 +13,8 @@ using BepuPhysics.Collidables;
 using Quaternion = System.Numerics.Quaternion;
 
 using Rift.Config;
+using SharpGen.Runtime;
+using BepuPhysics;
 
 public class MapServices : EntitySystem
 {
@@ -105,6 +107,7 @@ public class MapServices : EntitySystem
         rightWall.Attach(rightWallTransformComponent);
         //rightWall.Attach(renderInstanceComponent);
 
+
         Box horizontalWallBox = new Box(upperWallTransformComponent.Scale.X, upperWallTransformComponent.Scale.Y, upperWallTransformComponent.Scale.Z);
         Box verticalWallBox = new Box(leftWallTransformComponent.Scale.X, leftWallTransformComponent.Scale.Y, leftWallTransformComponent.Scale.Z);
 
@@ -115,6 +118,7 @@ public class MapServices : EntitySystem
         physicsSimulation.AddStaticEntity(lowerWall, "horizontalWallBox", new Vector3(lowerWallTransformComponent.Position.X, lowerWallTransformComponent.Position.Y, lowerWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
         physicsSimulation.AddStaticEntity(leftWall, "verticalWallBox", new Vector3(leftWallTransformComponent.Position.X, leftWallTransformComponent.Position.Y, leftWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
         physicsSimulation.AddStaticEntity(rightWall, "verticalWallBox", new Vector3(rightWallTransformComponent.Position.X, rightWallTransformComponent.Position.Y, rightWallTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+
     }
 
     public void BuildMap()
@@ -176,13 +180,20 @@ public class MapServices : EntitySystem
         physicsSimulation.AddShape("lavaRiverBox", lavaRiverBox);
 
         physicsSimulation.AddStaticEntity(map, "groundBox", new Vector3(mapTransformComponent.Position.X, mapTransformComponent.Position.Y, mapTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
-        physicsSimulation.AddStaticEntity(waterRiver, "waterRiverBox", new Vector3(waterRiverTransformComponent.Position.X, waterRiverTransformComponent.Position.Y, waterRiverTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.FireTeam, PhysicsObjectType.Environment);
-        physicsSimulation.AddStaticEntity(lavaRiver, "lavaRiverBox", new Vector3(lavaRiverTranformComponent.Position.X, lavaRiverTranformComponent.Position.Y, lavaRiverTranformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.WaterTeam, PhysicsObjectType.Environment);
-
+        StaticHandle waterRiverHandle = physicsSimulation.AddStaticEntity(waterRiver, "waterRiverBox", 
+                                                                new Vector3(waterRiverTransformComponent.Position.X, waterRiverTransformComponent.Position.Y, waterRiverTransformComponent.Position.Z),
+                                                                Quaternion.Identity, CollisionLayerMask.FireTeam, PhysicsObjectType.Environment);
+        StaticHandle lavaRiverHandle = physicsSimulation.AddStaticEntity(lavaRiver, "lavaRiverBox", 
+                                            new Vector3(lavaRiverTranformComponent.Position.X, lavaRiverTranformComponent.Position.Y, lavaRiverTranformComponent.Position.Z),
+                                            Quaternion.Identity, CollisionLayerMask.WaterTeam, PhysicsObjectType.Environment);
 
         Vector3 fireAreaPositionOffset = new Vector3(0f, 1f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Area.TeamAreaWidth / 2 - GameConfig.Map.RiverWidth);
         Vector3 waterAreaPositionOffset = new Vector3(0f, 1f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Area.TeamAreaWidth / 2 + GameConfig.Map.RiverWidth);
         Vector3 mixedAreaPositionOffset = new Vector3(0f, 1f, 0f);
+
+        AreaStateMachineComponent fireAreaStateMachine = new AreaStateMachineComponent();
+        AreaStateMachineComponent waterAreaStateMachine = new AreaStateMachineComponent();
+        AreaStateMachineComponent middleAreaStateMachine = new AreaStateMachineComponent();
 
         TransformComponent fireAreaTransformComponent = new TransformComponent(
                           new Vector3(fireAreaPositionOffset.X, fireAreaPositionOffset.Y - 1, fireAreaPositionOffset.Z),
@@ -202,7 +213,14 @@ public class MapServices : EntitySystem
                           new Vector3(GameConfig.Area.MiddleAreaDepth, 1f, GameConfig.Area.MiddleAreaWidth)
         );
 
-        AreaComponent.Initialize(_world);
+
+        Box waterAreaBox = new Box(waterAreaTransformComponent.Scale.X, waterAreaTransformComponent.Scale.Y, waterAreaTransformComponent.Scale.Z);
+        Box fireAreaBox = new Box(fireAreaTransformComponent.Scale.X, fireAreaTransformComponent.Scale.Y, fireAreaTransformComponent.Scale.Z);
+
+        physicsSimulation.AddShape("waterAreaBox", waterAreaBox);
+        physicsSimulation.AddShape("fireAreaBox", fireAreaBox);
+
+        AreaComponent.Initialize(_world, waterRiverHandle, lavaRiverHandle);
 
         TerrainGenerator.Initialize();
         AreaComponent.FireAreaInstance.InitializeArea();
@@ -213,16 +231,22 @@ public class MapServices : EntitySystem
         fire.Attach(AreaComponent.FireAreaInstance);
         fire.Attach(mapRenderInstanceComponent);
         fire.Attach(fireAreaTransformComponent);
+        fire.Attach(fireAreaStateMachine);
 
         var water = _world.CreateEntity();
         water.Attach(AreaComponent.WaterAreaInstance);
         water.Attach(mapRenderInstanceComponent);
         water.Attach(waterAreaTransformComponent);
+        water.Attach(waterAreaStateMachine);
+
+        physicsSimulation.AddStaticEntity(fire, "fireAreaBox", new Vector3(fireAreaTransformComponent.Position.X, fireAreaTransformComponent.Position.Y, fireAreaTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Sensor, PhysicsObjectType.None);
+        physicsSimulation.AddStaticEntity(water, "waterAreaBox", new Vector3(waterAreaTransformComponent.Position.X, waterAreaTransformComponent.Position.Y, waterAreaTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Sensor, PhysicsObjectType.None);
 
         var middle = _world.CreateEntity();
         middle.Attach(AreaComponent.MiddleAreaInstance);
         middle.Attach(mapRenderInstanceComponent);
         middle.Attach(mixedAreaTransformComponent);
+        middle.Attach(middleAreaStateMachine);
 
         AddBoundary();
     }

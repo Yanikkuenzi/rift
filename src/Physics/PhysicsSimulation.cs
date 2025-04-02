@@ -79,11 +79,6 @@ public class PhysicsSimulation
         PhysicsObjectTypes.Initialize(PhysicsSim);
     }
 
-
-
-
-
-
     public void AddShape<T>(string key, T shape) where T : unmanaged, IShape
     {
         _shapeIndexCache[key] = PhysicsSim.Shapes.Add(shape);
@@ -140,7 +135,8 @@ public class PhysicsSimulation
         entity.Attach(component);
     }
 
-    public void AddStaticEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
+    public StaticHandle AddStaticEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
+
     {
         if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
         {
@@ -163,15 +159,16 @@ public class PhysicsSimulation
 
         StaticPhysicsComponent component = new StaticPhysicsComponent(this, handle);
         entity.Attach(component);
+        return handle;
 
     }
 
-    public void RemoveCollisionLayer(CollidableReference reference, CollisionLayerMask toRemove){
+    public void RemoveCollisionLayer(StaticHandle reference, CollisionLayerMask toRemove){
         CollisionLayerMask original = LayerMask[reference];
         CollisionLayerMask newMask = original & ~toRemove;
         LayerMask[reference] = newMask;
     }
-    public void AddCollisionLayer(CollidableReference reference, CollisionLayerMask toAdd){
+    public void AddCollisionLayer(StaticHandle reference, CollisionLayerMask toAdd){
         
         CollisionLayerMask original = LayerMask[reference];
         CollisionLayerMask newMask = original | toAdd;

@@ -10,6 +10,7 @@ using SharpDX;
 
 using Rift.Config;
 using BepuPhysics.Collidables;
+using Rift.Components.FiniteStateMachines;
 //Aimen
 namespace Rift.UpdateSystem.Systems
 {
@@ -17,21 +18,24 @@ namespace Rift.UpdateSystem.Systems
     {
 
         private ComponentMapper<AreaComponent> _areaMapper;
+        private ComponentMapper<AreaStateMachineComponent> _stateMachineMapper;
 
         private double lastSpawnTime = 0;
 
         public AreaSystem()
-                    : base(Aspect.All(typeof(AreaComponent)))
+                    : base(Aspect.All(typeof(AreaComponent), typeof(AreaStateMachineComponent)))
         {
         }
 
         public override void Initialize(IComponentMapperService mapperService)
         {
             _areaMapper = mapperService.GetMapper<AreaComponent>();
+            _stateMachineMapper = mapperService.GetMapper<AreaStateMachineComponent>();
         }
 
         public override void Update(GameTime gameTime)
         {
+            Logger.Yanik("Area").Information("AreaSystem Update");
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             Random random = new Random();
@@ -43,6 +47,40 @@ namespace Rift.UpdateSystem.Systems
                 SpawnItems(random);
                 lastSpawnTime = currentTime;
             }
+
+            foreach (var entity in ActiveEntities)
+            {
+                var area = _areaMapper.Get(entity);
+                var stateMachine = _stateMachineMapper.Get(entity);
+                if (area == null || stateMachine == null) continue;
+                // Middle area can't be blocked, does not have associated river
+                if(area._area_type == Enums.Areas.Middle) continue;
+                if (!area.PhysicsHandle.HasValue) throw new Exception("Area does not have a physics handle");
+
+                // Update the state machine for each area
+                // to count down time until the area is unblocked
+                stateMachine.UpdateState(gameTime);
+
+                // Perform actions on state change
+                if (stateMachine.CurrentState == stateMachine.LastState) continue;
+
+                var physicsSimulation = PhysicsSimulation.Singleton;
+                // Add or remove the collision layer based on the area type
+                // The fire time is temporarily blocked from crossing the fire river
+                // The water team is temporarily blocked from crossing the water river.
+                CollisionLayerMask mask = area._area_type == Enums.Areas.Fire ? CollisionLayerMask.FireTeam : CollisionLayerMask.WaterTeam;
+                switch(stateMachine.CurrentState)
+                {
+                    case AreaState.Accessible:
+                        physicsSimulation.RemoveCollisionLayer(area.PhysicsHandle.Value, mask);
+                        break;
+
+                    case AreaState.Blocked:
+                        physicsSimulation.AddCollisionLayer(area.PhysicsHandle.Value, mask);
+                        break;
+                }
+            }
+
         }
 
         private void SpawnItems(Random random)
