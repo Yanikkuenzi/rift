@@ -47,6 +47,16 @@
         "Animation": false
       },
       { 
+        "Key": "orb_forge",
+        "Path": "orb_forge.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "bomb_forge",
+        "Path": "anvil.obj",
+        "Animation": false
+      },
+      { 
         "Key": "rock1",
         "Path": "Items/rock1.obj",
         "Animation": false
@@ -140,7 +150,80 @@
         "Key": "bloc6",
         "Path": "Rocks/Bloc6.obj",
         "Animation": false
+      },
+      { 
+        "Key": "torch",
+        "Path": "Decorations/torch.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "torch_spiral",
+        "Path": "Decorations/torch_spiral.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "fire",
+        "Path": "Decorations/fire.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "stalagmite_low1",
+        "Path": "Decorations/stalagmite_Low1.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "stalagmite_low2",
+        "Path": "Decorations/stalagmite_Low2.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "stalagmite_low3",
+        "Path": "Decorations/stalagmite_Low3.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "stalagmite_low4",
+        "Path": "Decorations/stalagmite_Low4.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "stalagmite_low5",
+        "Path": "Decorations/stalagmite_Low5.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "stalagmite_high1",
+        "Path": "Decorations/stalagmite_High1.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "stalagmite_high2",
+        "Path": "Decorations/stalagmite_High2.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "stalagmite_high3",
+        "Path": "Decorations/stalagmite_High3.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "stalagmite_high4",
+        "Path": "Decorations/stalagmite_High4.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "stalagmite_high5",
+        "Path": "Decorations/stalagmite_High5.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "river",
+        "Path": "river.obj",
+        "Animation": false
       }
+
+      
+
 
       
     ]

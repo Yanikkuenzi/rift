@@ -1,0 +1,32 @@
+# Blender 3.4.1 MTL File: 'uploads_files_2544956_forge.blend'
+# www.blender.org
+
+newmtl gold
+Ns 471.095062
+Ka 1.000000 1.000000 1.000000
+Kd 0.248629 0.281010 0.051733
+Ks 1.000000 1.000000 1.000000
+Ke 0.000000 0.000000 0.000000
+Ni 0.000000
+d 1.000000
+illum 3
+
+newmtl metal
+Ns 730.247986
+Ka 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 1
+map_Kd E:/Unreal Projects/texturi/dirty-metal-texture_1048-4784.jpg
+
+newmtl stone
+Ns 33.933521
+Ka 1.000000 1.000000 1.000000
+Ks 0.269856 0.269856 0.269856
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd E:/Unreal Projects/texturi/6_damaged bricks texture-seamless.jpg

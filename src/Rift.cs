@@ -31,6 +31,7 @@ using Rift.UpdateSystem.Systems;
 using Rift.Config;
 using ImGuiNET;
 using Rift.RenderSystem.Systems.UI;
+using Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass;
 
 namespace Rift;
 
@@ -116,6 +117,7 @@ public class Rift : Game
         ItemServices.Initialize(worldBuilder);
         ForgeServices.Initialize(worldBuilder);
         MapServices.Initialize(worldBuilder);
+        DecorationComponent.Initialize();
 
 
         _dx11Params = DX11Params.Singleton;
@@ -267,7 +269,7 @@ public class Rift : Game
 
     private void InitializeMaddie()
     {
-        Logger.SetActiveUser("Samuel");
+        Logger.SetActiveUser("Maddie");
 
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 1920;
@@ -285,14 +287,22 @@ public class Rift : Game
         _movementSystem = new MovementSystemManager(worldBuilder);
         _world = worldBuilder.Build();
 
+        
+
         EntityFactory.Initialize(_world);
         MapServices.InitializeWorld(_world);
+        DecorationComponent.InitializeWorld(_world);
+        DecorationComponent.Singleton.AddTorchesAndDecoration();
+        DecorationComponent.Singleton.AddCaveDecorations();
+        
+
+
         // Create shared render component
 
         var map = MapServices.Singleton;
 
         map.BuildMap();
-        map.AddLightening();
+        //map.AddLightening();
     }
 
     /*

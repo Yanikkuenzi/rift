@@ -13,7 +13,7 @@ namespace Rift.Config
         public static string AssetDirectory = AppDomain.CurrentDomain.BaseDirectory;
 
         public static class Camera {
-            public static Vector3 cameraPos = new Vector3(40, 37, 0);
+            public static Vector3 cameraPos = new Vector3(43, 37, 0);
         }
         public static class Player
         {
@@ -58,7 +58,7 @@ namespace Rift.Config
         {
             public const float MapWidth = Area.TeamAreaWidth * 2 + Area.MiddleAreaWidth + 2 * RiverWidth;
             public const float MapDepth = 40f;
-            public const float RiverWidth = 1f;
+            public const float RiverWidth = 2f;
             public const float WallWidth = 1f;
             // padding around the map where items can spawn
         }
