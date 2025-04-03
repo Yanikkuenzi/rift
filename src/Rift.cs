@@ -1395,29 +1395,19 @@ private void InitializeAimen()
             "Blue"
         );
 
-        SceneComponent testScene = new SceneComponent("RiggedSimple", 0);
-            Matrix4x4 zUpToYUp = Matrix4x4.CreateRotationX((float)Math.PI / 2.0f);
+        // SceneComponent testScene = new SceneComponent("Fox", 2);
+        //     Matrix4x4 zUpToYUp = Matrix4x4.CreateRotationX(- (float)Math.PI / 2.0f);
 
-        testScene.IsSkeletal = true;
-        AnimationComponent testAnimation = new AnimationComponent("RiggedSimple", 0);
-        TransformComponent testAnimationTransform = new TransformComponent(Vector3.Zero, Matrix4x4.Identity, Vector3.One);
-
-        //         SceneComponent testScene = new SceneComponent("BoxAnimated", 0);
-        //     Matrix4x4 zUpToYUp = Matrix4x4.CreateRotationX((float)Math.PI / 2.0f);
-
-        // testScene.IsSkeletal = false;
-        // AnimationComponent testAnimation = new AnimationComponent("BoxAnimated", 0);
-        // TransformComponent testAnimationTransform = new TransformComponent(Vector3.Zero, Matrix4x4.Identity, Vector3.One);
-
-        var animationEntity = _world.CreateEntity();
-        animationEntity.Attach(testScene);
-        animationEntity.Attach(testAnimation);
-        animationEntity.Attach(testAnimationTransform);
+        // testScene.IsSkeletal = true;
+        // AnimationComponent testAnimation = new AnimationComponent("Fox", 2);
+        // TransformComponent testAnimationTransform = new TransformComponent(Vector3.Zero, zUpToYUp, new Vector3(0.1f));
 
 
-        // var plane = _world.CreateEntity();
-        // plane.Attach(planeTransformComponent);
-        // plane.Attach(planeRenderInstanceComponent);
+        // var animationEntity = _world.CreateEntity();
+        // animationEntity.Attach(testScene);
+        // animationEntity.Attach(testAnimation);
+        // animationEntity.Attach(testAnimationTransform);
+
 
         PointLightComponent pl2 = new PointLightComponent(
                         new Vector3(0.0f, 2.0f, 1.0f),
@@ -1441,53 +1431,57 @@ private void InitializeAimen()
         _physicsSimulation.AddShape("groundBox", groundBox);
         _physicsSimulation.AddShape("wall", wall);
 
-        // _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        var plane = _world.CreateEntity();
+        plane.Attach(planeTransformComponent);
+        plane.Attach(planeRenderInstanceComponent);
+
+        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
         // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
 
-        // EntityFactory.CreateItem(   
-        //                 new Vector3(-2f, 0.25f, 1.0f),
-        //                 Matrix.Identity,
-        //                 new Vector3(0.25f),
-        //                 new Vector3(-0.5f, .5f, 1.0f),
-        //                 "wall",
-        //                 "Red",
-        //                 Enums.ItemTypes.Coal,
-        //                 renderComponent
-        //                 );
+        EntityFactory.CreateItem(   
+                        new Vector3(-2f, 0.25f, 1.0f),
+                        Matrix.Identity,
+                        new Vector3(0.25f),
+                        new Vector3(-0.5f, .5f, 1.0f),
+                        "wall",
+                        "Red",
+                        Enums.ItemTypes.Coal,
+                        renderComponent
+                        );
 
 
-        // EntityFactory.CreateCharacterEntity(
-        //                 new Vector3(-0.5f, .5f, 0.0f),
-        //                 Matrix.Identity,
-        //                 new Vector3(0.5f),
-        //                 "Fi'ya",
-        //                 Enums.Players.Player1,
-        //                 "Green",
-        //                 renderComponent
-        //                 );
+        EntityFactory.CreateCharacterEntity(
+                        new Vector3(-0.5f, .5f, 0.0f),
+                        Matrix.Identity,
+                        new Vector3(0.5f),
+                        "Fi'ya",
+                        Enums.Players.Player1,
+                        "Green",
+                        renderComponent
+                        );
         
         
-        // EntityFactory.CreateCharacterEntity(
-        //                 new Vector3(0.5f, .5f, 0.0f),
-        //                 Matrix.Identity,
-        //                 new Vector3(0.5f),
-        //                 "Woo'a",
-        //                 Enums.Players.Player2,
-        //                 "Red",
-        //                 renderComponent,
-        //                 true
-        //                 );
+        EntityFactory.CreateCharacterEntity(
+                        new Vector3(0.5f, .5f, 0.0f),
+                        Matrix.Identity,
+                        new Vector3(0.5f),
+                        "Woo'a",
+                        Enums.Players.Player2,
+                        "Red",
+                        renderComponent,
+                        true
+                        );
 
 
 
-        // EntityFactory.CreateWall(    new Vector3(0f, 0, -2f),
-        //                 Matrix.Identity,
-        //                 new Vector3(2, 2, 1),
-        //                 new Vector3(0, -2, -2),
-        //                 "wallTest",
-        //                 "Blue",
-        //                 renderComponent
-        //                 );
+        EntityFactory.CreateWall(    new Vector3(0f, 0, -2f),
+                        Matrix.Identity,
+                        new Vector3(2, 2, 1),
+                        new Vector3(0, -2, -2),
+                        "wallTest",
+                        "Blue",
+                        renderComponent
+                        );
     }
 
     private void InitializeMaddie()

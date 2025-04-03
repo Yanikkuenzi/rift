@@ -57,7 +57,7 @@ public class AnimationNode{
     public AnimationNode(string name, Matrix4x4 baseTransform, List<string> children){
         Name = name;
         BaseTransform = baseTransform;
-        LocalTransform = baseTransform;
+        LocalTransform = Matrix4x4.Identity;
         WorldTransform = Matrix4x4.Identity;
         Children = children;
     }

@@ -51,7 +51,25 @@
       },
       { 
         "Key": "RiggedSimple",
-        "Path": "RiggedSimple.glb",
+        "Path": "RiggedSimple.gltf",
+        "Animation": true,
+        "Skeletal": true
+      },
+      { 
+        "Key": "RiggedFigure",
+        "Path": "RiggedFigure.glb",
+        "Animation": true,
+        "Skeletal": true
+      },
+      { 
+        "Key": "CesiumMan",
+        "Path": "CesiumMan.glb",
+        "Animation": true,
+        "Skeletal": true
+      },
+      { 
+        "Key": "Fox",
+        "Path": "Fox.glb",
         "Animation": true,
         "Skeletal": true
       }

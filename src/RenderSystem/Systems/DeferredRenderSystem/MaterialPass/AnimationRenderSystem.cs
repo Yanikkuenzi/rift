@@ -19,6 +19,7 @@ using Rift.Components;
 using Rift.Components.Render;
 using Assimp;
 using System.Diagnostics.CodeAnalysis;
+using System.Security.Cryptography.Xml;
 
 namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 {
@@ -107,18 +108,22 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             AssetLoader assetLoader = AssetLoader.Singleton;
 
             SceneComponent scene = _sceneMapper.Get(entity);
-
+            TransformComponent transfrom = _transformMapper.Get(entity);
             foreach (string meshName in scene.MeshNames){
                 Matrix4x4 animationTransform = Matrix4x4.Transpose(scene.AnimationInstance.GetMeshTransform(meshName));
                 Matrix4x4 [] boneTransforms = scene.AnimationInstance.GetFinalBoneMatrices(meshName);
-                
+                Matrix4x4 [] boneOffsetMatrices = scene.AnimationInstance.GetBoneOffsets();
+
                 context.VSSetConstantBuffer(0, _camera.ConstantBuffer);
                 BufferManager.Singleton.UpdateConstantBuffer(context, "meshTransform", animationTransform);
                 BufferManager.Singleton.VSSetConstantBuffer(context, "meshTransform", 1);
+                BufferManager.Singleton.UpdateConstantBuffer(context, "worldTransform", transfrom.WorldMatrix);
+                BufferManager.Singleton.VSSetConstantBuffer(context, "worldTransform", 2);
 
-                BufferManager.Singleton.UpdateStructuredBuffer(context, "boneMatrices", boneTransforms);
-                BufferManager.Singleton.VSSetStructuredBuffer(context, "boneMatrices", 0);
-
+                BufferManager.Singleton.UpdateStructuredBuffer(context, "nodeWorldMatrices", boneTransforms);
+                BufferManager.Singleton.VSSetStructuredBuffer(context, "nodeWorldMatrices", 0);
+                BufferManager.Singleton.UpdateStructuredBuffer(context, "boneOffsetMatrices", boneOffsetMatrices);
+                BufferManager.Singleton.VSSetStructuredBuffer(context, "boneOffsetMatrices", 1);
 
                 context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
 
@@ -158,7 +163,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             };
 
             ID3D11Device device = DX11Params.Singleton.Device;
-            BufferManager.Singleton.createStructuredBuffer<Matrix4x4>(device, "boneMatrices", instanceBufferDesc, srvDesc, maxInstances);
+            BufferManager.Singleton.createStructuredBuffer<Matrix4x4>(device, "boneOffsetMatrices", instanceBufferDesc, srvDesc, maxInstances);
+            BufferManager.Singleton.createStructuredBuffer<Matrix4x4>(device, "nodeWorldMatrices", instanceBufferDesc, srvDesc, maxInstances);
 
         }
 
@@ -174,6 +180,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             };
             ID3D11Device device = DX11Params.Singleton.Device;
             BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "meshTransform", BufferDesc);
+            BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "worldTransform", BufferDesc);
 
         }
     }

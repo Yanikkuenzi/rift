@@ -192,10 +192,13 @@ namespace Rift.Loaders
 
                 }
 
+                AssimpInspector.DumpSceneInfo(scene);
+                printChildren(scene, scene.RootNode);
+
                 var myScene = new MyScene(scene, model.Key);
                 _scenes.Add(model.Key, myScene);
 
-                AssimpInspector.DumpSceneInfo(scene);
+
 
                 for (int i = 0; i < scene.MeshCount; i ++){
                     string meshKey = GetSceneMeshKey(model.Key, i);

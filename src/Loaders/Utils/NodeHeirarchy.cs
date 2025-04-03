@@ -129,7 +129,7 @@ public class MyScene {
         foreach (var (channelName, channel) in AnimationChannels){
             if (channel.NodeName == node.Name){
                 ChannelsToNodes.Add(channelName, nodeName);
-                NodesToChannels.Add(nodeName, channelName);
+                // NodesToChannels.Add(nodeName, channelName);
             }
         }
 
@@ -387,6 +387,18 @@ public class AnimationInstance{
         return $"{animationName}_C{channelIndex}";
     }
 
+    public Matrix4x4[] GetBoneOffsets(){
+        var matrices = Enumerable.Repeat(Matrix4x4.Identity, BoneCount).ToArray();
+
+        foreach(var (boneName, boneIdx) in BoneIndex){
+            if(BoneOffsets.TryGetValue(boneName, out Matrix4x4 boneOffset)){
+                matrices.SetValue(boneOffset, boneIdx);
+            }
+        }
+        return matrices;
+    }
+
+
     public Matrix4x4 [] GetFinalBoneMatrices(string meshKey){
         if (!MeshToBones.TryGetValue(meshKey, out List<string> boneList)){
             throw new KeyNotFoundException("no bone list found for ");
@@ -399,7 +411,8 @@ public class AnimationInstance{
                 if(BoneIndex.TryGetValue(boneName, out int boneIndex)){
                     if (BoneOffsets.TryGetValue(boneName, out Matrix4x4 boneOffset)){
                         if (AnimationNodes.TryGetValue(nodeName, out AnimationNode node)){
-                            Matrix4x4 finalMatrix =   node.WorldTransform * boneOffset  ;
+                            Matrix4x4.Invert( node.WorldTransform , out Matrix4x4 Inverted) ;
+                            Matrix4x4 finalMatrix =      node.WorldTransform  ;
                             matrices.SetValue(finalMatrix, boneIndex);
                         }else{
                             Logger.Bruce("Animation").Information("Here1");
