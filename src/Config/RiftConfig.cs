@@ -114,5 +114,9 @@ namespace Rift.Config
             public static float StandardBombEffectDuration = 3.0f;
             public static float RiverBombEffectDuration = 10.0f;
         }
+
+        public static class Audio {
+            public static string songPath = "IgnisWrath";
+        }
     }
 }

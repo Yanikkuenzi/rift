@@ -1,37 +1,17 @@
-﻿using Microsoft.Xna.Framework;
+﻿﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.ECS;
 using Rift.RenderSystem.Buffers;
 using Rift.RenderSystem.Utils;
 using Rift.Loaders;
-using System;
-using Vortice.Direct3D11;
-using Vortice.DXGI;
-using Vortice.Direct3D;
-using Vector3 = System.Numerics.Vector3;
-using Matrix = System.Numerics.Matrix4x4;
-using System.IO;
-using Rift.Components;
 using Rift.Components.Render;
 
 using Rift.RenderSystem;
 using MonoGame.Extended.Input;
-using Rift.Backend;
-using BepuPhysics.Collidables;
-using BepuPhysics;
-using BepuUtilities.Memory;
-using BepuPhysics.CollisionDetection;
-using Rift.Physics;
-using System.Collections.Generic;
-using System.Numerics;
-
-using Quaternion = System.Numerics.Quaternion;
 using Rift.Components.FiniteStateMachines;
 using Rift.UpdateSystem.Systems;
-using Rift.Config;
-using ImGuiNET;
-using Rift.RenderSystem.Systems.UI;
-using Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass;
+using Rift.AudioSystem;
+using Microsoft.VisualBasic.Devices;
 
 namespace Rift;
 
@@ -50,6 +30,8 @@ public class Rift : Game
 
 
     private PhysicsSimulation _physicsSimulation;
+
+    private MusicSystem _musicSystem;
 
 
     public Rift()
@@ -88,6 +70,7 @@ public class Rift : Game
         }
 
         _renderSystem.Update(gameTime);
+        _musicSystem.Update(gameTime);
         base.Update(gameTime);
     }
 
@@ -286,6 +269,7 @@ public class Rift : Game
 
         _movementSystem = new MovementSystemManager(worldBuilder);
         _world = worldBuilder.Build();
+        _musicSystem = new MusicSystem(_world, Content);
 
         
 
