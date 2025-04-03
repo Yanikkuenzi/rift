@@ -1,36 +1,18 @@
-﻿using Microsoft.Xna.Framework;
+﻿﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.ECS;
 using Rift.RenderSystem.Buffers;
 using Rift.RenderSystem.Utils;
 using Rift.Loaders;
-using System;
-using Vortice.Direct3D11;
-using Vortice.DXGI;
-using Vortice.Direct3D;
-using Vector3 = System.Numerics.Vector3;
-using Matrix = System.Numerics.Matrix4x4;
-using System.IO;
-using Rift.Components;
 using Rift.Components.Render;
 
 using Rift.RenderSystem;
 using MonoGame.Extended.Input;
-using Rift.Backend;
-using BepuPhysics.Collidables;
-using BepuPhysics;
-using BepuUtilities.Memory;
-using BepuPhysics.CollisionDetection;
-using Rift.Physics;
-using System.Collections.Generic;
-using System.Numerics;
-
-using Quaternion = System.Numerics.Quaternion;
 using Rift.Components.FiniteStateMachines;
 using Rift.UpdateSystem.Systems;
-using Rift.Config;
-using ImGuiNET;
-using Rift.RenderSystem.Systems.UI;
+using Rift.AudioSystem;
+using Microsoft.VisualBasic.Devices;
+using Microsoft.Xna.Framework.Media;
 
 namespace Rift;
 
@@ -44,11 +26,12 @@ public class Rift : Game
 
     private MovementSystemManager _movementSystem;
 
-    private BombSystem _bombSystem;
     private FullPassRenderer _renderSystem;
 
 
     private PhysicsSimulation _physicsSimulation;
+
+    private MusicSystem _musicSystem;
 
 
     public Rift()
@@ -70,7 +53,7 @@ public class Rift : Game
     protected override void Initialize()
     {
         Logger.Initialize();
-        InitializeAimen();
+        InitializeMaddie();
         // In your Game class (or wherever you construct ImGuiInputManager)
 
 
@@ -87,6 +70,7 @@ public class Rift : Game
         }
 
         _renderSystem.Update(gameTime);
+        _musicSystem.Update(gameTime);
         base.Update(gameTime);
     }
 
@@ -111,11 +95,13 @@ public class Rift : Game
         ModelLoader.Initialize();
         ShaderLoader.Initialize();
         AssetLoader.Initialize();
+        AudioLoader.Initialize();
         GameState.Initialize();
         DebugScreen.Initialize(worldBuilder); // must be done before all other render systems
         ItemServices.Initialize(worldBuilder);
         ForgeServices.Initialize(worldBuilder);
         MapServices.Initialize(worldBuilder);
+        DecorationComponent.Initialize();
 
 
         _dx11Params = DX11Params.Singleton;
@@ -263,6 +249,45 @@ public class Rift : Game
         var map = MapServices.Singleton;
 
         map.BuildMap();
+    }
+
+    private void InitializeMaddie()
+    {
+        Logger.SetActiveUser("Maddie");
+
+        _graphics.IsFullScreen = false;
+        _graphics.PreferredBackBufferWidth = 1920;
+        _graphics.PreferredBackBufferHeight = 900;
+
+        _graphics.ApplyChanges();
+
+        WorldBuilder worldBuilder = new WorldBuilder();
+        InitializeSingletons(worldBuilder);
+
+        _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
+        _renderSystem = new FullPassRenderer(worldBuilder, _camera);
+
+
+        _movementSystem = new MovementSystemManager(worldBuilder);
+        _world = worldBuilder.Build();
+        _musicSystem = new MusicSystem(_world);
+        //MediaPlayer.Play(AudioLoader.Singleton.GetSong("MainTheme"));
+        //MediaPlayer.IsRepeating = true;
+
+        
+
+        EntityFactory.Initialize(_world);
+        MapServices.InitializeWorld(_world);
+        
+        
+
+
+        // Create shared render component
+
+        var map = MapServices.Singleton;
+
+        map.BuildMap();
+        //map.AddLightening();
     }
 
     /*

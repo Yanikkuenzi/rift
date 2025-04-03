@@ -8,6 +8,7 @@ using System;
 using Rift.Components.FiniteStateMachines;
 using BepuPhysics.Collidables;
 using Quaternion = System.Numerics.Quaternion;
+using Assimp;
 
 
 
@@ -98,14 +99,19 @@ namespace Rift.Components
         {
             Vector3[] positions = _itemGrid.GenerateTerrain();
 
-            RenderComponent terrainRenderComponent = new RenderComponent(
-                            "cube",
-                            "MatBlinn"
-            );
-            RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(terrainRenderComponent, "Silver");
+            Random random = new Random();
+            
 
             for (int i = 0; i < positions.Length; i++)
             {
+                int rockIndex = random.Next(1, 7);
+                string meshKey = $"bloc{rockIndex}";
+
+                RenderComponent terrainRenderComponent = new RenderComponent(
+                            meshKey,
+                            "MatBlinn"
+                );
+                RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(terrainRenderComponent, "Silver");
                 Vector3 position = positions[i];
                 TransformComponent terrainTransformComponent = new TransformComponent(
                             new Vector3(position.X + _position_offest.X, position.Y + _position_offest.Y, position.Z + _position_offest.Z),
@@ -183,8 +189,12 @@ namespace Rift.Components
         }
         private void CreateForges()
         {
-            RenderComponent forgesRenderComponent = new RenderComponent(
-                           "cube",
+            RenderComponent OrbForgesRenderComponent = new RenderComponent(
+                           "orb_forge",
+                           "MatBlinn"
+           );
+            RenderComponent BombForgesRenderComponent = new RenderComponent(
+                           "bomb_forge",
                            "MatBlinn"
            );
 
@@ -200,7 +210,7 @@ namespace Rift.Components
             var entityForge2 = _world.CreateEntity();
 
             var forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, 8).Item2;
-            var forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, 11).Item2;
+            var forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, 13).Item2;
 
             TransformComponent transformComponentForge1 = new TransformComponent(
                             new Vector3(_position_offest.X + forge1Pos.X, _position_offest.Y + forge1Pos.Y, _position_offest.Z + forge1Pos.Z),
@@ -213,8 +223,8 @@ namespace Rift.Components
                             new Vector3(1f)
             );
 
-            RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(forgesRenderComponent, "Purple");
-            RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(forgesRenderComponent, "GreenDark");
+            RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "Red");
+            RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(BombForgesRenderComponent, "Red");
 
 
             entityForge1.Attach(transformComponentForge1);
@@ -240,19 +250,19 @@ namespace Rift.Components
         private void InitializeMiddleArea()
         {
             RenderComponent altarRenderComponent = new RenderComponent(
-                                       "cube",
+                                       "altar",
                                        "MatBlinn"
                        );
 
             TransformComponent transformComponentAltar = new TransformComponent(
                         new Vector3(_position_offest.X, _position_offest.Y, _position_offest.Z),
                         Matrix.Identity,
-                        new Vector3(2f, 0.1f, 2f)
+                        new Vector3(3f, 3f, 3f)
         );
 
             AltarComponent altarComponent = new AltarComponent();
             AltarStateMachineComponent altarFSM = new AltarStateMachineComponent();
-            RenderInstanceComponent altarRenderInstanceComponent = new RenderInstanceComponent(altarRenderComponent, "Silver");
+            RenderInstanceComponent altarRenderInstanceComponent = new RenderInstanceComponent(altarRenderComponent, "White");
 
             var entityAltar = _world.CreateEntity();
             entityAltar.Attach(altarRenderInstanceComponent);

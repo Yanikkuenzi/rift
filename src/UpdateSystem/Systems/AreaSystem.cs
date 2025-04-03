@@ -76,7 +76,6 @@ namespace Rift.UpdateSystem.Systems
 
         private void SpawnItem(Enums.ItemTypes itemType, AreaComponent area, Random random)
         {
-            RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
 
             double spawnChance = random.NextDouble();
             if (spawnChance > GameConfig.Area.SpawnChance)
@@ -86,34 +85,54 @@ namespace Rift.UpdateSystem.Systems
 
             Vector3 randomPosition = area._itemGrid.GetRandomFreePosition();
 
-            TransformComponent itemTransformComponent = new TransformComponent(
-                    new Vector3(area._position_offest.X + randomPosition.X, area._position_offest.Y + randomPosition.Y, area._position_offest.Z + randomPosition.Z),
-                    Matrix.Identity,
-                    new Vector3(0.25f)
-                );
-
             var material = "Red";
+            string meshKey = "cube"; 
+            Vector3 scale = new Vector3(0.7f);
 
             switch (itemType)
             {
                 case Enums.ItemTypes.Coal:
                     material = "DarkGray";
+                    int rockIndex = random.Next(1, 6); 
+                    
+                    meshKey = $"rock{rockIndex}";
                     break;
                 case Enums.ItemTypes.Iron:
+                    meshKey = "metal";
                     material = "Silver";
+                    
                     break;
                 case Enums.ItemTypes.CrystalWeak:
                     material = "BluePlastic";
+                    int crystalIndex = random.Next(1, 7);
+                    meshKey = $"crystal{crystalIndex}";
+                    scale = new Vector3(scale.X * 2f, scale.Y * 2f, scale.Z * 2f);
                     break;
                 case Enums.ItemTypes.CrystalStrong:
                     material = "Red";
+                    int crystalIndex2 = random.Next(1, 7);
+                    meshKey = $"crystal{crystalIndex2}";
+                    scale = new Vector3(scale.X * 2.2f, scale.Y * 2.2f, scale.Z * 2.2f);
                     break;
                 case Enums.ItemTypes.Diamond:
-                    material = "Green";
+                    material = "BluePlastic";
+                    meshKey = "diamond";
+                    break;
+                case Enums.ItemTypes.OrbSmall:
+                    break;
+                case Enums.ItemTypes.OrbLarge:
+                    scale = new Vector3(scale.X * 1.5f, scale.Y * 1.5f, scale.Z * 1.5f);
                     break;
                 default:
                     break;
             }
+
+            TransformComponent itemTransformComponent = new TransformComponent(
+            new Vector3(area._position_offest.X + randomPosition.X, area._position_offest.Y + randomPosition.Y, area._position_offest.Z + randomPosition.Z),
+            Matrix.Identity,
+            scale
+            );
+            RenderComponent renderComponent = new RenderComponent(meshKey, "MatBlinn");
 
             var physicsSimulation = PhysicsSimulation.Singleton;
 

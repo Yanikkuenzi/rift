@@ -1,0 +1,14 @@
+{
+    "AudioFiles": [
+        {
+            "Key": "MainTheme",
+            "Path": "Tracks/IgnisWrath.wav",
+            "Type": "Song"
+        },
+        {
+            "Key": "StartTheme",
+            "Path": "Tracks/StartAmbiance.wav",
+            "Type": "Song"
+        }
+    ]
+}
