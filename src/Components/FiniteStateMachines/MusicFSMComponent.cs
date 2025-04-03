@@ -1,54 +1,39 @@
-using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Media;
-using Stateless;
 using Rift.Input;
 using Rift.Config;
-using MonoGame.Extended.ECS;
-using System.Collections.Generic;
-using System.Net;
+using Rift.Loaders;
+using System;
 
 namespace Rift.Components.FiniteStateMachines
 {
-    // Keeping your existing music states, but we'll map them to game states
     public enum MusicState { MainMenu, Pause, Playing, Victory, EndGame }
     public enum MusicTrigger { StartGame, PauseGame, ResumeGame, WinGame, EndGame }
-    
     public class MusicStateMachineComponent : StateMachineComponent<MusicState, MusicTrigger>
     {
-        private Dictionary<MusicState, Song> _songs;
-        private GameStateMachineComponent _gameStateFSM;
-        
+        private Dictionary<MusicState, string> _songKeys;
+
         public MusicStateMachineComponent() : base(MusicState.MainMenu)
         {
-            _songs = new Dictionary<MusicState, Song>();
+            _songKeys = new Dictionary<MusicState, string>
+            {
+                { MusicState.MainMenu, "StartTheme" },
+                { MusicState.Playing, "MainTheme" },
+                { MusicState.Pause, "StartTheme" },
+                { MusicState.Victory, "MainTheme" },
+                { MusicState.EndGame, "StartTheme" }
+            };
             ConfigureFSM();
+            InitializeInternal();
         }
-        
-        public void Initialize(GameStateMachineComponent gameStateFSM)
+
+        private void InitializeInternal()
         {
-            _gameStateFSM = gameStateFSM;
+            Logger.Maddie("Audio").Information("Initializing music FSM");
+            PlayStateMusic();
         }
-        
-        public void AddSong(MusicState state, Song song)
-        {
-            if (_songs.ContainsKey(state))
-            {
-                _songs[state] = song;
-            }
-            else
-            {
-                _songs.Add(state, song);
-            }
-        }
-        
-        // You can also add songs by game state for convenience
-        public void AddSongForGameState(EGameState gameState, Song song)
-        {
-            MusicState musicState = MapGameStateToMusicState(gameState);
-            AddSong(musicState, song);
-        }
-        
+
         private void ConfigureFSM()
         {
             _stateMachine.Configure(MusicState.MainMenu)
@@ -75,114 +60,124 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(MusicTrigger.StartGame, MusicState.MainMenu)
                 .OnEntry(t => PlayStateMusic());
         }
-        
+
         private void PlayStateMusic()
         {
-            if (_songs.TryGetValue(CurrentState, out Song song))
+            Logger.Maddie("Audio").Information($"Playing music for state: {CurrentState}");
+            if (_songKeys.TryGetValue(CurrentState, out string songKey))
             {
-                MediaPlayer.Stop();
-                MediaPlayer.Play(song);
-                MediaPlayer.IsRepeating = true;
+                try
+                {
+                    MediaPlayer.Stop();
+                    var song = AudioLoader.Singleton.GetSong(songKey);
+                    if (song != null)
+                    {
+                        MediaPlayer.Play(song);
+                        MediaPlayer.IsRepeating = true;
+                        Logger.Maddie("Audio").Information($"Now playing: {songKey}");
+                    }
+                    else
+                    {
+                        Logger.Maddie("Audio").Error($"Song '{songKey}' is null");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Maddie("Audio").Error($"Error playing music: {ex.Message}");
+                }
             }
         }
-        
-        // Convert game state to music state
-        private MusicState MapGameStateToMusicState(EGameState gameState)
-        {
-            switch (gameState)
-            {
-                case EGameState.Menu:
-                case EGameState.Loading:
-                case EGameState.Tutorial:
-                    return MusicState.MainMenu;
-                
-                case EGameState.Pausing:
-                    return MusicState.Pause;
-                
-                case EGameState.Playing:
-                    return MusicState.Playing;
-                
-                case EGameState.VictoryFire:
-                case EGameState.VictoryWater:
-                    return MusicState.Victory;
-                
-                default:
-                    return MusicState.MainMenu;
-            }
-        }
-        
-        // Convert game trigger to music trigger
-        private bool TryMapGameTriggerToMusicTrigger(EGameTrigger gameTrigger, out MusicTrigger musicTrigger)
-        {
-            switch (gameTrigger)
-            {
-                case EGameTrigger.StartGame:
-                case EGameTrigger.LoadGame:
-                    musicTrigger = MusicTrigger.StartGame;
-                    return true;
-                
-                case EGameTrigger.Pause:
-                    musicTrigger = MusicTrigger.PauseGame;
-                    return true;
-                
-                case EGameTrigger.Unpause:
-                    musicTrigger = MusicTrigger.ResumeGame;
-                    return true;
-                
-                case EGameTrigger.FireWins:
-                case EGameTrigger.WaterWins:
-                    musicTrigger = MusicTrigger.WinGame;
-                    return true;
-                
-                case EGameTrigger.QuitGame:
-                    musicTrigger = MusicTrigger.EndGame;
-                    return true;
-                
-                default:
-                    musicTrigger = MusicTrigger.StartGame;
-                    return false;
-            }
-        }
-        
+
         public void UpdateState(GameTime gameTime)
         {
-            if (_gameStateFSM == null)
-                return;
-            
-            // Sync with game state
-            MusicState targetMusicState = MapGameStateToMusicState(_gameStateFSM.CurrentState);
-            
-            // If we're not in the right state and we can transition to it, do so
+            MusicState targetMusicState = MapGameStateToMusicState();
+
             if (CurrentState != targetMusicState)
             {
-                // Find an appropriate trigger to change state
-                if (CurrentState == MusicState.Pause && targetMusicState == MusicState.Playing && 
-                    _stateMachine.CanFire(MusicTrigger.ResumeGame))
-                {
-                    _stateMachine.Fire(MusicTrigger.ResumeGame);
-                }
-                else if (CurrentState == MusicState.Playing && targetMusicState == MusicState.Pause && 
-                    _stateMachine.CanFire(MusicTrigger.PauseGame))
-                {
-                    _stateMachine.Fire(MusicTrigger.PauseGame);
-                }
-                else if (targetMusicState == MusicState.Victory && 
-                    _stateMachine.CanFire(MusicTrigger.WinGame))
-                {
-                    _stateMachine.Fire(MusicTrigger.WinGame);
-                }
-                else if ((targetMusicState == MusicState.MainMenu || targetMusicState == MusicState.Playing) &&
-                    _stateMachine.CanFire(MusicTrigger.StartGame))
-                {
-                    _stateMachine.Fire(MusicTrigger.StartGame);
-                }
-                else if (targetMusicState == MusicState.EndGame && 
-                    _stateMachine.CanFire(MusicTrigger.EndGame))
-                {
-                    _stateMachine.Fire(MusicTrigger.EndGame);
-                }
+                Logger.Maddie("Audio").Information($"Attempting transition from {CurrentState} to {targetMusicState}");
                 
+                switch (targetMusicState)
+                {
+                    case MusicState.Playing:
+                        if (CurrentState == MusicState.Pause && _stateMachine.CanFire(MusicTrigger.ResumeGame))
+                            _stateMachine.Fire(MusicTrigger.ResumeGame);
+                        else if (_stateMachine.CanFire(MusicTrigger.StartGame))
+                            _stateMachine.Fire(MusicTrigger.StartGame);
+                        else
+                            PlayStateMusic();
+                        break;
+                        
+                    case MusicState.Pause:
+                        if (_stateMachine.CanFire(MusicTrigger.PauseGame))
+                            _stateMachine.Fire(MusicTrigger.PauseGame);
+                        else
+                            PlayStateMusic();
+                        break;
+                        
+                    case MusicState.Victory:
+                        if (_stateMachine.CanFire(MusicTrigger.WinGame))
+                            _stateMachine.Fire(MusicTrigger.WinGame);
+                        else
+                            PlayStateMusic();
+                        break;
+                        
+                    case MusicState.EndGame:
+                        if (_stateMachine.CanFire(MusicTrigger.EndGame))
+                            _stateMachine.Fire(MusicTrigger.EndGame);
+                        else
+                            PlayStateMusic();
+                        break;
+                        
+                    case MusicState.MainMenu:
+                        if (_stateMachine.CanFire(MusicTrigger.StartGame))
+                            _stateMachine.Fire(MusicTrigger.StartGame);
+                        else
+                            PlayStateMusic();
+                        break;
+                }
             }
+        }
+
+        private MusicTrigger? DetermineTrigger(MusicState currentState, MusicState targetState)
+        {
+            if (targetState == MusicState.Playing)
+            {
+                if (currentState == MusicState.MainMenu || currentState == MusicState.Victory || currentState == MusicState.EndGame)
+                    return MusicTrigger.StartGame;
+                else if (currentState == MusicState.Pause)
+                    return MusicTrigger.ResumeGame;
+            }
+            else if (targetState == MusicState.Pause && (currentState == MusicState.Playing || currentState == MusicState.MainMenu))
+            {
+                return MusicTrigger.PauseGame;
+            }
+            else if (targetState == MusicState.Victory && currentState == MusicState.Playing)
+            {
+                return MusicTrigger.WinGame;
+            }
+            else if (targetState == MusicState.EndGame)
+            {
+                return MusicTrigger.EndGame;
+            }
+            else if (targetState == MusicState.MainMenu && currentState == MusicState.EndGame)
+            {
+                return MusicTrigger.StartGame;
+            }
+
+            return null;
+        }
+
+        private MusicState MapGameStateToMusicState()
+        {
+            EGameState gameState = GameState.GetGameStateFSM().CurrentState;
+            return gameState switch
+            {
+                EGameState.Menu or EGameState.Loading or EGameState.Tutorial => MusicState.MainMenu,
+                EGameState.Pausing => MusicState.Pause,
+                EGameState.Playing => MusicState.Playing,
+                EGameState.VictoryFire or EGameState.VictoryWater => MusicState.Victory,
+                _ => MusicState.MainMenu
+            };
         }
     }
 }

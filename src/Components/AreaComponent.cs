@@ -215,7 +215,7 @@ namespace Rift.Components
             TransformComponent transformComponentForge1 = new TransformComponent(
                             new Vector3(_position_offest.X + forge1Pos.X, _position_offest.Y + forge1Pos.Y, _position_offest.Z + forge1Pos.Z),
                             Matrix.Identity,
-                            new Vector3(2f)
+                            new Vector3(1f)
             );
             TransformComponent transformComponentForge2 = new TransformComponent(
                             new Vector3(_position_offest.X + forge2Pos.X, _position_offest.Y + forge2Pos.Y, _position_offest.Z + forge2Pos.Z),

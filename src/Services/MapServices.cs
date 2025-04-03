@@ -46,6 +46,9 @@ public class MapServices : EntitySystem
     public static void InitializeWorld(World world)
     {
         _world = world;
+        DecorationComponent.InitializeWorld(_world);
+        DecorationComponent.Singleton.AddTorchesAndDecoration();
+        DecorationComponent.Singleton.AddCaveDecorations();
     }
 
     public static void Initialize(WorldBuilder worldBuilder)

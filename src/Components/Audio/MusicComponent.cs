@@ -1,5 +1,3 @@
-using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
 using Rift.Components.FiniteStateMachines;
 
 namespace Rift.Components.Audio
@@ -16,7 +14,6 @@ namespace Rift.Components.Audio
         public void TriggerMusic(MusicTrigger trigger)
         {
             _musicStateMachine.Fire(trigger);
-            
         }
         
         public MusicState GetCurrentState()

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
-using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Media;
 using Newtonsoft.Json;
 using Rift.Config;
@@ -25,30 +24,34 @@ namespace Rift.Loaders
             }
         }
 
-        private readonly ContentManager _content;
         private readonly string _projectDirectory;
-        private readonly Dictionary<string, Song> _songs = new Dictionary<string, Song>();
-        private readonly Dictionary<string, SoundEffect> _soundEffects = new Dictionary<string, SoundEffect>();
+        private readonly Dictionary<string, Song> _songs = new();
+        private readonly Dictionary<string, SoundEffect> _soundEffects = new();
 
-        private AudioLoader(ContentManager content)
+        private AudioLoader()
         {
-            _content = content;
             _projectDirectory = GameConfig.AssetDirectory;
         }
 
-        public static void Initialize(ContentManager content)
+        public static void Initialize()
         {
             if (_instance != null)
             {
                 throw new InvalidOperationException("AudioLoader is already initialized.");
             }
-            _instance = new AudioLoader(content);
-            _instance.LoadAudioFromConfig();
+            _instance = new AudioLoader();
+            _instance.InitalizeInternal();
         }
 
-        private void LoadAudioFromConfig()
+         private void InitalizeInternal() {
+            string AudioConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Audio", "Audio.json");
+            LoadAudioFromConfig(AudioConfigFile);
+
+         }
+
+        private void LoadAudioFromConfig(string AudioConfigFile)
         {
-            string configFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Materials", "Materials.json");
+            string configFile = AudioConfigFile;
             if (!File.Exists(configFile))
                 throw new FileNotFoundException($"Audio config file not found: {configFile}");
 
@@ -57,10 +60,10 @@ namespace Rift.Loaders
 
             foreach (var audio in config.AudioFiles)
             {
-                string audioPath = Path.Combine(_projectDirectory, audio.Path);
+                string audioPath = Path.Combine(_projectDirectory, "Assets", "Audio", audio.Path);
                 if (!File.Exists(audioPath))
                 {
-                    Logger.Bruce("AudioLoader").Error($"Audio file not found: {audioPath}");
+                    Logger.Maddie("Audio").Error($"Audio file not found: {audioPath}");
                     continue;
                 }
 
@@ -68,22 +71,22 @@ namespace Rift.Loaders
                 {
                     if (audio.Type == "Song")
                     {
-                        _songs[audio.Key] = _content.Load<Song>(Path.Combine("Audio", Path.GetFileNameWithoutExtension(audio.Path)));
-                        Logger.Bruce("AudioLoader").Information($"Loaded Song: {audio.Key}");
+                        _songs[audio.Key] = Song.FromUri(audio.Key, new Uri(audioPath));
+                        Logger.Maddie("Audio").Information($"Loaded Song: {audio.Key}");
                     }
                     else if (audio.Type == "SoundEffect")
                     {
-                        _soundEffects[audio.Key] = _content.Load<SoundEffect>(Path.Combine("Audio", Path.GetFileNameWithoutExtension(audio.Path)));
-                        Logger.Bruce("AudioLoader").Information($"Loaded SoundEffect: {audio.Key}");
+                        _soundEffects[audio.Key] = SoundEffect.FromFile(audioPath);
+                        Logger.Maddie("Audio").Information($"Loaded SoundEffect: {audio.Key}");
                     }
                     else
                     {
-                        Logger.Bruce("AudioLoader").Warning($"Unknown audio type '{audio.Type}' for {audio.Key}");
+                        Logger.Maddie("Audio").Warning($"Unknown audio type '{audio.Type}' for {audio.Key}");
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logger.Bruce("AudioLoader").Error($"Failed to load audio '{audio.Key}': {ex.Message}");
+                    Logger.Maddie("Audio").Error($"Failed to load audio '{audio.Key}': {ex.Message}");
                 }
             }
         }
@@ -92,7 +95,7 @@ namespace Rift.Loaders
         {
             if (!_songs.TryGetValue(key, out Song song))
             {
-                Logger.Bruce("AudioLoader").Error($"Song key '{key}' not found.");
+                Logger.Maddie("Audio").Error($"Song key '{key}' not found.");
                 throw new KeyNotFoundException($"Song key '{key}' not found.");
             }
             return song;
@@ -102,7 +105,7 @@ namespace Rift.Loaders
         {
             if (!_soundEffects.TryGetValue(key, out SoundEffect sound))
             {
-                Logger.Bruce("AudioLoader").Error($"SoundEffect key '{key}' not found.");
+                Logger.Maddie("Audio").Error($"SoundEffect key '{key}' not found.");
                 throw new KeyNotFoundException($"SoundEffect key '{key}' not found.");
             }
             return sound;
@@ -117,7 +120,7 @@ namespace Rift.Loaders
         {
             public string Key { get; set; }
             public string Path { get; set; }
-            public string Type { get; set; } // "Song" or "SoundEffect"
+            public string Type { get; set; }
         }
     }
 }
