@@ -67,14 +67,13 @@ public class AssetLoader{
 
     public static string GetSceneAnimationKey(string sceneKey, int animationIndex) => ModelLoader.GetSceneAnimationKey(sceneKey, animationIndex);
     public static string GetSceneMeshKey(string sceneKey, int meshIndex) => ModelLoader.GetSceneMeshKey(sceneKey, meshIndex);
-
-    public NodeAnimation GetNodeAnimation(string animationKey) => ModelLoader.Singleton.GetNodeAnimation(animationKey);
-
-    public NodeAnimation GetNodeAnimation(string sceneKey, int animationIndex) => ModelLoader.Singleton.GetNodeAnimation(sceneKey, animationIndex);
+    public AnimationInstance CreateAnimationInstance(string sceneKey, int animationIndex) => ModelLoader.Singleton.CreateAnimationInstance(sceneKey, animationIndex);
+    
+    public (double, double) GetAnimationTickData(string sceneKey, int animationIndex) => ModelLoader.Singleton.GetAnimationTickData(sceneKey, animationIndex);
     
     public void SetVertexBuffer(ID3D11DeviceContext context, string key, uint slot) => ModelLoader.Singleton.SetVertexBuffer(context, key, slot);
-
     public void SetIndexBuffer(ID3D11DeviceContext context, string key, uint offset = 0) => ModelLoader.Singleton.SetIndexBuffer(context, key, offset);
+    public void SetBoneWeightVertexBuffer(ID3D11DeviceContext context, string key, uint slot) => ModelLoader.Singleton.SetBoneWeightVertexBuffer(context, key, slot);
     public ID3D11ShaderResourceView GetMaterialBuffer() => MaterialLoader.Singleton.GetMaterialBuffer();
     public int GetMaterialIndex(string key) => MaterialLoader.Singleton.GetMaterialIndex(key);
 

@@ -1,8 +1,10 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Vortice.Mathematics;
 
+[StructLayout(LayoutKind.Explicit, Size = 32)]
 public struct VertexBoneData
 {
-    public Vector4 Weights; // e.g., (0.6, 0.3, 0.1, 0.0)
-    public Int4 Indices;    // e.g., (1, 3, 7, 0)
+    [FieldOffset(0)]  public Int4 Indices;   // 4x Int32 = 16 bytes
+    [FieldOffset(16)] public Vector4 Weights; // 4x float = 16 bytes
 }

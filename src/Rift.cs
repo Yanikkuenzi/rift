@@ -1395,9 +1395,19 @@ private void InitializeAimen()
             "Blue"
         );
 
-        SceneComponent testScene = new SceneComponent("BoxAnimated", 0);
-        AnimationComponent testAnimation = new AnimationComponent("BoxAnimated", 0);
+        SceneComponent testScene = new SceneComponent("RiggedSimple", 0);
+            Matrix4x4 zUpToYUp = Matrix4x4.CreateRotationX((float)Math.PI / 2.0f);
+
+        testScene.IsSkeletal = true;
+        AnimationComponent testAnimation = new AnimationComponent("RiggedSimple", 0);
         TransformComponent testAnimationTransform = new TransformComponent(Vector3.Zero, Matrix4x4.Identity, Vector3.One);
+
+        //         SceneComponent testScene = new SceneComponent("BoxAnimated", 0);
+        //     Matrix4x4 zUpToYUp = Matrix4x4.CreateRotationX((float)Math.PI / 2.0f);
+
+        // testScene.IsSkeletal = false;
+        // AnimationComponent testAnimation = new AnimationComponent("BoxAnimated", 0);
+        // TransformComponent testAnimationTransform = new TransformComponent(Vector3.Zero, Matrix4x4.Identity, Vector3.One);
 
         var animationEntity = _world.CreateEntity();
         animationEntity.Attach(testScene);
@@ -1405,9 +1415,9 @@ private void InitializeAimen()
         animationEntity.Attach(testAnimationTransform);
 
 
-        var plane = _world.CreateEntity();
-        plane.Attach(planeTransformComponent);
-        plane.Attach(planeRenderInstanceComponent);
+        // var plane = _world.CreateEntity();
+        // plane.Attach(planeTransformComponent);
+        // plane.Attach(planeRenderInstanceComponent);
 
         PointLightComponent pl2 = new PointLightComponent(
                         new Vector3(0.0f, 2.0f, 1.0f),
@@ -1431,7 +1441,7 @@ private void InitializeAimen()
         _physicsSimulation.AddShape("groundBox", groundBox);
         _physicsSimulation.AddShape("wall", wall);
 
-        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        // _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
         // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
 
         // EntityFactory.CreateItem(   

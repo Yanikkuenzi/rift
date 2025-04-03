@@ -47,7 +47,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             _instanceMapper = mapperService.GetMapper<RenderInstanceComponent>();
             _transformMapper = mapperService.GetMapper<TransformComponent>();
             _sceneMapper = mapperService.GetMapper<SceneComponent>();
-
+            InitializeInstanceBuffer();
             InitializeRenderComponentBuffer();
         }
 
@@ -58,20 +58,22 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             AssetLoader assetLoader = AssetLoader.Singleton;
 
 
-            try
-            {
+            // try
+            // {
             foreach(var entity in ActiveEntities){
                 SceneComponent scene = _sceneMapper.Get(entity);
 
                 if (!scene.IsSkeletal){
                     DrawNodeAnimation(gameTime, entity);
+                }else{
+                    DrawSkeletalNodeAnimation(gameTime, entity);
                 }
             }
-            }
-            catch (Exception ex)
-            {
-                Logger.Bruce("Render").Error($"Draw() failed: {ex.Message}");
-            }
+            // }
+            // catch (Exception ex)
+            // {
+            //     Logger.Bruce("Render").Error($"Draw() failed: {ex.Message}");
+            // }
         }
 
         private void DrawNodeAnimation(GameTime gameTime, int entity){
@@ -81,7 +83,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             SceneComponent scene = _sceneMapper.Get(entity);
 
             foreach (string meshName in scene.MeshNames){
-                Matrix4x4 animationTransform = Matrix4x4.Transpose(scene.Animation.GetMeshTransform(meshName));
+                Matrix4x4 animationTransform = Matrix4x4.Transpose(scene.AnimationInstance.GetMeshTransform(meshName));
 
                 context.VSSetConstantBuffer(0, _camera.ConstantBuffer);
                 BufferManager.Singleton.UpdateConstantBuffer(context, "meshTransform", animationTransform);
@@ -95,6 +97,38 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                 assetLoader.SetVertexShader(context, "animTest");
                 assetLoader.SetPixelShader(context, "animTest");
                 assetLoader.SetInputLayout(context, "animTest");
+
+                context.DrawIndexed(assetLoader.GetIndexCount(meshName), 0, 0);
+            }
+        }
+
+         private void DrawSkeletalNodeAnimation(GameTime gameTime, int entity){
+            ID3D11DeviceContext context = DX11Params.Singleton.Context;
+            AssetLoader assetLoader = AssetLoader.Singleton;
+
+            SceneComponent scene = _sceneMapper.Get(entity);
+
+            foreach (string meshName in scene.MeshNames){
+                Matrix4x4 animationTransform = Matrix4x4.Transpose(scene.AnimationInstance.GetMeshTransform(meshName));
+                Matrix4x4 [] boneTransforms = scene.AnimationInstance.GetFinalBoneMatrices(meshName);
+                
+                context.VSSetConstantBuffer(0, _camera.ConstantBuffer);
+                BufferManager.Singleton.UpdateConstantBuffer(context, "meshTransform", animationTransform);
+                BufferManager.Singleton.VSSetConstantBuffer(context, "meshTransform", 1);
+
+                BufferManager.Singleton.UpdateStructuredBuffer(context, "boneMatrices", boneTransforms);
+                BufferManager.Singleton.VSSetStructuredBuffer(context, "boneMatrices", 0);
+
+
+                context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+
+                assetLoader.SetVertexBuffer(context, meshName, 0);
+                assetLoader.SetBoneWeightVertexBuffer(context, meshName, 1);
+                assetLoader.SetIndexBuffer(context, meshName);
+            
+                assetLoader.SetVertexShader(context, "animSkeletalTest");
+                assetLoader.SetPixelShader(context, "animTest");
+                assetLoader.SetInputLayout(context, "animSkeletalTest");
 
                 context.DrawIndexed(assetLoader.GetIndexCount(meshName), 0, 0);
             }

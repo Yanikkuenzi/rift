@@ -79,6 +79,14 @@
             "Entry": "VS",
             "Type": "vs_5_0",
             "Compiled": false
+        },
+        {
+            "Key": "animSkeletalTest",
+            "Path": "Test",
+            "FileName": "AnimSkeletalVertexTest",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
         }
     ]
 }

@@ -1,3 +1,4 @@
+using System.Numerics;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
 using MonoGame.Extended.ECS.Systems;
@@ -40,8 +41,8 @@ public class NodeAnimationUpdateSystem : EntityUpdateSystem
             // currently okay to use assetLoader but ideally we would have one instance of the Node animation per entity
 
             animationComponent.Update(deltaTime);
-            sceneComponent.Animation.UpdateAnimation(animationComponent.currentTimeTicks);
-            sceneComponent.Animation.UpdateWorldTransforms(transform.WorldMatrix);
+            sceneComponent.AnimationInstance.UpdateAnimation(animationComponent.CurrentTimeTicks);
+            sceneComponent.AnimationInstance.UpdateWorldTransforms(Matrix4x4.Transpose(transform.WorldMatrix));
         }
     }
 

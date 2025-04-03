@@ -59,7 +59,7 @@ public class DebugScreen : EntityDrawSystem
         }
 
         if (ImGui.Button("Vertex")){
-            AssetLoader.Singleton.CompileAndReloadVertexShader("MatBlinn");
+            AssetLoader.Singleton.CompileAndReloadVertexShader("animSkeletalTest");
         }
 
         var texId = AssetLoader.Singleton.GetImGuiPointer("UITextureDebug");
