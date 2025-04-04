@@ -53,6 +53,7 @@ public class Rift : Game
     protected override void Initialize()
     {
         Logger.Initialize();
+        // InitializeAimen();
         InitializeMaddie();
         // In your Game class (or wherever you construct ImGuiInputManager)
 
@@ -272,13 +273,8 @@ public class Rift : Game
         //MediaPlayer.Play(AudioLoader.Singleton.GetSong("MainTheme"));
         //MediaPlayer.IsRepeating = true;
 
-        
-
         EntityFactory.Initialize(_world);
         MapServices.InitializeWorld(_world);
-        
-        
-
 
         // Create shared render component
 

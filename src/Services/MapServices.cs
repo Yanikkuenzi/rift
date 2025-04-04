@@ -213,12 +213,6 @@ public class MapServices : EntitySystem
         );
 
 
-        // Box waterAreaBox = new Box(waterAreaTransformComponent.Scale.X, waterAreaTransformComponent.Scale.Y, waterAreaTransformComponent.Scale.Z);
-        // Box fireAreaBox = new Box(fireAreaTransformComponent.Scale.X, fireAreaTransformComponent.Scale.Y, fireAreaTransformComponent.Scale.Z);
-
-        // physicsSimulation.AddShape("waterAreaBot", waterAreaBox);
-        // physicsSimulation.AddShape("fireAreaBox", fireAreaBox);
-
         // Add the rivers
         RiverStateMachineComponent lavaRiverStateMachine = new RiverStateMachineComponent();
         RiverStateMachineComponent waterRiverStateMachine = new RiverStateMachineComponent();

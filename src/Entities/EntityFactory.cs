@@ -86,6 +86,7 @@ public static class EntityFactory
 
         CollisionLayerMask collisionLayerMask =  CollisionLayerMask.Character | CollisionLayerMask.Environment;
         collisionLayerMask |= team == Teams.FireTeam ? CollisionLayerMask.FireTeam : CollisionLayerMask.WaterTeam;
+        Console.WriteLine($"Collision Layer Mask: {collisionLayerMask}");
         physicsSimulation.AddDynamicEntity(entity, "character", position, collisionLayerMask, PhysicsObjectType.Character);
         return entity;
     }
