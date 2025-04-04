@@ -220,9 +220,17 @@
         "Key": "river",
         "Path": "river.obj",
         "Animation": false
+      },
+      { 
+        "Key": "orb1",
+        "Path": "Items/Orb1.obj",
+        "Animation": false
+      },
+      { 
+        "Key": "bomb",
+        "Path": "Items/bomb.obj",
+        "Animation": false
       }
-
-      
 
 
       

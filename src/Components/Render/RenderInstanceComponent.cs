@@ -19,5 +19,11 @@ namespace Rift.Components.Render
         public void reset(){
             CurrentMaterialIndex = MaterialIndex;
         }
+
+        public void changeMaterial(string material) {
+            MaterialIndex = AssetLoader.Singleton.GetMaterialIndex(material);
+            CurrentMaterialIndex = MaterialIndex;
+
+        }
     }
 }

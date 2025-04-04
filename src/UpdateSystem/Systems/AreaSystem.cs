@@ -93,35 +93,37 @@ namespace Rift.UpdateSystem.Systems
             switch (itemType)
             {
                 case Enums.ItemTypes.Coal:
-                    material = "DarkGray";
+                    material = "Coal";
                     int rockIndex = random.Next(1, 6); 
                     
                     meshKey = $"rock{rockIndex}";
                     break;
                 case Enums.ItemTypes.Iron:
                     meshKey = "metal";
-                    material = "Silver";
+                    material = "Metal";
                     
                     break;
                 case Enums.ItemTypes.CrystalWeak:
-                    material = "BluePlastic";
+                    material = "BlueCrystal";
                     int crystalIndex = random.Next(1, 7);
                     meshKey = $"crystal{crystalIndex}";
                     scale = new Vector3(scale.X * 2f, scale.Y * 2f, scale.Z * 2f);
                     break;
                 case Enums.ItemTypes.CrystalStrong:
-                    material = "Red";
+                    material = "RedCrystal";
                     int crystalIndex2 = random.Next(1, 7);
                     meshKey = $"crystal{crystalIndex2}";
                     scale = new Vector3(scale.X * 2.2f, scale.Y * 2.2f, scale.Z * 2.2f);
                     break;
                 case Enums.ItemTypes.Diamond:
-                    material = "BluePlastic";
+                    material = "DiamondCrystal";
                     meshKey = "diamond";
                     break;
                 case Enums.ItemTypes.OrbSmall:
+                    meshKey = "orb1";
                     break;
                 case Enums.ItemTypes.OrbLarge:
+                    meshKey = "orb1";
                     scale = new Vector3(scale.X * 1.5f, scale.Y * 1.5f, scale.Z * 1.5f);
                     break;
                 default:
