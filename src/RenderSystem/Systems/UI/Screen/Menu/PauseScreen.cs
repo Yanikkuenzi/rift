@@ -64,7 +64,7 @@ public class PauseScreen : IScreenBase
             
             
             ImGui.Spacing(); 
-            ImGui.SetCursorPosX(cursorPosX); //set horizontal position for next button
+            ImGui.SetCursorPosX(cursorPosX); 
             if (ImGui.Button("Options", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
             {
                 Logger.Leroy("UI").Information("clicked options button");

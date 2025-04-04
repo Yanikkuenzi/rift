@@ -56,6 +56,10 @@ public class GameState {
         ForgeServices.Singleton.UnPause();
     }
 
+    public void ResetGame(){
+        
+    }
+
     // public Entity GetEntity(int entityId){
     //     if (!hasWorld){
     //         throw new Exception("A world has not been set");

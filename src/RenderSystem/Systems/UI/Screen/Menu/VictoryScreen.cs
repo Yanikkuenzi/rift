@@ -18,6 +18,7 @@ public class VictoryScreen : IScreenBase{
               if (ImGui.Button("Play Again"))
             {
                 GameState.GetGameStateFSM().Fire(EGameTrigger.RestartGame);
+                HUDDataCollector.Singleton.Reset();
                 Logger.Bruce("UI").Information("clicked buttton");
             }
 

@@ -110,6 +110,7 @@ namespace Rift.Components.FiniteStateMachines
                     altarComponent.WaterProgress = 0;
                     Fire(AltarTrigger.Reset);
                     
+                    
                 if (fireProgress >= ThresholdFull && fireProgress > waterProgress){
                     GameState.GetGameStateFSM().Fire(EGameTrigger.FireWins);
                 }else if (waterProgress >= ThresholdFull && waterProgress > fireProgress){
