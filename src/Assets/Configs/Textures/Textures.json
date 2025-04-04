@@ -26,8 +26,8 @@
         },
         {
             "Key": "ArrayTextureDebug",
-            "Path": "debug.dds",
-            "Type": "dds",
+            "Path": "StatusBar.png",
+            "Type": "png",
             "UI": false,
             "AddToArray": true
         }

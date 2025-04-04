@@ -103,6 +103,7 @@ public class Rift : Game
         DX11Params.Initialize(Window.Handle, height, width, Window);
         BufferManager.Initialize();
         RenderTargetManager.Initialize();
+
         ImGuiManager.Initialize();
         PhysicsSimulation.Initialize();
         TextureLoader.Initialize();
@@ -1460,7 +1461,7 @@ private void InitializeAimen()
                         renderComponent
                         );
 
-        StatusBarComponent statusBarComponent = new StatusBarComponent(new Vector3(0, 0.5f, 0), new Vector3(2, 1, 0), "ArrayTextureDebug");
+        StatusBarComponent statusBarComponent = new StatusBarComponent(new Vector3(0, 0.5f, 0), 2, "StatusBar");
         character.Attach(statusBarComponent);
         statusBarComponent.IsActive = true;
         

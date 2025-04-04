@@ -19,6 +19,9 @@ using Rift.Components;
 using Rift.Components.Render;
 using System.Collections.Generic;
 
+using Vector2 = System.Numerics.Vector2;
+using Vector3 = System.Numerics.Vector3;
+
 namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 {
     public class StatusBarRenderSystem : EntityDrawSystem
@@ -51,6 +54,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             BeforeDraw();
             List<Matrix4x4> localStatusBarTransforms = new List<Matrix4x4>();
             List<Matrix4x4> worldStatusBarTransforms = new List<Matrix4x4>();
+            List<Vector2> statusFrames = new List<Vector2>();
             List<int> statusBarTextures = new List<int>();
             foreach (var Entity in ActiveEntities){
                 StatusBarComponent statusBar = _statusBarMapper.Get(Entity);
@@ -58,6 +62,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                     TransformComponent transform = _transformMapper.Get(Entity);
                     localStatusBarTransforms.Add(statusBar.GetTransform());
                     worldStatusBarTransforms.Add(transform.WorldMatrix);
+                    statusFrames.Add(statusBar.spriteIndex);
                     statusBarTextures.Add(statusBar.textureIndex);
                 }
             }
@@ -68,6 +73,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             BufferManager.Singleton.UpdateStructuredBuffer(context, "worldMatrices", worldStatusBarTransforms.ToArray());
             BufferManager.Singleton.UpdateStructuredBuffer(context, "statusLocalMatrices", localStatusBarTransforms.ToArray());
             BufferManager.Singleton.UpdateStructuredBuffer(context, "statusTextureIndices", statusBarTextures.ToArray());
+            BufferManager.Singleton.UpdateStructuredBuffer(context, "statusFrameIndices", statusFrames.ToArray());
 
             BufferManager.Singleton.VSSetConstantBuffer(context, "cameraProjection", 0);
             BufferManager.Singleton.VSSetConstantBuffer(context, "cameraWorld", 1);
@@ -75,9 +81,13 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             BufferManager.Singleton.VSSetStructuredBuffer(context, "worldMatrices", 0);
             BufferManager.Singleton.VSSetStructuredBuffer(context, "statusLocalMatrices", 1);
 
-            AssetLoader.Singleton.PSSetTextureArray(context, 0);
+            // AssetLoader.Singleton.PSSetTextureArray(context, 0);
+            assetLoader.PSSetSpriteSheetArray(context, 0);
+            assetLoader.PSSetSpriteSheetDataBuffer(context, 1);
             BufferManager.Singleton.PSSetStructuredBuffer(context, "statusTextureIndices", 2);
+            BufferManager.Singleton.PSSetStructuredBuffer(context, "statusFrameIndices", 3);
 
+            
 
 
             context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
@@ -130,6 +140,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             ID3D11Device device = DX11Params.Singleton.Device;
             BufferManager.Singleton.createStructuredBuffer<Matrix4x4>(device, "statusLocalMatrices", instanceBufferDesc, srvDesc, maxInstances);
             BufferManager.Singleton.createStructuredBuffer<int>(device, "statusTextureIndices", instanceBufferDesc, srvDesc, maxInstances);
+            BufferManager.Singleton.createStructuredBuffer<Vector2>(device, "statusFrameIndices", instanceBufferDesc, srvDesc, maxInstances);
 
         }
 

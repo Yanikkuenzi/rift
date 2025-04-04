@@ -6,10 +6,12 @@ using SharpDX.MediaFoundation;
 
 public class StatusBarComponent{
     public Vector3 Position;
-    public Vector3 Scale;
+    public float Scale;
     public int textureIndex;
     public bool IsActive;
 
+    public Vector2 spriteIndex;
+    private Vector2 spriteUVScale;
     public Matrix4x4 GetTransform()
     {
         var pivot = new Vector3(0.0f, 1.0f, 0.0f); // center of the quad (adjust if needed)
@@ -20,18 +22,21 @@ public class StatusBarComponent{
 
         var rotateAroundCenter = toCenter * rotation * fromCenter;
 
-        var scale = Matrix4x4.CreateScale(Scale);
+        Vector3 finalScale = new Vector3(spriteUVScale.X, spriteUVScale.Y, 1.0f) * Scale;
+        var scaleMat = Matrix4x4.CreateScale(finalScale);
         var translation = Matrix4x4.CreateTranslation(Position);
 
         // Final transform: Scale -> Rotate around center -> Translate
-        return Matrix4x4.Transpose(rotateAroundCenter * scale  * translation);
+        return Matrix4x4.Transpose(rotateAroundCenter * scaleMat  * translation);
     }
 
-    public StatusBarComponent(Vector3 position, Vector3 scale, string textureName){
+    public StatusBarComponent(Vector3 position, float scale, string textureName){
         IsActive = true;
         Position = position;
         Scale = scale;
-        textureIndex = AssetLoader.Singleton.GetTextureArrayIndex(textureName);
+        textureIndex = AssetLoader.Singleton.GetSpriteSheetArrayIndex(textureName);
+        spriteUVScale = AssetLoader.Singleton.GetSpriteSheetArrayUVScale(textureName);
+        spriteIndex = new Vector2(0, 5);
     }
 
 }

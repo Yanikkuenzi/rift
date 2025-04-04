@@ -46,7 +46,7 @@ namespace Rift.RenderSystem
         {
         
             _deferredRenderSystem.Draw(gameTime);
-            // _uiRenderSystem.Draw(gameTime); 
+            _uiRenderSystem.Draw(gameTime); 
             // _textureRenderer.Draw();
             // _skyBoxRenderSystem.Draw();
 

@@ -59,8 +59,12 @@ public class AssetLoader{
     public void PSSetTextureArray(ID3D11DeviceContext context, uint slot) => TextureLoader.Singleton.PSSetTextureArray(context, slot);
     public void VSSetTextureArray(ID3D11DeviceContext context, uint slot) => TextureLoader.Singleton.VSSetTextureArray(context, slot);
     public int GetTextureArrayIndex(string key) => TextureLoader.Singleton.GetTextureArrayIndex(key);
-
-
+    public int GetSpriteSheetArrayIndex(string key) => TextureLoader.Singleton.GetSpriteSheetArrayIndex(key);
+    public void VSSetSpriteSheetArray(ID3D11DeviceContext context, uint slot) => TextureLoader.Singleton.VSSetSpriteSheetArray(context, slot);
+    public void PSSetSpriteSheetArray(ID3D11DeviceContext context, uint slot) => TextureLoader.Singleton.PSSetSpriteSheetArray(context,slot);
+    public void VSSetSpriteSheetDataBuffer(ID3D11DeviceContext context, uint slot) => TextureLoader.Singleton.VSSetSpriteSheetDataBuffer(context, slot);
+    public void PSSetSpriteSheetDataBuffer(ID3D11DeviceContext context, uint slot) => TextureLoader.Singleton.PSSetSpriteSheetDataBuffer(context, slot);
+    public Vector2 GetSpriteSheetArrayUVScale(string key) => TextureLoader.Singleton.GetSpriteSheetArrayUVScale(key);
     public IntPtr GetImGuiPointer(string key) => TextureLoader.Singleton.GetImGuiPointer(key);
 
     public ID3D11Buffer GetVertexBuffer(string key) => ModelLoader.Singleton.GetVertexBuffer(key);

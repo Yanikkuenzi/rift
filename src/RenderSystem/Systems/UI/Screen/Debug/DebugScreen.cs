@@ -55,11 +55,11 @@ public class DebugScreen : EntityDrawSystem
             entry.Draw();
 
         if (ImGui.Button("Pixel")){
-            AssetLoader.Singleton.CompileAndReloadPixelShader("LightBlinn");
+            AssetLoader.Singleton.CompileAndReloadPixelShader("statusBar");
         }
 
         if (ImGui.Button("Vertex")){
-            AssetLoader.Singleton.CompileAndReloadVertexShader("animSkeletalTest");
+            AssetLoader.Singleton.CompileAndReloadVertexShader("statusBar");
         }
 
         var texId = AssetLoader.Singleton.GetImGuiPointer("UITextureDebug");
