@@ -152,6 +152,18 @@ public class MapServices : EntitySystem
                           new Vector3(0.4f, 0.4f,0.4f)
         );
 
+        TransformComponent waterRiverBoxTransformComponent = new TransformComponent(
+				new Vector3(0f, 0f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Map.RiverWidth / 2),
+				Matrix.Identity,
+				new Vector3(GameConfig.Map.MapDepth, 0.8f, GameConfig.Map.RiverWidth)
+				);
+
+		TransformComponent lavaRiverBoxTranformComponent = new TransformComponent(
+				new Vector3(0f, 0f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Map.RiverWidth / 2),
+				Matrix.Identity,
+				new Vector3(GameConfig.Map.MapDepth, 0.8f, GameConfig.Map.RiverWidth)
+				);
+
         RenderInstanceComponent waterRiverRenderInstanceComponent = new RenderInstanceComponent(riverComponent, "WaterRiver");
 
         RenderInstanceComponent lavaRiverRenderInstanceComponent = new RenderInstanceComponent(riverComponent, "LavaRiver");
@@ -166,8 +178,8 @@ public class MapServices : EntitySystem
         // Create transform components for instances
         Box groundBox = new Box(mapTransformComponent.Scale.X, mapTransformComponent.Scale.Y, mapTransformComponent.Scale.Z);
 
-        Box waterRiverBox = new Box(waterRiverTransformComponent.Scale.X, 5f, waterRiverTransformComponent.Scale.Z);
-        Box lavaRiverBox = new Box(lavaRiverTranformComponent.Scale.X, 5f, lavaRiverTranformComponent.Scale.Z);
+        Box waterRiverBox = new Box(waterRiverBoxTransformComponent.Scale.X, 5f, waterRiverBoxTransformComponent.Scale.Z);
+        Box lavaRiverBox = new Box(lavaRiverBoxTranformComponent.Scale.X, 5f, lavaRiverBoxTranformComponent.Scale.Z);
 
         physicsSimulation.AddShape("groundBox", groundBox);
         physicsSimulation.AddShape("waterRiverBox", waterRiverBox);
@@ -184,10 +196,10 @@ public class MapServices : EntitySystem
                                             PhysicsObjectType.Environment);
 
         StaticHandle waterRiverHandle = physicsSimulation.AddStaticEntity(waterRiver, "waterRiverBox", 
-                                                                new Vector3(waterRiverTransformComponent.Position.X, waterRiverTransformComponent.Position.Y, waterRiverTransformComponent.Position.Z),
+                                                                new Vector3(waterRiverBoxTransformComponent.Position.X, waterRiverBoxTransformComponent.Position.Y, waterRiverBoxTransformComponent.Position.Z),
                                                                 Quaternion.Identity, CollisionLayerMask.FireTeam, PhysicsObjectType.River);
         StaticHandle lavaRiverHandle = physicsSimulation.AddStaticEntity(lavaRiver, "lavaRiverBox", 
-                                            new Vector3(lavaRiverTranformComponent.Position.X, lavaRiverTranformComponent.Position.Y, lavaRiverTranformComponent.Position.Z),
+                                            new Vector3(lavaRiverBoxTranformComponent.Position.X, lavaRiverBoxTranformComponent.Position.Y, lavaRiverBoxTranformComponent.Position.Z),
                                             Quaternion.Identity, CollisionLayerMask.WaterTeam, PhysicsObjectType.River);
 
         Vector3 fireAreaPositionOffset = new Vector3(0f, 1f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Area.TeamAreaWidth / 2 - GameConfig.Map.RiverWidth);
@@ -247,9 +259,6 @@ public class MapServices : EntitySystem
         water.Attach(AreaComponent.WaterAreaInstance);
         water.Attach(mapRenderInstanceComponent);
         water.Attach(waterAreaTransformComponent);
-
-        // physicsSimulation.AddStaticEntity(fire, "fireAreaBox", new Vector3(fireAreaTransformComponent.Position.X, fireAreaTransformComponent.Position.Y, fireAreaTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Sensor, PhysicsObjectType.None);
-        // physicsSimulation.AddStaticEntity(water, "waterAreaBox", new Vector3(waterAreaTransformComponent.Position.X, waterAreaTransformComponent.Position.Y, waterAreaTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Sensor, PhysicsObjectType.None);
 
         var middle = _world.CreateEntity();
         middle.Attach(AreaComponent.MiddleAreaInstance);
