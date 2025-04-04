@@ -9,6 +9,8 @@ using Vortice.Direct3D11;
 using Vortice.DXGI;
 using Vortice.Direct3D;
 using Vector3 = System.Numerics.Vector3;
+using Vector2 = System.Numerics.Vector2;
+
 using Matrix = System.Numerics.Matrix4x4;
 using System.IO;
 using Rift.Components;
@@ -1461,9 +1463,16 @@ private void InitializeAimen()
                         renderComponent
                         );
 
-        StatusBarComponent statusBarComponent = new StatusBarComponent(new Vector3(0, 0.5f, 0), 2, "StatusBar");
+
+        StatusBar bar1 = new StatusBar(new Vector3(0, 0.5f, 0), 0.75f, "StatusBar", new Vector2(0, 1));
+        StatusBar bar2 = new StatusBar(new Vector3(1, 0f, 0), 0.75f, "StatusBar", new Vector2(0, 1), MathF.PI / 2);
+
+        List<StatusBar> statusBars = [bar1, bar2];
+
+        StatusBarComponent statusBarComponent = new StatusBarComponent(statusBars);
+
+
         character.Attach(statusBarComponent);
-        statusBarComponent.IsActive = true;
         
         EntityFactory.CreateCharacterEntity(
                         new Vector3(0.5f, .5f, 0.0f),

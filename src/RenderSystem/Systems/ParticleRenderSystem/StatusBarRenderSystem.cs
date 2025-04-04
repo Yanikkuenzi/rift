@@ -57,14 +57,18 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             List<Vector2> statusFrames = new List<Vector2>();
             List<int> statusBarTextures = new List<int>();
             foreach (var Entity in ActiveEntities){
-                StatusBarComponent statusBar = _statusBarMapper.Get(Entity);
-                if (statusBar.IsActive){
-                    TransformComponent transform = _transformMapper.Get(Entity);
-                    localStatusBarTransforms.Add(statusBar.GetTransform());
-                    worldStatusBarTransforms.Add(transform.WorldMatrix);
-                    statusFrames.Add(statusBar.spriteIndex);
-                    statusBarTextures.Add(statusBar.textureIndex);
+                StatusBarComponent statusBarComponent = _statusBarMapper.Get(Entity);
+
+                foreach (StatusBar statusBar in statusBarComponent.StatusBars){
+                    if (statusBar.IsActive){
+                        TransformComponent transform = _transformMapper.Get(Entity);
+                        localStatusBarTransforms.Add(statusBar.LocalTransform);
+                        worldStatusBarTransforms.Add(transform.WorldMatrix);
+                        statusFrames.Add(statusBar.SpriteIndex);
+                        statusBarTextures.Add(statusBar.SpriteSheetIndex);
+                    }
                 }
+               
             }
 
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
