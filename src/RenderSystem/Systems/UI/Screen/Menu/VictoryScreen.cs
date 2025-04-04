@@ -12,9 +12,40 @@ public class VictoryScreen : IScreenBase{
 
 
     public override void Draw(GameTime gameTime)
-    {
-
+{
+    // Get the window size
+    var windowSize = ImGui.GetIO().DisplaySize;
     
+    ImGui.SetNextWindowPos(new System.Numerics.Vector2(0, 0));
+    ImGui.SetNextWindowSize(windowSize);
+    
+    var windowFlags = ImGuiWindowFlags.NoTitleBar | 
+                      ImGuiWindowFlags.NoResize | 
+                      ImGuiWindowFlags.NoMove | 
+                      ImGuiWindowFlags.NoScrollbar | 
+                      ImGuiWindowFlags.NoBackground;
+                      
+    ImGui.Begin("Victory!", windowFlags);
+    
+    string winnerText = _winner == EGameState.VictoryFire ? " Fire Wins!" : " Water Wins!";
+    
+    var textSize = ImGui.CalcTextSize(winnerText);
+    
+    float fontScale = 3.0f;  
+    ImGui.SetWindowFontScale(fontScale);
+    
+    textSize = ImGui.CalcTextSize(winnerText);
+    
+    float posX = (windowSize.X - textSize.X) * 0.5f;
+    float posY = (windowSize.Y - textSize.Y) * 0.5f;
+    
+    ImGui.SetCursorPos(new System.Numerics.Vector2(posX, posY));
+    ImGui.Text(winnerText);
+    
+    // Reset font scale for other UI elements
+    ImGui.SetWindowFontScale(1.0f);
+    
+    ImGui.End();
     }
 
     public override void Update(GameTime gameTime)

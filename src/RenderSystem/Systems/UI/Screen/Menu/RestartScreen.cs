@@ -46,6 +46,8 @@ public class RestartScreen : IScreenBase{
             if (ImGui.Button("Restart Game", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
             {
                 Logger.Leroy("UI").Information("clicked Restart Button");
+                GameState.GetGameStateFSM().Fire(EGameTrigger.LoadGame);
+                GameState.Singleton.ResetGame();
             }
 
         

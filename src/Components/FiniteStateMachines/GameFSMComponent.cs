@@ -13,6 +13,8 @@ namespace Rift.Components.FiniteStateMachines
      public class GameStateMachineComponent : StateMachineComponent<EGameState, EGameTrigger>
      {
           private Dictionary<PlayerIndex, bool> previousButtonStates = new();
+
+          private KeyboardState previousKeyboardState;
           public GameStateMachineComponent() : base(EGameState.Menu)
           {
 
@@ -37,7 +39,7 @@ namespace Rift.Components.FiniteStateMachines
 
                _stateMachine.Configure(EGameState.Playing)
                     .Permit(EGameTrigger.WaterWins, EGameState.VictoryWater)
-                    .Permit(EGameTrigger.FireWins, EGameState.VictoryWater)
+                    .Permit(EGameTrigger.FireWins, EGameState.VictoryFire)
                     .Permit(EGameTrigger.Pause, EGameState.Pausing)
                     .OnEntry(() => Logger.Leroy("Game").Information("Entered Playing State"));
 
@@ -129,51 +131,78 @@ namespace Rift.Components.FiniteStateMachines
 
           private bool CheckPauseState()
           {
+
+          var keyboardState = Keyboard.GetState();
+          bool isPKeyPressed = keyboardState.IsKeyDown(Keys.P);
+          bool wasPKeyPreviouslyPressed = previousKeyboardState.IsKeyDown(Keys.P);
+          bool pauseState = false;
+
+          if (isPKeyPressed && !wasPKeyPreviouslyPressed)
+          {
+               pauseState = true;
+          }
+
+          // Check gamepad input
           foreach (PlayerIndex playerIndex in Enum.GetValues(typeof(PlayerIndex)))
           {
                var gamepad = GamePad.GetState(playerIndex);
-               bool pauseState = false;
 
-               if (!gamepad.IsConnected) 
+               if (!gamepad.IsConnected)
                     continue;
 
                bool isCurrentlyPressed = gamepad.IsButtonDown(Buttons.Start);
                bool wasPreviouslyPressed = previousButtonStates.TryGetValue(playerIndex, out bool prevState) && prevState;
+
                if (isCurrentlyPressed && !wasPreviouslyPressed)
                {
                     pauseState = true;
                }
 
                previousButtonStates[playerIndex] = isCurrentlyPressed;
-
-               return pauseState;
-          }
-          return false;
           }
 
-          private bool CheckAButtonPressed()
+          // Update the keyboard state after checking
+          previousKeyboardState = keyboardState;
+
+          return pauseState;
+          }
+
+
+         private bool CheckAButtonPressed()
           {
+          var keyboardState = Keyboard.GetState();
+          bool isSpacePressed = keyboardState.IsKeyDown(Keys.Space);
+          bool wasSpacePreviouslyPressed = previousKeyboardState.IsKeyDown(Keys.Space);
+          bool aButtonPressed = false;
+
+          if (isSpacePressed && !wasSpacePreviouslyPressed)
+          {
+               aButtonPressed = true;
+          }
+
+          // Check gamepad input
           foreach (PlayerIndex playerIndex in Enum.GetValues(typeof(PlayerIndex)))
           {
                var gamepad = GamePad.GetState(playerIndex);
-               bool aButtonPressed = false;
 
-               if (!gamepad.IsConnected) 
+               if (!gamepad.IsConnected)
                     continue;
 
                bool isCurrentlyPressed = gamepad.IsButtonDown(Buttons.A);
                bool wasPreviouslyPressed = previousButtonStates.TryGetValue(playerIndex, out bool prevState) && prevState;
+
                if (isCurrentlyPressed && !wasPreviouslyPressed)
                {
                     aButtonPressed = true;
                }
 
                previousButtonStates[playerIndex] = isCurrentlyPressed;
+          }
+          previousKeyboardState = keyboardState;
 
-               return aButtonPressed;
+          return aButtonPressed;
           }
-          return false;
-          }
+
      }
 
 }

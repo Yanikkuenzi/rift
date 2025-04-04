@@ -15,7 +15,7 @@ namespace Rift.Config
             public static float DashDuration = 0.5f;
             public static float StunDuration = 5f;
 
-            public static float BaseMovementSpeed = 4.0f;
+            public static float BaseMovementSpeed = 5.0f;
             public static float DashSpeed = 10.0f;
 
             public static double DashCoolDown = 1.5;
@@ -78,9 +78,9 @@ namespace Rift.Config
         public static class Crystal
         {
             // Amount of Points that a Crystal adds to Altar
-            public static int StrongPoints = 25;
+            public static int StrongPoints = 55;
 
-            public static int WeakPoints = 10;
+            public static int WeakPoints = 50;
 
 
 
