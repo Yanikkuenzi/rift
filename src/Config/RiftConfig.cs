@@ -102,7 +102,7 @@ namespace Rift.Config
             public static float RiverBombCountdown = 2.0f;
 
             public static float StandardBombRadius = 10.0f;
-            public static float RiverBombRadius = 15.0f;
+            public static float RiverBombRadius = 5.0f;
 
             public static float ExplosionDuration = 0.5f; // Same for both types of bombs
 

@@ -65,30 +65,27 @@ namespace Rift.Components
         public Vector3 _position_offest = new Vector3(0, 0, 0);
         public bool SpawnTriggered { get; set; } = true;
         public ItemGrid _itemGrid { get; private set; } = null;
-        public StaticHandle? PhysicsHandle { get; private set; }
 
         private PhysicsSimulation _physicsSimulation = PhysicsSimulation.Singleton;
 
-        public static void Initialize(World world, StaticHandle waterRiverHandle,
-                                        StaticHandle lavaRiverHandle, bool spawnTriggered = true)
+        public static void Initialize(World world, bool spawnTriggered = true)
         {
             Vector3 waterAreaPositionOffset = new Vector3(0f, 1f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Area.TeamAreaWidth / 2 + GameConfig.Map.RiverWidth);
             Vector3 fireAreaPositionOffset = new Vector3(0f, 1f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Area.TeamAreaWidth / 2 - GameConfig.Map.RiverWidth);
             Vector3 mixedAreaPositionOffset = new Vector3(0f, 1f, 0f);
 
-            _waterAreaInstance = new AreaComponent(Enums.Areas.Water, waterAreaPositionOffset, world, waterRiverHandle, spawnTriggered);
-            _fireAreaInstance = new AreaComponent(Enums.Areas.Fire, fireAreaPositionOffset, world, lavaRiverHandle, spawnTriggered);
-            _middleAreaInstance = new AreaComponent(Enums.Areas.Middle, mixedAreaPositionOffset, world, null, spawnTriggered);
+            _waterAreaInstance = new AreaComponent(Enums.Areas.Water, waterAreaPositionOffset, world, spawnTriggered);
+            _fireAreaInstance = new AreaComponent(Enums.Areas.Fire, fireAreaPositionOffset, world, spawnTriggered);
+            _middleAreaInstance = new AreaComponent(Enums.Areas.Middle, mixedAreaPositionOffset, world, spawnTriggered);
         }
 
-        public AreaComponent(Enums.Areas area_type, Vector3 position_offest, World world, StaticHandle? handle, bool spawnTriggered = true)
+        public AreaComponent(Enums.Areas area_type, Vector3 position_offest, World world, bool spawnTriggered = true)
         {
             _area_type = area_type;
             _position_offest = position_offest;
             _world = world;
             SpawnTriggered = spawnTriggered;
             _itemGrid = new ItemGrid(area_type);
-            PhysicsHandle = handle;
         }
 
         public AreaComponent(Enums.Areas area_type, World world, bool spawnTriggered = true)

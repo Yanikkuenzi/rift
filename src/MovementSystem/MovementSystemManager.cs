@@ -22,6 +22,7 @@ public class MovementSystemManager
     private AreaSystem _areaSystem;
     private MapSystem _mapSystem;
     private BombSystem _bombSystem;
+    private RiverSystem _riverSystem;
     
     public MovementSystemManager(WorldBuilder worldBuilder){
         _movementUpdateSystem = new MovementUpdateSystem();
@@ -37,6 +38,7 @@ public class MovementSystemManager
         _areaSystem = new AreaSystem();
         _mapSystem = new MapSystem();
         _bombSystem = new BombSystem();
+        _riverSystem = new RiverSystem();
 
         worldBuilder.AddSystem(_movementUpdateSystem);
         worldBuilder.AddSystem(_transformUpdateSystem);
@@ -51,38 +53,35 @@ public class MovementSystemManager
         worldBuilder.AddSystem(_areaSystem);
         worldBuilder.AddSystem(_mapSystem);
         worldBuilder.AddSystem(_bombSystem);
+        worldBuilder.AddSystem(_riverSystem);
     }
 
-        public void Update(GameTime gameTime)
-        {
+        public void Update(GameTime gameTime) {
+            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            // takes user input and gives base velocity
+            _playerFSMUpdateSystem.Update(gameTime);
+            _movementUpdateSystem.Update(gameTime);
+            // add logic to further change the velocity of the character here: 
+            // - physics (knockback from bomb)
+            // - input dampening
+            // - acceleration etc
+            _kinematicBodyPhysicsUpdateSystem.Update(gameTime);
+            _dynamicBodyPhysicsUpdateSystem.Update(gameTime);
 
-                float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (deltaTime > 0) {
+                PhysicsSimulation.Singleton.PhysicsSim.Timestep(deltaTime);
+            }
 
-        // takes user input and gives base velocity
-        _playerFSMUpdateSystem.Update(gameTime);
-        _movementUpdateSystem.Update(gameTime);
-        // add logic to further change the velocity of the character here: 
-        // - physics (knockback from bomb)
-        // - input dampening
-        // - acceleration etc
-        _kinematicBodyPhysicsUpdateSystem.Update(gameTime);
-        _dynamicBodyPhysicsUpdateSystem.Update(gameTime);
+            _dynamicBodyTransformUpdateSystem.Update(gameTime);
+            _transformUpdateSystem.Update(gameTime);
 
-        if (deltaTime > 0)
-        {
-            PhysicsSimulation.Singleton.PhysicsSim.Timestep(deltaTime);
-        }
-
-        _dynamicBodyTransformUpdateSystem.Update(gameTime);
-        _transformUpdateSystem.Update(gameTime);
-
-        // _colorUpdateSystem.Update(gameTime);
-        _itemSystem.Update(gameTime);
-        _forgeSystem.Update(gameTime);
-        _mapSystem.Update(gameTime);
-        _altarSystem.Update(gameTime);
-        _areaSystem.Update(gameTime);
-        _bombSystem.Update(gameTime);
-
+            // _colorUpdateSystem.Update(gameTime);
+            _itemSystem.Update(gameTime);
+            _forgeSystem.Update(gameTime);
+            _mapSystem.Update(gameTime);
+            _altarSystem.Update(gameTime);
+            _areaSystem.Update(gameTime);
+            _bombSystem.Update(gameTime);
+            _riverSystem.Update(gameTime);
     }
 }

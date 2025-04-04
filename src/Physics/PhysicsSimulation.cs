@@ -232,7 +232,6 @@ public class PhysicsSimulation
             position - new Vector3(radius),
             position + new Vector3(radius)
         );
-
         var collector = new BroadSweepCollector(_kinematicBodyToEntityMap, _dynamicBodyToEntityMap, _staticBodyToEntityMap, result, PhysicsSim, PhysicsObjectTypes, targetType);
         PhysicsSim.BroadPhase.GetOverlaps(searchBounds, ref collector);
 

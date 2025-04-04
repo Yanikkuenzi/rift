@@ -21,8 +21,8 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<TransformComponent> _transformMapper;
         private ComponentMapper<KinematicPhysicsComponent> _kinematicPhysicsMapper;
         private ComponentMapper<DynamicPhysicsComponent> _dynamicPhysicsMapper;
-        private ComponentMapper<AreaComponent> _areaMapper;
-        private ComponentMapper<AreaStateMachineComponent> _areaFSMMapper;
+        private ComponentMapper<RiverComponent> _riverMapper;
+        private ComponentMapper<RiverStateMachineComponent> _riverFSMMapper;
 
         public BombSystem() : base(Aspect.All(typeof(BombComponent), typeof(BombStateMachineComponent))) {
             Logger.Maddie("Bomb").Information("BombSystem created");
@@ -36,8 +36,8 @@ namespace Rift.UpdateSystem.Systems
             _transformMapper = mapperService.GetMapper<TransformComponent>();
             _kinematicPhysicsMapper = mapperService.GetMapper<KinematicPhysicsComponent>();
             _dynamicPhysicsMapper = mapperService.GetMapper<DynamicPhysicsComponent>();
-            _areaMapper = mapperService.GetMapper<AreaComponent>();
-            _areaFSMMapper = mapperService.GetMapper<AreaStateMachineComponent>();
+            _riverMapper = mapperService.GetMapper<RiverComponent>();
+            _riverFSMMapper = mapperService.GetMapper<RiverStateMachineComponent>();
         }
 
         public override void Update(GameTime gameTime) {
@@ -59,9 +59,9 @@ namespace Rift.UpdateSystem.Systems
 
                 bombFsm.UpdateState(gameTime);
 
+                var entityOb = GetEntity(entity);
                 switch (bombFsm.CurrentState) {
                     case BombState.Thrown:
-                        var entityOb = GetEntity(entity);
 
                         if (bombFsm.StartThrow) {
                             if (_kinematicPhysicsMapper.Has(entity))
@@ -76,9 +76,6 @@ namespace Rift.UpdateSystem.Systems
                             Throw(entity, bombFsm, physicsSimulation);
                         }
                         Logger.Maddie("Bomb").Information($"Being thrown : {_transformMapper.Get(entity).Position}");
-                        
-
-
                         break;
 
                     case BombState.Exploding:
@@ -90,29 +87,30 @@ namespace Rift.UpdateSystem.Systems
                                 triggerRiverBlockingEffects(entity, bomb, physicsSimulation);
                             }
                             bombFsm.Explode = false;
+                            bombFsm.Fire(BombTrigger.Expire);
+                            Logger.Yanik("Bomb").Information($"Bomb exploded!");
                         }
                     
                         break;
 
                     case BombState.Expired:
                         
-                        var entityObject = GetEntity(entity);
                         if (_kinematicPhysicsMapper.Has(entity))
                         {
                             physicsSimulation.RemoveKinematicPhysicsEntity(entity);
-                            entityObject.Detach<KinematicPhysicsComponent>();
+                            entityOb.Detach<KinematicPhysicsComponent>();
                         }
                             
                         if (_dynamicPhysicsMapper.Has(entity))
                         {
                             var dynamicComponent = _dynamicPhysicsMapper.Get(entity);
                             physicsSimulation.PhysicsSim.Bodies.Remove(dynamicComponent.Body.Handle);
-                            entityObject.Detach<DynamicPhysicsComponent>();
+                            entityOb.Detach<DynamicPhysicsComponent>();
                         }
 
-                        entityObject.Detach<ItemComponent>();
-                        entityObject.Detach<ItemStateMachineComponent>();
-                        entityObject.Detach<TransformComponent>();
+                        entityOb.Detach<ItemComponent>();
+                        entityOb.Detach<ItemStateMachineComponent>();
+                        entityOb.Detach<TransformComponent>();
 
                         DestroyEntity(entity);
                         break;
@@ -155,32 +153,27 @@ namespace Rift.UpdateSystem.Systems
             Logger.Yanik("Bomb").Information("River bomb effectes are triggering");
 
             var transform = _transformMapper.Get(entityId);
-            if (transform == null)
-            {
+            if (transform == null) {
                 Logger.Yanik("Bomb").Error($"No transform found for entity {entityId}!");
                 return;
             }
             
             var bombPosition = transform.Position;
-            var entities = physicsSimulation.GetAllNearbyEntitiesSphere(bombPosition, bomb.ExplosionRadius);
+            var entities = physicsSimulation.GetAllNearbyEntitiesBBox(bombPosition, bomb.ExplosionRadius, PhysicsObjectType.River);
             Logger.Yanik("Bomb").Information($"Explosion radius: {bomb.ExplosionRadius}");
 
             // TODO: work on collision detection
-            foreach (var nearbyEntity in entities)
-            {
+            foreach (var nearbyEntity in entities) {
                 // Logger.Yanik("Bomb").Information($"Entity in explosion radius: {nearbyEntity.entityId}");
-                if (_areaMapper.Has(nearbyEntity.entityId))
-                {
-                    Logger.Yanik("Bomb").Information($"Found area in explosion radius: {nearbyEntity.entityId}");
-                    var area = _areaMapper.Get(nearbyEntity.entityId);
-                    // Don't affect the middle area
-                    if (area._area_type == Enums.Areas.Middle) continue;
-                    var areaFsm = _areaFSMMapper.Get(nearbyEntity.entityId);
-                    areaFsm.Fire(AreaTrigger.Block);
-                    string area_name = area._area_type == Enums.Areas.Fire ? "Fire" : "Water";
-                    Logger.Yanik("Bomb").Information($"Area {area_name} blocked!");
+                if (_riverMapper.Has(nearbyEntity.entityId)) {
+                    Logger.Yanik("Bomb").Information($"Found river in explosion radius: {nearbyEntity.entityId}");
+                    var river = _riverMapper.Get(nearbyEntity.entityId);
+                    var riverFsm = _riverFSMMapper.Get(nearbyEntity.entityId);
+                    riverFsm.Fire(RiverTrigger.Block);
+                    Logger.Yanik("Bomb").Information($"Blocked river!");
+                    // Only block the closest river
+                    break;
                 }
-
             }
 
         }

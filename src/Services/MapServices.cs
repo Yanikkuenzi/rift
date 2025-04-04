@@ -131,7 +131,7 @@ public class MapServices : EntitySystem
         RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
 
         TransformComponent mapTransformComponent = new TransformComponent(
-                       new Vector3(0f, .0f, 0f),
+                       new Vector3(0f, 0f, 0f),
                        Matrix.Identity,
                        new Vector3(GameConfig.Map.MapDepth, 1f, GameConfig.Map.MapWidth)
         );
@@ -154,16 +154,6 @@ public class MapServices : EntitySystem
 
         RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
 
-
-
-        var waterRiver = _world.CreateEntity();
-        waterRiver.Attach(waterRiverTransformComponent);
-        waterRiver.Attach(waterRiverRenderInstanceComponent);
-
-        var lavaRiver = _world.CreateEntity();
-        lavaRiver.Attach(lavaRiverTranformComponent);
-        lavaRiver.Attach(lavaRiverRenderInstanceComponent);
-
         var map = _world.CreateEntity();
         map.Attach(mapComponent);
         map.Attach(mapStateMachine);
@@ -179,21 +169,26 @@ public class MapServices : EntitySystem
         physicsSimulation.AddShape("waterRiverBox", waterRiverBox);
         physicsSimulation.AddShape("lavaRiverBox", lavaRiverBox);
 
-        physicsSimulation.AddStaticEntity(map, "groundBox", new Vector3(mapTransformComponent.Position.X, mapTransformComponent.Position.Y, mapTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        var waterRiver = _world.CreateEntity();
+        var lavaRiver = _world.CreateEntity();
+
+        physicsSimulation.AddStaticEntity(map, "groundBox", 
+                                            new Vector3(mapTransformComponent.Position.X,
+                                                        mapTransformComponent.Position.Y,
+                                                        mapTransformComponent.Position.Z),
+                                            Quaternion.Identity, CollisionLayerMask.Environment, 
+                                            PhysicsObjectType.Environment);
+
         StaticHandle waterRiverHandle = physicsSimulation.AddStaticEntity(waterRiver, "waterRiverBox", 
                                                                 new Vector3(waterRiverTransformComponent.Position.X, waterRiverTransformComponent.Position.Y, waterRiverTransformComponent.Position.Z),
-                                                                Quaternion.Identity, CollisionLayerMask.FireTeam, PhysicsObjectType.Environment);
+                                                                Quaternion.Identity, CollisionLayerMask.FireTeam, PhysicsObjectType.River);
         StaticHandle lavaRiverHandle = physicsSimulation.AddStaticEntity(lavaRiver, "lavaRiverBox", 
                                             new Vector3(lavaRiverTranformComponent.Position.X, lavaRiverTranformComponent.Position.Y, lavaRiverTranformComponent.Position.Z),
-                                            Quaternion.Identity, CollisionLayerMask.WaterTeam, PhysicsObjectType.Environment);
+                                            Quaternion.Identity, CollisionLayerMask.WaterTeam, PhysicsObjectType.River);
 
         Vector3 fireAreaPositionOffset = new Vector3(0f, 1f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Area.TeamAreaWidth / 2 - GameConfig.Map.RiverWidth);
         Vector3 waterAreaPositionOffset = new Vector3(0f, 1f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Area.TeamAreaWidth / 2 + GameConfig.Map.RiverWidth);
         Vector3 mixedAreaPositionOffset = new Vector3(0f, 1f, 0f);
-
-        AreaStateMachineComponent fireAreaStateMachine = new AreaStateMachineComponent();
-        AreaStateMachineComponent waterAreaStateMachine = new AreaStateMachineComponent();
-        AreaStateMachineComponent middleAreaStateMachine = new AreaStateMachineComponent();
 
         TransformComponent fireAreaTransformComponent = new TransformComponent(
                           new Vector3(fireAreaPositionOffset.X, fireAreaPositionOffset.Y - 1, fireAreaPositionOffset.Z),
@@ -214,13 +209,31 @@ public class MapServices : EntitySystem
         );
 
 
-        Box waterAreaBox = new Box(waterAreaTransformComponent.Scale.X, waterAreaTransformComponent.Scale.Y, waterAreaTransformComponent.Scale.Z);
-        Box fireAreaBox = new Box(fireAreaTransformComponent.Scale.X, fireAreaTransformComponent.Scale.Y, fireAreaTransformComponent.Scale.Z);
+        // Box waterAreaBox = new Box(waterAreaTransformComponent.Scale.X, waterAreaTransformComponent.Scale.Y, waterAreaTransformComponent.Scale.Z);
+        // Box fireAreaBox = new Box(fireAreaTransformComponent.Scale.X, fireAreaTransformComponent.Scale.Y, fireAreaTransformComponent.Scale.Z);
 
-        physicsSimulation.AddShape("waterAreaBox", waterAreaBox);
-        physicsSimulation.AddShape("fireAreaBox", fireAreaBox);
+        // physicsSimulation.AddShape("waterAreaBot", waterAreaBox);
+        // physicsSimulation.AddShape("fireAreaBox", fireAreaBox);
 
-        AreaComponent.Initialize(_world, waterRiverHandle, lavaRiverHandle);
+        // Add the rivers
+        RiverStateMachineComponent lavaRiverStateMachine = new RiverStateMachineComponent();
+        RiverStateMachineComponent waterRiverStateMachine = new RiverStateMachineComponent();
+
+        RiverComponent waterRiverComponent = new RiverComponent(waterRiverHandle, CollisionLayerMask.WaterTeam);
+        RiverComponent lavaRiverComponent = new RiverComponent(lavaRiverHandle, CollisionLayerMask.FireTeam);
+
+        waterRiver.Attach(waterRiverTransformComponent);
+        waterRiver.Attach(waterRiverRenderInstanceComponent);
+        waterRiver.Attach(waterRiverStateMachine);
+        waterRiver.Attach(waterRiverComponent);
+
+        lavaRiver.Attach(lavaRiverTranformComponent);
+        lavaRiver.Attach(lavaRiverRenderInstanceComponent);
+        lavaRiver.Attach(lavaRiverStateMachine);
+        lavaRiver.Attach(lavaRiverComponent);
+
+
+        AreaComponent.Initialize(_world);
 
         TerrainGenerator.Initialize();
         AreaComponent.FireAreaInstance.InitializeArea();
@@ -231,22 +244,19 @@ public class MapServices : EntitySystem
         fire.Attach(AreaComponent.FireAreaInstance);
         fire.Attach(mapRenderInstanceComponent);
         fire.Attach(fireAreaTransformComponent);
-        fire.Attach(fireAreaStateMachine);
 
         var water = _world.CreateEntity();
         water.Attach(AreaComponent.WaterAreaInstance);
         water.Attach(mapRenderInstanceComponent);
         water.Attach(waterAreaTransformComponent);
-        water.Attach(waterAreaStateMachine);
 
-        physicsSimulation.AddStaticEntity(fire, "fireAreaBox", new Vector3(fireAreaTransformComponent.Position.X, fireAreaTransformComponent.Position.Y, fireAreaTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Sensor, PhysicsObjectType.None);
-        physicsSimulation.AddStaticEntity(water, "waterAreaBox", new Vector3(waterAreaTransformComponent.Position.X, waterAreaTransformComponent.Position.Y, waterAreaTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Sensor, PhysicsObjectType.None);
+        // physicsSimulation.AddStaticEntity(fire, "fireAreaBox", new Vector3(fireAreaTransformComponent.Position.X, fireAreaTransformComponent.Position.Y, fireAreaTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Sensor, PhysicsObjectType.None);
+        // physicsSimulation.AddStaticEntity(water, "waterAreaBox", new Vector3(waterAreaTransformComponent.Position.X, waterAreaTransformComponent.Position.Y, waterAreaTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Sensor, PhysicsObjectType.None);
 
         var middle = _world.CreateEntity();
         middle.Attach(AreaComponent.MiddleAreaInstance);
         middle.Attach(mapRenderInstanceComponent);
         middle.Attach(mixedAreaTransformComponent);
-        middle.Attach(middleAreaStateMachine);
 
         AddBoundary();
     }
