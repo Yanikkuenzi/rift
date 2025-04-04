@@ -108,17 +108,7 @@ VS_OUTPUT VS(VS_INPUT input)
     billboardMatrix[2] = float4(forward, 0.0); // not used for quad facing but completes the matrix
     billboardMatrix[3] = float4(worldPos, 1.0);
 
-    // float4x4 yRot90 =
-    // {
-    //     0, 0, -1, 0,
-    //     0, 1,  0, 0,
-    //     1, 0,  0, 0,
-    //     0, 0,  0, 1
-    // };
-
-    // Step 5: Combine local scale/offset and face direction
     float4x4 modelMatrix = mul(localMatrix, billboardMatrix);
-    // float4 rotPos = mul(float4(input.Position , 1.0), yRot90);
 
     float4 worldPosition = mul(float4(input.Position, 1.0), modelMatrix);
 
