@@ -16,11 +16,7 @@ public class GameHUD : IScreenBase{
         if (ImGui.Begin("GameHUD"))
         {
             ImGui.Text($"Fire Team: {HUDDataCollector.Singleton.FireProgress}");
-            ImGui.Text($"Water Team: {HUDDataCollector.Singleton.WaterProgress}");
-
-            ImGui.Text($"Water Team Small Orbs: {HUDDataCollector.Singleton.SmallOrbWaterTeam}");
-            ImGui.Text($"Water Team Large Orbs: {HUDDataCollector.Singleton.LargeOrbWaterTeam}");
-            
+            ImGui.Text($"Water Team: {HUDDataCollector.Singleton.WaterProgress}");            
         }
         ImGui.End();
     }

@@ -7,8 +7,8 @@ using System.Collections.Generic;
 
 namespace Rift.Components.FiniteStateMachines
 {
-     public enum EGameState { Menu, Loading, Tutorial, Pausing, VictoryFire, VictoryWater, Playing, ExitGame }
-     public enum EGameTrigger { StartTutorial, LoadGame, StartGame, FireWins, WaterWins, LoadMenu, QuitGame, RestartGame, Pause, Unpause}
+     public enum EGameState { Menu, Loading, Tutorial, Pausing, VictoryFire, VictoryWater, Playing, Final, ExitGame}
+     public enum EGameTrigger { StartTutorial, LoadGame, StartGame, FireWins, WaterWins, LoadMenu, QuitGame, LoadFinal, Pause, Unpause}
 
      public class GameStateMachineComponent : StateMachineComponent<EGameState, EGameTrigger>
      {
@@ -20,11 +20,16 @@ namespace Rift.Components.FiniteStateMachines
                     .Permit(EGameTrigger.LoadGame, EGameState.Loading)
                     .Permit(EGameTrigger.StartTutorial, EGameState.Tutorial)
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
-                    .OnEntry(() => Logger.Leroy("Game").Information("Entered Menu State"));
+                    .OnEntry(() => {
+                         Logger.Leroy("Game").Information("Entered Menu State");
+                         GameState.Singleton.ResetGame();
+                    });
 
                _stateMachine.Configure(EGameState.Loading)
                     .Permit(EGameTrigger.StartGame, EGameState.Playing)
-                    .OnEntry(() => Logger.Leroy("Game").Information("Entered Loading State"));
+                    .OnEntry(() => {
+                         Logger.Leroy("Game").Information("Entered Loading State");
+                         Fire(EGameTrigger.StartGame);});
 
                _stateMachine.Configure(EGameState.Tutorial)
                     .Permit(EGameTrigger.LoadGame, EGameState.Loading)
@@ -37,8 +42,7 @@ namespace Rift.Components.FiniteStateMachines
                     .OnEntry(() => Logger.Leroy("Game").Information("Entered Playing State"));
 
                _stateMachine.Configure(EGameState.VictoryWater)
-                    .Permit(EGameTrigger.RestartGame, EGameState.Loading)
-                    .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
+                    .Permit(EGameTrigger.LoadFinal, EGameState.Final)
                     .OnEntry(() => {
                          ItemServices.Singleton.DestroyAll();
                          Logger.Leroy("Game").Information("Entered VictoryWater State");
@@ -46,7 +50,7 @@ namespace Rift.Components.FiniteStateMachines
                          );
 
                _stateMachine.Configure(EGameState.VictoryFire)
-                    .Permit(EGameTrigger.RestartGame, EGameState.Loading)
+                    .Permit(EGameTrigger.LoadFinal, EGameState.Final)
                     .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
                     .OnEntry(() => {
                          ItemServices.Singleton.DestroyAll();
@@ -59,6 +63,14 @@ namespace Rift.Components.FiniteStateMachines
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
                     .OnEntry(() => Logger.Leroy($"Game").Information("Entered Game Pausing State"));
                
+               _stateMachine.Configure(EGameState.Final)
+                    .Permit(EGameTrigger.LoadGame, EGameState.Loading)
+                    .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
+                    .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
+                    .OnEntry(() => {
+                         Logger.Leroy("Game").Information("Entered Final State");
+                    });
+               
                _stateMachine.Configure(EGameState.ExitGame)
                     .OnEntry(() => System.Environment.Exit(0));
           }
@@ -68,8 +80,6 @@ namespace Rift.Components.FiniteStateMachines
                switch(CurrentState)
                {
                     case EGameState.Menu:
-                    // Todo: If Play Game is chosen -> Playing
-                    // If Play Tutorial 
                     break;
 
                     case EGameState.Loading:
@@ -89,13 +99,15 @@ namespace Rift.Components.FiniteStateMachines
                     break;
 
                     case EGameState.VictoryFire:
-                    // Todo: If menu chosen -> menu
-                    // If restart game chosen -> loading
+                     if(CheckAButtonPressed()){
+                         Fire(EGameTrigger.LoadFinal);
+                    }
                     break;
 
                     case EGameState.VictoryWater:
-                    // Todo: If menu chosen -> menu
-                    // If restart game chosen -> loading
+                    if(CheckAButtonPressed()){
+                         Fire(EGameTrigger.LoadFinal);
+                    }
                     break;
 
                     case EGameState.Pausing:
@@ -135,6 +147,30 @@ namespace Rift.Components.FiniteStateMachines
                previousButtonStates[playerIndex] = isCurrentlyPressed;
 
                return pauseState;
+          }
+          return false;
+          }
+
+          private bool CheckAButtonPressed()
+          {
+          foreach (PlayerIndex playerIndex in Enum.GetValues(typeof(PlayerIndex)))
+          {
+               var gamepad = GamePad.GetState(playerIndex);
+               bool aButtonPressed = false;
+
+               if (!gamepad.IsConnected) 
+                    continue;
+
+               bool isCurrentlyPressed = gamepad.IsButtonDown(Buttons.A);
+               bool wasPreviouslyPressed = previousButtonStates.TryGetValue(playerIndex, out bool prevState) && prevState;
+               if (isCurrentlyPressed && !wasPreviouslyPressed)
+               {
+                    aButtonPressed = true;
+               }
+
+               previousButtonStates[playerIndex] = isCurrentlyPressed;
+
+               return aButtonPressed;
           }
           return false;
           }

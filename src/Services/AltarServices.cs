@@ -38,14 +38,4 @@ public class AltarServices : EntitySystem
         _altarStateMachineMapper = mapperService.GetMapper<AltarStateMachineComponent>();
     }
 
-     public void Reset(){
-        foreach (var entity in ActiveEntities){
-            if (_altarStateMachineMapper.Has(entity)){
-                var altarStateMachine = _altarStateMachineMapper.Get(entity);
-                //////////////////////////////////////trigger reset game + reset altar component
-            }
-            
-        }
-    }
-
 }

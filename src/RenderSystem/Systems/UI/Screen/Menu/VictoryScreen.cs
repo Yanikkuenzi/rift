@@ -13,24 +13,8 @@ public class VictoryScreen : IScreenBase{
 
     public override void Draw(GameTime gameTime)
     {
-        if (ImGui.Begin("Victory Screen"))
-        {
-              if (ImGui.Button("Play Again"))
-            {
-                GameState.GetGameStateFSM().Fire(EGameTrigger.RestartGame);
-                HUDDataCollector.Singleton.Reset();
-                Logger.Bruce("UI").Information("clicked buttton");
-            }
 
-               if (ImGui.Button("Quit Game"))
-            {
-                GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
-                Logger.Bruce("UI").Information("clicked buttton");
-            }
-        }
-
-        
-        ImGui.End();
+    
     }
 
     public override void Update(GameTime gameTime)
