@@ -215,16 +215,16 @@ namespace Rift.Components
             TransformComponent transformComponentForge1 = new TransformComponent(
                             new Vector3(_position_offest.X + forge1Pos.X, _position_offest.Y + forge1Pos.Y, _position_offest.Z + forge1Pos.Z),
                             Matrix.Identity,
-                            new Vector3(1f)
+                            new Vector3(1.5f)
             );
             TransformComponent transformComponentForge2 = new TransformComponent(
                             new Vector3(_position_offest.X + forge2Pos.X, _position_offest.Y + forge2Pos.Y, _position_offest.Z + forge2Pos.Z),
                             Matrix.Identity,
-                            new Vector3(1f)
+                            new Vector3(1.5f)
             );
 
-            RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "Red");
-            RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(BombForgesRenderComponent, "Red");
+            RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "ForgeBase");
+            RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(OrbForgesRenderComponent, "ForgeBase");
 
 
             entityForge1.Attach(transformComponentForge1);
@@ -246,6 +246,57 @@ namespace Rift.Components
 
             _physicsSimulation.AddStaticEntity(entityForge1, "forgeBox", new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y, transformComponentForge1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
             _physicsSimulation.AddStaticEntity(entityForge2, "forgeBox", new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y, transformComponentForge2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+
+            
+            // Create orb above second forge
+
+            var entityOrb = _world.CreateEntity();
+
+            TransformComponent transformComponentOrb = new TransformComponent(
+                    new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y + 6.0f, transformComponentForge1.Position.Z),
+                    Matrix.Identity,
+                    new Vector3(0.7f)
+            );
+            //TODO : add bomb and orb meshes
+            RenderComponent orbRenderComponent = new RenderComponent("orb1", "MatBlinn");
+            RenderInstanceComponent renderOrbInstanceComponent = new RenderInstanceComponent(orbRenderComponent, "GreenGlow");
+            entityOrb.Attach(transformComponentOrb);
+            entityOrb.Attach(renderOrbInstanceComponent);
+    
+            // Create bomb above second forge
+            var entityBomb = _world.CreateEntity();
+            TransformComponent transformComponentBomb = new TransformComponent(
+                    new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y + 6.0f, transformComponentForge2.Position.Z),
+                    Matrix.Identity,
+                    new Vector3(1f)
+            );
+            RenderComponent bombRenderComponent = new RenderComponent("bomb", "MatBlinn");
+            RenderInstanceComponent renderBombInstanceComponent = new RenderInstanceComponent(bombRenderComponent, "BombForgeEmission");
+            entityBomb.Attach(transformComponentBomb);
+            entityBomb.Attach(renderBombInstanceComponent);
+
+            PointLightComponent orbLightComponent = new PointLightComponent(
+                new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y + 2.0f, transformComponentForge1.Position.Z),
+                new Vector3(0.2f, 0.4f, 1.0f), // Blue light color
+                5.0f,                          // Intensity
+                15.0f                          // Range
+            );
+    
+            var orbLightEntity = _world.CreateEntity();
+            orbLightEntity.Attach(orbLightComponent);
+    
+            // Add point light above bomb forge
+            PointLightComponent bombLightComponent = new PointLightComponent(
+                new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y + 2.0f, transformComponentForge2.Position.Z),
+                new Vector3(1.0f, 0.3f, 0.1f), // Red-orange light color
+                5.0f,                          // Intensity
+                15.0f                          // Range
+            );
+    
+            var bombLightEntity = _world.CreateEntity();
+            bombLightEntity.Attach(bombLightComponent);
+    
+                    
         }
         private void InitializeMiddleArea()
         {

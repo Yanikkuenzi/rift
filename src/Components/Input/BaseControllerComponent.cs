@@ -67,7 +67,7 @@ public abstract class BaseControllerComponent
             if (IsCharging && WasThrowReleased)
             {
                 float minForce = 1.0f;
-                float maxForce = 5.0f;
+                float maxForce = 6.0f;
                 float throwForce = minForce + (maxForce - minForce) * ThrowChargeAmount;
                 
                 bombState.Fire(BombTrigger.Throw);

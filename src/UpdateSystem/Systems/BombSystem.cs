@@ -7,6 +7,7 @@ using MonoGame.Extended.ECS;
 using MonoGame.Extended.ECS.Systems;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
+using Rift.Components.Render;
 using Rift.Config;
 using SharpGen.Runtime.Win32;
 using Vector3 = System.Numerics.Vector3;
@@ -22,6 +23,8 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<KinematicPhysicsComponent> _kinematicPhysicsMapper;
         private ComponentMapper<DynamicPhysicsComponent> _dynamicPhysicsMapper;
         private ComponentMapper<DynamicPhysicsComponent> _physicsMapper;
+        private ComponentMapper<RenderInstanceComponent> _renderInstanceMapper;
+        private ComponentMapper<ItemStateMachineComponent> _itemFsmMapper;
 
         public BombSystem() : base(Aspect.All(typeof(BombComponent), typeof(BombStateMachineComponent))) {
             Logger.Maddie("Bomb").Information("BombSystem created");
@@ -35,6 +38,8 @@ namespace Rift.UpdateSystem.Systems
             _transformMapper = mapperService.GetMapper<TransformComponent>();
             _kinematicPhysicsMapper = mapperService.GetMapper<KinematicPhysicsComponent>();
             _dynamicPhysicsMapper = mapperService.GetMapper<DynamicPhysicsComponent>();
+            _renderInstanceMapper = mapperService.GetMapper<RenderInstanceComponent>();
+            _itemFsmMapper = mapperService.GetMapper<ItemStateMachineComponent>();
         }
 
         public override void Update(GameTime gameTime) {
@@ -53,8 +58,18 @@ namespace Rift.UpdateSystem.Systems
             foreach (var entity in ActiveEntities) {
                 var bomb = _bombMapper.Get(entity);
                 var bombFsm = _bombFsmMapper.Get(entity);
+                var renderInstance = _renderInstanceMapper.Get(entity);
 
                 bombFsm.UpdateState(gameTime);
+
+                if (bomb.BombType == Enums.BombTypes.StandardBomb) {
+                    if (bombFsm.IsCountdownActive) {
+                        renderInstance.changeMaterial("BombForgeEmission");
+                    } else {
+                        renderInstance.changeMaterial("BombMaterial");
+                    }
+                }
+                
 
                 switch (bombFsm.CurrentState) {
                     case BombState.Thrown:
@@ -143,6 +158,11 @@ namespace Rift.UpdateSystem.Systems
                     playerFsm.Stun();
                     Logger.Maddie("Bomb").Information($"Player stunned!");
                 }
+                /**
+                if (_itemFsmMapper.Has(nearbyEntity.entityId)) {
+                    var itemToKill = _itemFsmMapper.Get(nearbyEntity.entityId);
+                    itemToKill.Fire(ItemTrigger.DestroyItem);
+                }**/
 
             }
     

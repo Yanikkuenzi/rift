@@ -21,6 +21,7 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<ForgeStateMachineComponent> _stateMachineMapper;
         private ComponentMapper<ItemStateMachineComponent> _itemStateMachineMapper;
         private ComponentMapper<BombStateMachineComponent> _bombStateMachineMapper;
+        private ComponentMapper<RenderInstanceComponent> _renderInstanceMapper;
 
         //private PhysicsSimulation _physicsSimulation;
 
@@ -38,6 +39,7 @@ namespace Rift.UpdateSystem.Systems
             _stateMachineMapper = mapperService.GetMapper<ForgeStateMachineComponent>();
             _itemStateMachineMapper = mapperService.GetMapper<ItemStateMachineComponent>();
             _bombStateMachineMapper = mapperService.GetMapper<BombStateMachineComponent>();
+            _renderInstanceMapper = mapperService.GetMapper<RenderInstanceComponent>();
         }
 
 
@@ -55,7 +57,26 @@ namespace Rift.UpdateSystem.Systems
                     continue;
                 }
 
+                
+
                 var stateMachine = _stateMachineMapper.Get(entity);
+                var renderInstance = _renderInstanceMapper.Get(entity);
+
+                if (!forge.IsCoalBufferEmpty())
+                {
+                // Coal exists in the forge - switch to emissive material
+                // Note - later we could change this to like a nice fire that activates when there is coal but for now just changing the material helps
+                    if (forge.ForgeType == Enums.ForgeTypes.BasicForge)
+                    {
+                        renderInstance.changeMaterial("GreenGlow");
+                    }
+                    else if (forge.ForgeType == Enums.ForgeTypes.BombForge)
+                    {
+                        renderInstance.changeMaterial("BombForgeEmission");
+                    }
+                } else {
+                    renderInstance.changeMaterial("ForgeBase");
+                }
 
                 // ADD PLAYER INTERACTION
 
@@ -81,7 +102,7 @@ namespace Rift.UpdateSystem.Systems
                         if (forge.HasItemCombination(Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.Iron))
                         {
                             RenderComponent renderComponent = new RenderComponent(
-                                "cube",
+                                "orb1",
                                 "MatBlinn");
 
                             Vector3 pos;
@@ -106,10 +127,10 @@ namespace Rift.UpdateSystem.Systems
                             Entity craftedItem = EntityFactory.CreateItem(
                                 pos,
                                 Matrix.Identity,
-                                new Vector3(0.25f),
+                                new Vector3(0.5f),
                                 pos,
                                 "item",
-                                "Orange",
+                                "DarkGreenGlow",
                                 Enums.ItemTypes.OrbSmall,
                                 renderComponent
                                 );
@@ -125,7 +146,7 @@ namespace Rift.UpdateSystem.Systems
                         if (forge.HasItemCombination(Enums.ItemTypes.CrystalStrong, Enums.ItemTypes.Iron))
                         {
                             RenderComponent renderComponent = new RenderComponent(
-                                "cube",
+                                "orb1",
                                 "MatBlinn"
                             );
 
@@ -154,7 +175,7 @@ namespace Rift.UpdateSystem.Systems
                                 new Vector3(0.25f),
                                 pos,
                                 "item",
-                                "Pink",
+                                "GreenGlow",
                                 Enums.ItemTypes.OrbLarge,
                                 renderComponent
                                 );
@@ -175,7 +196,7 @@ namespace Rift.UpdateSystem.Systems
                         if (forge.HasItemCombination(Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.Iron))
                         {
                             RenderComponent renderComponent = new RenderComponent(
-                                "cube",
+                                "bomb",
                                 "MatBlinn");
 
                             Vector3 pos;
@@ -200,10 +221,10 @@ namespace Rift.UpdateSystem.Systems
                             Entity craftedBomb = EntityFactory.CreateBomb(
                                 pos,
                                 Matrix.Identity,
-                                new Vector3(0.5f),
+                                new Vector3(0.7f),
                                 pos,
                                 "bomb",
-                                "Cyan",
+                                "BombMaterial",
                                 Enums.BombTypes.StandardBomb,
                                 renderComponent
                                 );
