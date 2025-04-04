@@ -61,7 +61,6 @@ public class TextureRenderSystem
         //     _indexCount = (uint)indices.Length;
             _vertexBuffer = DX11Params.Singleton.Device.CreateBuffer(VertexData5, BindFlags.VertexBuffer, ResourceUsage.Default);
             _indexBuffer = DX11Params.Singleton.Device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
-
     }
 
    
@@ -84,7 +83,7 @@ public class TextureRenderSystem
 
         assetLoader.SetVertexShader(context, _vertexShader);
         assetLoader.SetPixelShader(context, _pixelShader);
-        context.VSSetConstantBuffer(0, _cameraBuffer.ConstantBuffer);
+        BufferManager.Singleton.VSSetConstantBuffer(context, "cameraProjection", 0);
 
         // 🔥 **Bind Texture**
         context.PSSetShaderResource(0, _textureSRV);

@@ -1437,7 +1437,7 @@ private void InitializeAimen()
 
         _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
         // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
-
+        
         EntityFactory.CreateItem(   
                         new Vector3(-2f, 0.25f, 1.0f),
                         Matrix.Identity,
@@ -1450,7 +1450,7 @@ private void InitializeAimen()
                         );
 
 
-        EntityFactory.CreateCharacterEntity(
+        Entity character = EntityFactory.CreateCharacterEntity(
                         new Vector3(-0.5f, .5f, 0.0f),
                         Matrix.Identity,
                         new Vector3(0.5f),
@@ -1459,7 +1459,10 @@ private void InitializeAimen()
                         "Green",
                         renderComponent
                         );
-        
+
+        StatusBarComponent statusBarComponent = new StatusBarComponent(new Vector3(0, 0.5f, 0), new Vector3(2, 1, 0), "ArrayTextureDebug");
+        character.Attach(statusBarComponent);
+        statusBarComponent.IsActive = true;
         
         EntityFactory.CreateCharacterEntity(
                         new Vector3(0.5f, .5f, 0.0f),

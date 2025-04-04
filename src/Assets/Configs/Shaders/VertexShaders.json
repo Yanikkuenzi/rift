@@ -87,6 +87,14 @@
             "Entry": "VS",
             "Type": "vs_5_0",
             "Compiled": false
+        },
+        {
+            "Key": "statusBar",
+            "Path": "Texture",
+            "FileName": "StatusBarVertex",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
         }
     ]
 }

@@ -307,6 +307,28 @@
                     "StepRate": 0
                 }
             ]
+        },{
+            "Key": "statusBar",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 32,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
         }
     ]
 }

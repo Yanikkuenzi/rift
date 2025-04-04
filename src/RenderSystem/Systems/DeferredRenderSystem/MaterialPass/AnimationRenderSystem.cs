@@ -86,8 +86,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             foreach (string meshName in scene.MeshNames){
                 Matrix4x4 animationTransform = Matrix4x4.Transpose(scene.AnimationInstance.GetMeshTransform(meshName));
 
-                context.VSSetConstantBuffer(0, _camera.ConstantBuffer);
                 BufferManager.Singleton.UpdateConstantBuffer(context, "meshTransform", animationTransform);
+                BufferManager.Singleton.VSSetConstantBuffer(context, "cameraProjection", 0);
                 BufferManager.Singleton.VSSetConstantBuffer(context, "meshTransform", 1);
 
                 context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
@@ -114,15 +114,18 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                 Matrix4x4 [] boneTransforms = scene.AnimationInstance.GetFinalBoneMatrices(meshName);
                 Matrix4x4 [] boneOffsetMatrices = scene.AnimationInstance.GetBoneOffsets();
 
-                context.VSSetConstantBuffer(0, _camera.ConstantBuffer);
                 BufferManager.Singleton.UpdateConstantBuffer(context, "meshTransform", animationTransform);
-                BufferManager.Singleton.VSSetConstantBuffer(context, "meshTransform", 1);
                 BufferManager.Singleton.UpdateConstantBuffer(context, "worldTransform", transfrom.WorldMatrix);
+
+                BufferManager.Singleton.VSSetConstantBuffer(context, "cameraProjection", 0);
+                BufferManager.Singleton.VSSetConstantBuffer(context, "meshTransform", 1);
                 BufferManager.Singleton.VSSetConstantBuffer(context, "worldTransform", 2);
 
+
                 BufferManager.Singleton.UpdateStructuredBuffer(context, "nodeWorldMatrices", boneTransforms);
-                BufferManager.Singleton.VSSetStructuredBuffer(context, "nodeWorldMatrices", 0);
                 BufferManager.Singleton.UpdateStructuredBuffer(context, "boneOffsetMatrices", boneOffsetMatrices);
+                
+                BufferManager.Singleton.VSSetStructuredBuffer(context, "nodeWorldMatrices", 0);
                 BufferManager.Singleton.VSSetStructuredBuffer(context, "boneOffsetMatrices", 1);
 
                 context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);

@@ -72,6 +72,12 @@
         "Path": "Fox.glb",
         "Animation": true,
         "Skeletal": true
+      },
+      { 
+        "Key": "StatusBar",
+        "Path": "StatusBar.obj",
+        "Animation": false,
+        "Skeletal": false
       }
       
     ]

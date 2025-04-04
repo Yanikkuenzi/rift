@@ -65,6 +65,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             context.OMSetDepthStencilState(_depthStencilState);
             context.RSSetState(_rasterState);
             context.PSSetSamplers(0, new[] { _samplerState });
+            AssetLoader.Singleton.PSSetTextureArray(context, 0);
             context.PSSetShaderResource(1, AssetLoader.Singleton.GetMaterialBuffer());
         }
 

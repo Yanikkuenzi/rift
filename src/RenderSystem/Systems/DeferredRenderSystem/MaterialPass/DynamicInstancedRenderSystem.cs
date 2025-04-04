@@ -79,7 +79,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                     assetLoader.SetVertexShader(context, renderData.VertexShader);
                     assetLoader.SetPixelShader(context, renderData.PixelShader);
 
-                    context.VSSetConstantBuffer(0, _camera.ConstantBuffer);
+                    BufferManager.Singleton.VSSetConstantBuffer(context, "cameraProjection", 0);
 
                     // **Render all instances**
                     context.DrawIndexedInstanced(renderData.IndexCount, (uint)instanceCount, 0, 0, 0);

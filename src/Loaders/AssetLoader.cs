@@ -55,6 +55,12 @@ public class AssetLoader{
     public ID3D11ShaderResourceView GetTextureShaderResourceView(string key) => TextureLoader.Singleton.GetTextureShaderResourceView(key);
 
     public bool GetImGuiTextureFromPointer(IntPtr ptr, out ID3D11ShaderResourceView value) => TextureLoader.Singleton.GetImGuiTextureFromPointer(ptr, out value);
+
+    public void PSSetTextureArray(ID3D11DeviceContext context, uint slot) => TextureLoader.Singleton.PSSetTextureArray(context, slot);
+    public void VSSetTextureArray(ID3D11DeviceContext context, uint slot) => TextureLoader.Singleton.VSSetTextureArray(context, slot);
+    public int GetTextureArrayIndex(string key) => TextureLoader.Singleton.GetTextureArrayIndex(key);
+
+
     public IntPtr GetImGuiPointer(string key) => TextureLoader.Singleton.GetImGuiPointer(key);
 
     public ID3D11Buffer GetVertexBuffer(string key) => ModelLoader.Singleton.GetVertexBuffer(key);

@@ -87,6 +87,14 @@
             "Entry": "PS",
             "Type": "ps_5_0",
             "Compiled": false
+        },
+        {
+            "Key": "statusBar",
+            "Path": "Texture",
+            "FileName": "StatusBarPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
         }
     ]
 }

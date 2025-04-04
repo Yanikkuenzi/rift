@@ -55,7 +55,7 @@ public class DebugScreen : EntityDrawSystem
             entry.Draw();
 
         if (ImGui.Button("Pixel")){
-            AssetLoader.Singleton.CompileAndReloadPixelShader("MatBlinn");
+            AssetLoader.Singleton.CompileAndReloadPixelShader("LightBlinn");
         }
 
         if (ImGui.Button("Vertex")){
