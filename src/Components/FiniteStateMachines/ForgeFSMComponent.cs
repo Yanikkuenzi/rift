@@ -1,4 +1,4 @@
-// Samuel
+// Yanik
 
 using System;
 using Microsoft.Xna.Framework;
@@ -55,29 +55,29 @@ namespace Rift.Components.FiniteStateMachines
             _stateMachine.Configure(ForgeState.Cold)
                 .Permit(ForgeTrigger.TakeCoal, ForgeState.Warm)
                 .Permit(ForgeTrigger.Pause, ForgeState.Paused)
-                .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Cold State"));
+                .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Cold State"));
 
             _stateMachine.Configure(ForgeState.Warm)
                 .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
                 .Permit(ForgeTrigger.TakeItems, ForgeState.Crafting)
                 .Permit(ForgeTrigger.Pause, ForgeState.Paused)
-                .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Warm State"));
+                .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Warm State"));
 
             _stateMachine.Configure(ForgeState.Crafting)
                 .Permit(ForgeTrigger.PutItem, ForgeState.Finished)
                 .Permit(ForgeTrigger.Pause, ForgeState.Paused)
-                .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Crafting State"));
+                .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Crafting State"));
 
             _stateMachine.Configure(ForgeState.Finished)
                 .Permit(ForgeTrigger.OutputFull, ForgeState.Full)
                 .Permit(ForgeTrigger.OutputNotFull, ForgeState.Warm)
                 .Permit(ForgeTrigger.Pause, ForgeState.Paused)
-                .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Finished State"));
+                .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Finished State"));
 
             _stateMachine.Configure(ForgeState.Full)
                 .Permit(ForgeTrigger.OutputNotFull, ForgeState.Warm)
                 .Permit(ForgeTrigger.Pause, ForgeState.Paused)
-                .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Full State"));
+                .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Full State"));
 
             _stateMachine.Configure(ForgeState.Paused)
                 .Permit(ForgeTrigger.OutputFull, ForgeState.Full)
@@ -85,7 +85,7 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(ForgeTrigger.TakeItems, ForgeState.Crafting)
                 .Permit(ForgeTrigger.OutputNotFull, ForgeState.Warm)
                 .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
-                .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Paused State"));
+                .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Paused State"));
             
         }
 
@@ -134,10 +134,10 @@ namespace Rift.Components.FiniteStateMachines
                 case ForgeState.Warm:
                     _coalTimer += gameTime.ElapsedGameTime.TotalSeconds;
 
-                    if (Math.Floor(_coalTimer) != Math.Floor(_coalTimer - gameTime.ElapsedGameTime.TotalSeconds))
-                    {
-                        Logger.Samuel($"Forge: {Forge}").Information($"Coal: Timer {_coalTimer}");
-                    }
+                    // if (Math.Floor(_coalTimer) != Math.Floor(_coalTimer - gameTime.ElapsedGameTime.TotalSeconds))
+                    // {
+                    //     Logger.Yanik($"Forge: {Forge}").Information($"Coal: Timer {_coalTimer}");
+                    // }
 
                     if (_coalTimer >= GameConfig.Forge.heatDuration)
                     {
@@ -163,10 +163,10 @@ namespace Rift.Components.FiniteStateMachines
                 case ForgeState.Crafting:
                     _craftingTimer += gameTime.ElapsedGameTime.TotalSeconds;
 
-                    if (Math.Floor(_craftingTimer) != Math.Floor(_craftingTimer - gameTime.ElapsedGameTime.TotalSeconds))
-                    {
-                        Logger.Samuel($"Forge: {Forge}").Information($"Crafting: Timer {_craftingTimer}");
-                    }
+                    // if (Math.Floor(_craftingTimer) != Math.Floor(_craftingTimer - gameTime.ElapsedGameTime.TotalSeconds))
+                    // {
+                    //     Logger.Yanik($"Forge: {Forge}").Information($"Crafting: Timer {_craftingTimer}");
+                    // }
 
                     if (_craftingTimer >= GameConfig.Forge.craftingDuration) 
                     {
@@ -201,14 +201,14 @@ namespace Rift.Components.FiniteStateMachines
         public void updateForgeOutputInteraction(int characterId, int forgeId, ForgeComponent forge, ComponentMapper<ItemStateMachineComponent> itemStateMapper, 
         PlayerStateMachineComponent stateMachine, ComponentMapper<BombStateMachineComponent> bombStateMapper) {
             if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
-                Logger.Samuel($"Player {characterId}").Information($"trying to get item from output of basic forge {forgeId}");
+                Logger.Yanik($"Player {characterId}").Information($"trying to get item from output of basic forge {forgeId}");
 
                 Entity craftedItem = forge.RemoveFromOutputBuffer();
                 ItemStateMachineComponent craftedItemState = itemStateMapper.Get(craftedItem.Id);
                 craftedItemState.lockedForge = false;
                 craftedItemState.Update(stateMachine, craftedItem.Id);
             } else {
-                Logger.Samuel($"Player {characterId}").Information($"trying to get item from output of bomb forge {forgeId}");
+                Logger.Yanik($"Player {characterId}").Information($"trying to get item from output of bomb forge {forgeId}");
 
                 Entity craftedBomb = forge.RemoveFromOutputBuffer();
                 BombStateMachineComponent craftedBombState = bombStateMapper.Get(craftedBomb.Id);
@@ -221,7 +221,7 @@ namespace Rift.Components.FiniteStateMachines
 
         public void updateForgeInputInteraction(int characterId, CharacterComponent character, PlayerStateMachineComponent stateMachine, int forgeId, ForgeComponent forge, 
             ComponentMapper<ItemComponent> itemMapper, ComponentMapper<ItemStateMachineComponent> itemStateMapper, ComponentMapper<TransformComponent> transformMapper) {
-            Logger.Samuel($"Player {characterId}").Information($"trying to put item in forge {forgeId}");
+            Logger.Yanik($"Player {characterId}").Information($"trying to put item in forge {forgeId}");
 
             ItemComponent item = itemMapper.Get(character.Item);
 
@@ -230,9 +230,9 @@ namespace Rift.Components.FiniteStateMachines
             {
                 if (forge.IsCoalBufferFull())
                 {
-                    Logger.Samuel($"Forge {forgeId}").Information($"coal buffer is full");
+                    Logger.Yanik($"Forge {forgeId}").Information($"coal buffer is full");
                 } else {
-                    //Logger.Samuel($"Check: ").Information($"entered coal else block");
+                    //Logger.Yanik($"Check: ").Information($"entered coal else block");
 
                     TransformComponent itemTransform = transformMapper.Get(character.Item);
                     TransformComponent forgeTransform = transformMapper.Get(forgeId);
@@ -251,7 +251,7 @@ namespace Rift.Components.FiniteStateMachines
                     itemState.lockedForge = true;
 
                     itemState.Update(stateMachine, character.Item);
-                    Logger.Samuel($"Player {characterId}").Information($"added coal to forge {forgeId}");
+                    Logger.Yanik($"Player {characterId}").Information($"added coal to forge {forgeId}");
                 }
                 return;
             }
@@ -260,7 +260,7 @@ namespace Rift.Components.FiniteStateMachines
             if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
                 if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.CrystalStrong) {
                     if (forge.IsItemBufferFull()) {
-                        Logger.Samuel($"Basic Forge {forgeId}").Information($"item input buffer is full");
+                        Logger.Yanik($"Basic Forge {forgeId}").Information($"item input buffer is full");
                     } else {
                         // very ugly way to prevent duplicate items in input buffer
                         if (forge.IsItemBufferEmpty() || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.Iron && (forge.HasItem(Enums.ItemTypes.CrystalWeak) || forge.HasItem(Enums.ItemTypes.CrystalStrong)))
@@ -284,7 +284,7 @@ namespace Rift.Components.FiniteStateMachines
                             itemState.lockedForge = true;
 
                             itemState.Update(stateMachine, character.Item);
-                            Logger.Samuel($"Player {characterId}").Information($"added {item.ItemType} to basic forge {forgeId}");
+                            Logger.Yanik($"Player {characterId}").Information($"added {item.ItemType} to basic forge {forgeId}");
                         }
                     }
                 }
@@ -294,7 +294,7 @@ namespace Rift.Components.FiniteStateMachines
             if (forge.ForgeType == Enums.ForgeTypes.BombForge) {
                 if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.Diamond) {
                     if (forge.IsItemBufferFull()) {
-                        Logger.Samuel($"Bomb Forge {forgeId}").Information($"item input buffer is full");
+                        Logger.Yanik($"Bomb Forge {forgeId}").Information($"item input buffer is full");
                     } else {
                         // very ugly way to prevent duplicate items in input buffer
                         if (forge.IsItemBufferEmpty() || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.Iron && (forge.HasItem(Enums.ItemTypes.CrystalWeak) || forge.HasItem(Enums.ItemTypes.Diamond)))
@@ -318,7 +318,7 @@ namespace Rift.Components.FiniteStateMachines
                             itemState.lockedForge = true;
 
                             itemState.Update(stateMachine, character.Item);
-                            Logger.Samuel($"Player {characterId}").Information($"added {item.ItemType} to bomb forge {forgeId}");
+                            Logger.Yanik($"Player {characterId}").Information($"added {item.ItemType} to bomb forge {forgeId}");
                         }
                     }
                 }

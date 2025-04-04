@@ -217,18 +217,16 @@ public class Rift : Game
                         );
 
 
-
-
     }
     */
 
     private void InitializeAimen()
     {
-        Logger.SetActiveUser("Samuel");
+        Logger.SetActiveUser("Yanik");
 
         _graphics.IsFullScreen = false;
-        _graphics.PreferredBackBufferWidth = 1920;
-        _graphics.PreferredBackBufferHeight = 900;
+        _graphics.PreferredBackBufferWidth = 2500;
+        _graphics.PreferredBackBufferHeight = 1000;
 
         _graphics.ApplyChanges();
 
@@ -256,8 +254,8 @@ public class Rift : Game
         Logger.SetActiveUser("Maddie");
 
         _graphics.IsFullScreen = false;
-        _graphics.PreferredBackBufferWidth = 1920;
-        _graphics.PreferredBackBufferHeight = 900;
+        _graphics.PreferredBackBufferWidth = 2320;
+        _graphics.PreferredBackBufferHeight = 1300;
 
         _graphics.ApplyChanges();
 

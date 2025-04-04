@@ -155,11 +155,11 @@ namespace Rift.Loaders
 
 
 
-                Logger.Bruce("Animation").Information($"loaded model {model.Key}");
+                Logger.Yanik("Animation").Information($"loaded model {model.Key}");
 
             }  catch (Exception ex)
             {
-                Logger.Bruce("AssetLoader").Error($"Failed to load model '{model.Key}': {ex.Message}");
+                Logger.Yanik("AssetLoader").Error($"Failed to load model '{model.Key}': {ex.Message}");
             }
         }
 
@@ -170,6 +170,7 @@ namespace Rift.Loaders
                 {
                     PostProcessSteps ppostPostProcessFlags = ParsePostProcessSteps(model.PostProcess);
 
+                    Logger.Yanik("AssetLoader").Information($"Loading model '{model.Key}' from '{modelPath}'");
                     var scene = importer.ImportFile(modelPath,
                           PostProcessSteps.Triangulate | PostProcessSteps.JoinIdenticalVertices |
                           PostProcessSteps.GenerateNormals | PostProcessSteps.FlipWindingOrder | PostProcessSteps.CalculateTangentSpace);
@@ -199,11 +200,11 @@ namespace Rift.Loaders
 
                     _models[model.Key] = mesh;
 
-                    Logger.Bruce("AssetLoader").Information($"Model '{model.Key}' loaded successfully.");
+                    Logger.Yanik("AssetLoader").Information($"Model '{model.Key}' loaded successfully.");
                 }
                 catch (Exception ex)
                 {
-                    Logger.Bruce("AssetLoader").Error($"Failed to load model '{model.Key}': {ex.Message}");
+                    Logger.Yanik("AssetLoader").Error($"Failed to load model '{model.Key}': {ex.Message}");
                 }
         }
 
@@ -221,7 +222,7 @@ namespace Rift.Loaders
                 }
                 else
                 {
-                    Logger.Bruce("AssetLoader").Warning($"Unknown PostProcessStep '{step}'");
+                    Logger.Yanik("AssetLoader").Warning($"Unknown PostProcessStep '{step}'");
                 }
             }
 
@@ -270,7 +271,7 @@ namespace Rift.Loaders
         public ID3D11Buffer GetVertexBuffer(string key){
             
             if (!_vertexBuffers.TryGetValue(key, out ID3D11Buffer buffer)){
-                Logger.Bruce("AssetLoader").Error($"Vertex buffer key '{key}' not found.");
+                Logger.Yanik("AssetLoader").Error($"Vertex buffer key '{key}' not found.");
                 throw new KeyNotFoundException($"Vertex buffer key '{key}' not found.");
             }
 
@@ -280,7 +281,7 @@ namespace Rift.Loaders
         public ID3D11Buffer GetIndexBuffer(string key){
             
             if (!_indexBuffers.TryGetValue(key, out ID3D11Buffer buffer)){
-                Logger.Bruce("AssetLoader").Error($"Index buffer key '{key}' not found.");
+                Logger.Yanik("AssetLoader").Error($"Index buffer key '{key}' not found.");
                 throw new KeyNotFoundException($"Index buffer key '{key}' not found.");
             }
                 
@@ -291,7 +292,7 @@ namespace Rift.Loaders
         public uint GetIndexCount(string key){
              
             if (!_indexCounts.TryGetValue(key, out uint count)){
-                Logger.Bruce("AssetLoader").Error($"Model key '{key}' not found.");
+                Logger.Yanik("AssetLoader").Error($"Model key '{key}' not found.");
                 throw new KeyNotFoundException($"Model key '{key}' not found.");
 
             }
@@ -303,7 +304,7 @@ namespace Rift.Loaders
         public int[] GetFaceIndices(string key){
             
             if (!_meshIndices.TryGetValue(key, out int[] indices)){
-                Logger.Bruce("AssetLoader").Error($"Face index array '{key}' not found.");
+                Logger.Yanik("AssetLoader").Error($"Face index array '{key}' not found.");
                 throw new KeyNotFoundException($"Face index array key '{key}' not found.");
 
             }
@@ -313,7 +314,7 @@ namespace Rift.Loaders
 
         public Vector3[] GetVertices(string key){
             if (!_meshVertices.TryGetValue(key, out Vector3[] vertices)){
-                Logger.Bruce("AssetLoader").Error($"Vertex array '{key}' not found.");
+                Logger.Yanik("AssetLoader").Error($"Vertex array '{key}' not found.");
                 throw new KeyNotFoundException($"Vertex array key '{key}' not found.");
             }
 

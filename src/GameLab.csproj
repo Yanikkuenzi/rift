@@ -27,6 +27,11 @@
     </ContentWithTargetPath>
   </ItemGroup>
   <ItemGroup>
+    <None Include="bin\Debug\net8.0-windows\runtimes\win-x64\native\assimp.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="AssimpNetter" Version="5.4.3.3" />
     <PackageReference Include="BepuPhysics" Version="2.4.0" />
     <PackageReference Include="Hexa.NET.DirectXTex.Standalone" Version="2.0.0" />

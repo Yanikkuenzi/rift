@@ -79,11 +79,6 @@ public class PhysicsSimulation
         PhysicsObjectTypes.Initialize(PhysicsSim);
     }
 
-
-
-
-
-
     public void AddShape<T>(string key, T shape) where T : unmanaged, IShape
     {
         _shapeIndexCache[key] = PhysicsSim.Shapes.Add(shape);
@@ -140,7 +135,8 @@ public class PhysicsSimulation
         entity.Attach(component);
     }
 
-    public void AddStaticEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
+    public StaticHandle AddStaticEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
+
     {
         if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
         {
@@ -163,15 +159,16 @@ public class PhysicsSimulation
 
         StaticPhysicsComponent component = new StaticPhysicsComponent(this, handle);
         entity.Attach(component);
+        return handle;
 
     }
 
-    public void RemoveCollisionLayer(CollidableReference reference, CollisionLayerMask toRemove){
+    public void RemoveCollisionLayer(StaticHandle reference, CollisionLayerMask toRemove){
         CollisionLayerMask original = LayerMask[reference];
         CollisionLayerMask newMask = original & ~toRemove;
         LayerMask[reference] = newMask;
     }
-    public void AddCollisionLayer(CollidableReference reference, CollisionLayerMask toAdd){
+    public void AddCollisionLayer(StaticHandle reference, CollisionLayerMask toAdd){
         
         CollisionLayerMask original = LayerMask[reference];
         CollisionLayerMask newMask = original | toAdd;
@@ -203,6 +200,7 @@ public class PhysicsSimulation
     public bool RemoveKinematicPhysicsEntity(int entityId)
     {
         if (!_kinematicBodyToEntityMap.TryGetByValue(entityId, out BodyHandle handle)) return false;
+        Logger.Yanik("Bomb system").Information($"Removed KinematicPhysicsEntity: {entityId} --");
         PhysicsSim.Bodies.Remove(handle);
         bool result = _kinematicBodyToEntityMap.RemoveByKey(handle);
         return result;
@@ -234,7 +232,6 @@ public class PhysicsSimulation
             position - new Vector3(radius),
             position + new Vector3(radius)
         );
-
         var collector = new BroadSweepCollector(_kinematicBodyToEntityMap, _dynamicBodyToEntityMap, _staticBodyToEntityMap, result, PhysicsSim, PhysicsObjectTypes, targetType);
         PhysicsSim.BroadPhase.GetOverlaps(searchBounds, ref collector);
 

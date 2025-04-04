@@ -20,14 +20,12 @@ namespace Rift.Components.FiniteStateMachines
     // item has not been put into the forge yet.
     public enum ItemState { TimerRunning, TimerStopped, Destroyed, InForge, Paused };
     public enum ItemTrigger { StartTimer, StopTimer, DestroyItem, UseItem, Pause, Unpause };
-   
     public class ItemStateMachineComponent : StateMachineComponent<ItemState, ItemTrigger>
     {
         private double _itemTimer;
 
         bool locked = false;
 
-        public bool running = true; 
         public bool lockedForge = false;
 
         
@@ -40,34 +38,30 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(ItemTrigger.StopTimer, ItemState.TimerStopped) // on pickup
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed) // on timer run out
                 .Permit(ItemTrigger.UseItem, ItemState.InForge)// on forge interaction
-                .Permit(ItemTrigger.Pause, ItemState.Paused) 
-                .OnEntry(() => Logger.Yanik("Item").Information("Entered Timer Running State"));
+                .Permit(ItemTrigger.Pause, ItemState.Paused);
+                // .OnEntry(() => Logger.Yanik("Item").Information("Entered Timer Running State"));
                
             _stateMachine.Configure(ItemState.TimerStopped)
                 .Permit(ItemTrigger.StartTimer, ItemState.TimerRunning) // on drop
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed) // on bomb hit
                 .Permit(ItemTrigger.UseItem, ItemState.InForge)
-                .Permit(ItemTrigger.Pause, ItemState.Paused) 
-                .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Stopped State"));
+                .Permit(ItemTrigger.Pause, ItemState.Paused);
+                // .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Stopped State"));
                
             _stateMachine.Configure(ItemState.Destroyed)
-                .Permit(ItemTrigger.Pause, ItemState.Paused) 
-                .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Destroyed State"));
+                .Permit(ItemTrigger.Pause, ItemState.Paused) ;
+                // .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Destroyed State"));
                
             _stateMachine.Configure(ItemState.InForge)
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed)
-                .Permit(ItemTrigger.Pause, ItemState.Paused) 
-                .OnEntry(() => {
-                     Logger.Yanik("Item").Information("Entered InForge State");
-                });
+                .Permit(ItemTrigger.Pause, ItemState.Paused);
+                // .OnEntry(() => Logger.Yanik("Item").Information("Entered InForge State"));
             _stateMachine.Configure(ItemState.Paused)
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed)
                 .Permit(ItemTrigger.UseItem, ItemState.InForge)
                 .Permit(ItemTrigger.StartTimer, ItemState.TimerRunning) // on drop
-                .Permit(ItemTrigger.StopTimer, ItemState.TimerStopped) // on pickup
-                .OnEntry(() => {
-                     Logger.Yanik("Item").Information("Entered Paused State");
-                });
+                .Permit(ItemTrigger.StopTimer, ItemState.TimerStopped); // on pickup
+                // .OnEntry(() => Logger.Yanik("Item").Information("Entered Paused State"));
 
 
         }
@@ -92,9 +86,9 @@ namespace Rift.Components.FiniteStateMachines
                     break;
                 case ItemState.Paused:
                     Fire(ItemTrigger.StartTimer); // bug alert: if the player is carrying an item
-                                                //              after the game was won 
-                                                //              and then we press play again the timer will restart
-                                                //              even though it shouldn't. Doesn't matter as restarting the game should happen
+                                                  //            after the game was won 
+                                                  //            and then we press play again the timer will restart
+                                                  //            even though it shouldn't. Doesn't matter as restarting the game should happen
                     break;
                 default:
                     throw new Exception($"{LastState} not handled for pausing");
@@ -107,10 +101,10 @@ namespace Rift.Components.FiniteStateMachines
             {
                 case ItemState.TimerRunning:
                     _itemTimer += gameTime.ElapsedGameTime.TotalSeconds;
-                    if (Math.Floor(_itemTimer) != Math.Floor(_itemTimer - gameTime.ElapsedGameTime.TotalSeconds))
-                    {
-                       Logger.Yanik("Item").Information($"Timer {_itemTimer}");
-                    }
+                    // if (Math.Floor(_itemTimer) != Math.Floor(_itemTimer - gameTime.ElapsedGameTime.TotalSeconds))
+                    // {
+                    //    Logger.Yanik("Item").Information($"Timer {_itemTimer}");
+                    // }
                     // TODO: Probably want to have different durations for different items
                     if (_itemTimer >= GameConfig.Item.ItemDuration)
                     {
@@ -143,15 +137,12 @@ namespace Rift.Components.FiniteStateMachines
             if (lockedForge) {
                 Fire(ItemTrigger.UseItem);
                 playerStateMachineComponent.DropItem();
-                running = false;
                 //Logger.Samuel($"Check").Information($"Entered Item Update state");
             } else if (isCarrying){
                 Fire(ItemTrigger.StartTimer);
                 playerStateMachineComponent.DropItem();
-                running = true;
             }else{
                 Fire(ItemTrigger.StopTimer);
-                running = false;
                 playerStateMachineComponent.PickupItem(itemId, false);
             }
         }

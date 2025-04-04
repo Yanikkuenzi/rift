@@ -10,6 +10,7 @@ using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Components.Render;
 using Rift.Config;
+using Rift.Enums;
 
 public static class EntityFactory
 {
@@ -32,7 +33,9 @@ public static class EntityFactory
         return _world.CreateEntity();
     }
 
-    public static Entity CreateCharacterEntity(Vector3 position, Matrix4x4 rotation, Vector3 scale, string characterName, Rift.Enums.Players player, string material, RenderComponent renderComponent, bool isGamePad = false)
+    public static Entity CreateCharacterEntity(Vector3 position, Matrix4x4 rotation, Vector3 scale, 
+                                               string characterName, Rift.Enums.Players player, string material,
+                                               RenderComponent renderComponent, Teams team, bool isGamePad = false)
     {
         var physicsSimulation = PhysicsSimulation.Singleton;
         var entity = CreateEmptyEntity();
@@ -81,8 +84,9 @@ public static class EntityFactory
             physicsSimulation.AddShape("character", characterCapsule);
         }
 
-        physicsSimulation.AddDynamicEntity(entity, "character", position, CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
-
+        CollisionLayerMask collisionLayerMask =  CollisionLayerMask.Character | CollisionLayerMask.Environment;
+        collisionLayerMask |= team == Teams.FireTeam ? CollisionLayerMask.FireTeam : CollisionLayerMask.WaterTeam;
+        physicsSimulation.AddDynamicEntity(entity, "character", position, collisionLayerMask, PhysicsObjectType.Character);
         return entity;
     }
 
@@ -118,6 +122,8 @@ public static class EntityFactory
         var itemComponent = new ItemComponent(itemType, physicsSimulation);
         var movementComponent = new MovementComponent(0f);
 
+        stateMachineComponent.Fire(ItemTrigger.StartTimer);
+
         entity.Attach(transformComponent);
         entity.Attach(renderInstanceComponent);
         entity.Attach(stateMachineComponent);
@@ -150,7 +156,7 @@ public static class EntityFactory
         entity.Attach(movementComponent);
         entity.Attach(itemComponent);
 
-        physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item| CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
         return entity;
     }

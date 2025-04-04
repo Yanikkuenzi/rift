@@ -145,7 +145,23 @@ namespace Rift.UpdateSystem.Systems
 
             if (closeItem != -1)
             {
+                // Remove item from other player, if exists.
+                // This probably should be done somewhere else,
+                // but here is the last point where we have access to the character mapper
+                if (controller.WasInteractPressed) {
+                    foreach (var player in ActiveEntities)
+                    {
+                        if (!_characterMapper.Has(player) || player == entity) continue;
+                        CharacterComponent victim = _characterMapper.Get(player);
+                        if (victim.Item == closeItem) {
+                            victim.Item = -1;
+                            Logger.Yanik("Item").Information($"Item removed from player {victim.Name}");
+                        } 
+                    }
+                }
+                // Give the item to the player picking it up
                 controller.Update(stateMachine, _itemFSMMapper.Get(closeItem), closeItem);
+
             }
 
             if (closeBomb != -1)

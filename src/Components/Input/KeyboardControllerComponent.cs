@@ -45,6 +45,7 @@ public class KeyboardControllerComponent : BaseControllerComponent
         this.Dash = Keys.LeftShift;
         this.Interact = Keys.Space;
         this.ForgeInteract = Keys.E;
+        this.Charging = Keys.CapsLock;
         
         CurrentState = KeyboardExtended.GetState();
         PreviousState = CurrentState;
