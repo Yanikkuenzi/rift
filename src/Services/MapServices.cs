@@ -25,7 +25,7 @@ public class MapServices : EntitySystem
         {
             if (_instance == null)
             {
-                throw new System.Exception("PhysicsSimulation not Initialized");
+                throw new System.Exception("MapServices not Initialized");
             }
             return _instance;
         }
@@ -46,6 +46,9 @@ public class MapServices : EntitySystem
     public static void InitializeWorld(World world)
     {
         _world = world;
+        DecorationComponent.InitializeWorld(_world);
+        DecorationComponent.Singleton.AddTorchesAndDecoration();
+        DecorationComponent.Singleton.AddCaveDecorations();
     }
 
     public static void Initialize(WorldBuilder worldBuilder)
@@ -125,6 +128,7 @@ public class MapServices : EntitySystem
         MapStateMachineComponent mapStateMachine = new MapStateMachineComponent();
         MapComponent mapComponent = new MapComponent();
         RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
+        RenderComponent riverComponent = new RenderComponent("river", "MatBlinn");
 
         TransformComponent mapTransformComponent = new TransformComponent(
                        new Vector3(0f, .0f, 0f),
@@ -133,20 +137,20 @@ public class MapServices : EntitySystem
         );
 
         TransformComponent waterRiverTransformComponent = new TransformComponent(
-                          new Vector3(0f, 0f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Map.RiverWidth / 2),
+                          new Vector3(-5f, -1f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Map.RiverWidth / 2),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.MapDepth, 0.8f, GameConfig.Map.RiverWidth)
+                          new Vector3(0.4f, 0.4f,0.4f)
         );
 
         TransformComponent lavaRiverTranformComponent = new TransformComponent(
-                          new Vector3(0f, 0f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Map.RiverWidth / 2),
+                          new Vector3(-5f, -1f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Map.RiverWidth / 2),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.MapDepth, 0.8f, GameConfig.Map.RiverWidth)
+                          new Vector3(0.4f, 0.4f,0.4f)
         );
 
-        RenderInstanceComponent waterRiverRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "Blue");
+        RenderInstanceComponent waterRiverRenderInstanceComponent = new RenderInstanceComponent(riverComponent, "WaterRiver");
 
-        RenderInstanceComponent lavaRiverRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "Red");
+        RenderInstanceComponent lavaRiverRenderInstanceComponent = new RenderInstanceComponent(riverComponent, "LavaRiver");
 
         RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
 
@@ -264,7 +268,15 @@ public class MapServices : EntitySystem
                         new Vector3(1.0f, 1.0f, 1.0f),
                         1.0f,
                         15.0f);
+        // would like to add lights on top of the altar
+        PointLightComponent redPointLight_c = new PointLightComponent(
+                new Vector3(0.0f, 5.5f, 0.0f),    // Position at 0,3,0
+                new Vector3(1.0f, 0.6f, 0.6f),    // Slightly reddish color
+                1.0f,                            // Intensity
+                1f                             // Range/radius
+                );
 
+        
         var pl1 = _world.CreateEntity();
         var pl2 = _world.CreateEntity();
         var pl3 = _world.CreateEntity();
@@ -278,6 +290,9 @@ public class MapServices : EntitySystem
         pl4.Attach(pl4_c);
         pl5.Attach(pl5_c);
         pl6.Attach(pl6_c);
+        
+        var redPointLight = _world.CreateEntity();
+        redPointLight.Attach(redPointLight_c);
     }
 
     public void Pause()

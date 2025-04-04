@@ -1,6 +1,7 @@
 //Our file that groups all config constants
 
 using System;
+using System.Numerics;
 using Rift.Components;
 
 namespace Rift.Config
@@ -9,15 +10,20 @@ namespace Rift.Config
     {
 
         public const float Epsilon = 1e-5f;
-        // public static string AssetDirectory = AppDomain.CurrentDomain.BaseDirectory;
-        public static string AssetDirectory = "C:\\Users\\b_bal\\Code\\Gamelab2025-Mountain-Team3\\src\\";
+        public static string AssetDirectory = AppDomain.CurrentDomain.BaseDirectory;
+        // For Yanik
+        // public static string AssetDirectory = "C:\\Users\\b_bal\\Code\\Gamelab2025-Mountain-Team3\\src\\";
+
+        public static class Camera {
+            public static Vector3 cameraPos = new Vector3(43, 37, 0);
+        }
         public static class Player
         {
             public static float DashDuration = 0.5f;
             public static float StunDuration = 5f;
 
-            public static float BaseMovementSpeed = 2.0f;
-            public static float DashSpeed = 10.0f;
+            public static float BaseMovementSpeed = 7.0f;
+            public static float DashSpeed = 20.0f;
 
             public static double DashCoolDown = 1.5;
             public static float CarryingSpeedMultiplier = 0.7f;
@@ -53,8 +59,8 @@ namespace Rift.Config
 
         {
             public const float MapWidth = Area.TeamAreaWidth * 2 + Area.MiddleAreaWidth + 2 * RiverWidth;
-            public const float MapDepth = 20f;
-            public const float RiverWidth = 1f;
+            public const float MapDepth = 40f;
+            public const float RiverWidth = 2f;
             public const float WallWidth = 1f;
             // padding around the map where items can spawn
         }
@@ -62,7 +68,7 @@ namespace Rift.Config
         public static class Area
         {
 
-            public const float TeamAreaWidth = 20f;
+            public const float TeamAreaWidth = 30f;
             public const float TeamAreaDepth = Map.MapDepth;
             public const float TeamGridRows = 20;
             public const float TeamGridCols = 20;
@@ -109,6 +115,10 @@ namespace Rift.Config
 
             public static float StandardBombEffectDuration = 3.0f;
             public static float RiverBombEffectDuration = 10.0f;
+        }
+
+        public static class Audio {
+            public static string songPath = "IgnisWrath";
         }
     }
 }

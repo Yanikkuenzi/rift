@@ -3,6 +3,7 @@ using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Vortice.Direct3D11;
+using Rift.Config;
 
 namespace Rift.RenderSystem.Buffers
 {
@@ -11,7 +12,6 @@ namespace Rift.RenderSystem.Buffers
         public Matrix4x4 _worldMatrix;
         public Matrix4x4 _viewMatrix;
         public Matrix4x4 _projectionMatrix;
-        public Vector3 _cameraPosition = new Vector3(5, 5, 5); // Initial position
         private Vector3 _cameraTarget = new Vector3(0, 0, 0);   // Looking at origin
         private Vector3 _cameraUp = Vector3.UnitY;              // Up direction
         private float _cameraSpeed = 10.0f;                      // Movement speed
@@ -55,7 +55,7 @@ namespace Rift.RenderSystem.Buffers
         private void InitializeCameraMatrices(float aspectRatio)
         {
             _worldMatrix = Matrix4x4.Identity;
-            _viewMatrix = Matrix4x4.CreateLookAt(new Vector3(15, 35, 0), new Vector3(0, 0, 0), new Vector3(0, 1, 0));
+            _viewMatrix = Matrix4x4.CreateLookAt(GameConfig.Camera.cameraPos, _cameraTarget, new Vector3(0, 1, 0));
             _projectionMatrix = Matrix4x4.CreatePerspectiveFieldOfView((float)Math.PI / 4.0f, aspectRatio, 0.1f, 100f);
         }
 

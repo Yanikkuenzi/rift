@@ -88,7 +88,7 @@
         "Key": "Silver",
         "Data": {
           "Albedo": { "X": 0.85, "Y": 0.85, "Z": 0.85 },
-          "Opacity": 1.0,
+          "Opacity": 0.5,
           "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
           "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
           "Shininess": 16.0,
@@ -154,6 +154,66 @@
           "Shininess": 16.0,
           "AmbientOcclusion": 1.0,
           "Emission": { "X": 0.1, "Y": 0.1, "Z": 0.1 }
+        }
+      },
+      {
+        "Key": "White",
+        "Data": {
+          "Albedo": { "X": 0.95, "Y": 0.95, "Z": 0.92 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.4, "Y": 0.4, "Z": 0.4 },
+          "Shininess": 64.0,
+          "AmbientOcclusion": 0.9,
+          "Emission": { "X": 0.0, "Y": 0.0, "Z": 0.0 }
+        }
+      },
+      {
+        "Key": "RedFire",
+        "Data": {
+          "Albedo": { "X": 1.0, "Y": 0.3, "Z": 0.1 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.8, "Y": 0.4, "Z": 0.2 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 0.9,
+          "Emission": { "X": 1.0, "Y": 0.4, "Z": 0.0 }
+        }
+      },
+      {
+        "Key": "BlueFire",
+        "Data": {
+          "Albedo": { "X": 0.1, "Y": 0.3, "Z": 1.0 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.2, "Y": 0.4, "Z": 0.8 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 0.9,
+          "Emission": { "X": 0.0, "Y": 0.4, "Z": 1.0 }
+        }
+      },
+      {
+        "Key": "LavaRiver",
+        "Data": {
+          "Albedo": { "X": 0.9, "Y": 0.2, "Z": 0.05 },
+          "Opacity": 0.7,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 1.0, "Y": 0.3, "Z": 0.1 },
+          "Shininess": 32.0,
+          "AmbientOcclusion": 0.95,
+          "Emission": { "X": 0.3, "Y": 0.2, "Z": 0.0 }
+        }
+      },
+      {
+        "Key": "WaterRiver",
+        "Data": {
+          "Albedo": { "X": 0.05, "Y": 0.3, "Z": 0.8 },
+          "Opacity": 0.4,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.2, "Y": 0.5, "Z": 1.0 },
+          "Shininess": 128.0,
+          "AmbientOcclusion": 0.9,
+          "Emission": { "X": 0.0, "Y": 0.2, "Z": 0.4 }
         }
       }
     ]
