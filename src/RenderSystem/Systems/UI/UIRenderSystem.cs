@@ -26,6 +26,8 @@ namespace Rift.RenderSystem.Systems.UI
 
         private VictoryScreen _victoryScreen;
 
+        private RestartScreen _restartScreen;
+
 
         public UIRenderSystem(WorldBuilder worldBuilder)
         {
@@ -39,6 +41,7 @@ namespace Rift.RenderSystem.Systems.UI
             _gameHUD = new GameHUD();
             _pauseScreen = new PauseScreen();
             _victoryScreen = new VictoryScreen();
+            _restartScreen = new RestartScreen();
 
             
         }
@@ -54,6 +57,7 @@ namespace Rift.RenderSystem.Systems.UI
             _gameHUD.Update(gameTime);
             _pauseScreen.Update(gameTime);
             _victoryScreen.Update(gameTime);
+            _restartScreen.Update(gameTime);    
 
             ImGuiManager.Singleton.AfterUpdate(gameTime);
         }
@@ -80,6 +84,10 @@ namespace Rift.RenderSystem.Systems.UI
 
             if (_victoryScreen.IsActive){
                 _victoryScreen.Draw(gameTime);
+            }
+
+            if (_restartScreen.IsActive){
+                _restartScreen.Draw(gameTime);
             }
 
             // DebugScreen.Singleton.Draw(gameTime);
