@@ -10,6 +10,7 @@ using SharpDX;
 
 using Rift.Config;
 using BepuPhysics.Collidables;
+using Rift.Components.FiniteStateMachines;
 //Aimen
 namespace Rift.UpdateSystem.Systems
 {
