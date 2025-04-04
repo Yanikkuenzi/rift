@@ -62,7 +62,15 @@ namespace Rift.UpdateSystem.Systems
                 var stateMachine = _stateMachineMapper.Get(entity);
                 var renderInstance = _renderInstanceMapper.Get(entity);
 
-                if (!forge.IsCoalBufferEmpty())
+                // ADD PLAYER INTERACTION
+
+                bool coalBufferEmpty = forge.IsCoalBufferEmpty();
+                bool itemBufferFull = forge.IsItemBufferFull();
+                bool outputBufferFull = forge.IsOutputBufferFull();
+
+                stateMachine.UpdateState(gameTime, coalBufferEmpty, itemBufferFull, outputBufferFull);
+
+                if (stateMachine.CurrentState == ForgeState.Warm)
                 {
                 // Coal exists in the forge - switch to emissive material
                 // Note - later we could change this to like a nice fire that activates when there is coal but for now just changing the material helps
@@ -77,14 +85,6 @@ namespace Rift.UpdateSystem.Systems
                 } else {
                     renderInstance.changeMaterial("ForgeBase");
                 }
-
-                // ADD PLAYER INTERACTION
-
-                bool coalBufferEmpty = forge.IsCoalBufferEmpty();
-                bool itemBufferFull = forge.IsItemBufferFull();
-                bool outputBufferFull = forge.IsOutputBufferFull();
-
-                stateMachine.UpdateState(gameTime, coalBufferEmpty, itemBufferFull, outputBufferFull);
 
                 if (stateMachine.CurrentState == ForgeState.Warm && stateMachine._tookCoal)
                 {
