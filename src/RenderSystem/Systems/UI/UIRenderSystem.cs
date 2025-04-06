@@ -90,7 +90,7 @@ namespace Rift.RenderSystem.Systems.UI
                 _restartScreen.Draw(gameTime);
             }
 
-            DebugScreen.Singleton.Draw(gameTime);
+            //DebugScreen.Singleton.Draw(gameTime);
 
             ImGuiManager.Singleton.AfterDraw(gameTime);
         }

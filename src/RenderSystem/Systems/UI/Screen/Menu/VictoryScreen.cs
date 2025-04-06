@@ -1,7 +1,8 @@
 using ImGuiNET;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
+using Rift.Config;
 using Rift.Components.FiniteStateMachines;
+using Rift.RenderSystem.Utils;
 public class VictoryScreen : IScreenBase{
 
     private EGameState _winner;

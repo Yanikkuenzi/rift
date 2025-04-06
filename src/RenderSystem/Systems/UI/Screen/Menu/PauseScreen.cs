@@ -2,6 +2,7 @@ using ImGuiNET;
 using Microsoft.Xna.Framework;
 using Rift.Config;
 using Rift.Components.FiniteStateMachines;
+using Rift.RenderSystem.Utils;
 
 public class PauseScreen : IScreenBase
 {
@@ -19,8 +20,8 @@ public class PauseScreen : IScreenBase
     
     // Center the window on screen
     
-    float screenWidth = 1920;
-    float screenHeight = 900;
+    float screenWidth = DX11Params.Singleton.Width;
+    float screenHeight = DX11Params.Singleton.Height;
     float windowWidth = 300;
     float windowHeight = 200;
     
