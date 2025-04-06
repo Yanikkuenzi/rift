@@ -41,12 +41,13 @@ public static class EntityFactory
         var entity = CreateEmptyEntity();
 
 
+        var animationComponent = new AnimationRuntimeComponent("Character", true, 1);
         var transformComponent = new TransformComponent(position, rotation, scale);
-        var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
+        // var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
         var movementComponent = new MovementComponent(GameConfig.Player.BaseMovementSpeed);
         var characterComponent = new CharacterComponent(player, Rift.Enums.Teams.FireTeam, characterName, 1);
         var stateMachineComponent = new PlayerStateMachineComponent(characterComponent);
-
+        stateMachineComponent.animationRuntime = animationComponent;
         if (isGamePad)
         {
             PlayerIndex playerIndex = PlayerIndex.One;
@@ -74,8 +75,9 @@ public static class EntityFactory
         entity.Attach(transformComponent);
         entity.Attach(movementComponent);
         entity.Attach(characterComponent);
-        entity.Attach(renderInstanceComponent);
+        // entity.Attach(renderInstanceComponent);
         entity.Attach(stateMachineComponent);
+        entity.Attach(animationComponent);
 
         if (!physicsSimulation.hasShape("character"))
         {

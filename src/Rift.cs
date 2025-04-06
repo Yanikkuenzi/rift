@@ -1,42 +1,18 @@
-﻿﻿using Microsoft.Xna.Framework;
+﻿﻿﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.ECS;
 using Rift.RenderSystem.Buffers;
 using Rift.RenderSystem.Utils;
 using Rift.Loaders;
-using System;
-using Vortice.Direct3D11;
-using Vortice.DXGI;
-using Vortice.Direct3D;
-using Vector3 = System.Numerics.Vector3;
-using Vector2 = System.Numerics.Vector2;
-
-using Matrix = System.Numerics.Matrix4x4;
-using System.IO;
-using Rift.Components;
 using Rift.Components.Render;
 
 using Rift.RenderSystem;
 using MonoGame.Extended.Input;
-using Rift.Backend;
-using BepuPhysics.Collidables;
-using BepuPhysics;
-using BepuUtilities.Memory;
-using BepuPhysics.CollisionDetection;
-using Rift.Physics;
-using System.Collections.Generic;
-using System.Numerics;
-
-using Quaternion = System.Numerics.Quaternion;
 using Rift.Components.FiniteStateMachines;
 using Rift.UpdateSystem.Systems;
 using Rift.AudioSystem;
 using Microsoft.VisualBasic.Devices;
 using Microsoft.Xna.Framework.Media;
-using Rift.Config;
-using ImGuiNET;
-using Rift.RenderSystem.Systems.UI;
-using Assimp;
 
 namespace Rift;
 
@@ -50,7 +26,6 @@ public class Rift : Game
 
     private MovementSystemManager _movementSystem;
 
-    private BombSystem _bombSystem;
     private FullPassRenderer _renderSystem;
 
 
@@ -79,8 +54,9 @@ public class Rift : Game
     {
         Logger.Initialize();
         // InitializeAimen();
+        InitializeMaddie();
         // In your Game class (or wherever you construct ImGuiInputManager)
-        
+
 
     }
 
@@ -196,7 +172,7 @@ public class Rift : Game
 
         var entity4 = _world.CreateEntity();
         entity4.Attach(pl2);
-        
+
 
 
         Capsule characterCapsule = new Capsule(.5f, 1.0f); // Height 2, radius 1
@@ -209,7 +185,7 @@ public class Rift : Game
 
         _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
-        EntityFactory.CreateItem(   
+        EntityFactory.CreateItem(
                         new Vector3(-2f, 0.25f, 1.0f),
                         Matrix.Identity,
                         new Vector3(0.25f),
@@ -230,8 +206,8 @@ public class Rift : Game
                         "Green",
                         renderComponent
                         );
-        
-        
+
+
         EntityFactory.CreateCharacterEntity(
                         new Vector3(0.5f, .5f, 0.0f),
                         Matrix.Identity,
@@ -244,9 +220,8 @@ public class Rift : Game
                         );
 
 
-
-      
     }
+    */
 
     private void InitializeAimen()
     {
@@ -914,177 +889,136 @@ public class Rift : Game
             _physicsSimulation.AddDynamicEntity(entity1, "character", new Vector3(-0.5f, .5f, 0.0f), CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
             _physicsSimulation.AddDynamicEntity(entity2, "character", new Vector3(0.5f, .5f, 0.0f), CollisionLayerMask.Character | CollisionLayerMask.Environment, PhysicsObjectType.Character);
 
-        entity1.Attach(stateMachinePlayer1);
-        entity2.Attach(stateMachinePlayer2);
-    }
-private void InitializeBruce(){
-        Logger.SetActiveUser("Bruce");
-        _graphics.IsFullScreen = false;
-        _graphics.PreferredBackBufferWidth = 1920;
-        _graphics.PreferredBackBufferHeight = 1080;
-
-        _graphics.ApplyChanges();
-
-
-        WorldBuilder worldBuilder = new WorldBuilder();
-        InitializeSingletons(worldBuilder);
-
-        _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
-        _renderSystem = new FullPassRenderer( worldBuilder, _camera);
-        _movementSystem = new MovementSystemManager(worldBuilder);
-
-        _world = worldBuilder.Build();
-
-
-        EntityFactory.Initialize(_world);
-       
-        // Create shared render component
-        RenderComponent renderComponent = new RenderComponent(
-                        "cube",
-                        "MatBlinn"
-        );
-
-        RenderComponent planeRenderComponent = new RenderComponent(
-                "plane",
-                "MatBlinn"
-        );
-
-
-        TransformComponent planeTransformComponent = new TransformComponent(
-                       new Vector3(0f, .0f, 0.0f),
-                       Matrix.Identity,
-                       new Vector3(7f)
-        );
-
-        RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
-        (
-            planeRenderComponent,
-            "Blue"
-        );
-
-
-
-            Matrix4x4 zUpToYUp = Matrix4x4.CreateRotationX(- (float)Math.PI / 2.0f);
-
-        TransformComponent testAnimationTransform = new TransformComponent(Vector3.Zero, Matrix.Identity, new Vector3(0.5f));
-        AnimationRuntimeComponent testAnimationRuntimeComponent = new AnimationRuntimeComponent("Character", true, 1);
-        var movementComponent = new MovementComponent(GameConfig.Player.BaseMovementSpeed);
-        var characterComponent = new CharacterComponent(Enums.Players.Player1, Enums.Teams.FireTeam, "henlo", 1);
-        var stateMachineComponent = new PlayerStateMachineComponent(characterComponent);
-        stateMachineComponent.animationRuntime = testAnimationRuntimeComponent;
-        var keyboard = new KeyboardControllerComponent();
-
-
-
-        var animationEntity = _world.CreateEntity();
-        animationEntity.Attach(testAnimationTransform);
-        animationEntity.Attach(testAnimationRuntimeComponent);
-        animationEntity.Attach(movementComponent);
-        animationEntity.Attach(characterComponent);
-        animationEntity.Attach(stateMachineComponent);
-        animationEntity.Attach(keyboard);
-
-        if (!PhysicsSimulation.Singleton.hasShape("character")){
-            Capsule characterCapsule = new Capsule(1.0f, 2.0f); // Height 2, radius 1
-            PhysicsSimulation.Singleton.AddShape("character", characterCapsule);
+            entity1.Attach(stateMachinePlayer1);
+            entity2.Attach(stateMachinePlayer2);
         }
+        private void InitializeBruce()
+        {
+            Logger.SetActiveUser("Bruce");
+            _graphics.IsFullScreen = false;
+            _graphics.PreferredBackBufferWidth = 1920;
+            _graphics.PreferredBackBufferHeight = 1080;
 
-        PhysicsSimulation.Singleton.AddDynamicEntity(animationEntity, "character", Vector3.Zero,CollisionLayerMask.Character| CollisionLayerMask.Environment, PhysicsObjectType.Character );
-
-        
-
-
-        // PointLightComponent pl2 = new PointLightComponent(
-        //                 new Vector3(0.0f, 2.0f, 1.0f),
-        //                 new Vector3(1.0f, 1.0f, 1.0f),
-        //                 1.0f,
-        //                 9.0f);
-
-        // var entity4 = _world.CreateEntity();
-        // entity4.Attach(pl2);
+            _graphics.ApplyChanges();
 
 
+            WorldBuilder worldBuilder = new WorldBuilder();
+            InitializeSingletons(worldBuilder);
+
+            _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
+            _renderSystem = new FullPassRenderer(worldBuilder, _camera);
+            _movementSystem = new MovementSystemManager(worldBuilder);
+
+            _world = worldBuilder.Build();
 
 
-        // Capsule characterCapsule = new Capsule(.5f, 1.0f); // Height 2, radius 1
-        Box groundBox = new Box(14, 1, 14);
-        Box wall = new Box(0.5f, 0.5f, 0.5f);
-        Box wallTest = new Box(4, 4, 2);
+            EntityFactory.Initialize(_world);
 
-        _physicsSimulation.AddShape("wallTest", wallTest);
-        // _physicsSimulation.AddShape("character", characterCapsule);
-        _physicsSimulation.AddShape("groundBox", groundBox);
-        _physicsSimulation.AddShape("wall", wall);
+            // Create shared render component
+            RenderComponent renderComponent = new RenderComponent(
+                            "cube",
+                            "MatBlinn"
+            );
 
-        var plane = _world.CreateEntity();
-        plane.Attach(planeTransformComponent);
-        plane.Attach(planeRenderInstanceComponent);
-
-        _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
-        // // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
-        
-        EntityFactory.CreateItem(   
-                        new Vector3(-2f, 0.25f, 1.0f),
-                        Matrix.Identity,
-                        new Vector3(0.25f),
-                        new Vector3(-0.5f, .5f, 1.0f),
-                        "wall",
-                        "Red",
-                        Enums.ItemTypes.Coal,
-                        renderComponent
-                        );
+            RenderComponent planeRenderComponent = new RenderComponent(
+                    "plane",
+                    "MatBlinn"
+            );
 
 
-        // Entity character = EntityFactory.CreateCharacterEntity(
-        //                 new Vector3(-0.5f, .5f, 0.0f),
-        //                 Matrix.Identity,
-        //                 new Vector3(0.5f),
-        //                 "Fi'ya",
-        //                 Enums.Players.Player1,
-        //                 "Green",
-        //                 renderComponent
-        //                 );
+            TransformComponent planeTransformComponent = new TransformComponent(
+                           new Vector3(0f, .0f, 0.0f),
+                           Matrix.Identity,
+                           new Vector3(7f)
+            );
 
+            RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
+            (
+                planeRenderComponent,
+                "Blue"
+            );
 
-        // StatusBar bar1 = new StatusBar(new Vector3(0, 0.5f, 0), 0.75f, "StatusBar", new Vector2(0, 1));
-        // StatusBar bar2 = new StatusBar(new Vector3(1, 0f, 0), 0.75f, "StatusBar", new Vector2(0, 1), MathF.PI / 2);
+            var plane = _world.CreateEntity();
+            plane.Attach(planeTransformComponent);
+            plane.Attach(planeRenderInstanceComponent);
 
-        // List<StatusBar> statusBars = [bar1, bar2];
+            PointLightComponent pl2 = new PointLightComponent(
+                            new Vector3(0.0f, 2.0f, 1.0f),
+                            new Vector3(1.0f, 1.0f, 1.0f),
+                            1.0f,
+                            9.0f);
 
-        // StatusBarComponent statusBarComponent = new StatusBarComponent(statusBars);
-
-
-        // character.Attach(statusBarComponent);
-        
-        // EntityFactory.CreateCharacterEntity(
-        //                 new Vector3(0.5f, .5f, 0.0f),
-        //                 Matrix.Identity,
-        //                 new Vector3(0.5f),
-        //                 "Woo'a",
-        //                 Enums.Players.Player2,
-        //                 "Red",
-        //                 renderComponent,
-        //                 true
-        //                 );
+            var entity4 = _world.CreateEntity();
+            entity4.Attach(pl2);
 
 
 
-        // EntityFactory.CreateWall(    new Vector3(0f, 0, -2f),
-        //                 Matrix.Identity,
-        //                 new Vector3(2, 2, 1),
-        //                 new Vector3(0, -2, -2),
-        //                 "wallTest",
-        //                 "Blue",
-        //                 renderComponent
-        //                 );
-    }
 
-    private void InitializeMaddie()
-    {
-        _graphics.IsFullScreen = false;
-        _graphics.PreferredBackBufferWidth = 1920;
-        _graphics.PreferredBackBufferHeight = 1080;
-        Logger.SetActiveUser("Maddie");
+            Capsule characterCapsule = new Capsule(.5f, 1.0f); // Height 2, radius 1
+            Box groundBox = new Box(14, 1, 14);
+            Box wall = new Box(0.5f, 0.5f, 0.5f);
+            Box wallTest = new Box(4, 4, 2);
+
+            _physicsSimulation.AddShape("wallTest", wallTest);
+            _physicsSimulation.AddShape("character", characterCapsule);
+            _physicsSimulation.AddShape("groundBox", groundBox);
+            _physicsSimulation.AddShape("wall", wall);
+
+            _physicsSimulation.AddStaticEntity(plane, "groundBox", new Vector3(0, -1, 0), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+            // _physicsSimulation.AddKinematicEntity(newItem, "wall", new Vector3(0.5f, .5f, 0.0f), Quaternion.Identity, true);
+
+            EntityFactory.CreateItem(
+                            new Vector3(-2f, 0.25f, 1.0f),
+                            Matrix.Identity,
+                            new Vector3(0.25f),
+                            new Vector3(-0.5f, .5f, 1.0f),
+                            "wall",
+                            "Red",
+                            Enums.ItemTypes.Coal,
+                            renderComponent
+                            );
+
+
+            EntityFactory.CreateCharacterEntity(
+                            new Vector3(-0.5f, .5f, 0.0f),
+                            Matrix.Identity,
+                            new Vector3(0.5f),
+                            "Fi'ya",
+                            Enums.Players.Player1,
+                            "Green",
+                            renderComponent
+                            );
+
+
+            EntityFactory.CreateCharacterEntity(
+                            new Vector3(0.5f, .5f, 0.0f),
+                            Matrix.Identity,
+                            new Vector3(0.5f),
+                            "Woo'a",
+                            Enums.Players.Player2,
+                            "Red",
+                            renderComponent,
+                            true
+                            );
+
+
+
+            EntityFactory.CreateWall(new Vector3(0f, 0, -2f),
+                            Matrix.Identity,
+                            new Vector3(2, 2, 1),
+                            new Vector3(0, -2, -2),
+                            "wallTest",
+                            "Blue",
+                            renderComponent
+                            );
+        }
+        private void InitializeMaddie()
+        {
+            Logger.SetActiveUser("Maddie");
+
+            _graphics.IsFullScreen = false;
+            _graphics.PreferredBackBufferWidth = 1920;
+            _graphics.PreferredBackBufferHeight = 900;
 
             _graphics.ApplyChanges();
             // base.Initialize();
