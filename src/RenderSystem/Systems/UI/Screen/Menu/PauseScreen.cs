@@ -6,28 +6,88 @@ using Rift.Components.FiniteStateMachines;
 public class PauseScreen : IScreenBase
 {
     public PauseScreen() { }
+    bool settingsFlag = false;
 
     public override void Draw(GameTime gameTime)
     {
-        if (ImGui.Begin("Pause Screen"))
-        {
-            if (ImGui.Button("Back To Game"))
+
+
+    ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar | 
+                                  ImGuiWindowFlags.NoResize | 
+                                  ImGuiWindowFlags.NoMove | 
+                                  ImGuiWindowFlags.NoScrollbar;
+    
+    // Center the window on screen
+    
+    float screenWidth = 1920;
+    float screenHeight = 900;
+    float windowWidth = 300;
+    float windowHeight = 200;
+    
+    // Using System.Numerics.Vector2 instead of Microsoft.Xna.Framework.Vector2
+    ImGui.SetNextWindowPos(new System.Numerics.Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
+    ImGui.SetNextWindowSize(new System.Numerics.Vector2(windowWidth, windowHeight));
+    
+    if (ImGui.Begin("PauseMenu", windowFlags))
+    {
+        
+            float buttonWidth = 200;
+            float buttonHeight = 40;
+            
+        
+            float cursorPosX = (ImGui.GetWindowWidth() - buttonWidth) * 0.5f;
+            ImGui.GetIO().NavActive = true;
+            
+        
+            ImGui.SetCursorPosX(cursorPosX);
+            if (ImGui.Button("Resume", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
             {
                 GameState.GetGameStateFSM().Fire(EGameTrigger.Unpause);
                 GameState.Singleton.Unpause();
-                Logger.Bruce("UI").Information("Clicked Back To Game");
+                Logger.Leroy("UI").Information("clicked Resume Button");
             }
 
-            if (ImGui.Button("Quit Game"))
-            {
-                GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
-                GameState.Singleton.Pause();
-                Logger.Bruce("UI").Information("Clicked Quit Game");
+        
+
+            ImGui.SetItemDefaultFocus();
+
+            
+
+            ImGui.Spacing(); 
+            ImGui.SetCursorPosX(cursorPosX); //set horizontal position for next button
+            if (ImGui.Button("Main Menu", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
+            {   
+                GameState.GetGameStateFSM().Fire(EGameTrigger.LoadMenu);
+                Logger.Leroy("UI").Information("clicked Main Menu button");
+            
             }
+            
+            
+            
+            ImGui.Spacing(); 
+            ImGui.SetCursorPosX(cursorPosX); 
+            if (ImGui.Button("Options", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
+            {
+                Logger.Leroy("UI").Information("clicked options button");
+                settingsFlag = !settingsFlag;
+            
+            }
+            
+            
+            ImGui.Spacing(); 
+            ImGui.SetCursorPosX(cursorPosX);
+            if (ImGui.Button("Quit Game", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
+            {
+                Logger.Leroy("UI").Information("clicked quit game button");
+                GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
+            }
+            }
+            ImGui.End();
 
             ImGui.Separator();
             ImGui.Text("Developer Config UI");
 
+            if(settingsFlag){
             // Player settings
             if (ImGui.CollapsingHeader("Player Settings"))
             {
@@ -70,8 +130,8 @@ public class PauseScreen : IScreenBase
                 ImGui.InputFloat("Standard Bomb Effect Duration", ref GameConfig.Bomb.StandardBombEffectDuration);
                 ImGui.InputFloat("River Bomb Effect Duration", ref GameConfig.Bomb.RiverBombEffectDuration);
             }
-        }
-        ImGui.End();
+            }
+        
     }
 
     public override void Update(GameTime gameTime)

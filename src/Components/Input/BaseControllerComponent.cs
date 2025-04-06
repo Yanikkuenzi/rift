@@ -20,6 +20,10 @@ public abstract class BaseControllerComponent
 
     public bool IsThrowPressed { get; protected set; } = false;
     public bool WasThrowReleased { get; protected set; } = false;
+
+    public bool IsPausePressed { get; set; } = false;
+
+    public bool WasPausePressed { get; set; } = false;
     public float ThrowChargeAmount { get; protected set; } = 0f;
     public bool IsCharging { get; protected set; } = false;
     public abstract void Update();
@@ -106,5 +110,7 @@ public abstract class BaseControllerComponent
         IsInteractPressed = false;
         WasInteractPressed = false;
         WasDashPressed = false;
+        IsPausePressed = false;
+        WasPausePressed = false;
     }
 }

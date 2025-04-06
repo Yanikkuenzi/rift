@@ -65,6 +65,8 @@ public class Rift : Game
     {
         KeyboardExtended.Update();
 
+        GameState.GetGameStateFSM().UpdateState(gameTime);
+
         if (GameState.GetGameStateFSM().CurrentState == EGameState.Playing)
         {
             _movementSystem.Update(gameTime);

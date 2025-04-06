@@ -56,6 +56,11 @@ public class GameState {
         ForgeServices.Singleton.UnPause();
     }
 
+    public void ResetGame(){
+        HUDDataCollector.Singleton.Reset();
+        ItemServices.Singleton.DestroyAll();
+    }
+
     // public Entity GetEntity(int entityId){
     //     if (!hasWorld){
     //         throw new Exception("A world has not been set");

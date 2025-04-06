@@ -35,7 +35,7 @@ public class HUDDataCollector{
         }
 
         public void UpdateFireProgress(int amount) {
-            WaterProgress += amount;;
+            FireProgress += amount;;
         }
 
         public void UpdateWaterProgress(int amount) {
