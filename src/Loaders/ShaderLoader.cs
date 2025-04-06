@@ -34,7 +34,8 @@ namespace Rift.Loaders
         private ShaderLoader(){
             _rootDirectory = GameConfig.AssetDirectory;
             _device = DX11Params.Singleton.Device;
-            _projectDirectory = FindProjectSrcRoot();
+            _projectDirectory = GameConfig.AssetDirectory;
+            // _projectDirectory = FindProjectSrcRoot();
         }
         public static void Initialize(){
               if (_instance != null){
@@ -45,12 +46,12 @@ namespace Rift.Loaders
         }
 
         private void InitalizeInternal(){
+            Logger.Bruce("Shaders").Information("Start Shader loading");
 
             string pixelConfigFile = Path.Combine(_rootDirectory, "Assets", "Configs", "Shaders", "PixelShaders.json");
             string vertexConfigFile = Path.Combine(_rootDirectory, "Assets", "Configs", "Shaders", "VertexShaders.json");
             string computeConfigFile = Path.Combine(_rootDirectory, "Assets", "Configs", "Shaders", "ComputeShaders.json");
             string inputLayoutConfigFile = Path.Combine(_rootDirectory, "Assets", "Configs", "Shaders", "InputLayouts.json");
-
             LoadVertexShadersFromConfig(vertexConfigFile);
             LoadPixelShadersFromConfig(pixelConfigFile);
             LoadComputeShadersFromConfig(computeConfigFile);

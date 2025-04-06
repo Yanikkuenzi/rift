@@ -96,6 +96,7 @@ public class Rift : Game
         TextureLoader.Initialize();
         MaterialLoader.Initialize();
         ModelLoader.Initialize();
+        Logger.Bruce("Shader").Information("hello");
         ShaderLoader.Initialize();
         AssetLoader.Initialize();
         AudioLoader.Initialize();
