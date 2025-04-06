@@ -87,21 +87,21 @@ namespace Rift.UpdateSystem.Systems
             Vector3 randomPosition = area._itemGrid.GetRandomFreePosition();
 
             var material = "Red";
-            string meshKey = "cube"; 
+            string meshKey = "cube";
             Vector3 scale = new Vector3(0.7f);
 
             switch (itemType)
             {
                 case Enums.ItemTypes.Coal:
                     material = "Coal";
-                    int rockIndex = random.Next(1, 6); 
-                    
+                    int rockIndex = random.Next(1, 6);
+
                     meshKey = $"rock{rockIndex}";
                     break;
                 case Enums.ItemTypes.Iron:
                     meshKey = "metal";
                     material = "Metal";
-                    
+
                     break;
                 case Enums.ItemTypes.CrystalWeak:
                     material = "BlueCrystal";

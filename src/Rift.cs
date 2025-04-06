@@ -1,4 +1,4 @@
-﻿﻿﻿using Microsoft.Xna.Framework;
+﻿﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.ECS;
 using Rift.RenderSystem.Buffers;
@@ -53,8 +53,8 @@ public class Rift : Game
     protected override void Initialize()
     {
         Logger.Initialize();
-        // InitializeAimen();
         InitializeAimen();
+        //InitializeMaddie();
         // In your Game class (or wherever you construct ImGuiInputManager)
 
 
@@ -225,7 +225,7 @@ public class Rift : Game
 
     private void InitializeAimen()
     {
-        Logger.SetActiveUser("Leroy");
+        Logger.SetActiveUser("Aimen");
 
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = 2500;
@@ -242,7 +242,7 @@ public class Rift : Game
 
         _movementSystem = new MovementSystemManager(worldBuilder);
         _world = worldBuilder.Build();
-        _musicSystem = new MusicSystem(_world); 
+        _musicSystem = new MusicSystem(_world);
 
         EntityFactory.Initialize(_world);
         MapServices.InitializeWorld(_world);

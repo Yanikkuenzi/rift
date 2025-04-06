@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Rift.DataStructures;
 using Vector3 = System.Numerics.Vector3;
+using Rift.Config;
+using System.Reflection.Metadata;
 
 public class TerrainGenerator
 {
@@ -32,17 +34,41 @@ public class TerrainGenerator
 
     private Random random = new Random();
 
-    public Vector3[] GenerateTerrain(Cell[,] grid, float fillFactor = 0.9f, int treeCount = 20, int maxBranchLength = 10)
+    public bool[,] ReserveCells(int rows, int cols, Rift.Enums.Areas area)
+    {
+        bool[,] used = new bool[rows, cols];
+
+        if (area == Rift.Enums.Areas.Fire || area == Rift.Enums.Areas.Water)
+        {
+            // Reserve the first two rows for the spawn area
+            for (int x = 0; x < 2; x++)
+                for (int y = 0; y < cols; y++)
+                    used[x, y] = true;
+        }
+        else if (area == Rift.Enums.Areas.Middle)
+        {
+            // Reserve the first two rows for the spawn area
+            for (int x = 12; x < 28; x++)
+                for (int y = 0; y < cols; y++)
+                    used[x, y] = true;
+        }
+
+        return used;
+    }
+
+    public Vector3[] GenerateTerrain(Cell[,] grid, Rift.Enums.Areas area, float fillFactor = 0.9f, int treeCount = 20, int maxBranchLength = 10)
     {
         int rows = grid.GetLength(0);
         int cols = grid.GetLength(1);
         List<Vector3> terrain = new List<Vector3>();
-        bool[,] used = new bool[rows, cols];
 
-        // Manually mark some cells as occupied so no terrain is placed there
-        for (int x = 0; x < 2; x++)
-            for (int y = 5; y < 15; y++)
-                used[x, y] = true;
+        // Reserve the first two rows for the spawn area
+        bool[,] used = ReserveCells(rows, cols, area);
+
+        if (area == Rift.Enums.Areas.Middle)
+        {
+            fillFactor = fillFactor / 10; // Middle area has less fill factor
+        }
 
         int totalCells = rows * cols;
         int maxTerrainCells = (int)(totalCells * fillFactor);
@@ -50,7 +76,7 @@ public class TerrainGenerator
 
         for (int t = 0; t < treeCount && terrainPlaced < maxTerrainCells; t++)
         {
-            Logger.Aimen("Terrain").Information($"Generating tree {t + 1} of {treeCount}");
+            //Logger.Aimen("Terrain").Information($"Generating tree {t + 1} of {treeCount}");
             Point root = GetRandomFreeCell(grid, used);
             if (root == Point.Zero) continue;
 

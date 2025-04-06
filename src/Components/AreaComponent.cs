@@ -102,8 +102,6 @@ namespace Rift.Components
             Vector3[] positions = _itemGrid.GenerateTerrain();
 
             Random random = new Random();
-            
-
             for (int i = 0; i < positions.Length; i++)
             {
                 int rockIndex = random.Next(1, 7);
@@ -172,8 +170,8 @@ namespace Rift.Components
                             "MatBlinn"
             );
 
-            var player1Pos = _itemGrid.GetCoordinates(13, 8);
-            var player2Pos = _itemGrid.GetCoordinates(13, 12);
+            var player1Pos = _itemGrid.GetCoordinates(0, 10);
+            var player2Pos = _itemGrid.GetCoordinates(0, 20);
 
             TransformComponent playerTransformComponent1 = new TransformComponent(
                         new Vector3(_position_offest.X + player1Pos.X, _position_offest.Y + player1Pos.Y + 4, _position_offest.Z + player1Pos.Z),
@@ -218,8 +216,8 @@ namespace Rift.Components
             var entityForge1 = _world.CreateEntity();
             var entityForge2 = _world.CreateEntity();
 
-            var forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, 8).Item2;
-            var forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, 13).Item2;
+            var forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, 12).Item2;
+            var forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, 18).Item2;
 
             TransformComponent transformComponentForge1 = new TransformComponent(
                             new Vector3(_position_offest.X + forge1Pos.X, _position_offest.Y + forge1Pos.Y, _position_offest.Z + forge1Pos.Z),
@@ -256,7 +254,7 @@ namespace Rift.Components
             _physicsSimulation.AddStaticEntity(entityForge1, "forgeBox", new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y, transformComponentForge1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
             _physicsSimulation.AddStaticEntity(entityForge2, "forgeBox", new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y, transformComponentForge2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
-            
+
             // Create orb above second forge
 
             var entityOrb = _world.CreateEntity();
@@ -271,7 +269,7 @@ namespace Rift.Components
             RenderInstanceComponent renderOrbInstanceComponent = new RenderInstanceComponent(orbRenderComponent, "GreenGlow");
             entityOrb.Attach(transformComponentOrb);
             entityOrb.Attach(renderOrbInstanceComponent);
-    
+
             // Create bomb above second forge
             var entityBomb = _world.CreateEntity();
             TransformComponent transformComponentBomb = new TransformComponent(
@@ -290,10 +288,10 @@ namespace Rift.Components
                 5.0f,                          // Intensity
                 15.0f                          // Range
             );
-    
+
             var orbLightEntity = _world.CreateEntity();
             orbLightEntity.Attach(orbLightComponent);
-    
+
             // Add point light above bomb forge
             PointLightComponent bombLightComponent = new PointLightComponent(
                 new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y + 2.0f, transformComponentForge2.Position.Z),
@@ -301,11 +299,11 @@ namespace Rift.Components
                 5.0f,                          // Intensity
                 15.0f                          // Range
             );
-    
+
             var bombLightEntity = _world.CreateEntity();
             bombLightEntity.Attach(bombLightComponent);
-    
-                    
+
+
         }
         private void InitializeMiddleArea()
         {
@@ -335,6 +333,7 @@ namespace Rift.Components
 
             _physicsSimulation.AddStaticEntity(entityAltar, "altarBox", new Vector3(transformComponentAltar.Position.X, transformComponentAltar.Position.Y, transformComponentAltar.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
+            CreateTerrain();
         }
 
         public void InitializeArea()

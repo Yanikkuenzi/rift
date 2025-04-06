@@ -33,7 +33,7 @@ public static class EntityFactory
         return _world.CreateEntity();
     }
 
-    public static Entity CreateCharacterEntity(Vector3 position, Matrix4x4 rotation, Vector3 scale, 
+    public static Entity CreateCharacterEntity(Vector3 position, Matrix4x4 rotation, Vector3 scale,
                                                string characterName, Rift.Enums.Players player, string material,
                                                RenderComponent renderComponent, Teams team, bool isGamePad = false)
     {
@@ -86,7 +86,7 @@ public static class EntityFactory
             physicsSimulation.AddShape("character", characterCapsule);
         }
 
-        CollisionLayerMask collisionLayerMask =  CollisionLayerMask.Character | CollisionLayerMask.Environment;
+        CollisionLayerMask collisionLayerMask = CollisionLayerMask.Character | CollisionLayerMask.Environment;
         collisionLayerMask |= team == Teams.FireTeam ? CollisionLayerMask.FireTeam : CollisionLayerMask.WaterTeam;
         Console.WriteLine($"Collision Layer Mask: {collisionLayerMask}");
         physicsSimulation.AddDynamicEntity(entity, "character", position, collisionLayerMask, PhysicsObjectType.Character);
