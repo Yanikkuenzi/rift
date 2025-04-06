@@ -112,6 +112,15 @@ namespace Rift.Components
             return buffer.Count >= bufferSize;
         }
 
+        public void emptyBuffers()
+        {
+            _coalBuffer.Clear();
+            _coalBufferStates.Clear();
+            _itemBuffer.Clear();
+            _itemBufferStates.Clear();
+            _outputBuffer.Clear();
+        }
+
         // Public methods for buffer interaction
         public bool AddToCoalBuffer(ItemComponent item) => AddToBuffer(_coalBuffer, item);
         public bool AddToCoalBufferStates(ItemStateMachineComponent itemState) => AddToBufferStates(_coalBufferStates, itemState);

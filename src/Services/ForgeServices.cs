@@ -3,6 +3,7 @@ using System.CodeDom;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
 using MonoGame.Extended.ECS.Systems;
+using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Stateless;
 public class ForgeServices : EntitySystem
@@ -34,10 +35,12 @@ public class ForgeServices : EntitySystem
     }
 
     private ComponentMapper<ForgeStateMachineComponent> _forgeStateMachineMapper;
+    private ComponentMapper<ForgeComponent> _forgeMapper;
 
     public override void Initialize(IComponentMapperService mapperService)
     {
         _forgeStateMachineMapper = mapperService.GetMapper<ForgeStateMachineComponent>();
+        _forgeMapper = mapperService.GetMapper<ForgeComponent>();
     }
 
 
@@ -56,6 +59,17 @@ public class ForgeServices : EntitySystem
             if (_forgeStateMachineMapper.Has(entity)){
                 var forgeStateMachine = _forgeStateMachineMapper.Get(entity);
                 forgeStateMachine.Unpause();
+            }
+        }
+    }
+
+    public void Reset() {
+        foreach (var entity in ActiveEntities) {
+            if (_forgeStateMachineMapper.Has(entity)) {
+                var forgeComponent = _forgeMapper.Get(entity);
+                forgeComponent.emptyBuffers();
+                var forgeStateMachine = _forgeStateMachineMapper.Get(entity);
+                forgeStateMachine.Reset();
             }
         }
     }

@@ -64,17 +64,20 @@ namespace Rift.Components.FiniteStateMachines
                 .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Warm State"));
 
             _stateMachine.Configure(ForgeState.Crafting)
+                .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
                 .Permit(ForgeTrigger.PutItem, ForgeState.Finished)
                 .Permit(ForgeTrigger.Pause, ForgeState.Paused)
                 .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Crafting State"));
 
             _stateMachine.Configure(ForgeState.Finished)
+                .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
                 .Permit(ForgeTrigger.OutputFull, ForgeState.Full)
                 .Permit(ForgeTrigger.OutputNotFull, ForgeState.Warm)
                 .Permit(ForgeTrigger.Pause, ForgeState.Paused)
                 .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Finished State"));
 
             _stateMachine.Configure(ForgeState.Full)
+                .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
                 .Permit(ForgeTrigger.OutputNotFull, ForgeState.Warm)
                 .Permit(ForgeTrigger.Pause, ForgeState.Paused)
                 .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Full State"));
@@ -116,6 +119,10 @@ namespace Rift.Components.FiniteStateMachines
                 default:
                     throw new Exception("Transition from paused state unkown");
             }
+        }
+
+        public void Reset() {
+            Fire(ForgeTrigger.NoCoal);
         }
 
         public void UpdateState(GameTime gameTime, bool IsCoalBufferEmpty, bool IsItemBufferFull, bool IsOutputBufferFull)
