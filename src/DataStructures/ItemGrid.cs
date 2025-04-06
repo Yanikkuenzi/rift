@@ -14,6 +14,8 @@ namespace Rift.DataStructures
         public float ROWS { get; private set; }
         public float COLS { get; private set; }
         public Cell[,] grid { get; private set; }
+        public Enums.Areas areType { get; private set; }
+
 
         public int numItems = 0;
 
@@ -35,14 +37,14 @@ namespace Rift.DataStructures
                 COLS = GameConfig.Area.MiddleAreaGridCols;
             }
 
+            areType = area;
 
-            //Logger.Aimen("Grid").Information($"Creating grid with width {WIDTH}, height {HEIGHT}, rows {ROWS}, cols {COLS} for area {area}.");
             grid = new Cell[(int)ROWS, (int)COLS];
             for (int i = 0; i < ROWS; i++)
             {
                 for (int j = 0; j < COLS; j++)
                 {
-                    grid[i, j] = new Cell(i, j, WIDTH / COLS, HEIGHT / ROWS);
+                    grid[i, j] = new Cell(i, j, WIDTH / COLS, HEIGHT / ROWS, WIDTH, HEIGHT);
                     //Logger.Aimen("Grid").Information($"Creating cell at {i}, {j} with position {grid[i, j].x_pos}, {grid[i, j].y_pos}.");
                 }
             }
@@ -51,7 +53,7 @@ namespace Rift.DataStructures
         public Vector3[] GenerateTerrain()
         {
             TerrainGenerator terrainGenerator = TerrainGenerator.Singleton;
-            return terrainGenerator.GenerateTerrain(grid, GameConfig.Area.TerrainFillFactor);
+            return terrainGenerator.GenerateTerrain(grid, areType, GameConfig.Area.TerrainFillFactor);
         }
 
         public Vector3 GetRandomFreePosition()
@@ -66,7 +68,8 @@ namespace Rift.DataStructures
                 y = random.Next(0, (int)COLS);
             }
 
-            //Logger.Aimen("Grid").Information($"Found free position at {x}, {y}.");
+            Logger.Aimen("Grid").Information($"Found free position at {x}, {y}.");
+            Logger.Aimen("Grid").Information($"Found free position at {grid[x, y].x_pos}, {grid[x, y].y_pos}.");
             Cell cell = grid[x, y];
             return new Vector3(cell.x_pos, 0, cell.y_pos);
         }
@@ -171,14 +174,14 @@ namespace Rift.DataStructures
 
         public Entity entity { get; private set; }
 
-        public Cell(float row, float col, float cell_width, float cell_height)
+        public Cell(float row, float col, float cell_width, float cell_height, float AreaWidth, float areaHeight)
         {
             this.row = row;
             this.col = col;
 
             // Note its confusing but the x and y are inverted here, because the grid is rotated 90 degrees
-            x_pos = row * cell_height - GameConfig.Area.TeamAreaDepth / 2 + cell_height / 2;
-            y_pos = -col * cell_width + GameConfig.Area.TeamAreaWidth / 2 - cell_width / 2;
+            x_pos = row * cell_height - areaHeight / 2 + cell_height / 2;
+            y_pos = -col * cell_width + AreaWidth / 2 - cell_width / 2;
             entity = null;
         }
 

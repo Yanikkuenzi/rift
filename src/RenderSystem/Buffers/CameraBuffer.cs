@@ -15,7 +15,7 @@ namespace Rift.RenderSystem.Buffers
         public Matrix4x4 ViewProjectionMatrix => ViewMatrix * ProjectionMatrix;
         public Matrix4x4 CameraWorldMatrix { get; private set; }
 
-        public Vector3 CameraPosition { get; private set; } = new Vector3(15, 35, 0); // Initial position
+        public Vector3 CameraPosition { get; private set; } = new Vector3(40, 40, 0); // Initial position
         private Vector3 _cameraTarget = new Vector3(0, 0, 0);
         private Vector3 _cameraUp = Vector3.UnitY;
         private float _cameraSpeed = 10.0f;
@@ -57,11 +57,11 @@ namespace Rift.RenderSystem.Buffers
         {
             var bufferDesc = new BufferDescription
             {
-                Usage = ResourceUsage.Dynamic,                
-                BindFlags = BindFlags.ConstantBuffer,         
-                CPUAccessFlags = CpuAccessFlags.Write,        
+                Usage = ResourceUsage.Dynamic,
+                BindFlags = BindFlags.ConstantBuffer,
+                CPUAccessFlags = CpuAccessFlags.Write,
                 MiscFlags = ResourceOptionFlags.None,
-                ByteWidth = (uint) Marshal.SizeOf<Matrix4x4>(), 
+                ByteWidth = (uint)Marshal.SizeOf<Matrix4x4>(),
                 StructureByteStride = 0
             };
 

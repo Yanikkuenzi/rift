@@ -11,21 +11,21 @@ using Vector3 = System.Numerics.Vector3;
 
 namespace Rift.Components.FiniteStateMachines
 {
-    public enum ForgeState { Cold, Warm, Crafting, Finished, Full, Paused}
-    public enum ForgeTrigger 
-    { 
-        TakeCoal, 
-        NoCoal, 
-        StillHaveCoal, 
-        TakeItems, 
-        PutItem, 
-        OutputFull, 
+    public enum ForgeState { Cold, Warm, Crafting, Finished, Full, Paused }
+    public enum ForgeTrigger
+    {
+        TakeCoal,
+        NoCoal,
+        StillHaveCoal,
+        TakeItems,
+        PutItem,
+        OutputFull,
         OutputNotFull,
         Pause
     }
 
-    public class ForgeStateMachineComponent : StateMachineComponent<ForgeState, ForgeTrigger> 
-    {   
+    public class ForgeStateMachineComponent : StateMachineComponent<ForgeState, ForgeTrigger>
+    {
         // Timer to check if forge still has fuel
         private double _coalTimer;
 
@@ -41,10 +41,10 @@ namespace Rift.Components.FiniteStateMachines
 
         private ForgeState _startState = ForgeState.Cold;
         // Forge reference
-        public Enums.ForgeTypes Forge {get; private set;}
+        public Enums.ForgeTypes Forge { get; private set; }
 
 
-        public ForgeStateMachineComponent(Enums.ForgeTypes forge) : base(ForgeState.Paused)
+        public ForgeStateMachineComponent(Enums.ForgeTypes forge) : base(ForgeState.Cold)
         {
 
             SetLastState(_startState);
@@ -89,15 +89,18 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(ForgeTrigger.OutputNotFull, ForgeState.Warm)
                 .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
                 .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Paused State"));
-            
+
         }
 
-        public void Pause(){
+        public void Pause()
+        {
             Fire(ForgeTrigger.Pause);
         }
 
-        public void Unpause(){
-            switch(LastState){
+        public void Unpause()
+        {
+            switch (LastState)
+            {
                 case ForgeState.Full:
                     Fire(ForgeTrigger.OutputFull);
                     break;
@@ -121,13 +124,14 @@ namespace Rift.Components.FiniteStateMachines
             }
         }
 
-        public void Reset() {
+        public void Reset()
+        {
             Fire(ForgeTrigger.NoCoal);
         }
 
         public void UpdateState(GameTime gameTime, bool IsCoalBufferEmpty, bool IsItemBufferFull, bool IsOutputBufferFull)
         {
-            switch(CurrentState)
+            switch (CurrentState)
             {
                 case ForgeState.Cold:
                     if (!IsCoalBufferEmpty)
@@ -148,7 +152,8 @@ namespace Rift.Components.FiniteStateMachines
 
                     if (_coalTimer >= GameConfig.Forge.heatDuration)
                     {
-                        if (IsCoalBufferEmpty) {
+                        if (IsCoalBufferEmpty)
+                        {
                             Fire(ForgeTrigger.NoCoal);
                         }
                         else
@@ -156,7 +161,7 @@ namespace Rift.Components.FiniteStateMachines
                             _coalTimer = 0;
                             _tookCoal = true;
                         }
-                    } 
+                    }
                     else
                     {
                         if (IsItemBufferFull)
@@ -166,7 +171,7 @@ namespace Rift.Components.FiniteStateMachines
                         }
                     }
                     break;
-                
+
                 case ForgeState.Crafting:
                     _craftingTimer += gameTime.ElapsedGameTime.TotalSeconds;
 
@@ -175,7 +180,7 @@ namespace Rift.Components.FiniteStateMachines
                     //     Logger.Yanik($"Forge: {Forge}").Information($"Crafting: Timer {_craftingTimer}");
                     // }
 
-                    if (_craftingTimer >= GameConfig.Forge.craftingDuration) 
+                    if (_craftingTimer >= GameConfig.Forge.craftingDuration)
                     {
                         Fire(ForgeTrigger.PutItem);
                     }
@@ -186,7 +191,7 @@ namespace Rift.Components.FiniteStateMachines
                     {
                         Fire(ForgeTrigger.OutputFull);
                     }
-                    else 
+                    else
                     {
                         Fire(ForgeTrigger.OutputNotFull);
                     }
@@ -205,16 +210,20 @@ namespace Rift.Components.FiniteStateMachines
             }
         }
 
-        public void updateForgeOutputInteraction(int characterId, int forgeId, ForgeComponent forge, ComponentMapper<ItemStateMachineComponent> itemStateMapper, 
-        PlayerStateMachineComponent stateMachine, ComponentMapper<BombStateMachineComponent> bombStateMapper) {
-            if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
+        public void updateForgeOutputInteraction(int characterId, int forgeId, ForgeComponent forge, ComponentMapper<ItemStateMachineComponent> itemStateMapper,
+        PlayerStateMachineComponent stateMachine, ComponentMapper<BombStateMachineComponent> bombStateMapper)
+        {
+            if (forge.ForgeType == Enums.ForgeTypes.BasicForge)
+            {
                 Logger.Yanik($"Player {characterId}").Information($"trying to get item from output of basic forge {forgeId}");
 
                 Entity craftedItem = forge.RemoveFromOutputBuffer();
                 ItemStateMachineComponent craftedItemState = itemStateMapper.Get(craftedItem.Id);
                 craftedItemState.lockedForge = false;
                 craftedItemState.Update(stateMachine, craftedItem.Id);
-            } else {
+            }
+            else
+            {
                 Logger.Yanik($"Player {characterId}").Information($"trying to get item from output of bomb forge {forgeId}");
 
                 Entity craftedBomb = forge.RemoveFromOutputBuffer();
@@ -223,11 +232,12 @@ namespace Rift.Components.FiniteStateMachines
                 craftedBombState.Update(stateMachine, craftedBomb.Id);
             }
 
-            
+
         }
 
-        public void updateForgeInputInteraction(int characterId, CharacterComponent character, PlayerStateMachineComponent stateMachine, int forgeId, ForgeComponent forge, 
-            ComponentMapper<ItemComponent> itemMapper, ComponentMapper<ItemStateMachineComponent> itemStateMapper, ComponentMapper<TransformComponent> transformMapper) {
+        public void updateForgeInputInteraction(int characterId, CharacterComponent character, PlayerStateMachineComponent stateMachine, int forgeId, ForgeComponent forge,
+            ComponentMapper<ItemComponent> itemMapper, ComponentMapper<ItemStateMachineComponent> itemStateMapper, ComponentMapper<TransformComponent> transformMapper)
+        {
             Logger.Yanik($"Player {characterId}").Information($"trying to put item in forge {forgeId}");
 
             ItemComponent item = itemMapper.Get(character.Item);
@@ -238,16 +248,21 @@ namespace Rift.Components.FiniteStateMachines
                 if (forge.IsCoalBufferFull())
                 {
                     Logger.Yanik($"Forge {forgeId}").Information($"coal buffer is full");
-                } else {
+                }
+                else
+                {
                     //Logger.Yanik($"Check: ").Information($"entered coal else block");
 
                     TransformComponent itemTransform = transformMapper.Get(character.Item);
                     TransformComponent forgeTransform = transformMapper.Get(forgeId);
 
-                    if (alternateCoalForge) {
+                    if (alternateCoalForge)
+                    {
                         itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, -0.1f);
                         alternateCoalForge = false;
-                    } else {
+                    }
+                    else
+                    {
                         itemTransform.Position = forgeTransform.Position + new Vector3(0f, 1.0f, -0.1f);
                         alternateCoalForge = true;
                     }
@@ -264,23 +279,32 @@ namespace Rift.Components.FiniteStateMachines
             }
 
             // interact with basic forge
-            if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
-                if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.CrystalStrong) {
-                    if (forge.IsItemBufferFull()) {
+            if (forge.ForgeType == Enums.ForgeTypes.BasicForge)
+            {
+                if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.CrystalStrong)
+                {
+                    if (forge.IsItemBufferFull())
+                    {
                         Logger.Yanik($"Basic Forge {forgeId}").Information($"item input buffer is full");
-                    } else {
+                    }
+                    else
+                    {
                         // very ugly way to prevent duplicate items in input buffer
                         if (forge.IsItemBufferEmpty() || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.Iron && (forge.HasItem(Enums.ItemTypes.CrystalWeak) || forge.HasItem(Enums.ItemTypes.CrystalStrong)))
                             || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.CrystalWeak && forge.HasItem(Enums.ItemTypes.Iron))
-                            || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.CrystalStrong && forge.HasItem(Enums.ItemTypes.Iron))) {
-                            
+                            || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.CrystalStrong && forge.HasItem(Enums.ItemTypes.Iron)))
+                        {
+
                             TransformComponent itemTransform = transformMapper.Get(character.Item);
                             TransformComponent forgeTransform = transformMapper.Get(forgeId);
 
-                            if (alternateOreForge) {
+                            if (alternateOreForge)
+                            {
                                 itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, 0.4f);
                                 alternateOreForge = false;
-                            } else {
+                            }
+                            else
+                            {
                                 itemTransform.Position = forgeTransform.Position + new Vector3(0f, 1.0f, 0.4f);
                                 alternateOreForge = true;
                             }
@@ -298,23 +322,32 @@ namespace Rift.Components.FiniteStateMachines
             }
 
             // interact with bomb forge
-            if (forge.ForgeType == Enums.ForgeTypes.BombForge) {
-                if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.Diamond) {
-                    if (forge.IsItemBufferFull()) {
+            if (forge.ForgeType == Enums.ForgeTypes.BombForge)
+            {
+                if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.Diamond)
+                {
+                    if (forge.IsItemBufferFull())
+                    {
                         Logger.Yanik($"Bomb Forge {forgeId}").Information($"item input buffer is full");
-                    } else {
+                    }
+                    else
+                    {
                         // very ugly way to prevent duplicate items in input buffer
                         if (forge.IsItemBufferEmpty() || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.Iron && (forge.HasItem(Enums.ItemTypes.CrystalWeak) || forge.HasItem(Enums.ItemTypes.Diamond)))
                             || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.CrystalWeak && forge.HasItem(Enums.ItemTypes.Iron))
-                            || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.Diamond && forge.HasItem(Enums.ItemTypes.Iron))) {
-                            
+                            || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.Diamond && forge.HasItem(Enums.ItemTypes.Iron)))
+                        {
+
                             TransformComponent itemTransform = transformMapper.Get(character.Item);
                             TransformComponent forgeTransform = transformMapper.Get(forgeId);
 
-                            if (alternateOreForge) {
+                            if (alternateOreForge)
+                            {
                                 itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, 0.4f);
                                 alternateOreForge = false;
-                            } else {
+                            }
+                            else
+                            {
                                 itemTransform.Position = forgeTransform.Position + new Vector3(0f, 1.0f, 0.4f);
                                 alternateOreForge = true;
                             }

@@ -14,7 +14,8 @@ namespace Rift.Config
         // For Yanik
         // public static string AssetDirectory = "C:\\Users\\b_bal\\Code\\Gamelab2025-Mountain-Team3\\src\\";
 
-        public static class Camera {
+        public static class Camera
+        {
             public static Vector3 cameraPos = new Vector3(43, 37, 0);
         }
         public static class Player
@@ -70,24 +71,24 @@ namespace Rift.Config
 
             public const float TeamAreaWidth = 30f;
             public const float TeamAreaDepth = Map.MapDepth;
-            public const float TeamGridRows = 20;
-            public const float TeamGridCols = 20;
+            public const float TeamGridRows = 40;
+            public const float TeamGridCols = 30;
 
-            public const float MiddleAreaDepth = Map.MapDepth;
             public const float MiddleAreaWidth = 10f;
-            public const float MiddleAreaGridRows = 10;
+            public const float MiddleAreaDepth = Map.MapDepth;
+            public const float MiddleAreaGridRows = 40;
             public const float MiddleAreaGridCols = 10;
 
-            public const float TerrainFillFactor = 0.25f;
-            public static float SpawnInterval = 15f;
-            public static float SpawnChance = 1.0f;
+            public const float TerrainFillFactor = 0.4f;
+            public static float SpawnInterval = 10f;
+            public static float SpawnChance = 0.8f;
         }
         public static class Crystal
         {
             // Amount of Points that a Crystal adds to Altar
-            public static int StrongPoints = 55;
+            public static int StrongPoints = 25;
 
-            public static int WeakPoints = 50;
+            public static int WeakPoints = 10;
 
 
 
@@ -117,7 +118,8 @@ namespace Rift.Config
             public static float RiverBombEffectDuration = 10.0f;
         }
 
-        public static class Audio {
+        public static class Audio
+        {
             public static string songPath = "IgnisWrath";
         }
     }
