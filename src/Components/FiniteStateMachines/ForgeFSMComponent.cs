@@ -44,7 +44,7 @@ namespace Rift.Components.FiniteStateMachines
         public Enums.ForgeTypes Forge {get; private set;}
 
 
-        public ForgeStateMachineComponent(Enums.ForgeTypes forge) : base(ForgeState.Paused)
+        public ForgeStateMachineComponent(Enums.ForgeTypes forge) : base(ForgeState.Cold)
         {
 
             SetLastState(_startState);
