@@ -175,9 +175,9 @@ namespace Rift.Components.FiniteStateMachines
                 EGameState.Menu or EGameState.Loading or EGameState.Tutorial => MusicState.MainMenu,
                 EGameState.Pausing => MusicState.Pause,
                 EGameState.Playing => MusicState.Playing,
-                EGameState.VictoryFire or EGameState.VictoryWater => MusicState.Victory,
+                EGameState.VictoryFire or EGameState.VictoryWater or EGameState.Final => MusicState.Victory,
                 _ => MusicState.MainMenu
             };
         }
-    }
+    } 
 }
