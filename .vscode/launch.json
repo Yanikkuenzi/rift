@@ -16,6 +16,28 @@
                 "program": "${workspaceFolder}/src/bin/Debug/net8.0-windows/GameLab.dll"
             }
         },
+        {
+            "name": "Debug  (Windows) quet",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "Development Build (for testing)",
+            "program": "${workspaceFolder}/src/bin/Debug/net8.0-windows/GameLab.dll",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "console": "internalConsole",
+            "justMyCode": true,
+            "logging": {
+                "moduleLoad": false,
+                "programOutput": true,
+                "diagnosticsLog": {
+                    "protocolMessages": false
+                }
+            },
+            "windows": {
+                "program": "${workspaceFolder}/src/bin/Debug/net8.0-windows/GameLab.dll"
+            }
+        }
 
      ]
  }

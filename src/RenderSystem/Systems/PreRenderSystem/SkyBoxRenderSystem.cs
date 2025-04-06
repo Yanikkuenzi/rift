@@ -69,7 +69,7 @@ public class SkyBoxRenderSystem{
         context.UpdateSubresource(world, _constantBuffer);
 
 
-         context.VSSetConstantBuffer(0,_cameraBuffer.ConstantBuffer);
+        BufferManager.Singleton.VSSetConstantBuffer(context, "cameraProjection", 0);
           context.VSSetConstantBuffer(1, _constantBuffer);
 
         // 🔥 **Bind Texture**

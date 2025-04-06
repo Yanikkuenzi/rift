@@ -4,6 +4,7 @@ using Stateless;
 using Rift.Config;
 using Rift.Enums;
 using MonoGame.Extended.ECS;
+using Rift.Components.Render;
 
 
 // There are many bugs here, I will fix them once merged probabily 
@@ -11,7 +12,7 @@ namespace Rift.Components.FiniteStateMachines
 {
     public enum PlayerState { Idle, Walking, Dashing, Stunned }
     public enum PlayerTrigger { StartWalk, StopWalk, StartDash, StopDash, StopDashIdle, StartStunn, StopStunn }
-   
+    
     public class PlayerStateMachineComponent : StateMachineComponent<PlayerState, PlayerTrigger>
     {
         // is player carrying flag
@@ -19,7 +20,7 @@ namespace Rift.Components.FiniteStateMachines
 
         private bool _isBomb;
 
-
+        public AnimationRuntimeComponent animationRuntime;
         private bool _canDash = true;
         private double dashCoolDownTimer;
         private double maxDashCoolDown;
@@ -61,25 +62,56 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(PlayerTrigger.StartWalk, PlayerState.Walking)
                 .Permit(PlayerTrigger.StartDash, PlayerState.Dashing)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
-                .OnEntry(() =>  Logger.Bruce($"Player {Player.Name}").Information("Entered Idle State"));
+                .OnEntry(() =>  {
+                    Logger.Bruce($"Player {Player.Name}").Information("Entered Idle State");
+                    
+                    if (IsCarrying){
+                        animationRuntime.SetAnimation("IdleCarry", true);
+                    }else{
+                        animationRuntime.SetAnimation("IdleNoCarry", true);
+                    }
+                    animationRuntime.SetSpeed(1.0f);
+
+                }
+                    );
                
             _stateMachine.Configure(PlayerState.Walking)
                 .Permit(PlayerTrigger.StopWalk, PlayerState.Idle)
                 .Permit(PlayerTrigger.StartDash, PlayerState.Dashing)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
-                .OnEntry(() => Logger.Bruce($"Player {Player.Name}").Information("Entered Walking State"));
-               
+                .OnEntry(() =>  {
+                    Logger.Bruce($"Player {Player.Name}").Information("Entered Walking State");
+                    
+                    if (IsCarrying){
+                        animationRuntime.SetAnimation("TorsoWalkCarry", true);
+                    }else{
+                        animationRuntime.SetAnimation("TorsoWalkNoCarry", true);
+                    }
+                    animationRuntime.SetSpeed(2.0f);
+
+                });
             _stateMachine.Configure(PlayerState.Dashing)
                 .Permit(PlayerTrigger.StopDashIdle, PlayerState.Idle)
                 .Permit(PlayerTrigger.StopDash, PlayerState.Walking)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
-                .OnEntry(() => Logger.Bruce($"Player {Player.Name}").Information("Entered Dashing State"));
-               
+                .OnEntry(() =>  {
+                    Logger.Bruce($"Player {Player.Name}").Information("Entered Dashing State");
+                    
+                    if (IsCarrying){
+                        animationRuntime.SetAnimation("TorsoWalkCarry", true);
+                    }else{
+                        animationRuntime.SetAnimation("TorsoWalkNoCarry", true);
+                    }
+                    animationRuntime.SetSpeed(2.0f);
+                });
             _stateMachine.Configure(PlayerState.Stunned)
                 .Permit(PlayerTrigger.StopStunn, PlayerState.Idle)
-                .OnEntry(() => {
+                .OnEntry(() =>  {
                     Logger.Bruce($"Player {Player.Name}").Information("Entered Stunned State");
-                    DropItem(); // Forced drop when stunned
+                    DropItem();
+                    animationRuntime.SetAnimation("IdleNoCarry", true);
+                    animationRuntime.SetSpeed(1.0f);
+
                 });
         }
         
@@ -102,6 +134,16 @@ namespace Rift.Components.FiniteStateMachines
                     Player.Bomb = id;
                     Logger.Maddie($"Player {Player.Name}").Information("Now Carrying a Bomb"); 
                 }
+                if (CurrentState == PlayerState.Walking || CurrentState == PlayerState.Dashing){
+                    animationRuntime.SetAnimation("TorsoWalkCarry", true);
+                    animationRuntime.SetSpeed(2.0f);
+
+                }else{
+                    animationRuntime.SetAnimation("IdleCarry", true);
+                    animationRuntime.SetSpeed(1.0f);
+
+                }
+
                 
             }
         }
@@ -117,6 +159,16 @@ namespace Rift.Components.FiniteStateMachines
                 _onCarryingChanged?.Invoke(false);
                 Logger.Bruce($"Player {Player.Name}").Information("Now Dropped an Item");
                 Logger.Maddie($"Player {Player.Name}").Information("Now Dropped an Item or Bomb");
+
+                if (CurrentState == PlayerState.Walking || CurrentState == PlayerState.Dashing){
+                    animationRuntime.SetAnimation("TorsoWalkNoCarry", true);
+                    animationRuntime.SetSpeed(2.0f);
+
+                }else{
+                    animationRuntime.SetAnimation("IdleNoCarry", true);
+                    animationRuntime.SetSpeed(1.0f);
+                }
+
             }
         }
         

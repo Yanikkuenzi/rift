@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
+using Microsoft.Xna.Framework.Graphics;
+using Rift.Components.Render;
 using Rift.Config;
 using Rift.Loaders;
 using Rift.RenderSystem.Utils;
@@ -53,13 +56,36 @@ public class AssetLoader{
     public ID3D11ShaderResourceView GetTextureShaderResourceView(string key) => TextureLoader.Singleton.GetTextureShaderResourceView(key);
 
     public bool GetImGuiTextureFromPointer(IntPtr ptr, out ID3D11ShaderResourceView value) => TextureLoader.Singleton.GetImGuiTextureFromPointer(ptr, out value);
+
+    public void PSSetTextureArray(ID3D11DeviceContext context, uint slot) => TextureLoader.Singleton.PSSetTextureArray(context, slot);
+    public void VSSetTextureArray(ID3D11DeviceContext context, uint slot) => TextureLoader.Singleton.VSSetTextureArray(context, slot);
+    public int GetTextureArrayIndex(string key) => TextureLoader.Singleton.GetTextureArrayIndex(key);
+    public int GetSpriteSheetArrayIndex(string key) => TextureLoader.Singleton.GetSpriteSheetArrayIndex(key);
+    public void VSSetSpriteSheetArray(ID3D11DeviceContext context, uint slot) => TextureLoader.Singleton.VSSetSpriteSheetArray(context, slot);
+    public void PSSetSpriteSheetArray(ID3D11DeviceContext context, uint slot) => TextureLoader.Singleton.PSSetSpriteSheetArray(context,slot);
+    public void VSSetSpriteSheetDataBuffer(ID3D11DeviceContext context, uint slot) => TextureLoader.Singleton.VSSetSpriteSheetDataBuffer(context, slot);
+    public void PSSetSpriteSheetDataBuffer(ID3D11DeviceContext context, uint slot) => TextureLoader.Singleton.PSSetSpriteSheetDataBuffer(context, slot);
+    public Vector2 GetSpriteSheetArrayUVScale(string key) => TextureLoader.Singleton.GetSpriteSheetArrayUVScale(key);
     public IntPtr GetImGuiPointer(string key) => TextureLoader.Singleton.GetImGuiPointer(key);
 
     public ID3D11Buffer GetVertexBuffer(string key) => ModelLoader.Singleton.GetVertexBuffer(key);
     public ID3D11Buffer GetIndexBuffer(string key) => ModelLoader.Singleton.GetIndexBuffer(key);
     public uint GetIndexCount(string key) => ModelLoader.Singleton.GetIndexCount(key);
+    public uint GetVertexCount(string key) => ModelLoader.Singleton.GetVertexCount(key);
+
     public int[] GetFaceIndices(string key) => ModelLoader.Singleton.GetFaceIndices(key);
     public Vector3[] GetVertices(string key) => ModelLoader.Singleton.GetVertices(key);
+
+    public static string GetSceneAnimationKey(string sceneKey, int animationIndex) => ModelLoader.GetSceneAnimationKey(sceneKey, animationIndex);
+    public static string GetSceneMeshKey(string sceneKey, int meshIndex) => ModelLoader.GetSceneMeshKey(sceneKey, meshIndex);
+    public AnimationInstance CreateAnimationInstance(string sceneKey, int animationIndex) => ModelLoader.Singleton.CreateAnimationInstance(sceneKey, animationIndex);
+    
+    public (double, double) GetAnimationTickData(string sceneKey, int animationIndex) => ModelLoader.Singleton.GetAnimationTickData(sceneKey, animationIndex);
+    
+    public void SetVertexBuffer(ID3D11DeviceContext context, string key, uint slot) => ModelLoader.Singleton.SetVertexBuffer(context, key, slot);
+    public void SetIndexBuffer(ID3D11DeviceContext context, string key, uint offset = 0) => ModelLoader.Singleton.SetIndexBuffer(context, key, offset);
+    public void SetBoneWeightVertexBuffer(ID3D11DeviceContext context, string key, uint slot) => ModelLoader.Singleton.SetBoneWeightVertexBuffer(context, key, slot);
+    public List<(string, double, double, AnimationInstance)> CreateAnimationInstances (string key) => ModelLoader.Singleton.CreateAnimationInstances(key);
 
     public ID3D11ShaderResourceView GetMaterialBuffer() => MaterialLoader.Singleton.GetMaterialBuffer();
     public int GetMaterialIndex(string key) => MaterialLoader.Singleton.GetMaterialIndex(key);

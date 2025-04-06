@@ -20,6 +20,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
         private ID3D11DepthStencilState _depthStencilState;
         private ID3D11SamplerState _samplerState;
 
+
+        private AnimationRenderSystem _animationRenderSystem;
         public MaterialPassRenderSystem( CameraBuffer cameraBuffer,  WorldBuilder worldBuilder)
         {
             _cameraBuffer = cameraBuffer;
@@ -28,9 +30,11 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
             _instancedRenderSystem = new DynamicInstancedRenderSystem(_cameraBuffer);
             _materialInstanceRenderSystem = new MaterialInstanceRenderSystem(_cameraBuffer);
+            _animationRenderSystem = new AnimationRenderSystem(_cameraBuffer);
 
             worldBuilder.AddSystem(_instancedRenderSystem);
             worldBuilder.AddSystem(_materialInstanceRenderSystem);
+            worldBuilder.AddSystem(_animationRenderSystem);
 
         }
 
@@ -41,6 +45,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
             // _instancedRenderSystem.Draw(gameTime);
             _materialInstanceRenderSystem.Draw(gameTime);
+            _animationRenderSystem.Draw(gameTime);
 
         }
 
@@ -60,6 +65,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             context.OMSetDepthStencilState(_depthStencilState);
             context.RSSetState(_rasterState);
             context.PSSetSamplers(0, new[] { _samplerState });
+            AssetLoader.Singleton.PSSetTextureArray(context, 0);
             context.PSSetShaderResource(1, AssetLoader.Singleton.GetMaterialBuffer());
         }
 

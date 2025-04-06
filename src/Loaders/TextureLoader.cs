@@ -6,6 +6,7 @@ using Vortice.Direct3D;
 using Hexa.NET.DirectXTex;
 using ID3D11ShaderResourceView = Vortice.Direct3D11.ID3D11ShaderResourceView;
 using ID3D11Device = Vortice.Direct3D11.ID3D11Device;
+using ID3D11DeviceContext = Vortice.Direct3D11.ID3D11DeviceContext;
 using System.Runtime.InteropServices;
 using Vortice;
 using System.Collections.Generic;
@@ -13,6 +14,10 @@ using Newtonsoft.Json;
 using System.Collections;
 using Rift.Config;
 using ImGuiNET;
+using System.Drawing.Printing;
+using Vortice.Mathematics;
+using System.Numerics;
+using SharpDX.MediaFoundation;
 
 
 namespace Rift.RenderSystem.Utils;
@@ -44,7 +49,13 @@ public class TextureLoader
 
     private void InitalizeInternal(){
         string TextureConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Textures", "Textures.json");
-        LoadTexturesFromConfig(TextureConfigFile, _textures); 
+        string SpriteSheetConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Textures", "SpriteSheets.json");
+
+        LoadTexturesFromConfig(TextureConfigFile);
+        _textureArraySRV = CreateTextureArray(_textureArraySources);
+        LoadSpriteSheetsFromConfig(SpriteSheetConfigFile);
+        _spriteSheetArraySRV = CreateTextureArray( _spriteSheetArraySources);
+        CreateSpriteSheetDataBuffer();
         InitImGuiFontsTexture();   
     }
 
@@ -56,74 +67,196 @@ public class TextureLoader
     private readonly ID3D11Device _device;
     private string _projectDirectory;
 
+    private ID3D11ShaderResourceView _textureArraySRV;
+    private readonly Dictionary<string, int> _textureArrayIndex = new();
+    private List<(int slot, ScratchImage image, TexMetadata metadata)> _textureArraySources = new();
+    private const int MaxArraySize = 64; // or however many you're supporting
 
-    private void LoadTexturesFromConfig(string configFile, Dictionary<string, ID3D11ShaderResourceView> dictionary){
+    private ID3D11ShaderResourceView _spriteSheetArraySRV;
+    private readonly Dictionary<string, int> _spriteSheetArrayIndex = new();
+    private List<(int slot, ScratchImage image, TexMetadata metadata)> _spriteSheetArraySources = new();
+
+    private List<SpriteSheetData> _spriteSheetData = new();
+
+    private void LoadTexturesFromConfig(
+        string configFile
         
-            if (!File.Exists(configFile))
+        ){
+          if (!File.Exists(configFile))
                 throw new FileNotFoundException($"Texture config file not found: {configFile}");
                 
-            string json = File.ReadAllText(configFile);
-            var config = JsonConvert.DeserializeObject<TextureConfig>(json);
+        string json = File.ReadAllText(configFile);
+        var config = JsonConvert.DeserializeObject<TextureConfig>(json);
 
-            if (config == null) return;
+        if (config == null) return;
+
+        foreach (var texture in config.Textures){
+            var textureType = texture.type.ToLower();
+            string texturePath = Path.Combine(_projectDirectory, "Assets", "Textures", texture.Path);
 
 
-            foreach (var texture in config.Textures){
-                var textureType = texture.type.ToLower();
-                string texturePath = Path.Combine(_projectDirectory, "Assets", "Textures", texture.Path);
+                
 
-                ID3D11ShaderResourceView srv;
-                try{
+            ScratchImage image = DirectXTex.CreateScratchImage();
+            TexMetadata metadata = default;
 
-                switch (textureType){
+            try
+            {
+                switch(textureType){
                     case "dds":
-                        srv = LoadDDSFile(_device, texturePath);
+                        DirectXTex.LoadFromDDSFile(texturePath, DDSFlags.None, ref metadata, ref image);
                         break;
-                    default: 
-                        throw new ArgumentException($"{textureType} is not unknown.");
-
-
+                    case "png":
+                        DirectXTex.LoadFromPNGFile(texturePath, ref metadata, ref image);
+                        break;
+                    case "jpeg":
+                        DirectXTex.LoadFromJPEGFile(texturePath, ref metadata, ref image);
+                        break;
+                    default:
+                        throw new ArgumentException($"{textureType} is not supported.");
                 }
-                if (texture.UI){
-                    var ptr = RegisterImGuiTexture(srv);
-                    _imGuiTexturePointers.Add(texture.Key, ptr);
-                }else{
-                    _textures.Add(texture.Key, srv);
-                }
-
-
-                }catch(Exception ex){
-
-                    Logger.Bruce("AssetLoader").Error($"failed to load texture {texturePath}: {ex.Message}");
-                }
-
+                
             }
+            catch (Exception ex)
+            {
+                Logger.Bruce("AssetLoader").Error($"failed to load texture {texturePath}: {ex.Message}");
+                throw;
+            }
+
+            if (texture.AddToArray)
+            {
+                int slot = _textureArraySources.Count;
+                _textureArraySources.Add((slot, image, metadata));
+                _textureArrayIndex.Add(texture.Key, slot);
+                continue; 
+            }
+            ID3D11ShaderResourceView srv;
+
+            if (metadata.IsCubemap())
+                srv = LoadDDSCubeMap(_device, image, metadata);
+            else
+                srv = LoadDDSTexture2D(_device, image, metadata);
+
+            if (texture.UI){
+                var ptr = RegisterImGuiTexture(srv);
+                _imGuiTexturePointers.Add(texture.Key, ptr);
+            }else{
+                _textures.Add(texture.Key, srv);
+            }      
+            
+        }
     }
-    private ID3D11ShaderResourceView LoadDDSFile(ID3D11Device device, string filePath)
+
+    private void LoadSpriteSheetsFromConfig(
+         string configFile
+    ){
+         if (!File.Exists(configFile))
+                throw new FileNotFoundException($"Texture config file not found: {configFile}");
+                
+        string json = File.ReadAllText(configFile);
+        var config = JsonConvert.DeserializeObject<SpriteSheetConfig>(json);
+
+        if (config == null) return;
+
+        foreach (var sprite in config.SpriteSheets){
+            var spriteSheetImgType= sprite.ImgType.ToLower();
+            // string spriteSheetPath = Path.Combine(_projectDirectory, "Assets", "Textures", sprite.Path,  Path.ChangeExtension(sprite.FileName, $".{spriteSheetImgType}"));
+            string spriteSheetPath = Path.Combine(_projectDirectory, "Assets", "Textures",  Path.ChangeExtension(sprite.FileName, $".{spriteSheetImgType}"));
+
+            ScratchImage image = DirectXTex.CreateScratchImage();
+            TexMetadata metadata = default;
+
+            try
+            {
+                switch(spriteSheetImgType){
+                    case "dds":
+                        DirectXTex.LoadFromDDSFile(spriteSheetPath, DDSFlags.None, ref metadata, ref image);
+                        break;
+                    case "png":
+                        DirectXTex.LoadFromPNGFile(spriteSheetPath, ref metadata, ref image);
+                        break;
+                    case "jpeg":
+                        DirectXTex.LoadFromJPEGFile(spriteSheetPath, ref metadata, ref image);
+                        break;
+                    default:
+                        throw new ArgumentException($"{spriteSheetPath} is not supported.");
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                Logger.Bruce("AssetLoader").Error($"failed to load texture {spriteSheetPath}: {ex.Message}");
+                throw;
+            }
+
+            int slot = _spriteSheetArraySources.Count;
+            _spriteSheetArraySources.Add((slot, image, metadata));
+            _spriteSheetArrayIndex.Add(sprite.Key, slot);
+            Vector2 scale = new Vector2(sprite.SpriteSize.X / sprite.ImgSize.X, sprite.SpriteSize.Y / sprite.ImgSize.Y);
+            SpriteSheetData data = new SpriteSheetData{
+                UVScale = scale
+            };
+            _spriteSheetData.Insert(slot, data);
+        }
+    }
+
+private unsafe ID3D11ShaderResourceView CreateTextureArray(
+        List<(int slot, ScratchImage image, TexMetadata metadata)> textureArraySources
+    )
     {
-        if (!File.Exists(filePath))
-            throw new FileNotFoundException($"DDS file not found: {filePath}");
+        if (textureArraySources.Count == 0)
+            return null;
 
-        ScratchImage image = DirectXTex.CreateScratchImage();
-        TexMetadata metadata = default;
+        // Assume all images have same size/format
+        var referenceMeta = textureArraySources[0].metadata;
 
-        try
+        var texDesc = new Texture2DDescription
         {
-            DirectXTex.LoadFromDDSFile(filePath, DDSFlags.None, ref metadata, ref image);
-        }
-        catch (Exception ex)
+            Width = (uint)referenceMeta.Width,
+            Height = (uint)referenceMeta.Height,
+            MipLevels = (uint)referenceMeta.MipLevels,
+            ArraySize = (uint)textureArraySources.Count,
+            Format = (Format)referenceMeta.Format,
+            SampleDescription = new SampleDescription(1, 0),
+            Usage = ResourceUsage.Default,
+            BindFlags = BindFlags.ShaderResource,
+            CPUAccessFlags = CpuAccessFlags.None,
+            MiscFlags = ResourceOptionFlags.None
+        };
+
+        var arrayTexture = _device.CreateTexture2D(texDesc);
+
+        for (int i = 0; i < textureArraySources.Count; i++)
         {
-            Logger.Bruce("AssetLoader").Error($"failed to load texture {filePath}: {ex.Message}");
-            throw;
+            var (slot, image, metadata) = textureArraySources[i];
+
+            for (ulong mip = 0; mip < metadata.MipLevels; mip++)
+            {
+                var img = image.GetImage(mip, 0, 0);
+                var dataSpan = new ReadOnlySpan<byte>(img->Pixels, (int)img->SlicePitch);
+
+                var subresource = D3D11.CalculateSubResourceIndex((uint)mip, (uint)slot, (uint)metadata.MipLevels);
+                _device.ImmediateContext.UpdateSubresource(dataSpan, arrayTexture, subresource, (uint)img->RowPitch);
+            }
+
+            image.Release();
         }
 
-        // Route to appropriate loader
-        if (metadata.IsCubemap())
-            return LoadDDSCubeMap(device, image, metadata);
-        else
-            return LoadDDSTexture2D(device, image, metadata);
+        var srvDesc = new ShaderResourceViewDescription
+        {
+            Format = texDesc.Format,
+            ViewDimension = ShaderResourceViewDimension.Texture2DArray,
+            Texture2DArray = new Texture2DArrayShaderResourceView
+            {
+                ArraySize = (uint)textureArraySources.Count,
+                FirstArraySlice = 0,
+                MipLevels = texDesc.MipLevels,
+                MostDetailedMip = 0
+            }
+        };
+
+        return _device.CreateShaderResourceView(arrayTexture, srvDesc);
     }
-
     private ID3D11ShaderResourceView LoadDDSTexture2D(ID3D11Device device, ScratchImage image, TexMetadata metadata)
     {
         var texDesc = new Texture2DDescription
@@ -260,7 +393,79 @@ public class TextureLoader
         return value;
     }
 
+    public int GetTextureArrayIndex(string key){
+        if (!_textureArrayIndex.TryGetValue(key, out int value))
+            throw new KeyNotFoundException($"Texture Array Index not found.");
+        return value;
+    }
 
+
+    public void VSSetTextureArray(ID3D11DeviceContext context, uint slot){
+        context.VSSetShaderResource(slot, _textureArraySRV);
+    }
+    public void PSSetTextureArray(ID3D11DeviceContext context, uint slot){
+        context.PSSetShaderResource(slot, _textureArraySRV);
+    }
+
+    public int GetSpriteSheetArrayIndex(string key){
+        if (!_spriteSheetArrayIndex.TryGetValue(key, out int value))
+            throw new KeyNotFoundException($"Texture Array Index not found.");
+        return value;
+    }
+
+    public Vector2 GetSpriteSheetArrayUVScale(string key){
+        int index = GetSpriteSheetArrayIndex(key);
+        SpriteSheetData data = _spriteSheetData[index];
+        return data.UVScale;
+    }
+
+
+    public void VSSetSpriteSheetArray(ID3D11DeviceContext context, uint slot){
+        context.VSSetShaderResource(slot, _spriteSheetArraySRV);
+    }
+    public void PSSetSpriteSheetArray(ID3D11DeviceContext context, uint slot){
+        context.PSSetShaderResource(slot, _spriteSheetArraySRV);
+    }
+
+    public void VSSetSpriteSheetDataBuffer(ID3D11DeviceContext context, uint slot){
+        BufferManager.Singleton.VSSetStructuredBuffer(context, "spriteSheetData", slot);
+    }
+
+    public void PSSetSpriteSheetDataBuffer(ID3D11DeviceContext context, uint slot){
+        BufferManager.Singleton.PSSetStructuredBuffer(context, "spriteSheetData", slot);
+
+    }
+
+    private void CreateSpriteSheetDataBuffer(){
+            uint maxInstances = 100;
+
+            BufferDescription instanceBufferDesc = new BufferDescription
+            {
+                Usage = ResourceUsage.Dynamic,  // Allows CPU writes
+                BindFlags = BindFlags.ShaderResource,  // Use it in shaders
+                CPUAccessFlags = CpuAccessFlags.Write, // Allows CPU modification
+                MiscFlags = ResourceOptionFlags.BufferStructured
+            };
+
+            ShaderResourceViewDescription srvDesc = new ShaderResourceViewDescription
+            {
+                Format = Format.Unknown, // For structured buffers, use "Unknown"
+                ViewDimension = ShaderResourceViewDimension.Buffer,
+                Buffer = new BufferShaderResourceView
+                {
+                    FirstElement = 0
+                }
+            };
+
+            ID3D11Device device = DX11Params.Singleton.Device;
+
+            BufferManager.Singleton.createStructuredBuffer<SpriteSheetData>(device, "spriteSheetData", instanceBufferDesc, srvDesc, maxInstances);
+            BufferManager.Singleton.UpdateStructuredBuffer(DX11Params.Singleton.Context, "spriteSheetData", _spriteSheetData.ToArray());
+    }
+
+    private struct SpriteSheetData{
+        public Vector2 UVScale;
+    }
 
     private class TextureConfig{
         public List<TextureEntry> Textures { get; set; }
@@ -271,6 +476,22 @@ public class TextureLoader
         public string Path{ get; set; }
         public string type { get; set; }
         public bool UI {get; set;}
+
+        public bool AddToArray {get; set;}
+    }
+
+    private class SpriteSheetConfig{
+        public List<SpriteSheetEntry> SpriteSheets { get; set; }
+    }
+
+    private class SpriteSheetEntry{
+        public string Key{ get; set; }
+        public string Path{ get; set; }
+        public string FileName { get; set; }
+        public string ImgType { get; set; }
+
+        public Vector2 ImgSize {get; set;}
+        public Vector2 SpriteSize {get; set;}
     }
 }
     

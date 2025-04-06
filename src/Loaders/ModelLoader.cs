@@ -11,7 +11,10 @@ using System.Windows.Forms;
 using Rift.Config;
 using System.Linq;
 using Assimp.Configs;
-
+using Rift.Components.Render;
+using System.Runtime.InteropServices;
+using System.Threading;
+using Vortice.Mathematics;
 namespace Rift.Loaders
 {
     
@@ -25,9 +28,18 @@ namespace Rift.Loaders
             return;
         }
 
+        foreach (var m in scene.Meshes){
+            foreach(var b in m.Bones){
+                Console.WriteLine($"{m.Name}: {b.Name}");
+                Console.WriteLine($"{b.HasVertexWeights}: {b.VertexWeightCount}");
+
+            }
+        }
+
         Console.WriteLine("==== Scene Info ====");
         Console.WriteLine($"Meshes: {scene.MeshCount}");
         Console.WriteLine($"Animations: {scene.AnimationCount}");
+
 
         Console.WriteLine("\n== Animations ==");
         for (int i = 0; i < scene.Animations.Count; i++)
@@ -111,9 +123,13 @@ namespace Rift.Loaders
         private readonly Dictionary<string, ID3D11Buffer> _indexBuffers = new Dictionary<string, ID3D11Buffer>();
         private readonly Dictionary<string, uint> _indexCounts = new Dictionary<string, uint>();
 
+        private readonly Dictionary<string, uint> _vertexCounts = new Dictionary<string, uint>();
         private readonly Dictionary<string, Vector3[]> _meshVertices = new Dictionary<string, Vector3[]>();
         private readonly Dictionary<string, int[]> _meshIndices = new Dictionary<string,int[]>();
 
+        private readonly Dictionary<string,MyScene> _scenes = new();
+
+        private readonly Dictionary<string, ID3D11Buffer> _vertexWeights = new Dictionary<string, ID3D11Buffer>();
         private string _rootDirectory;
 
         private void LoadModelsFromConfig()
@@ -136,7 +152,11 @@ namespace Rift.Loaders
                 if (!model.Animation){
                     AddModel(importer, modelPath, model);
                 }else{
+
+
                     ProcessAnimatedModel(importer, modelPath, model);
+                   
+                   
                 }
 
 
@@ -144,25 +164,104 @@ namespace Rift.Loaders
             }
         }
 
+     
+
         private void ProcessAnimatedModel(AssimpContext importer, string modelPath, ModelEntry model){
-            try {
-                  var scene = importer.ImportFile(modelPath,
+                var scene = importer.ImportFile(modelPath,
                 PostProcessSteps.Triangulate | PostProcessSteps.JoinIdenticalVertices |
                 PostProcessSteps.GenerateNormals | PostProcessSteps.FlipWindingOrder | PostProcessSteps.CalculateTangentSpace);
 
-                var mesh = scene.Meshes[0];
+
+                if (model.Skeletal){
+                    Dictionary<string, int> boneNameToIndex = new();
+
+                    int nextBoneIndex = 0;
+
+                    foreach (var mesh in scene.Meshes)
+                    {
+                        foreach (var bone in mesh.Bones)
+                        {
+                            if (!boneNameToIndex.ContainsKey(bone.Name))
+                            {
+                                boneNameToIndex[bone.Name] = nextBoneIndex++;
+                            }
+                        }
+                    }
+
+
+                }
+
                 AssimpInspector.DumpSceneInfo(scene);
+                printChildren(scene, scene.RootNode);
+
+                var myScene = new MyScene(scene, model.Key);
+                _scenes.Add(model.Key, myScene);
 
 
 
-                Logger.Yanik("Animation").Information($"loaded model {model.Key}");
+                for (int i = 0; i < scene.MeshCount; i ++){
+                    string meshKey = GetSceneMeshKey(model.Key, i);
 
-            }  catch (Exception ex)
-            {
-                Logger.Yanik("AssetLoader").Error($"Failed to load model '{model.Key}': {ex.Message}");
-            }
+                    Mesh mesh = scene.Meshes[i];
+
+                    VertexData[] vertices = GetVertexData(mesh);
+                    
+                    uint [] indices = mesh.GetUnsignedIndices().ToArray();
+                    uint indexCount = (uint) indices.Length;
+
+                    _vertexBuffers[meshKey] = _device.CreateBuffer(vertices, BindFlags.VertexBuffer, ResourceUsage.Default);
+                    _indexBuffers[meshKey] = _device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
+                    _indexCounts[meshKey] = indexCount;
+                    _vertexCounts[meshKey] = (uint)mesh.VertexCount;
+
+                    if (model.Skeletal){
+                        AssimpInspector.DumpSceneInfo(scene);
+                        VertexBoneData [] boneData = GetVertexBoneData(mesh, myScene.BoneIdToIndex);
+                        _vertexWeights[meshKey] = _device.CreateBuffer(boneData, BindFlags.VertexBuffer, ResourceUsage.Default);
+                    }
+                }
+
+
         }
 
+        private void ProcessAnimatedSkeletalModel(AssimpContext importer, string modelPath, ModelEntry model){
+                var scene = importer.ImportFile(modelPath,
+                PostProcessSteps.Triangulate | PostProcessSteps.JoinIdenticalVertices |
+                PostProcessSteps.GenerateNormals | PostProcessSteps.FlipWindingOrder | PostProcessSteps.CalculateTangentSpace);
+                AssimpInspector.DumpSceneInfo(scene);
+
+        
+        }
+        public static string GetSceneMeshKey(string sceneName, int meshIndex){
+            return $"{sceneName}_M{meshIndex}";
+        }
+        public static string GetSceneAnimationKey(string sceneName, int animationIndex){
+            return $"{sceneName}_A{animationIndex}";
+        }
+
+
+        private static void printChildren(Scene scene, Node node, int depth = 0){
+            string indent = new string('\t', depth);
+            if (node.HasChildren){
+                foreach(var child in node.Children){
+                    Logger.Bruce("Animation").Information($"{indent}Parent: {node.Name} -- Child : {child.Name}");
+                    foreach (var meshIdx in child.MeshIndices){
+                    Logger.Bruce("Animation").Information($"{indent}\tMesh: {scene.Meshes[meshIdx].Name}");
+
+                    }
+                    foreach (var animation in scene.Animations){
+                        foreach (var channel in animation.NodeAnimationChannels){
+                            if (channel.NodeName == child.Name){
+                                 Logger.Bruce("Animation").Information($"{indent}\tNode Animation: {channel}");
+                            }
+                        }
+                    }
+                    
+
+                    printChildren(scene, child, depth + 1);
+                }
+            }
+        }
        
 
         private void AddModel(AssimpContext importer, string modelPath, ModelEntry model ){
@@ -170,7 +269,6 @@ namespace Rift.Loaders
                 {
                     PostProcessSteps ppostPostProcessFlags = ParsePostProcessSteps(model.PostProcess);
 
-                    Logger.Yanik("AssetLoader").Information($"Loading model '{model.Key}' from '{modelPath}'");
                     var scene = importer.ImportFile(modelPath,
                           PostProcessSteps.Triangulate | PostProcessSteps.JoinIdenticalVertices |
                           PostProcessSteps.GenerateNormals | PostProcessSteps.FlipWindingOrder | PostProcessSteps.CalculateTangentSpace);
@@ -185,6 +283,7 @@ namespace Rift.Loaders
                     _vertexBuffers[model.Key] = _device.CreateBuffer(vertices, BindFlags.VertexBuffer, ResourceUsage.Default);
                     _indexBuffers[model.Key] = _device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
                     _indexCounts[model.Key] = indexCount;
+                    _vertexCounts[model.Key] = (uint)vertices.Length;
 
 
                     List<int> indexList = new List<int>();
@@ -200,11 +299,11 @@ namespace Rift.Loaders
 
                     _models[model.Key] = mesh;
 
-                    Logger.Yanik("AssetLoader").Information($"Model '{model.Key}' loaded successfully.");
+                    Logger.Bruce("AssetLoader").Information($"Model '{model.Key}' loaded successfully.");
                 }
                 catch (Exception ex)
                 {
-                    Logger.Yanik("AssetLoader").Error($"Failed to load model '{model.Key}': {ex.Message}");
+                    Logger.Bruce("AssetLoader").Error($"Failed to load model '{model.Key}': {ex.Message}");
                 }
         }
 
@@ -222,7 +321,7 @@ namespace Rift.Loaders
                 }
                 else
                 {
-                    Logger.Yanik("AssetLoader").Warning($"Unknown PostProcessStep '{step}'");
+                    Logger.Bruce("AssetLoader").Warning($"Unknown PostProcessStep '{step}'");
                 }
             }
 
@@ -266,12 +365,69 @@ namespace Rift.Loaders
             return vertexData;
         }
 
+    private VertexBoneData[] GetVertexBoneData(Mesh mesh, Dictionary<string, int> boneNameToIndex)
+    {
+        var vertexCount = mesh.VertexCount;
+        var boneData = new VertexBoneData[vertexCount];
+
+        // Temp lists to build influence list per vertex
+        var vertexInfluences = new List<(int boneIndex, float weight)>[vertexCount];
+        for (int i = 0; i < vertexCount; i++)
+            vertexInfluences[i] = new();
+
+        // Build per-vertex influence list
+        for (int boneIdx = 0; boneIdx < mesh.BoneCount; boneIdx++)
+        {
+            var bone = mesh.Bones[boneIdx];
+            if (!boneNameToIndex.TryGetValue(bone.Name, out int index))
+            {
+                throw new Exception($"Bone '{bone.Name}' not found in global bone index map.");
+            }
+
+            foreach (var vw in bone.VertexWeights)
+            {
+                vertexInfluences[vw.VertexID].Add((index, vw.Weight));
+            }
+        }
+
+        // Finalize and clamp to 4 influences
+        for (int i = 0; i < vertexCount; i++)
+        {
+            var influences = vertexInfluences[i];
+
+            // Sort by weight descending
+            influences.Sort((a, b) => b.weight.CompareTo(a.weight));
+
+            // Pad to 4 entries
+            while (influences.Count < 4)
+                influences.Add((0, 0f));
+
+            // Truncate if more than 4 (optionally normalize)
+            if (influences.Count > 4)
+            {
+                influences = influences.Take(4).ToList();
+                float totalWeight = influences.Sum(x => x.weight);
+                if (totalWeight > 0)
+                    influences = influences.Select(x => (x.boneIndex, x.weight / totalWeight)).ToList();
+            }
+
+            boneData[i] = new VertexBoneData
+            {
+                Indices = new Int4(influences[0].boneIndex, influences[1].boneIndex, influences[2].boneIndex, influences[3].boneIndex),
+                Weights = new Vector4(influences[0].weight, influences[1].weight, influences[2].weight, influences[3].weight)
+            };
+        }
+
+        return boneData;
+    }
+
+
 
        
         public ID3D11Buffer GetVertexBuffer(string key){
             
             if (!_vertexBuffers.TryGetValue(key, out ID3D11Buffer buffer)){
-                Logger.Yanik("AssetLoader").Error($"Vertex buffer key '{key}' not found.");
+                Logger.Bruce("AssetLoader").Error($"Vertex buffer key '{key}' not found.");
                 throw new KeyNotFoundException($"Vertex buffer key '{key}' not found.");
             }
 
@@ -281,7 +437,7 @@ namespace Rift.Loaders
         public ID3D11Buffer GetIndexBuffer(string key){
             
             if (!_indexBuffers.TryGetValue(key, out ID3D11Buffer buffer)){
-                Logger.Yanik("AssetLoader").Error($"Index buffer key '{key}' not found.");
+                Logger.Bruce("AssetLoader").Error($"Index buffer key '{key}' not found.");
                 throw new KeyNotFoundException($"Index buffer key '{key}' not found.");
             }
                 
@@ -289,22 +445,39 @@ namespace Rift.Loaders
             return buffer;
         }
 
+        public ID3D11Buffer GetBoneWeightVertexBuffer(string key){
+            if (!_vertexWeights.TryGetValue(key, out ID3D11Buffer buffer)){
+                Logger.Bruce("AssetLoader").Error($"Vertex Weight Buffer with key '{key}' not found.");
+                throw new KeyNotFoundException($"Vertex Weight Buffer with key '{key}' not found.");
+            }
+
+            return buffer;
+        }
+
         public uint GetIndexCount(string key){
              
             if (!_indexCounts.TryGetValue(key, out uint count)){
-                Logger.Yanik("AssetLoader").Error($"Model key '{key}' not found.");
+                Logger.Bruce("AssetLoader").Error($"Model key '{key}' not found.");
                 throw new KeyNotFoundException($"Model key '{key}' not found.");
 
             }
-            
-
             return count;
         }
+
+        public uint GetVertexCount(string key){
+             
+            if (!_vertexCounts.TryGetValue(key, out uint count)){
+                Logger.Bruce("AssetLoader").Error($"Model key '{key}' not found.");
+                throw new KeyNotFoundException($"Model key '{key}' not found.");
+            }
+            return count;
+        }
+
 
         public int[] GetFaceIndices(string key){
             
             if (!_meshIndices.TryGetValue(key, out int[] indices)){
-                Logger.Yanik("AssetLoader").Error($"Face index array '{key}' not found.");
+                Logger.Bruce("AssetLoader").Error($"Face index array '{key}' not found.");
                 throw new KeyNotFoundException($"Face index array key '{key}' not found.");
 
             }
@@ -314,11 +487,64 @@ namespace Rift.Loaders
 
         public Vector3[] GetVertices(string key){
             if (!_meshVertices.TryGetValue(key, out Vector3[] vertices)){
-                Logger.Yanik("AssetLoader").Error($"Vertex array '{key}' not found.");
+                Logger.Bruce("AssetLoader").Error($"Vertex array '{key}' not found.");
                 throw new KeyNotFoundException($"Vertex array key '{key}' not found.");
             }
 
             return vertices;
+        }
+
+        public void SetVertexBuffer(ID3D11DeviceContext context, string key, uint slot){
+            var buffer = GetVertexBuffer(key);
+            context.IASetVertexBuffer(slot, buffer, (uint)Marshal.SizeOf<VertexData>());
+        }
+
+        public void SetIndexBuffer(ID3D11DeviceContext context, string key, uint offset = 0){
+            var buffer = GetIndexBuffer(key);
+            context.IASetIndexBuffer(buffer, Vortice.DXGI.Format.R32_UInt, offset);
+        }
+
+        public void SetBoneWeightVertexBuffer(ID3D11DeviceContext context, string key, uint slot){
+            var buffer = GetBoneWeightVertexBuffer(key);
+            context.IASetVertexBuffer(slot, buffer, (uint)Marshal.SizeOf<VertexBoneData>());
+        }
+
+        public AnimationInstance CreateAnimationInstance(string key, int animationIndex){
+            if (!_scenes.TryGetValue(key, out MyScene scene)){
+                Logger.Bruce("AssetLoader").Error($"Scene with key '{key}' not found.");
+                throw new KeyNotFoundException($"Scene with key '{key}' not found.");
+            }
+
+            return scene.CreateAnimationInstance(animationIndex);
+        }
+
+        public List<(string, double, double , AnimationInstance)> CreateAnimationInstances(string key){
+             if (!_scenes.TryGetValue(key, out MyScene scene)){
+                Logger.Bruce("AssetLoader").Error($"Scene with key '{key}' not found.");
+                throw new KeyNotFoundException($"Scene with key '{key}' not found.");
+            }
+
+            List <(string, double, double, AnimationInstance)> instances = [];
+
+            foreach (var (animationName, animationIndex) in scene.OriginalAnimationNames){
+                var animationInstance = CreateAnimationInstance(key, animationIndex);
+                (double DurationInTicks, double TicksPerSecond) = GetAnimationTickData(key, animationIndex);
+                instances.Add((animationName, DurationInTicks, TicksPerSecond, animationInstance));
+            }
+
+            return instances;
+            
+        }
+
+
+        /// Duration in ticks , Ticks per second
+        public (double, double) GetAnimationTickData(string key, int animationIndex){
+            if (!_scenes.TryGetValue(key, out MyScene scene)){
+                Logger.Bruce("AssetLoader").Error($"Scene with key '{key}' not found.");
+                throw new KeyNotFoundException($"Scene with key '{key}' not found.");
+            }
+
+            return scene.GetAnimationTickData(animationIndex);
         }
 
 
@@ -334,6 +560,8 @@ namespace Rift.Loaders
             public string Path { get; set; }
 
             public bool Animation {get; set;}
+
+            public bool Skeletal {get; set;}
             public List<string> PostProcess { get; set; }
 
         }

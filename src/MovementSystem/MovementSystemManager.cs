@@ -21,6 +21,8 @@ public class MovementSystemManager
     private AltarSystem _altarSystem;
     private AreaSystem _areaSystem;
     private MapSystem _mapSystem;
+
+    private NodeAnimationUpdateSystem _nodeAnimationUpdateSystem;
     private BombSystem _bombSystem;
     private RiverSystem _riverSystem;
     
@@ -39,6 +41,7 @@ public class MovementSystemManager
         _mapSystem = new MapSystem();
         _bombSystem = new BombSystem();
         _riverSystem = new RiverSystem();
+        _nodeAnimationUpdateSystem = new NodeAnimationUpdateSystem();
 
         worldBuilder.AddSystem(_movementUpdateSystem);
         worldBuilder.AddSystem(_transformUpdateSystem);
@@ -54,6 +57,7 @@ public class MovementSystemManager
         worldBuilder.AddSystem(_mapSystem);
         worldBuilder.AddSystem(_bombSystem);
         worldBuilder.AddSystem(_riverSystem);
+        worldBuilder.AddSystem(_nodeAnimationUpdateSystem);
     }
 
         public void Update(GameTime gameTime) {
@@ -83,5 +87,7 @@ public class MovementSystemManager
             _areaSystem.Update(gameTime);
             _bombSystem.Update(gameTime);
             _riverSystem.Update(gameTime);
+            _nodeAnimationUpdateSystem.Update(gameTime);
+
     }
 }

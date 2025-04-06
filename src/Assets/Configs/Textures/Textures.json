@@ -4,21 +4,32 @@
             "Key": "TextureDebug",
             "Path": "debug.dds",
             "Type": "dds",
-            "UI": false
+            "UI": false,
+            "AddToArray": false
+
 
         }, 
         {
             "Key": "CubeMap",
             "Path": "debugTextureCube.dds",
             "Type": "dds",
-            "UI": false
+            "UI": false,
+            "AddToArray": false
 
         },
         {
             "Key": "UITextureDebug",
             "Path": "debug.dds",
             "Type": "dds",
-            "UI": true
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "ArrayTextureDebug",
+            "Path": "StatusBar.png",
+            "Type": "png",
+            "UI": false,
+            "AddToArray": true
         }
         
     ]

@@ -71,6 +71,30 @@
             "Entry": "VS",
             "Type": "vs_5_0",
             "Compiled": true
+        },
+        {
+            "Key": "animTest",
+            "Path": "Test",
+            "FileName": "AnimVertexTest",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "animSkeletalTest",
+            "Path": "Test",
+            "FileName": "AnimSkeletalVertexTest",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "statusBar",
+            "Path": "Texture",
+            "FileName": "StatusBarVertex",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
         }
     ]
 }
