@@ -74,6 +74,7 @@ namespace Rift.Backend
 
             if (gamepad.IsConnected)
             {
+                
                 // Map D-pad for navigation
                 io.AddKeyEvent(ImGuiKey.GamepadDpadUp, gamepad.IsButtonDown(Buttons.DPadUp));
                 io.AddKeyEvent(ImGuiKey.GamepadDpadDown, gamepad.IsButtonDown(Buttons.DPadDown));

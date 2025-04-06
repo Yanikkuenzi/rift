@@ -1,9 +1,8 @@
 using ImGuiNET;
 using Microsoft.Xna.Framework;
-
-using MonoGame.Extended.ECS;
+using Rift.Config;
 using Rift.Components.FiniteStateMachines;
-using Rift;
+using Rift.RenderSystem.Utils;
 public class StartMenu : IScreenBase{
     public StartMenu() {
 
@@ -22,8 +21,8 @@ public class StartMenu : IScreenBase{
     
     // Center the window on screen
     
-    float screenWidth = 1920;
-    float screenHeight = 900;
+    float screenWidth = DX11Params.Singleton.Width;
+    float screenHeight = DX11Params.Singleton.Height;
     float windowWidth = 300;
     float windowHeight = 200;
     
@@ -40,6 +39,7 @@ public class StartMenu : IScreenBase{
     
         float cursorPosX = (ImGui.GetWindowWidth() - buttonWidth) * 0.5f;
         ImGui.GetIO().NavActive = true;
+        
         
       
         ImGui.SetCursorPosX(cursorPosX);

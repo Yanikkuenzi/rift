@@ -194,7 +194,7 @@ namespace Rift.Components
                                                 characterRenderComponent, team, true);
             EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity,
                                                 playerTransformComponent2.Scale, name2, player_2, material,
-                                                characterRenderComponent, team, false);
+                                                characterRenderComponent, team, true);
         }
         private void CreateForges()
         {
