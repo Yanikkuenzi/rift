@@ -35,7 +35,7 @@ public class MyScene {
 
     public Dictionary<string, int> BoneIdToIndex = new();
 
-
+    public List<(string, int)> OriginalAnimationNames = new();
 
     private int _nodeCounter = 0;
 
@@ -46,8 +46,14 @@ public class MyScene {
 
         for(int i = 0; i < scene.AnimationCount; i++){
             var animation = scene.Animations[i];
-
+            
             string animationName = GetAnimationName(SceneName, i);
+
+            if (animation.Name == null ){
+                OriginalAnimationNames.Add((animationName, i));
+            }else{
+                OriginalAnimationNames.Add((animation.Name, i));
+            }
 
             double durationInTicks = animation.DurationInTicks;
             double ticksPerSecond = animation.TicksPerSecond > 0 ? animation.TicksPerSecond : 25.0;

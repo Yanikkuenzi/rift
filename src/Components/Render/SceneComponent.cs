@@ -63,6 +63,150 @@ public class AnimationNode{
     }
 }
 
+public class AnimationRuntimeComponent
+{   
+
+    private class AnimationState
+    {
+        public float CurrentTimeTicks;
+        public float DurationInTicks;       // total animation duration in ticks
+        public float TicksPerSecond; 
+        public bool IsPlaying;
+        public float Speed;
+        public bool Loop;
+
+        public AnimationInstance Instance;
+    }
+
+    private string SceneName;
+    private Dictionary<string, int> _animationIndexes = new();
+
+    public List<string> MeshNames = new();
+
+    private readonly List<AnimationState> _animations = new();
+
+    private string CurrentAnimationName; 
+
+
+    public bool IsSkeletal;
+    public AnimationRuntimeComponent(string sceneName, bool isSkeletal = false, int startIndex = 0){
+        SceneName = sceneName;
+        IsSkeletal = isSkeletal;
+        var animationInstances = AssetLoader.Singleton.CreateAnimationInstances(SceneName);
+
+        for (int i = 0; i < animationInstances.Count; i ++){
+
+            var (name, durationInTicks, ticksPerSecond, instance) = animationInstances[i];
+            if (i == startIndex){
+                CurrentAnimationName = name;
+                foreach (var (meshName, nodeName) in instance.MeshToNode){
+                    MeshNames.Add(meshName);
+                }
+            }
+
+            _animationIndexes.Add(name, i);
+
+            AnimationState animationState = new AnimationState{
+                CurrentTimeTicks = 0,
+                DurationInTicks = (float) durationInTicks,
+                TicksPerSecond = (float) ticksPerSecond,
+                IsPlaying = false,
+                Speed = 1.0f,
+                Loop = true,
+                Instance = instance
+            };
+            _animations.Add(animationState);
+        }
+
+        SetAnimation(CurrentAnimationName);
+
+    }
+
+    public void SetAnimation(string name, bool restart = true)
+    {
+        _animationIndexes.TryGetValue(CurrentAnimationName, out int currentAnimationIndex);
+        var CurrentAnimation = _animations[currentAnimationIndex];
+
+        _animationIndexes.TryGetValue(name, out int animationIndex);
+        var Animation = _animations[animationIndex];
+
+        CurrentAnimationName = name;
+        CurrentAnimation.IsPlaying = false;
+        Animation.IsPlaying = true;
+        if (!restart){
+            Animation.CurrentTimeTicks = CurrentAnimation.CurrentTimeTicks % Animation.DurationInTicks;
+        }else{
+            Animation.CurrentTimeTicks = 0;
+        }
+        CurrentAnimation.CurrentTimeTicks = 0;
+    }
+
+    public void SetSpeed(float speed = 1.0f){
+        _animationIndexes.TryGetValue(CurrentAnimationName, out int currentAnimationIndex);
+        var CurrentAnimation = _animations[currentAnimationIndex];
+        CurrentAnimation.Speed = speed;
+    }
+
+    private void UpdateCurrentAnimationTime(float deltaTime){
+        _animationIndexes.TryGetValue(CurrentAnimationName, out int currentAnimationIndex);
+        var CurrentAnimation = _animations[currentAnimationIndex];
+
+        if (!CurrentAnimation.IsPlaying || CurrentAnimation.DurationInTicks <= 0f)
+            return;
+
+          // Fallback if TicksPerSecond is 0
+        float tps = CurrentAnimation.TicksPerSecond > 0 ? CurrentAnimation.TicksPerSecond : 25.0f;
+
+        // Convert deltaTime to ticks and apply speed
+        float deltaTicks = deltaTime * tps * CurrentAnimation.Speed;
+        CurrentAnimation.CurrentTimeTicks += deltaTicks;
+
+        // Handle looping
+        if (CurrentAnimation.Loop)
+        {
+            CurrentAnimation.CurrentTimeTicks %= CurrentAnimation.DurationInTicks;
+        }
+        else
+        {
+            if (CurrentAnimation.CurrentTimeTicks > CurrentAnimation.DurationInTicks)
+                CurrentAnimation.CurrentTimeTicks = CurrentAnimation.DurationInTicks;
+        }
+    }
+
+    private void UpdateCurrentAnimationTransforms(Matrix4x4 worldMatrix){
+         _animationIndexes.TryGetValue(CurrentAnimationName, out int currentAnimationIndex);
+        var CurrentAnimation = _animations[currentAnimationIndex];
+
+        CurrentAnimation.Instance.UpdateAnimation(CurrentAnimation.CurrentTimeTicks);
+        CurrentAnimation.Instance.UpdateWorldTransforms(Matrix4x4.Transpose(worldMatrix));
+    }
+
+    public void UpdateCurrentAnimationInstance(float deltaTime, Matrix4x4 worldMatrix){
+        UpdateCurrentAnimationTime(deltaTime);
+        UpdateCurrentAnimationTransforms(worldMatrix);
+    }
+
+    public Matrix4x4 [] GetCurrentAnimationInstanceBoneOffsets(){
+        _animationIndexes.TryGetValue(CurrentAnimationName, out int currentAnimationIndex);
+        var CurrentAnimation = _animations[currentAnimationIndex];
+        return CurrentAnimation.Instance.GetBoneOffsets();
+    }
+
+    public Matrix4x4 [] GetCurrentAnimationInstanceBoneTransforms(string meshName){
+        _animationIndexes.TryGetValue(CurrentAnimationName, out int currentAnimationIndex);
+        var CurrentAnimation = _animations[currentAnimationIndex];
+        return CurrentAnimation.Instance.GetFinalBoneMatrices(meshName);
+    }
+
+    public Matrix4x4 GetCurrentAnimationInstanceMeshTransform(string meshName){
+        _animationIndexes.TryGetValue(CurrentAnimationName, out int currentAnimationIndex);
+        var CurrentAnimation = _animations[currentAnimationIndex];
+        return Matrix4x4.Transpose(CurrentAnimation.Instance.GetMeshTransform(meshName));
+    }
+
+}
+
+
 public class AnimationComponent
 {
     public float CurrentTimeTicks;      // current time in ticks

@@ -27,10 +27,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
     {
 
 
-        private ComponentMapper<RenderInstanceComponent> _instanceMapper;
+        private ComponentMapper<AnimationRuntimeComponent> _animationMapper;
         private ComponentMapper<TransformComponent> _transformMapper;
 
-        private ComponentMapper<SceneComponent> _sceneMapper;
 
         private CameraBuffer _camera;
 
@@ -38,16 +37,15 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
         public AnimationRenderSystem(
             CameraBuffer cameraBuffer
-        ) : base(Aspect.All(typeof(SceneComponent)))
+        ) : base(Aspect.All(typeof(AnimationRuntimeComponent)))
         {
             _camera = cameraBuffer;
         }
 
         public override void Initialize(IComponentMapperService mapperService)
         {
-            _instanceMapper = mapperService.GetMapper<RenderInstanceComponent>();
+            _animationMapper = mapperService.GetMapper<AnimationRuntimeComponent>();
             _transformMapper = mapperService.GetMapper<TransformComponent>();
-            _sceneMapper = mapperService.GetMapper<SceneComponent>();
             InitializeInstanceBuffer();
             InitializeRenderComponentBuffer();
         }
@@ -62,9 +60,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             // try
             // {
             foreach(var entity in ActiveEntities){
-                SceneComponent scene = _sceneMapper.Get(entity);
+                AnimationRuntimeComponent animationRuntimeComponent = _animationMapper.Get(entity);
 
-                if (!scene.IsSkeletal){
+                if (!animationRuntimeComponent.IsSkeletal){
                     DrawNodeAnimation(gameTime, entity);
                 }else{
                     DrawSkeletalNodeAnimation(gameTime, entity);
@@ -81,10 +79,10 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
             AssetLoader assetLoader = AssetLoader.Singleton;
 
-            SceneComponent scene = _sceneMapper.Get(entity);
+            AnimationRuntimeComponent runtime = _animationMapper.Get(entity);
 
-            foreach (string meshName in scene.MeshNames){
-                Matrix4x4 animationTransform = Matrix4x4.Transpose(scene.AnimationInstance.GetMeshTransform(meshName));
+            foreach (string meshName in runtime.MeshNames){
+                Matrix4x4 animationTransform = runtime.GetCurrentAnimationInstanceMeshTransform(meshName);
 
                 BufferManager.Singleton.UpdateConstantBuffer(context, "meshTransform", animationTransform);
                 BufferManager.Singleton.VSSetConstantBuffer(context, "cameraProjection", 0);
@@ -107,12 +105,12 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
             AssetLoader assetLoader = AssetLoader.Singleton;
 
-            SceneComponent scene = _sceneMapper.Get(entity);
+            AnimationRuntimeComponent runtime = _animationMapper.Get(entity);
             TransformComponent transfrom = _transformMapper.Get(entity);
-            foreach (string meshName in scene.MeshNames){
-                Matrix4x4 animationTransform = Matrix4x4.Transpose(scene.AnimationInstance.GetMeshTransform(meshName));
-                Matrix4x4 [] boneTransforms = scene.AnimationInstance.GetFinalBoneMatrices(meshName);
-                Matrix4x4 [] boneOffsetMatrices = scene.AnimationInstance.GetBoneOffsets();
+            foreach (string meshName in runtime.MeshNames){
+                Matrix4x4 animationTransform = runtime.GetCurrentAnimationInstanceMeshTransform(meshName);
+                Matrix4x4 [] boneTransforms = runtime.GetCurrentAnimationInstanceBoneTransforms(meshName);
+                Matrix4x4 [] boneOffsetMatrices = runtime.GetCurrentAnimationInstanceBoneOffsets();
 
                 BufferManager.Singleton.UpdateConstantBuffer(context, "meshTransform", animationTransform);
                 BufferManager.Singleton.UpdateConstantBuffer(context, "worldTransform", transfrom.WorldMatrix);

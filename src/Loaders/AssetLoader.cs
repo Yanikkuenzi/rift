@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using Microsoft.Xna.Framework.Graphics;
 using Rift.Components.Render;
@@ -84,6 +85,8 @@ public class AssetLoader{
     public void SetVertexBuffer(ID3D11DeviceContext context, string key, uint slot) => ModelLoader.Singleton.SetVertexBuffer(context, key, slot);
     public void SetIndexBuffer(ID3D11DeviceContext context, string key, uint offset = 0) => ModelLoader.Singleton.SetIndexBuffer(context, key, offset);
     public void SetBoneWeightVertexBuffer(ID3D11DeviceContext context, string key, uint slot) => ModelLoader.Singleton.SetBoneWeightVertexBuffer(context, key, slot);
+    public List<(string, double, double, AnimationInstance)> CreateAnimationInstances (string key) => ModelLoader.Singleton.CreateAnimationInstances(key);
+
     public ID3D11ShaderResourceView GetMaterialBuffer() => MaterialLoader.Singleton.GetMaterialBuffer();
     public int GetMaterialIndex(string key) => MaterialLoader.Singleton.GetMaterialIndex(key);
 

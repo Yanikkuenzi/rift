@@ -9,19 +9,16 @@ public class NodeAnimationUpdateSystem : EntityUpdateSystem
 {
 
     private ComponentMapper<TransformComponent> _transformMapper;
+    private ComponentMapper<AnimationRuntimeComponent> _animationMapper;
 
-    private ComponentMapper<SceneComponent> _sceneMapper;
-    private ComponentMapper<AnimationComponent> _animationMapper;
-
-    public NodeAnimationUpdateSystem() : base(Aspect.All(typeof(TransformComponent), typeof(SceneComponent), typeof(AnimationComponent)))
+    public NodeAnimationUpdateSystem() : base(Aspect.All(typeof(TransformComponent), typeof(AnimationRuntimeComponent)))
     {
     }
 
     public override void Initialize(IComponentMapperService mapperService)
     {
         _transformMapper = mapperService.GetMapper<TransformComponent>();
-        _sceneMapper = mapperService.GetMapper<SceneComponent>();
-        _animationMapper = mapperService.GetMapper<AnimationComponent>();
+        _animationMapper = mapperService.GetMapper<AnimationRuntimeComponent>();
 
     }
 
@@ -31,18 +28,10 @@ public class NodeAnimationUpdateSystem : EntityUpdateSystem
 
         foreach (var entity in ActiveEntities){
            
-            AnimationComponent animationComponent = _animationMapper.Get(entity);
-            if (!animationComponent.IsPlaying){
-                continue;
-            }
+            AnimationRuntimeComponent animationComponent = _animationMapper.Get(entity);
             TransformComponent transform = _transformMapper.Get(entity);
-            SceneComponent sceneComponent = _sceneMapper.Get(entity);
 
-            // currently okay to use assetLoader but ideally we would have one instance of the Node animation per entity
-
-            animationComponent.Update(deltaTime);
-            sceneComponent.AnimationInstance.UpdateAnimation(animationComponent.CurrentTimeTicks);
-            sceneComponent.AnimationInstance.UpdateWorldTransforms(Matrix4x4.Transpose(transform.WorldMatrix));
+            animationComponent.UpdateCurrentAnimationInstance(deltaTime, transform.WorldMatrix);
         }
     }
 

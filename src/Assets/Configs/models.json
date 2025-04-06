@@ -78,7 +78,14 @@
         "Path": "StatusBar.obj",
         "Animation": false,
         "Skeletal": false
+      },
+      { 
+        "Key": "Character",
+        "Path": "Character.glb",
+        "Animation": true,
+        "Skeletal": true
       }
+      
       
     ]
   }

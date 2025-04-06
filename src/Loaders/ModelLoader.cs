@@ -519,6 +519,26 @@ namespace Rift.Loaders
             return scene.CreateAnimationInstance(animationIndex);
         }
 
+        public List<(string, double, double , AnimationInstance)> CreateAnimationInstances(string key){
+             if (!_scenes.TryGetValue(key, out MyScene scene)){
+                Logger.Bruce("AssetLoader").Error($"Scene with key '{key}' not found.");
+                throw new KeyNotFoundException($"Scene with key '{key}' not found.");
+            }
+
+            List <(string, double, double, AnimationInstance)> instances = [];
+
+            foreach (var (animationName, animationIndex) in scene.OriginalAnimationNames){
+                var animationInstance = CreateAnimationInstance(key, animationIndex);
+                (double DurationInTicks, double TicksPerSecond) = GetAnimationTickData(key, animationIndex);
+                instances.Add((animationName, DurationInTicks, TicksPerSecond, animationInstance));
+            }
+
+            return instances;
+            
+        }
+
+
+        /// Duration in ticks , Ticks per second
         public (double, double) GetAnimationTickData(string key, int animationIndex){
             if (!_scenes.TryGetValue(key, out MyScene scene)){
                 Logger.Bruce("AssetLoader").Error($"Scene with key '{key}' not found.");
