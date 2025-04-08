@@ -10,24 +10,22 @@ namespace Rift.Components
         public Vector3 Position { get; set; }
         public Quaternion Rotation { get; set; }
         public Vector3 Scale { get; set; }
-
         public Vector3 Forward {get; set;}
-        public Matrix4x4 WorldMatrix { get; private set; }
-
+        public Matrix4x4 WorldMatrix { get; private set;}
+        public Matrix4x4 NormalMatrix {get; private set;}
         public TransformComponent(Vector3 position, Matrix4x4 rotation, Vector3 scale)
         {
             Position = position;
             Rotation = Quaternion.CreateFromRotationMatrix(rotation);
             Scale = scale;
 
-            Forward =  ForwardDirection(Vector3.UnitZ, Rotation);
-            WorldMatrix = Matrix4x4.Transpose(Matrix4x4.CreateScale(scale) * rotation * Matrix4x4.CreateTranslation(position));
+            Update();
         }
 
         public void Update(){
 
-            Forward = ForwardDirection(Vector3.UnitZ, Rotation);
-            WorldMatrix = Matrix4x4.Transpose(Matrix4x4.CreateScale(Scale) * Matrix4x4.CreateFromQuaternion(Rotation) * Matrix4x4.CreateTranslation(Position));
+           UpdateWorldMatrix();
+           UpdateNormalMatrix();
         }
 
         public void Update(Vector3 position){
@@ -35,11 +33,23 @@ namespace Rift.Components
             Update();
         }
 
+        private void UpdateWorldMatrix(){
+            Forward = ForwardDirection(Vector3.UnitZ, Rotation);
+            WorldMatrix = Matrix4x4.Transpose(Matrix4x4.CreateScale(Scale) * Matrix4x4.CreateFromQuaternion(Rotation) * Matrix4x4.CreateTranslation(Position));
+        }
+
+
+        private void UpdateNormalMatrix(){
+            Matrix4x4 model3x3 = WorldMatrix;
+            model3x3.Translation = Vector3.Zero;
+
+            Matrix4x4.Invert(model3x3, out var inverse);
+            NormalMatrix = Matrix4x4.Transpose(inverse);
+        }
         private static Vector3 ForwardDirection(Vector3 Axis, Quaternion Rotation){
-            Vector3 currentForward = Vector3.Transform(Vector3.UnitZ, Rotation);
+            Vector3 currentForward = Vector3.Transform(Axis, Rotation);
             currentForward = Vector3.Normalize(new Vector3(currentForward.X, 0, currentForward.Z));
             return currentForward;
-
         }
 
         public static Quaternion LookRotation(Vector3 forward, Vector3 up)

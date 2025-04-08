@@ -150,7 +150,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             };
             ID3D11Device device = DX11Params.Singleton.Device;
             BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "meshOffset", BufferDesc);
-
         }
     }
 }

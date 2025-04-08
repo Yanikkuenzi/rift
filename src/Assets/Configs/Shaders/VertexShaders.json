@@ -70,7 +70,7 @@
             "FileName": "BlinnPhongLightVertexShader",
             "Entry": "VS",
             "Type": "vs_5_0",
-            "Compiled": true
+            "Compiled": false
         },
         {
             "Key": "animTest",
@@ -92,6 +92,14 @@
             "Key": "statusBar",
             "Path": "Texture",
             "FileName": "StatusBarVertex",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "fullScreenTriangle",
+            "Path": "Base",
+            "FileName": "FullScreenTriangleVertex",
             "Entry": "VS",
             "Type": "vs_5_0",
             "Compiled": false

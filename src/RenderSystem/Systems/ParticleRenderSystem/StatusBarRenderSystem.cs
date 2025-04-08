@@ -110,7 +110,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
         private void BeforeDraw(){
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
-            context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV,  RenderTargetManager.Singleton.gBuffer.getDepthStencil());
+            context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV,  RenderTargetManager.Singleton.gBuffer.GetDepthStencil());
             context.OMSetBlendState(BlendStates.AlphaBlend);
             context.OMSetDepthStencilState(DepthStencilStates.DepthEnabled, 0); // or DepthDisabled
             context.RSSetState(RasterizerStates.NoCull);

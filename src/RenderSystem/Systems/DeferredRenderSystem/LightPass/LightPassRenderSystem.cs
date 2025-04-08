@@ -56,7 +56,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
             // EndCompute();
 
-            ID3D11DepthStencilView depthStencilView = RenderTargetManager.Singleton.gBuffer.getDepthStencil();
+            ID3D11DepthStencilView depthStencilView = RenderTargetManager.Singleton.gBuffer.GetDepthStencil();
 
             context.OMSetRenderTargets(new ID3D11RenderTargetView[]
             {

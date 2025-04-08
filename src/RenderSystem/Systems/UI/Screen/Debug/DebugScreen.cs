@@ -54,13 +54,22 @@ public class DebugScreen : EntityDrawSystem
         foreach (var entry in _entries)
             entry.Draw();
 
-        if (ImGui.Button("Pixel")){
-            AssetLoader.Singleton.CompileAndReloadPixelShader("statusBar");
+        if (ImGui.Button("Vertex Mat")){
+            AssetLoader.Singleton.CompileAndReloadPixelShader("MatBlinn");
         }
 
-        if (ImGui.Button("Vertex")){
-            AssetLoader.Singleton.CompileAndReloadVertexShader("statusBar");
+        if (ImGui.Button("Pixel Mat")){
+            AssetLoader.Singleton.CompileAndReloadVertexShader("MatBlinn");
         }
+
+        if (ImGui.Button("Pixel Light")){
+            AssetLoader.Singleton.CompileAndReloadPixelShader("LightBlinn");
+        }
+
+        if (ImGui.Button("Vertex Light")){
+            AssetLoader.Singleton.CompileAndReloadVertexShader("LightBlinn");
+        }
+
 
         var texId = AssetLoader.Singleton.GetImGuiPointer("UITextureDebug");
         if (ImGui.ImageButton("hello", texId, new Vector2(64, 64)))

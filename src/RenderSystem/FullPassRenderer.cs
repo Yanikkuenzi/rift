@@ -2,6 +2,7 @@
 using MonoGame.Extended.ECS;
 using Rift.Loaders;
 using Rift.RenderSystem.Buffers;
+using Rift.RenderSystem.Systems;
 using Rift.RenderSystem.Systems.DeferredRenderSystem;
 using Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass;
 using Rift.RenderSystem.Systems.UI;
@@ -28,6 +29,8 @@ namespace Rift.RenderSystem
 
         private StatusBarRenderSystem _statusBarRenderSystem;
 
+        private DebugRenderSystem _debugRenderSystem;
+
         public FullPassRenderer( WorldBuilder worldBuilder, CameraBuffer cameraBuffer)
         {
             _deferredRenderSystem = new DeferredRenderSystem(cameraBuffer, worldBuilder);
@@ -35,6 +38,7 @@ namespace Rift.RenderSystem
             _textureRenderer = new TextureRenderSystem(cameraBuffer);
             _skyBoxRenderSystem = new SkyBoxRenderSystem(cameraBuffer);
             _statusBarRenderSystem = new StatusBarRenderSystem(cameraBuffer);
+            _debugRenderSystem = new DebugRenderSystem();
             worldBuilder.AddSystem(_statusBarRenderSystem);
         }
 
@@ -46,11 +50,14 @@ namespace Rift.RenderSystem
         {
         
             _deferredRenderSystem.Draw(gameTime);
-            _uiRenderSystem.Draw(gameTime); 
             // _textureRenderer.Draw();
             // _skyBoxRenderSystem.Draw();
 
             _statusBarRenderSystem.Draw(gameTime);
+
+            _debugRenderSystem.Draw(gameTime);
+            _uiRenderSystem.Draw(gameTime); 
+
             DX11Params.Singleton.SwapChain.Present(1, PresentFlags.None);
         }
     }

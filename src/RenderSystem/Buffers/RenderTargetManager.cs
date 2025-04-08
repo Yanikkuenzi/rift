@@ -54,8 +54,8 @@ class RenderTargetManager{
         }
 
         textureDescriptions[1].Format = Format.R16G16B16A16_Float;
-        textureDescriptions[5].Format = Format.D32_Float;
-        textureDescriptions[5].BindFlags = BindFlags.DepthStencil;
+        textureDescriptions[5].Format = Format.R24G8_Typeless;
+        textureDescriptions[5].BindFlags = BindFlags.DepthStencil | BindFlags.ShaderResource;
 
         Dictionary<string, int> rtvNames = new Dictionary<string, int>{
             { "Albedo", 0 },

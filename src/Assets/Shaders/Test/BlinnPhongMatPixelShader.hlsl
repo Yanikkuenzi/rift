@@ -14,9 +14,9 @@ struct PS_OUTPUT
 {
     float4 Albedo : SV_Target0;
     float4 Normal : SV_Target1;
-    float4 SpecularShininess : SV_Target2;
-    float4 Emission_AO : SV_Target3;
-    float4 Position : SV_Target4;
+    float4 Emission_AO : SV_Target2;
+    float4 Position : SV_Target3;
+    float4 SpecularShininess : SV_Target4;
 };
 
 struct MaterialData
@@ -48,7 +48,6 @@ PS_OUTPUT PS(VS_OUTPUT input)
 
     // Store Albedo and Opacity in Albedo render target
     output.Albedo = float4(material.Albedo, material.Opacity);
-    output.Albedo = float4(0.0, 1.0, 0.0, 1.0);
     // Store Normal (Encoded in world space)
     output.Normal = float4(normalize(input.NormalWS) * 0.5 + 0.5, 0.0);
 

@@ -56,9 +56,9 @@ cbuffer DirectionalLightBuffer : register(b2)
 
 Texture2D AlbedoMap : register(t0);
 Texture2D NormalMap : register(t1);
-Texture2D SpecularShininessMap : register(t2);
-Texture2D Emission_AO_Map : register(t3);
-Texture2D PositionTexture : register(t4);
+Texture2D Emission_AO_Map : register(t2);
+Texture2D PositionTexture : register(t3);
+Texture2D SpecularShininessMap : register(t4);
 
 StructuredBuffer<PointLight> PointLightBuffer : register(t5);
 StructuredBuffer<SpotLight> SpotLightBuffer : register(t6);
