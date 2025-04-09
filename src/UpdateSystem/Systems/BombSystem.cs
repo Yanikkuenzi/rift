@@ -87,15 +87,15 @@ namespace Rift.UpdateSystem.Systems
                 switch (bombFsm.CurrentState) {
                     case BombState.Thrown:
                         if (bombFsm.StartThrow) {
-                            // if (_kinematicPhysicsMapper.Has(entity))
-                            // {
-                            //     physicsSimulation.RemoveKinematicPhysicsEntity(entity);
-                            //     entityOb.Detach<KinematicPhysicsComponent>();
-                            // }
-                            // physicsSimulation.AddDynamicEntity(entityOb, "bomb", _transformMapper.Get(entity).Position, CollisionLayerMask.Item | CollisionLayerMask.Environment, PhysicsObjectType.Item);
+                            if (_kinematicPhysicsMapper.Has(entity))
+                            {
+                                physicsSimulation.RemoveKinematicPhysicsEntity(entity);
+                                entityOb.Detach<KinematicPhysicsComponent>();
+                            }
+                            physicsSimulation.AddDynamicEntity(entityOb, "bomb", _transformMapper.Get(entity).Position, CollisionLayerMask.Environment, PhysicsObjectType.Bomb);
                             bombFsm.StartThrow = false;
                             
-                            // Logger.Maddie("Bomb").Information($"Removed kinematic component from bomb and added dynamic");
+                            Logger.Yanik("Bomb").Information($"Removed kinematic component from bomb and added dynamic");
                             Throw(entity, bombFsm, physicsSimulation);
                         }
                         Logger.Maddie("Bomb").Information($"Being thrown : {_transformMapper.Get(entity).Position}");
@@ -211,12 +211,26 @@ namespace Rift.UpdateSystem.Systems
             var physics = _dynamicPhysicsMapper.Get(entityId);
             var bodyHandle = physics.Body.Handle;
             var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
+            var bomb = _bombMapper.Get(entityId);
+            var transformStart = _transformMapper.Get(entityId);
+            var transformEnd = _transformMapper.Get(bomb.TargetEntity.Id);
             physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
-            Vector3 throwVector = bombFsm.ThrowDirection * bombFsm.ThrowForce;
-            throwVector.Y = 5f;
 
-            bodyReference.ApplyLinearImpulse(throwVector); 
-            Logger.Maddie("Bomb").Information($"Bomb Thrown in direction : {throwVector}");
+            // Vector from the curent position of the bomb to the target position
+            Vector3 diff = (transformEnd.Position - transformStart.Position);
+            // The maximum height over the current bomb position the throw should reach
+            // Compute the Y-component of the throw vector using conservation of energy
+            // E_potential = E_kinetic => mgh = 1/2 mv^2 => v = sqrt(2gh)
+            Vector3 impulse = Vector3.Zero;
+            impulse.Y = (float)Math.Sqrt(2* GameConfig.Gravity * GameConfig.Bomb.ThrowHeight);
+            // Compute the time the bomb needs to go up and come back down
+            float t = 2*impulse.Y / GameConfig.Gravity;
+            // Compute the X and Z components of the throw vector using the time of flight
+            impulse.X = diff.X / t;
+            impulse.Z = diff.Z / t;
+
+            bodyReference.ApplyLinearImpulse(impulse); 
+            Logger.Yanik("Bomb").Information($"Bomb Thrown in direction : {impulse}");
 
         }
 

@@ -14,6 +14,8 @@ namespace Rift.Config
         // For Yanik
         public static string AssetDirectory = "C:\\Users\\b_bal\\Code\\Gamelab2025-Mountain-Team3\\src\\";
 
+        public static float Gravity = 9.81f; 
+
         public static class Camera
         {
             public static Vector3 cameraPos = new Vector3(43, 37, 0);
@@ -117,6 +119,8 @@ namespace Rift.Config
             public static float StandardBombEffectDuration = 3.0f;
             public static float RiverBombEffectDuration = 60.0f;
             public static float AimingSpeed = 10.0f; // How fast does the target move while aiming
+            public static float ThrowHeight = 4.0f; // How fast does the target move while aiming
+
         }
 
         public static class Audio

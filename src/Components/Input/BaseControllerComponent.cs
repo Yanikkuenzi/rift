@@ -61,14 +61,14 @@ public abstract class BaseControllerComponent
 
             var physicsSimulation = PhysicsSimulation.Singleton;
             
-            Vector3 pos = new Vector3(15f, 1f, 0f);
+            Vector3 pos = new Vector3(15f, 2f, 0f);
             // Vector3 pos = new Vector3(1f, 5f, 1f);
 
             EntityFactory.CreateBomb(
                 pos,
                 Matrix.Identity,
-                new Vector3(0.7f),
-                "character",
+                new Vector3(0.5f),
+                "bomb",
                 "BombMaterial",
                 Enums.BombTypes.StandardBomb,
                 renderComponent
@@ -107,6 +107,8 @@ public abstract class BaseControllerComponent
                         break;
                     case BombState.Aiming:
                         bombState.Fire(BombTrigger.Throw);
+                        bombState.StartThrow = true;
+                        stateMachine.DropItem();
                         break;
                 }
         }

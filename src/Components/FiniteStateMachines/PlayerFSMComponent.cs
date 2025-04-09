@@ -140,9 +140,7 @@ namespace Rift.Components.FiniteStateMachines
                 }else{
                     animationRuntime.SetAnimation("IdleCarry", true);
                     animationRuntime.SetSpeed(1.0f);
-
                 }
-
                 
             }
         }

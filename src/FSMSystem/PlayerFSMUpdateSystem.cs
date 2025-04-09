@@ -162,7 +162,14 @@ namespace Rift.UpdateSystem.Systems
             }
 
             if (closeBomb != -1) {
+                // TODO: uncomment, just for debugging
                 controller.Update(stateMachine, _bombFSMMapper.Get(closeBomb), closeBomb);
+                // if (controller.WasInteractPressed) {
+                //     _bombFSMMapper.Get(closeBomb).Fire(BombTrigger.Arm);
+                //     stateMachine.PickupItem(closeBomb, true);
+                //     Logger.Yanik("Bomb").Information($"Bomb picked up, {stateMachine.IsBomb}, {stateMachine.IsCarrying}");
+                // }
+
             }
 
             if (closeForge != -1) {

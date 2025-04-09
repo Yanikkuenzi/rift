@@ -12,6 +12,7 @@ using Rift;
 using System.Reflection.Metadata;
 using System.CodeDom.Compiler;
 using System.Windows.Forms.Design;
+using Rift.Config;
 
 public class PhysicsSimulation
 {
@@ -65,7 +66,7 @@ public class PhysicsSimulation
         LayerMask = new CollidableProperty<CollisionLayerMask>();
 
         _customNarrowPhaseCallbacks = new CustomNarrowPhaseCallbacks(LayerMask);
-        _customPoseIntegratorCallbacks = new CustomPoseIntegratorCallbacks(new Vector3(0.0f, -9.81f, 0.0f));
+        _customPoseIntegratorCallbacks = new CustomPoseIntegratorCallbacks(new Vector3(0.0f, -GameConfig.Gravity, 0.0f));
         _bufferPool = new BufferPool();
 
         PhysicsSim = Simulation.Create(
