@@ -50,7 +50,6 @@ namespace Rift.UpdateSystem.Systems
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
             var physicsSimulation = PhysicsSimulation.Singleton;
             
-
             if (ActiveEntities == null)
             {
                 Logger.Maddie("Bomb").Information("No active Entities in Bomb System");
@@ -82,9 +81,11 @@ namespace Rift.UpdateSystem.Systems
                     }
                 }
 
+                // Hide the target, only show it when aiming
+                _renderInstanceMapper.Get(bomb.TargetEntity.Id).IsVisible = false;
+
                 switch (bombFsm.CurrentState) {
                     case BombState.Thrown:
-
                         if (bombFsm.StartThrow) {
                             // if (_kinematicPhysicsMapper.Has(entity))
                             // {
@@ -134,7 +135,12 @@ namespace Rift.UpdateSystem.Systems
                         entityOb.Detach<ItemStateMachineComponent>();
                         entityOb.Detach<TransformComponent>();
 
+                        DestroyEntity(bomb.TargetEntity.Id);
                         DestroyEntity(entity);
+                        break;
+                    case BombState.Aiming:
+                        // Show the target while aiming
+                        _renderInstanceMapper.Get(bomb.TargetEntity.Id).IsVisible = true;
                         break;
                     default:
                         break;
@@ -216,16 +222,5 @@ namespace Rift.UpdateSystem.Systems
 
         public void throwMovement(PhysicsSimulation physicsSimulation) {}
 
-
-       
-
-
-        //ThrowBomb
-        public void ThrowBomb()
-        {
-            
-        }
-
-        
     }
 }

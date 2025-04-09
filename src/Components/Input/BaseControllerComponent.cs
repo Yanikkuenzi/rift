@@ -22,7 +22,7 @@ public abstract class BaseControllerComponent
     public bool WasDashPressed { get; set; } = false;
     public bool WasForgeInteractPressed { get; set; } = false;
 
-    public bool IsThrowPressed { get; protected set; } = false;
+    public bool WasThrowPressed { get; protected set; } = false;
     public bool WasThrowReleased { get; protected set; } = false;
 
     public bool IsPausePressed { get; set; } = false;
@@ -34,7 +34,16 @@ public abstract class BaseControllerComponent
     public abstract void Update();
     public BaseControllerComponent(){}
 
-    public void Update(MovementComponent movementComponent)
+    public void UpdateAim(MovementComponent movementComponent) {
+        if (movementComponent is null)
+        {
+            Logger.Yanik($"Movement").Warning("No movement component detected");
+            return;
+        }
+        movementComponent.Velocity = Aim * movementComponent.Speed;
+    }
+
+    public void UpdateDirection(MovementComponent movementComponent)
     {
 
         if (movementComponent == null)
@@ -52,7 +61,7 @@ public abstract class BaseControllerComponent
 
             var physicsSimulation = PhysicsSimulation.Singleton;
             
-            Vector3 pos = new Vector3(-15f, 2f, 0f);
+            Vector3 pos = new Vector3(15f, 1f, 0f);
             // Vector3 pos = new Vector3(1f, 5f, 1f);
 
             EntityFactory.CreateBomb(
@@ -84,41 +93,58 @@ public abstract class BaseControllerComponent
 
         if (WasInteractPressed)
         {
+            Logger.Yanik("Bomb").Information($"Trying to pick up bomb {bombId}");
             bombState.Update(stateMachine, bombId);
         }
-        else if (stateMachine.IsCarrying && stateMachine.IsBomb) {
-            if (IsThrowPressed && !IsCharging)
-            {
-                IsCharging = true;
-                ThrowChargeAmount = 0f;
-                Logger.Maddie("Bomb").Information("Charging throw..");
-            }
-            if (IsCharging && IsThrowPressed)
-            {
-                ThrowChargeAmount += 0.05f; 
-                if (ThrowChargeAmount > 1.0f) ThrowChargeAmount = 1.0f;
-                if (ThrowChargeAmount * 100 % 20 == 0) Logger.Maddie("Bomb").Information("Charge amount.. {amount}", ThrowChargeAmount);
-            }
-            if (IsCharging && WasThrowReleased)
-            {
-                float minForce = 1.0f;
-                float maxForce = 6.0f;
-                float throwForce = minForce + (maxForce - minForce) * ThrowChargeAmount;
-                
-                bombState.Fire(BombTrigger.Throw);
-                stateMachine.DropItem();
-                bombState.ThrowForce = throwForce;
-                bombState.ThrowDirection = Aim;
-                bombState.StartThrow = true;
 
-                Logger.Maddie("Bomb").Information("Bomb released");
-
-                IsCharging = false;
-                ThrowChargeAmount = 0f;
-
-            }
+        // Let the player aim/fire the bomb if they're carrying one
+        if (stateMachine.IsCarrying && stateMachine.IsBomb) {
+            if (WasThrowPressed) {
+                Logger.Yanik("Bomb").Information($"Throw pressed current state armed = {bombState.CurrentState == BombState.Armed}");
+                switch (bombState.CurrentState) {
+                    case BombState.Armed:
+                        bombState.Fire(BombTrigger.Aim);
+                        break;
+                    case BombState.Aiming:
+                        bombState.Fire(BombTrigger.Throw);
+                        break;
+                }
         }
 
+            // }
+
+            // if (WasThrowPressed && !IsCharging)
+            // {
+            //     IsCharging = true;
+            //     ThrowChargeAmount = 0f;
+            //     Logger.Maddie("Bomb").Information("Charging throw..");
+            // }
+            // if (IsCharging && WasThrowPressed)
+            // {
+            //     ThrowChargeAmount += 0.05f; 
+            //     if (ThrowChargeAmount > 1.0f) ThrowChargeAmount = 1.0f;
+            //     if (ThrowChargeAmount * 100 % 20 == 0) Logger.Maddie("Bomb").Information("Charge amount.. {amount}", ThrowChargeAmount);
+            // }
+            // if (IsCharging && WasThrowReleased)
+            // {
+            //     float minForce = 1.0f;
+            //     float maxForce = 6.0f;
+            //     float throwForce = minForce + (maxForce - minForce) * ThrowChargeAmount;
+
+            //     bombState.Fire(BombTrigger.Throw);
+            //     stateMachine.DropItem();
+            //     bombState.ThrowForce = throwForce;
+            //     bombState.ThrowDirection = Aim;
+            //     bombState.StartThrow = true;
+
+            //     Logger.Maddie("Bomb").Information("Bomb released");
+
+            //     IsCharging = false;
+            //     ThrowChargeAmount = 0f;
+
+            // }
+
+        }
     }
 
     public void UpdateForge(CharacterComponent character, PlayerStateMachineComponent stateMachine, int characterId, ForgeComponent forge, ForgeStateMachineComponent forgeFSM, int forgeId, 

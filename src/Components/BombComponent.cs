@@ -1,6 +1,7 @@
 // Maddie
 using System.Numerics;
 using Microsoft.Xna.Framework;
+using MonoGame.Extended.ECS;
 using Rift.Config;
 
 namespace Rift.Components
@@ -16,11 +17,12 @@ namespace Rift.Components
         
         public float CountdownDuration { get; private set; }
         public float ExplosionDuration { get; private set; } = GameConfig.Bomb.ExplosionDuration;
+        public Entity TargetEntity { get; set; } // Used to aim the bomb
 
 
-        public BombComponent(Enums.BombTypes bombType)
-        {
+        public BombComponent(Enums.BombTypes bombType, Entity targetEntity) {
             BombType = bombType;
+            TargetEntity = targetEntity;
             SetAttributes(bombType);
         }
 

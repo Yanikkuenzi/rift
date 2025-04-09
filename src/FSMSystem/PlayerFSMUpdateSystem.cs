@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Numerics;
 using System.Security.Cryptography.Xml;
 using System.Threading.Tasks.Dataflow;
+using System.Windows.Forms;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
 using MonoGame.Extended.ECS.Systems;
@@ -81,10 +82,12 @@ namespace Rift.UpdateSystem.Systems
             }
         }
 
+        // Todo: might want to refactor, this is a bit nasty
         private void UpdateStates(GameTime gameTime, int entity, BaseControllerComponent controller)
         {
             var physicsSimulation = PhysicsSimulation.Singleton;
 
+            // Player components
             var stateMachine = _stateMachineMapper.Get(entity);
             var character = _characterMapper.Get(entity);
             var movement = _movementMapper.Get(entity);
@@ -102,47 +105,41 @@ namespace Rift.UpdateSystem.Systems
                 Logger.Maddie("Bomb").Information("Bomb destroyed carried bomb"); 
             }
 
+            // Store indices of closest entities (i.e., item, bomb, forge)
             int closeItem = -1;
-
             int closeBomb = -1;
-
             int closeForge = -1;
 
 
             // Compute close item that can be picked up
-            // TODO: pick closest item instead of arbitrary one in the sphere
+            // TODO: Might be clearer if we split this into three loops where each loop
+            // only checks for one type of entity (item, bomb, forge) using the
+            // corresponding argument for GetAllNearbyEntitiesSphere
             var entities = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f);
             foreach (var nearbyEntity in entities)
             {
-                if (_itemMapper.Has(nearbyEntity.entityId))
-                {
+                if (_itemMapper.Has(nearbyEntity.entityId) && closeItem == -1) {
                     closeItem = nearbyEntity.entityId;
                     //break; -- commented out for now cause we could have close item and close bomb ?
                 }
 
-                if (_bombMapper.Has(nearbyEntity.entityId))
-                {
+                if (_bombMapper.Has(nearbyEntity.entityId) && closeBomb == -1) {
                     closeBomb = nearbyEntity.entityId;
                     //break;
                 }
-            }
 
-            var entitiesForge = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Environment);
-            foreach (var nearbyEntity in entitiesForge)
-            {
-                if (_forgeMapper.Has(nearbyEntity.entityId))
-                {
+                if (_forgeMapper.Has(nearbyEntity.entityId) && closeForge == -1) {
                     closeForge = nearbyEntity.entityId;
-                    break;
+                    //break;
                 }
             }
 
             // Update Controller State
             controller.Update();
             // Update direction of movement component
-            controller.Update(movement);
-            // Update add item if interact to character
+            controller.UpdateDirection(movement);
 
+            // Update add item if interact to character
             if (closeItem != -1)
             {
                 // Remove item from other player, if exists.
@@ -164,19 +161,35 @@ namespace Rift.UpdateSystem.Systems
 
             }
 
-            if (closeBomb != -1)
-            {
+            if (closeBomb != -1) {
                 controller.Update(stateMachine, _bombFSMMapper.Get(closeBomb), closeBomb);
             }
 
-            if (closeForge != -1)
-            {
+            if (closeForge != -1) {
                 controller.UpdateForge(character, stateMachine, entity, _forgeMapper.Get(closeForge), _forgeFSMMapper.Get(closeForge), closeForge, _itemMapper, _itemFSMMapper, _transformMapper, _bombFSMMapper);
             }
+
             // Update statemachine depending on controller
             stateMachine.UpdateState(controller, gameTime);
-            // Update movementcomponent depending on controller
+            // Update statemachine depending on movementcomponent
             stateMachine.Update(movement);
+
+            AimBomb(controller, character);
+        }
+
+        // Updates the target position of the bomb if the 
+        // player is carrying one and currently aiming
+        public void AimBomb(BaseControllerComponent controller, CharacterComponent character) {
+            if (character.Bomb == -1) return;
+
+            BombStateMachineComponent bombFSM = _bombFSMMapper.Get(character.Bomb);
+            // Don't need to do anything if the player is not aiming at the moment
+            if (bombFSM.CurrentState != BombState.Aiming) return;
+
+            BombComponent bomb = _bombMapper.Get(character.Bomb);
+            MovementComponent movement = _movementMapper.Get(bomb.TargetEntity.Id);
+            controller.UpdateAim(movement);
         }
     }
+
 }

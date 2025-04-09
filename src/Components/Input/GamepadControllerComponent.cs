@@ -53,7 +53,7 @@ public class GamepadControllerComponent : BaseControllerComponent
         WasInteractPressed = _previousState.IsButtonUp(Buttons.A) && state.IsButtonDown(Buttons.A);
         WasForgeInteractPressed = _previousState.IsButtonUp(Buttons.X) && state.IsButtonDown(Buttons.X);
         WasDashPressed = _previousState.IsButtonUp(Buttons.RightShoulder) && state.IsButtonDown(Buttons.RightShoulder);
-        IsThrowPressed = state.IsButtonDown(Buttons.RightTrigger);
+        WasThrowPressed = state.IsButtonUp(Buttons.RightTrigger) && _previousState.IsButtonDown(Buttons.RightTrigger);
         WasThrowReleased = state.IsButtonUp(Buttons.RightTrigger) && _previousState.IsButtonDown(Buttons.RightTrigger);
         IsPausePressed = state.IsButtonDown(Buttons.Start);
         WasPausePressed = _previousState.IsButtonUp(Buttons.Start) && state.IsButtonDown(Buttons.Start);

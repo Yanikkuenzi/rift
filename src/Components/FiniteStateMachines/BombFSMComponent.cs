@@ -33,7 +33,7 @@ namespace Rift.Components.FiniteStateMachines
             _stateMachine.Configure(BombState.Inactive)
                 .Permit(BombTrigger.Arm, BombState.Armed)
                 .OnEntry(() => { 
-                    Logger.Maddie("Bomb").Information("Bomb is inactive (in deposit station)");
+                    Logger.Yanik("Bomb").Information("Bomb is inactive (in deposit station)");
                     CountdownTimer = 0f;
                     IsCountdownActive = false;
                     ExplosionTimer = 0f;
@@ -41,25 +41,27 @@ namespace Rift.Components.FiniteStateMachines
 
             _stateMachine.Configure(BombState.Aiming)
                 .Permit(BombTrigger.Throw, BombState.Thrown)
+                .Permit(BombTrigger.Drop, BombState.Dropped)
                 .OnEntry(() => {
-                    Logger.Maddie("Bomb").Information("Bomb is aiming (in hand)");
+                    Logger.Yanik("Bomb").Information("Bomb is aiming (in hand)");
                 });
                
             _stateMachine.Configure(BombState.Armed)
                 .Permit(BombTrigger.Drop, BombState.Dropped)
                 .Permit(BombTrigger.Throw, BombState.Thrown)
+                .Permit(BombTrigger.Aim, BombState.Aiming)
                 .OnEntry(() => {
-                    Logger.Maddie("Bomb").Information("Bomb armed (picked up)");
+                    Logger.Yanik("Bomb").Information("Bomb armed (picked up)");
                     IsHeld = true;
                     IsCountdownActive = false;
-                    CountdownTimer = 0f; //  reset timer
+                    CountdownTimer = 0f;
                 });
                
             _stateMachine.Configure(BombState.Dropped)
                 .Permit(BombTrigger.Arm, BombState.Armed)
                 .Permit(BombTrigger.Explode, BombState.Exploding)
                 .OnEntry(() => {
-                    Logger.Maddie("Bomb").Information("Bomb dropped");
+                    Logger.Yanik("Bomb").Information("Bomb dropped");
                     IsHeld = false;
                     IsCountdownActive = true;
                 });
@@ -67,7 +69,7 @@ namespace Rift.Components.FiniteStateMachines
             _stateMachine.Configure(BombState.Thrown)
                 .Permit(BombTrigger.Explode, BombState.Exploding)
                 .OnEntry(() => {
-                    Logger.Maddie("Bomb").Information("Bomb thrown");
+                    Logger.Yanik("Bomb").Information("Bomb thrown");
                     IsHeld = false;
                     IsCountdownActive = true;
                 });
@@ -75,7 +77,7 @@ namespace Rift.Components.FiniteStateMachines
             _stateMachine.Configure(BombState.Exploding)
                 .Permit(BombTrigger.Expire, BombState.Expired)
                 .OnEntry(() => {
-                    Logger.Maddie("Bomb").Information("Bomb exploding");
+                    Logger.Yanik("Bomb").Information("Bomb exploding");
                     CountdownTimer = 0f;
                     IsCountdownActive = false;
                     ExplosionTimer = 0f;
@@ -84,18 +86,16 @@ namespace Rift.Components.FiniteStateMachines
                
             _stateMachine.Configure(BombState.Expired)
                 .OnEntry(() => {
-                    Logger.Maddie("Bomb").Information("Bomb expired");
+                    Logger.Yanik("Bomb").Information("Bomb expired");
                 });
         }
 
         public void UpdateState(GameTime gameTime)
         {
         
-            
             switch (CurrentState) 
             {
                 case BombState.Inactive:
-                    // TODO : implement with player interaction trigger to next state
                     break;
                     
                 case BombState.Armed:

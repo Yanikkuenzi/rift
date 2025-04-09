@@ -34,12 +34,12 @@ public class InputMovementUpdateSystem : EntityUpdateSystem
 
             if (_keyboardControllerMapper.Has(entity)){
                 KeyboardControllerComponent keyboard = _keyboardControllerMapper.Get(entity);
-                keyboard.Update(movementComponent);
+                keyboard.UpdateDirection(movementComponent);
             }
 
             if (_gamepadControllerMapper.Has(entity)){
                 GamepadControllerComponent gamepad = _gamepadControllerMapper.Get(entity);
-                gamepad.Update(movementComponent);
+                gamepad.UpdateDirection(movementComponent);
             }
          
         }

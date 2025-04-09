@@ -55,7 +55,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             {
 
                 // **Step 2: Render Scene into Albedo Buffer**
-                var renderGroups = ActiveEntities.GroupBy(e => _instanceMapper.Get(e).RenderData);
+                var renderGroups = ActiveEntities.Where(e => _instanceMapper.Get(e).IsVisible).GroupBy(e => _instanceMapper.Get(e).RenderData);
 
                 foreach (var renderGroup in renderGroups)
                 {

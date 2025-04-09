@@ -147,23 +147,41 @@ public static class EntityFactory
             // Box bombBox = new Box(position.X, position.Y, position.Z);
             physicsSimulation.AddShape(physicsShapeKey, bombBox);
         }
-        var entity = CreateEmptyEntity();
+
+        // Create the target entity for the bomb first and 
+        // pass it as a reference to the bomb component
+        var targetEntity = CreateEmptyEntity();
+        // Initialize target at the center of the map
+        var targetComponent = new TargetComponent();
+        // var targetTransformComponent = new TransformComponent(Vector3.UnitY, Matrix4x4.Identity, new Vector3(1f, .1f, 1f));
+        var targetTransformComponent = new TransformComponent(Vector3.UnitY, Matrix4x4.Identity, new Vector3(10f, .1f, 10f));
+        var targetMovementComponent = new MovementComponent(GameConfig.Bomb.AimingSpeed);
+        var targetInstanceRenderComponent = new RenderInstanceComponent(new RenderComponent("cube", "MatBlinn"), "Red");
+        targetInstanceRenderComponent.IsVisible = false;
+
+        targetEntity.Attach(targetComponent);
+        targetEntity.Attach(targetTransformComponent);
+        targetEntity.Attach(targetInstanceRenderComponent);
+        targetEntity.Attach(targetMovementComponent);
+
+
+        var bombEntity = CreateEmptyEntity();
         var transformComponent = new TransformComponent(position, rotation, scale);
         var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
-        var itemComponent = new BombComponent(bombType);
+        var itemComponent = new BombComponent(bombType, targetEntity);
         var stateMachineComponent = new BombStateMachineComponent(itemComponent.CountdownDuration, itemComponent.ExplosionDuration);
-        var movementComponent = new MovementComponent(0f);
+        var movementComponent = new MovementComponent();
 
-        entity.Attach(transformComponent);
-        entity.Attach(renderInstanceComponent);
-        entity.Attach(stateMachineComponent);
-        entity.Attach(movementComponent);
-        entity.Attach(itemComponent);
+        bombEntity.Attach(transformComponent);
+        bombEntity.Attach(renderInstanceComponent);
+        bombEntity.Attach(stateMachineComponent);
+        bombEntity.Attach(movementComponent);
+        bombEntity.Attach(itemComponent);
 
-        //physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
-        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.Environment | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        physicsSimulation.AddKinematicEntity(bombEntity, physicsShapeKey, position, CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        // physicsSimulation.AddDynamicEntity(bombEntity, physicsShapeKey, position, CollisionLayerMask.Environment | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
         Logger.Yanik("Bomb").Information($"Creat bomb entity at {position}");
-        return entity;
+        return bombEntity;
     }
 }
