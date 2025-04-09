@@ -86,15 +86,15 @@ namespace Rift.UpdateSystem.Systems
                     case BombState.Thrown:
 
                         if (bombFsm.StartThrow) {
-                            if (_kinematicPhysicsMapper.Has(entity))
-                            {
-                                physicsSimulation.RemoveKinematicPhysicsEntity(entity);
-                                entityOb.Detach<KinematicPhysicsComponent>();
-                            }
-                            physicsSimulation.AddDynamicEntity(entityOb, "bomb", _transformMapper.Get(entity).Position, CollisionLayerMask.Item | CollisionLayerMask.Environment, PhysicsObjectType.Item);
+                            // if (_kinematicPhysicsMapper.Has(entity))
+                            // {
+                            //     physicsSimulation.RemoveKinematicPhysicsEntity(entity);
+                            //     entityOb.Detach<KinematicPhysicsComponent>();
+                            // }
+                            // physicsSimulation.AddDynamicEntity(entityOb, "bomb", _transformMapper.Get(entity).Position, CollisionLayerMask.Item | CollisionLayerMask.Environment, PhysicsObjectType.Item);
                             bombFsm.StartThrow = false;
                             
-                            Logger.Maddie("Bomb").Information($"Removed kinematic component from bomb and added dynamic");
+                            // Logger.Maddie("Bomb").Information($"Removed kinematic component from bomb and added dynamic");
                             Throw(entity, bombFsm, physicsSimulation);
                         }
                         Logger.Maddie("Bomb").Information($"Being thrown : {_transformMapper.Get(entity).Position}");

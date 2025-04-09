@@ -1,8 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Numerics;
 using MonoGame.Extended.ECS;
 using Rift.Components.FiniteStateMachines;
+using Rift.Components.Render;
+using BepuPhysics.Collidables;
+using Matrix = System.Numerics.Matrix4x4;
 namespace Rift.Components;
 
 public abstract class BaseControllerComponent
@@ -24,6 +28,7 @@ public abstract class BaseControllerComponent
     public bool IsPausePressed { get; set; } = false;
 
     public bool WasPausePressed { get; set; } = false;
+    public bool WasCheatBombsPressed { get; set; } = false;
     public float ThrowChargeAmount { get; protected set; } = 0f;
     public bool IsCharging { get; protected set; } = false;
     public abstract void Update();
@@ -38,6 +43,31 @@ public abstract class BaseControllerComponent
             return;
         }
         movementComponent.Velocity = Direction * movementComponent.Speed;
+
+        // Cheat bombs debugging. Remove later
+        if (WasCheatBombsPressed) {
+            RenderComponent renderComponent = new RenderComponent(
+                "bomb",
+                "MatBlinn");
+
+            var physicsSimulation = PhysicsSimulation.Singleton;
+            
+            Vector3 pos = new Vector3(-15f, 2f, 0f);
+            // Vector3 pos = new Vector3(1f, 5f, 1f);
+
+            EntityFactory.CreateBomb(
+                pos,
+                Matrix.Identity,
+                new Vector3(0.7f),
+                "character",
+                "BombMaterial",
+                Enums.BombTypes.StandardBomb,
+                renderComponent
+                );
+
+            Logger.Yanik("Cheat").Information("Cheated a bomb");
+        }
+
     }
 
     public void Update(PlayerStateMachineComponent stateMachine, ItemStateMachineComponent itemState, int itemId)
@@ -51,6 +81,7 @@ public abstract class BaseControllerComponent
 
     public void Update(PlayerStateMachineComponent stateMachine, BombStateMachineComponent bombState, int bombId)
     {
+
         if (WasInteractPressed)
         {
             bombState.Update(stateMachine, bombId);
@@ -87,7 +118,7 @@ public abstract class BaseControllerComponent
 
             }
         }
-        
+
     }
 
     public void UpdateForge(CharacterComponent character, PlayerStateMachineComponent stateMachine, int characterId, ForgeComponent forge, ForgeStateMachineComponent forgeFSM, int forgeId, 
@@ -101,6 +132,7 @@ public abstract class BaseControllerComponent
                 forgeFSM.updateForgeInputInteraction(characterId, character, stateMachine, forgeId, forge, itemMapper, itemStateMapper, transformMapper);
             }
         }
+
     }
 
     public void Reset(){

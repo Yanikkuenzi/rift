@@ -226,11 +226,11 @@ public class Rift : Game
 
     private void InitializeAimen()
     {
-        Logger.SetActiveUser("Aimen");
+        Logger.SetActiveUser("Yanik");
 
         _graphics.IsFullScreen = false;
-        _graphics.PreferredBackBufferWidth = 2500;
-        _graphics.PreferredBackBufferHeight = 1000;
+        _graphics.PreferredBackBufferWidth = 2800;
+        _graphics.PreferredBackBufferHeight = 1500;
 
         _graphics.ApplyChanges();
 

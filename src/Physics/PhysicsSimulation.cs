@@ -96,7 +96,7 @@ public class PhysicsSimulation
         BodyDescription bodyDescription = BodyDescription.CreateDynamic(
             startPosition,
             new BodyInertia { InverseMass = 1.0f }, // Mass settings
-            new CollidableDescription(shapeIndex, 0.01f),
+            new CollidableDescription(shapeIndex, 0.1f),
             new BodyActivityDescription(0.01f)
         );
 

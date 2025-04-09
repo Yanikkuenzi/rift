@@ -5,8 +5,8 @@ using Rift.Config;
 
 namespace Rift.Components.FiniteStateMachines
 {
-    public enum BombState { Inactive, Armed, Dropped, Thrown, Exploding, Expired } //Do these states also correspond to animated states or will we need an extra FSM 
-    public enum BombTrigger { Arm, Drop, Throw, Explode, Expire }
+    public enum BombState { Inactive, Armed, Dropped, Thrown, Exploding, Expired, Aiming } //Do these states also correspond to animated states or will we need an extra FSM 
+    public enum BombTrigger { Arm, Drop, Throw, Explode, Expire, Aim }
    
     public class BombStateMachineComponent : StateMachineComponent<BombState, BombTrigger>
     {
@@ -25,8 +25,11 @@ namespace Rift.Components.FiniteStateMachines
 
         public bool lockedForge = false;
        
-        public BombStateMachineComponent() : base(BombState.Inactive)
+        public BombStateMachineComponent(float CountdownDuration, float ExplosionDuration) : base(BombState.Inactive)
         {
+            this.CountdownDuration = CountdownDuration;
+            this.ExplosionDuration = ExplosionDuration;
+
             _stateMachine.Configure(BombState.Inactive)
                 .Permit(BombTrigger.Arm, BombState.Armed)
                 .OnEntry(() => { 
@@ -34,6 +37,12 @@ namespace Rift.Components.FiniteStateMachines
                     CountdownTimer = 0f;
                     IsCountdownActive = false;
                     ExplosionTimer = 0f;
+                });
+
+            _stateMachine.Configure(BombState.Aiming)
+                .Permit(BombTrigger.Throw, BombState.Thrown)
+                .OnEntry(() => {
+                    Logger.Maddie("Bomb").Information("Bomb is aiming (in hand)");
                 });
                
             _stateMachine.Configure(BombState.Armed)
@@ -95,24 +104,21 @@ namespace Rift.Components.FiniteStateMachines
                     
                 case BombState.Dropped:
                     CountdownTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
-                    if (CountdownTimer >= CountdownDuration)
-                    {
+                    if (CountdownTimer >= CountdownDuration) {
                         Fire(BombTrigger.Explode);
                     }
                     break;
                     
                 case BombState.Thrown:
                     CountdownTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
-                    if (CountdownTimer >= CountdownDuration)
-                    {
+                    if (CountdownTimer >= CountdownDuration) {
                         Fire(BombTrigger.Explode);
                     }
                     break;
                     
                 case BombState.Exploding:
                     ExplosionTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
-                    if (ExplosionTimer >= ExplosionDuration)
-                    {
+                    if (ExplosionTimer >= ExplosionDuration) {
                         Fire(BombTrigger.Expire);
                     }
                     break;

@@ -158,5 +158,8 @@ namespace Rift.Components
             var types = _itemBuffer.Select(item => item.ItemType).ToList();
             return types.Contains(type);
         }
+
+        // TODO: remove, only for debugging
+        public void SetItemBuffer(List<ItemComponent> buf) => _itemBuffer = buf;
     }
 }

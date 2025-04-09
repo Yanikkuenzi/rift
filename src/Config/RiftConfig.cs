@@ -10,9 +10,9 @@ namespace Rift.Config
     {
 
         public const float Epsilon = 1e-5f;
-        public static string AssetDirectory = AppDomain.CurrentDomain.BaseDirectory;
+        // public static string AssetDirectory = AppDomain.CurrentDomain.BaseDirectory;
         // For Yanik
-        // public static string AssetDirectory = "C:\\Users\\b_bal\\Code\\Gamelab2025-Mountain-Team3\\src\\";
+        public static string AssetDirectory = "C:\\Users\\b_bal\\Code\\Gamelab2025-Mountain-Team3\\src\\";
 
         public static class Camera
         {
@@ -23,7 +23,7 @@ namespace Rift.Config
             public static float DashDuration = 0.5f;
             public static float StunDuration = 5f;
 
-            public static float BaseMovementSpeed = 7.0f;
+            public static float BaseMovementSpeed = 15.0f;
             public static float DashSpeed = 20.0f;
 
             public static double DashCoolDown = 1.5;
@@ -32,10 +32,10 @@ namespace Rift.Config
 
         public static class Forge
         {
-            public static float heatDuration = 45.0f;
+            public static float heatDuration = 4500000.0f;
 
             // for now 1 simple value, might add new ones depending on items
-            public static float craftingDuration = 10.0f;
+            public static float craftingDuration = .1f;
         }
 
 
@@ -115,7 +115,7 @@ namespace Rift.Config
             public static float ExplosionDuration = 0.5f; // Same for both types of bombs
 
             public static float StandardBombEffectDuration = 3.0f;
-            public static float RiverBombEffectDuration = 10.0f;
+            public static float RiverBombEffectDuration = 60.0f;
         }
 
         public static class Audio

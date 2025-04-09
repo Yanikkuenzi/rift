@@ -139,18 +139,19 @@ public static class EntityFactory
 
     }
 
-    public static Entity CreateBomb(Vector3 position, Matrix4x4 rotation, Vector3 scale, Vector3 physicsPos, string physicsShapeKey, string material, Rift.Enums.BombTypes bombType, RenderComponent renderComponent)
+    public static Entity CreateBomb(Vector3 position, Matrix4x4 rotation, Vector3 scale, string physicsShapeKey, string material, Rift.Enums.BombTypes bombType, RenderComponent renderComponent)
     {
         var physicsSimulation = PhysicsSimulation.Singleton;
-        if (!physicsSimulation.hasShape(physicsShapeKey))
-        {
-            throw new Exception($"No physics Object with key '{physicsShapeKey}' in physics simulation");
+        if (!physicsSimulation.hasShape(physicsShapeKey)) {
+            Box bombBox = new Box(scale.X, scale.Y, scale.Z);
+            // Box bombBox = new Box(position.X, position.Y, position.Z);
+            physicsSimulation.AddShape(physicsShapeKey, bombBox);
         }
         var entity = CreateEmptyEntity();
         var transformComponent = new TransformComponent(position, rotation, scale);
         var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
-        var stateMachineComponent = new BombStateMachineComponent();
         var itemComponent = new BombComponent(bombType);
+        var stateMachineComponent = new BombStateMachineComponent(itemComponent.CountdownDuration, itemComponent.ExplosionDuration);
         var movementComponent = new MovementComponent(0f);
 
         entity.Attach(transformComponent);
@@ -159,8 +160,10 @@ public static class EntityFactory
         entity.Attach(movementComponent);
         entity.Attach(itemComponent);
 
-        physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        //physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.Environment | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
+        Logger.Yanik("Bomb").Information($"Creat bomb entity at {position}");
         return entity;
     }
 }

@@ -37,11 +37,11 @@ namespace Rift.UpdateSystem.Systems
                 var river = _riverMapper.Get(entity);
                 var stateMachine = _stateMachineMapper.Get(entity);
 
-                // Update the state machine for each area
+                // Update the state machine for each river
                 // to count down time until the area is unblocked
                 stateMachine.UpdateState(gameTime);
 
-                // Perform actions on state change
+                // Only perform actions on state change
                 if (stateMachine.CurrentState == stateMachine.LastState) continue;
 
                 var physicsSimulation = PhysicsSimulation.Singleton;

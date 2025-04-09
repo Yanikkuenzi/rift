@@ -57,6 +57,7 @@ public class GamepadControllerComponent : BaseControllerComponent
         WasThrowReleased = state.IsButtonUp(Buttons.RightTrigger) && _previousState.IsButtonDown(Buttons.RightTrigger);
         IsPausePressed = state.IsButtonDown(Buttons.Start);
         WasPausePressed = _previousState.IsButtonUp(Buttons.Start) && state.IsButtonDown(Buttons.Start);
+        WasCheatBombsPressed = state.IsButtonUp(Buttons.B) && _previousState.IsButtonDown(Buttons.B);
 
         _previousState = state;
     }
