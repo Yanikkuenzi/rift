@@ -9,6 +9,16 @@
             "Key": "StartTheme",
             "Path": "Tracks/StartAmbiance.wav",
             "Type": "Song"
+        },
+        {
+            "Key": "Bomb1",
+            "Path": "Effects/Bomb1(F#minor).wav",
+            "Type": "SoundEffect"
+        },
+        {
+            "Key": "Bomb2",
+            "Path": "Effects/Bomb2(A#minor).wav",
+            "Type": "SoundEffect"
         }
     ]
 }

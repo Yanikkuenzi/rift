@@ -2,6 +2,7 @@ using System;
 using Microsoft.Xna.Framework;
 using Stateless;
 using Rift.Config;
+using Rift.AudioSystem;
 
 namespace Rift.Components.FiniteStateMachines
 {
@@ -71,6 +72,7 @@ namespace Rift.Components.FiniteStateMachines
                     IsCountdownActive = false;
                     ExplosionTimer = 0f;
                     Explode = true;
+                    SoundEffectsSystem.Instance.PlayRandomSound("Bomb");
                 });
                
             _stateMachine.Configure(BombState.Expired)
