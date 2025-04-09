@@ -166,6 +166,12 @@ namespace Rift.UpdateSystem.Systems
                     playerFsm.Stun();
                     Logger.Maddie("Bomb").Information($"Player stunned!");
                 }
+                // ADDED - desroy all objects in radius
+                if (_itemFsmMapper.Has(nearbyEntity.entityId)) {
+                    var itemFsm = _itemFsmMapper.Get(nearbyEntity.entityId);
+                    itemFsm.Fire(ItemTrigger.DestroyItem);
+
+                }
 
             }
     
