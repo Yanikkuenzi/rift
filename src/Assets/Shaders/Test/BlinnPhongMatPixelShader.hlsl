@@ -28,7 +28,9 @@ struct MaterialData
     float3 SpecularAlbedo;
     float Shininess;
     float AmbientOcclusion;
-    float3 _padding2;
+    float Metallic;
+    float Roughness;
+    float _padding2;
     float3 Emission;
     float _padding3;
 };
@@ -49,10 +51,12 @@ PS_OUTPUT PS(VS_OUTPUT input)
     // Store Albedo and Opacity in Albedo render target
     output.Albedo = float4(material.Albedo, material.Opacity);
     // Store Normal (Encoded in world space)
-    output.Normal = float4(normalize(input.NormalWS) * 0.5 + 0.5, 0.0);
+    // output.Normal = float4(normalize(input.NormalWS) * 0.5 + 0.5, material.Metallic);
+    output.Normal = float4(normalize(input.NormalWS) * 0.5 + 0.5, material.Metallic);
+
 
     // Store Specular Albedo and Shininess
-    output.SpecularShininess = float4(material.SpecularAlbedo, material.Shininess);
+    output.SpecularShininess = float4(material.SpecularAlbedo, material.Roughness);
 
     // Store Emission and Ambient Occlusion
     output.Emission_AO = float4(material.Emission, material.AmbientOcclusion);

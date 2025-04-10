@@ -55,7 +55,7 @@ namespace Rift.RenderSystem
 
             _statusBarRenderSystem.Draw(gameTime);
 
-            _debugRenderSystem.Draw(gameTime);
+            // _debugRenderSystem.Draw(gameTime);
             _uiRenderSystem.Draw(gameTime); 
 
             DX11Params.Singleton.SwapChain.Present(1, PresentFlags.None);

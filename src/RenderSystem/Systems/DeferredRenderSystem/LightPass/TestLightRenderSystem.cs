@@ -92,15 +92,15 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             AssetLoader assetLoader = AssetLoader.Singleton;
 
             // BeginDraw();
-        var pointLights = ActiveEntities
-        .Where(e => _pointLightMapper.Has(e)) // Ensure entity has a PointLightComponent
-        .Select(e => _pointLightMapper.Get(e).LightData)
-        .ToArray();
+            var pointLights = ActiveEntities
+            .Where(e => _pointLightMapper.Has(e)) // Ensure entity has a PointLightComponent
+            .Select(e => _pointLightMapper.Get(e).LightData)
+            .ToArray();
 
-        var spotLights = ActiveEntities
-        .Where(e => _spotLightMapper.Has(e)) // Ensure entity has a SpotLightComponent
-        .Select(e => _spotLightMapper.Get(e).LightData)
-        .ToArray();
+            var spotLights = ActiveEntities
+            .Where(e => _spotLightMapper.Has(e)) // Ensure entity has a SpotLightComponent
+            .Select(e => _spotLightMapper.Get(e).LightData)
+            .ToArray();
 
             
             _pointLightBuffer.Update(context, pointLights);
@@ -138,10 +138,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
             context.UpdateSubresource(globalDirectionalLight, _directionalLightBuffer);
 
-            var v = new Vector4(5.0f, 5.0f, 5.0f, 0.0f);
-            context.UpdateSubresource(v, _cameraPositionBuffer);
-
-            context.PSSetConstantBuffer(0, _cameraPositionBuffer);
+            BufferManager.Singleton.PSSetConstantBuffer(context, "cameraPosition", 0);
+            // context.PSSetConstantBuffer(0, _cameraPositionBuffer);
             context.PSSetConstantBuffer(1, _ambientLightBuffer);
             context.PSSetConstantBuffer(2, _directionalLightBuffer);
 

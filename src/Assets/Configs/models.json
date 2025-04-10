@@ -349,6 +349,13 @@
         "Animation": false,
         "Skeletal": false
 
+      },
+      { 
+        "Key": "Sphere",
+        "Path": "Sphere.obj",
+        "Animation": false,
+        "Skeletal": false
+
       }
       
       

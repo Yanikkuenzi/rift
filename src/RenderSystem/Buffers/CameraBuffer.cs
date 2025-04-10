@@ -15,7 +15,7 @@ namespace Rift.RenderSystem.Buffers
         public Matrix4x4 ViewProjectionMatrix => ViewMatrix * ProjectionMatrix;
         public Matrix4x4 CameraWorldMatrix { get; private set; }
 
-        public Vector3 CameraPosition { get; private set; } = new Vector3(40, 40, 0); // Initial position
+        public Vector3 CameraPosition { get; private set; } = new Vector3(10, 10, 0.001f); // Initial position
         private Vector3 _cameraTarget = new Vector3(0, 0, 0);
         private Vector3 _cameraUp = Vector3.UnitY;
         private float _cameraSpeed = 10.0f;
@@ -51,6 +51,7 @@ namespace Rift.RenderSystem.Buffers
 
             BufferManager.Singleton.UpdateConstantBuffer(context, "cameraProjection", viewProjection);
             BufferManager.Singleton.UpdateConstantBuffer(context, "cameraWorld", cameraWorld);
+            BufferManager.Singleton.UpdateConstantBuffer(context, "cameraPosition", new Vector4(CameraPosition, 0));
         }
 
         private void InitializeConstantBuffer(ID3D11Device device)
@@ -61,12 +62,12 @@ namespace Rift.RenderSystem.Buffers
                 BindFlags = BindFlags.ConstantBuffer,
                 CPUAccessFlags = CpuAccessFlags.Write,
                 MiscFlags = ResourceOptionFlags.None,
-                ByteWidth = (uint)Marshal.SizeOf<Matrix4x4>(),
                 StructureByteStride = 0
             };
 
             BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "cameraProjection", bufferDesc);
             BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "cameraWorld", bufferDesc);
+            BufferManager.Singleton.createConstantBuffer<Vector4>(device, "cameraPosition", bufferDesc); // bytewidth must be aligned
         }
     }
 }

@@ -57,22 +57,5 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
             LightPassRenderSystem.Draw(gameTime);
 
         }
-
-
-        // private void DrawDebug()
-        // {
-        //     ID3D11DeviceContext context = DX11Params.Singleton.Context;
-        //     AssetLoader assetLoader = AssetLoader.Singleton;
-
-        //     context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV);
-        //     context.ClearRenderTargetView(DX11Params.Singleton.BackBufferRTV, new Color4(0, 0, 0, 0));  // Transparent
-        //     context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-        //     context.PSSetShaderResource(2, GBuffer.Singleton.AlbedoSRV);
-        //     context.PSSetShaderResource(1, GBuffer.Singleton.NormalRoughnessMetallicSRV);
-        //     context.PSSetShaderResource(0, GBuffer.Singleton.EmissiveAOSRV);
-        //     assetLoader.SetVertexShader(context, "debug");
-        //     assetLoader.SetPixelShader(context, "debug");
-        //     context.Draw(3, 0);
-        // }
     }
 }

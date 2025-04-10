@@ -48,7 +48,7 @@ public class DebugRenderSystem
 
         DrawGBufferViewport(topLeft, "Albedo");
         DrawGBufferViewport(topRight, "NormalMetallic");
-        DrawGBufferViewport(bottomLeft, "Emissive");
+        DrawGBufferViewport(bottomLeft, "Position");
         DrawGBufferDepthStencil(bottomRight);
 
 

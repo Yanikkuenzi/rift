@@ -63,6 +63,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
                     
                     var offset =  Matrix4x4.Transpose(renderData.MeshOffset);
                     var instances = renderGroup.Select(e => _transformMapper.Get(e).WorldMatrix).ToArray();
+                    var normals = renderGroup.Select(e => _transformMapper.Get(e).NormalMatrix).ToArray();
+
                     var materials = renderGroup.Select(e => _instanceMapper.Get(e).CurrentMaterialIndex).ToArray();
                     // reset the colors
                     renderGroup.Select(entity =>
@@ -80,8 +82,11 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
                     BufferManager.Singleton.UpdateConstantBuffer(context, "meshOffset", offset);
                     BufferManager.Singleton.UpdateStructuredBuffer(context, "worldMatrices", instances);
+                    BufferManager.Singleton.UpdateStructuredBuffer(context, "normalMatrices", normals);
+
                     BufferManager.Singleton.UpdateStructuredBuffer(context, "materialIndices", materials);
                     BufferManager.Singleton.VSSetStructuredBuffer(context, "worldMatrices", 0);
+                    BufferManager.Singleton.VSSetStructuredBuffer(context, "normalMatrices", 1);
                     BufferManager.Singleton.PSSetStructuredBuffer(context, "materialIndices", 2);
                     BufferManager.Singleton.VSSetConstantBuffer(context, "meshOffset", 1);
 
@@ -135,6 +140,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             ID3D11Device device = DX11Params.Singleton.Device;
             BufferManager.Singleton.createStructuredBuffer<Matrix4x4>(device, "worldMatrices", instanceBufferDesc, srvDesc, maxInstances);
             BufferManager.Singleton.createStructuredBuffer<int>(device, "materialIndices", instanceBufferDesc, srvDesc, maxInstances);
+            BufferManager.Singleton.createStructuredBuffer<Matrix4x4>(device, "normalMatrices", instanceBufferDesc, srvDesc, maxInstances);
 
         }
 

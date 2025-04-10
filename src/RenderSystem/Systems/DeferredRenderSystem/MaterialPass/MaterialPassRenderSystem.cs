@@ -45,7 +45,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
             // _instancedRenderSystem.Draw(gameTime);
             _materialInstanceRenderSystem.Draw(gameTime);
-            _animationRenderSystem.Draw(gameTime);
+            //_animationRenderSystem.Draw(gameTime);
 
         }
 

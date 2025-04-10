@@ -90,5 +90,6 @@ public class AssetLoader{
     public ID3D11ShaderResourceView GetMaterialBuffer() => MaterialLoader.Singleton.GetMaterialBuffer();
     public int GetMaterialIndex(string key) => MaterialLoader.Singleton.GetMaterialIndex(key);
 
+    public void AddMaterial(string key, MaterialData data) => MaterialLoader.Singleton.AddMaterial(key,data);
 
 }

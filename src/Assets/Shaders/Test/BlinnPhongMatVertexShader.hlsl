@@ -12,8 +12,13 @@ struct InstanceData
 {
     float4x4 World;
 };
+struct NormalData
+{
+    float4x4 Normal;
+};
 
 StructuredBuffer<InstanceData> InstanceBuffer : register(t0);
+StructuredBuffer<NormalData> NormalBuffer : register(t1);
 
 
 struct VS_INPUT
@@ -43,17 +48,21 @@ VS_OUTPUT VS(VS_INPUT input)
     VS_OUTPUT output;
     
     matrix worldMatrix = InstanceBuffer[input.InstanceID].World;
-
+    matrix normalMatrix = NormalBuffer[input.InstanceID].Normal;
     matrix worldOffset =   mul(meshOffsetMatrix, worldMatrix);
 
     float4 worldPos = mul(float4(input.Position, 1.0), worldOffset);
     output.PositionCS = mul(worldPos, ViewProjection);
     
     output.WorldPos = worldPos.xyz;
-    output.NormalWS = normalize(mul(float4(input.Normal, 0.0), worldOffset).xyz);
-    output.TangentWS = normalize(mul(input.Tangent, (float3x3) worldOffset));
-    output.BiTangentWS = normalize(mul(input.BiTangent, (float3x3) worldOffset));
-    
+    output.NormalWS = normalize(mul(float4(input.Normal, 0.0),worldOffset).xyz);
+    output.TangentWS = normalize(mul(input.Tangent, (float3x3) normalMatrix));
+    output.BiTangentWS = normalize(mul(input.BiTangent, (float3x3) normalMatrix));
+
+    // output.NormalWS = normalize(mul(float4(input.Normal, 0.0), worldMatrix).xyz);
+    // output.TangentWS = normalize(mul(input.Tangent, (float3x3) worldMatrix));
+    // output.BiTangentWS = normalize(mul(input.BiTangent, (float3x3) worldMatrix));
+
     output.TexCoords = input.TexCoords;
     
     output.InstanceID = input.InstanceID;
