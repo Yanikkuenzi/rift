@@ -10,9 +10,9 @@ namespace Rift.Config
     {
 
         public const float Epsilon = 1e-5f;
-        // public static string AssetDirectory = AppDomain.CurrentDomain.BaseDirectory;
+        public static string AssetDirectory = AppDomain.CurrentDomain.BaseDirectory;
         // For Yanik
-        public static string AssetDirectory = "C:\\Users\\b_bal\\Code\\Gamelab2025-Mountain-Team3\\src\\";
+        // public static string AssetDirectory = "C:\\Users\\b_bal\\Code\\Gamelab2025-Mountain-Team3\\src\\";
 
         public static class Camera
         {
