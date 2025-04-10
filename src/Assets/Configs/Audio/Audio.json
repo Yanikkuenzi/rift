@@ -19,6 +19,11 @@
             "Key": "Bomb2",
             "Path": "Effects/Bomb2(A#minor).wav",
             "Type": "SoundEffect"
+        },
+        {
+            "Key": "StandardClick",
+            "Path": "Effects/ClickStandard.wav",
+            "Type": "SoundEffect"
         }
     ]
 }

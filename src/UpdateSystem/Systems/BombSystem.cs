@@ -5,6 +5,7 @@ using System.Numerics;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
 using MonoGame.Extended.ECS.Systems;
+using Rift.AudioSystem;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Components.Render;
@@ -154,6 +155,8 @@ namespace Rift.UpdateSystem.Systems
         {
             Logger.Maddie("Bomb").Information("Bomb effectes are triggering");
 
+            
+
             var transform = _transformMapper.Get(entityId);
             if (transform == null)
             {
@@ -163,6 +166,8 @@ namespace Rift.UpdateSystem.Systems
             
             var bombPosition = transform.Position;
             var entities = physicsSimulation.GetAllNearbyEntitiesSphere(bombPosition, bomb.ExplosionRadius);
+
+            SoundEffectsSystem.Instance.PlayRandomSpatialSound("Bomb", bombPosition);
 
             foreach (var nearbyEntity in entities)
             {

@@ -2,7 +2,8 @@ using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
 using Rift.Components.Audio;
 using Rift.Config;
-
+using Matrix = System.Numerics.Matrix4x4;
+using Vector3 = System.Numerics.Vector3;
 namespace Rift.AudioSystem
 {
     public class SoundEffectsSystem
@@ -41,6 +42,16 @@ namespace Rift.AudioSystem
         public void PlaySound(string soundKey, float volume = 1.0f)
         {
             _soundEffectsComponent.PlaySound(soundKey, volume);
+        }
+
+        public void PlayRandomSpatialSound(string soundKey, Vector3 position, float volume = 1.0f)
+        {
+            _soundEffectsComponent.PlayRandomSpatialSound(soundKey, position, volume);
+        }
+
+        public void PlaySpatialSound(string soundKey, Vector3 position, float volume = 1.0f)
+        {
+            _soundEffectsComponent.PlaySpatialSound(soundKey, position, volume);
         }
     }
 }

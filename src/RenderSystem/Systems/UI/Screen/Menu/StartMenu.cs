@@ -3,6 +3,8 @@ using Microsoft.Xna.Framework;
 using Rift.Config;
 using Rift.Components.FiniteStateMachines;
 using Rift.RenderSystem.Utils;
+using Microsoft.Xna.Framework.Audio;
+using Rift.AudioSystem;
 public class StartMenu : IScreenBase{
     public StartMenu() {
 
@@ -46,6 +48,7 @@ public class StartMenu : IScreenBase{
         if (ImGui.Button("Start Game", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
         {
             GameState.GetGameStateFSM().Fire(EGameTrigger.LoadGame);
+            SoundEffectsSystem.Instance.PlaySound("StandardClick");
             Logger.Leroy("UI").Information("clicked start game button");
         }
 
@@ -60,6 +63,7 @@ public class StartMenu : IScreenBase{
         if (ImGui.Button("Tutorial", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
         {
             Logger.Leroy("UI").Information("clicked Tutorial button");
+            SoundEffectsSystem.Instance.PlaySound("StandardClick");
           
         }
         
@@ -70,6 +74,7 @@ public class StartMenu : IScreenBase{
         if (ImGui.Button("Options", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
         {
             Logger.Leroy("UI").Information("clicked options button");
+            SoundEffectsSystem.Instance.PlaySound("StandardClick");
           
         }
         
@@ -79,7 +84,9 @@ public class StartMenu : IScreenBase{
         if (ImGui.Button("Quit Game", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
         {
             Logger.Leroy("UI").Information("clicked quit game button");
+            SoundEffectsSystem.Instance.PlaySound("StandardClick");
             GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
+            
         }
     }
     ImGui.End();

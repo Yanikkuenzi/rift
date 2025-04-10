@@ -13,6 +13,10 @@ using Rift.UpdateSystem.Systems;
 using Rift.AudioSystem;
 using Microsoft.VisualBasic.Devices;
 using Microsoft.Xna.Framework.Media;
+using Vector3 = System.Numerics.Vector3;
+using Matrix = System.Numerics.Matrix4x4;
+
+
 
 namespace Rift;
 
@@ -282,6 +286,7 @@ public class Rift : Game
         var map = MapServices.Singleton;
 
         map.BuildMap();
+
     }
 
     /*

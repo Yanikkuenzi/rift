@@ -4,6 +4,9 @@ using Microsoft.Xna.Framework.Audio;
 using MonoGame.Extended.ECS;
 using Rift.Loaders;
 using Rift.Config;
+using Vector3 = System.Numerics.Vector3;
+using Matrix = System.Numerics.Matrix4x4;
+using Microsoft.Xna.Framework;
 
 namespace Rift.Components.Audio
 {
@@ -56,23 +59,50 @@ namespace Rift.Components.Audio
         
         public void PlaySound(string soundKey, float volume = 1.0f)
         {
-            try
+            
+            SoundEffect sound = AudioLoader.Singleton.GetSoundEffect(soundKey);
+               
+            sound?.Play(volume, 0.0f, 0.0f);
+            Logger.Maddie("Audio").Information($"Playing sound effect: {soundKey}");
+                
+             
+        }
+
+        public void PlayRandomSpatialSound(string groupName, Vector3 position, float volume = 1.0f)
+        {
+            if (_soundEffectGroups.TryGetValue(groupName, out List<string> sounds) && sounds.Count > 0)
             {
-                SoundEffect sound = AudioLoader.Singleton.GetSoundEffect(soundKey);
-                if (sound != null)
-                {
-                    sound.Play(volume, 0.0f, 0.0f);
-                    Logger.Maddie("Audio").Information($"Playing sound effect: {soundKey}");
-                }
-                else
-                {
-                    Logger.Maddie("Audio").Error($"Sound effect '{soundKey}' is null");
-                }
+                int index = _random.Next(sounds.Count);
+                string soundKey = sounds[index];
+                
+                PlaySpatialSound(soundKey, position, volume);
             }
-            catch (Exception ex)
+            else
             {
-                Logger.Maddie("Audio").Error($"Error playing sound effect: {ex.Message}");
+                Logger.Maddie("Audio").Warning($"No spatial sound effects found for group: {groupName}");
             }
+        }
+
+        public void PlaySpatialSound(string soundKey, Vector3 position, float volume = 1.0f)
+        {
+             
+            float pan = CalculatePanFromPosition(position);
+                
+            SoundEffect sound = AudioLoader.Singleton.GetSoundEffect(soundKey);
+           
+            sound?.Play(volume, 0.0f, pan);
+            Logger.Maddie("Audio").Information($"Playing spatial sound: {soundKey} at position {position} with pan {pan}");
+          
+        }
+
+        private float CalculatePanFromPosition(Vector3 position)
+        {
+            float worldWidth = GameConfig.Map.MapWidth; 
+            float normalizedX = position.X / (worldWidth / 2.0f);
+            
+            float pan = Math.Clamp(normalizedX, -1.0f, 1.0f);
+            
+            return pan;
         }
     }
 }
