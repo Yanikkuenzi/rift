@@ -30,14 +30,13 @@ public class DynamicBodyTransformUpdateSystem : EntityUpdateSystem
 
         foreach (var entity in ActiveEntities)
         {
-        var transform = _transformMapper.Get(entity);
-        var physics = _physicsMapper.Get(entity);
+            var transform = _transformMapper.Get(entity);
+            var physics = _physicsMapper.Get(entity);
 
-        var bodyHandle = physics.Body.Handle;
-        var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
+            var bodyHandle = physics.Body.Handle;
+            var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
 
-        transform.Position = bodyReference.Pose.Position;
-    
+            transform.Position = bodyReference.Pose.Position;
         }
     }
 }

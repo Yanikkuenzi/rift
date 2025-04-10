@@ -13,6 +13,9 @@ public class MovementUpdateSystem : EntityUpdateSystem
     private ComponentMapper<TransformComponent> _transformMapper;
     private ComponentMapper<CharacterComponent> _characterMapper;
 
+    private Vector3 _itemOffset = Vector3.UnitY;
+    private Vector3 _bombOffset = Vector3.UnitY;
+
 
     public MovementUpdateSystem() : base(Aspect.All(typeof(TransformComponent), typeof(MovementComponent)))
     {
@@ -41,16 +44,13 @@ public class MovementUpdateSystem : EntityUpdateSystem
                 // Updating character position
                 int itemId = _characterMapper.Get(entity).Item;
                 int bombId = _characterMapper.Get(entity).Bomb;
-                // Player does not carry an item
                 if (itemId != -1) {
+                    // If player carries an item, update its position
                     TransformComponent itemTransform = _transformMapper.Get(itemId);
-                    itemTransform.Position = transform.Position + Vector3.UnitY;
-                    _transformMapper.Put(itemId, itemTransform);
+                    itemTransform.Position = transform.Position + _itemOffset;
                 } else if (bombId != -1) {
                     TransformComponent bombTransform = _transformMapper.Get(bombId);
-                    bombTransform.Position = transform.Position + Vector3.UnitY;
-                    _transformMapper.Put(bombId, bombTransform);
-
+                    bombTransform.Position = transform.Position + _bombOffset;
                 }
 
                 

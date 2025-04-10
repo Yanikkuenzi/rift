@@ -203,26 +203,24 @@ namespace Rift.UpdateSystem.Systems
 
                             if (alternateOutput)
                             {
-                                pos = new Vector3(1f, 0.0f, 0.4f);
+                                pos = new Vector3(-1f, 3.0f, 0.4f);
                                 alternateOutput = false;
                             }
                             else
                             {
-                                pos = new Vector3(1f, 0.0f, -0.1f);
+                                pos = new Vector3(-1f, 3.0f, -0.1f);
                                 alternateOutput = true;
                             }
 
                             pos = transform.Position + pos;
+                            Logger.Yanik("Bomb").Information("Crafting bomb at {pos}", pos);
 
                             var physicsSimulation = PhysicsSimulation.Singleton;
-                            Box bombBox = new Box(pos.X, pos.Y, pos.Z);
-                            physicsSimulation.AddShape("bomb", bombBox);
 
                             Entity craftedBomb = EntityFactory.CreateBomb(
                                 pos,
                                 Matrix.Identity,
                                 new Vector3(0.7f),
-                                pos,
                                 "bomb",
                                 "BombMaterial",
                                 Enums.BombTypes.StandardBomb,
@@ -266,7 +264,6 @@ namespace Rift.UpdateSystem.Systems
                                 pos,
                                 Matrix.Identity,
                                 new Vector3(0.5f),
-                                pos,
                                 "bomb",
                                 "Yellow",
                                 Enums.BombTypes.RiverBomb,

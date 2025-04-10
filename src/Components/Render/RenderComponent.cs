@@ -25,7 +25,6 @@ namespace Rift.Components.Render
         public bool HasMaterial { get; private set; } = false;
 
 
-
         public RenderComponent(string modelName, string shaderName)
         {
 

@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using Microsoft.VisualBasic.Logging;
 using SharpDX.Direct3D11;
 using Vortice.Mathematics;
 
@@ -7,12 +8,22 @@ namespace Rift.Components
     public class TransformComponent
     {
 
-        public Vector3 Position { get; set; }
+        private Vector3 _position;
+        public Vector3 Position { 
+            get => _position; 
+            set  {
+                _position = value;
+                if (Debug) {
+                    Logger.Yanik("Transform").Information($"Transform position set to {_position}");
+                } 
+            } 
+        }
         public Quaternion Rotation { get; set; }
         public Vector3 Scale { get; set; }
 
         public Vector3 Forward {get; set;}
         public Matrix4x4 WorldMatrix { get; private set; }
+        public bool Debug = false;
 
         public TransformComponent(Vector3 position, Matrix4x4 rotation, Vector3 scale)
         {

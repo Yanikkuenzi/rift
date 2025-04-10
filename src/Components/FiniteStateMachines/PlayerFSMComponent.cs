@@ -126,7 +126,6 @@ namespace Rift.Components.FiniteStateMachines
                 if (!isBomb) {
                     _isBomb = false;
                     Player.Item = id;
-                    // Take item away from other player
                     Logger.Bruce($"Player {Player.Name}").Information("Now Carrying an Item");
                     Logger.Maddie($"Player {Player.Name}").Information("Now Carrying an Item");
                 } else {
@@ -141,9 +140,7 @@ namespace Rift.Components.FiniteStateMachines
                 }else{
                     animationRuntime.SetAnimation("IdleCarry", true);
                     animationRuntime.SetSpeed(1.0f);
-
                 }
-
                 
             }
         }

@@ -81,7 +81,7 @@ public class KeyboardControllerComponent : BaseControllerComponent
         WasForgeInteractPressed = CurrentState.IsKeyDown(ForgeInteract) && !PreviousState.IsKeyDown(ForgeInteract);
         IsForgeInteractPressed = CurrentState.IsKeyDown(ForgeInteract);
         WasDashPressed = CurrentState.IsKeyDown(Dash) && !PreviousState.IsKeyDown(Dash);
-        IsThrowPressed = CurrentState.IsKeyDown(Charging);
+        WasThrowPressed = CurrentState.IsKeyUp(Charging) && PreviousState.IsKeyDown(Charging);
         WasThrowReleased = CurrentState.IsKeyUp(Charging) && PreviousState.IsKeyDown(Charging);
         PreviousState = CurrentState;
     }
