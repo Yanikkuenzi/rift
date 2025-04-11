@@ -27,6 +27,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
         public MaterialPassRenderSystem MaterialPassRenderSystem;
 
         public LightPassRenderSystem LightPassRenderSystem;
+
+        private SkyBoxRenderSystem _skyBoxRenderSystem;
+
         public DeferredRenderSystem(
                         CameraBuffer cameraBuffer,
                         WorldBuilder worldBuilder
@@ -37,6 +40,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
 
             MaterialPassRenderSystem = new MaterialPassRenderSystem( cameraBuffer, worldBuilder);
             LightPassRenderSystem = new LightPassRenderSystem(worldBuilder);
+            _skyBoxRenderSystem = new SkyBoxRenderSystem(cameraBuffer);
+
 
         }
 
@@ -51,8 +56,11 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
 
             _camera.UpdateCameraBuffer(context);
-
             MaterialPassRenderSystem.Draw(gameTime);
+            _skyBoxRenderSystem.Draw();
+
+            
+
 
             LightPassRenderSystem.Draw(gameTime);
 

@@ -29,7 +29,10 @@ public class TextureRenderSystem
     public TextureRenderSystem(CameraBuffer camera)
     {
         AssetLoader assetLoader = AssetLoader.Singleton;
-        _textureSRV = assetLoader.GetTextureShaderResourceView("TextureDebug");
+        // _textureSRV = assetLoader.GetTextureShaderResourceView("TextureDebug");
+        // CubeMapLoader.Singleton.EquiRectuanglarMaps.TryGetValue("Sky", out _textureSRV);
+        // _textureSRV = AssetLoader.Singleton.GetTextureShaderResourceView("TextureDebug");
+        _textureSRV = CubeMapLoader.Singleton.BRDFLUTSRV;
         _cameraBuffer = camera;
 
 
@@ -73,12 +76,15 @@ public class TextureRenderSystem
         BeginDraw();
 
         
-        _cameraBuffer.UpdateCameraBuffer(context);
+        BufferManager.Singleton.UpdateConstantBuffer(context, "cameraProjection", Matrix4x4.Identity);
+
         // 🔥 **Set Pipeline States**
         assetLoader.SetInputLayout(context, _inputLayout);
 
-        context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData5>());
-        context.IASetIndexBuffer(_indexBuffer, Format.R32_UInt, 0);
+        // context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData5>());
+        // context.IASetIndexBuffer(_indexBuffer, Format.R32_UInt, 0);
+        assetLoader.SetIndexBuffer(context, "FullScreenQuad", 0);
+        assetLoader.SetVertexBuffer(context, "FullScreenQuad", 0);
         context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
 
         assetLoader.SetVertexShader(context, _vertexShader);
@@ -96,15 +102,16 @@ public class TextureRenderSystem
     private void BeginDraw(){
         ID3D11DeviceContext context = DX11Params.Singleton.Context;
 
-
-        context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV);
+        context.ClearRenderTargetView( DX11Params.Singleton.BackBufferRTV, new Vortice.Mathematics.Color4(0)
+);
+        context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV, RenderTargetManager.Singleton.gBuffer.GetDepthStencil());
         context.ClearRenderTargetView(DX11Params.Singleton.BackBufferRTV, new Vortice.Mathematics.Color4(0, 0, 0, 1));
         context.RSSetViewport(0, 0, DX11Params.Singleton.Width, DX11Params.Singleton.Height, 0.0f, 1.0f);
 
-        context.OMSetBlendState(_blendState);
-        context.RSSetState(_rasterizerState);
-        context.OMSetDepthStencilState(_depthStencilState, 0);
-        context.PSSetSampler(0, _samplerState);
+        context.OMSetBlendState(BlendStates.BlendDisabled);
+        context.RSSetState(RasterizerStates.NoCull);
+        context.OMSetDepthStencilState(DepthStencilStates.DepthDisabled);
+        context.PSSetSampler(0, SamplerStates.LinearClamp);
 
     }
     private void InitStates(){

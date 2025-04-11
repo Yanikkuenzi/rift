@@ -51,10 +51,10 @@
         {
             "Key": "CubeMap",
             "Path": "Texture",
-            "FileName": "DebugCubeMapPixel",
+            "FileName": "CubeMapPixel",
             "Entry": "PS",
             "Type": "ps_5_0",
-            "Compiled": true
+            "Compiled": false
         },
         {
             "Key": "ambient",
@@ -111,6 +111,63 @@
             "Entry": "PS",
             "Type": "ps_5_0",
             "Compiled": false
+        },
+        {
+            "Key": "equiRectToCube",
+            "Path": "Base",
+            "FileName": "EquiRectToCubePixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "cubeToIrradiance",
+            "Path": "Base",
+            "FileName": "CubeToIrradiancePixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "pbrIBLLight",
+            "Path": "Test",
+            "FileName": "PBRIBLPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "prefilterSpecular",
+            "Path": "Base",
+            "FileName": "PreFilterCubeMapPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "ShowEnvMip",
+            "Path": "Texture",
+            "FileName": "ShowEnvMapMip",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "brdfLUT",
+            "Path": "Base",
+            "FileName": "BRDFLUTPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "pbrIBLSpecularLight",
+            "Path": "Test",
+            "FileName": "PBRIBLPixelSpecular",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
         }
+    
     ]
 }

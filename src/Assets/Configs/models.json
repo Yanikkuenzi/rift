@@ -356,7 +356,14 @@
         "Animation": false,
         "Skeletal": false
 
+      },
+      { 
+        "Key": "FullScreenQuad",
+        "Path": "FullScreenQuad.obj",
+        "Animation": false,
+        "Skeletal": false
       }
+      
       
       
     ]

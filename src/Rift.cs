@@ -21,7 +21,6 @@ using Quaternion = System.Numerics.Quaternion;
 using System;
 using System.Data;
 
-using Rift.RenderSystem.Utils;
 using SharpDX.DirectWrite;
 namespace Rift;
 
@@ -98,14 +97,15 @@ public class Rift : Game
         uint height = (uint)GraphicsDevice.PresentationParameters.BackBufferHeight;
 
         DX11Params.Initialize(Window.Handle, height, width, Window);
-        BufferManager.Initialize();
+        BufferManager.Initialize(); // Must be before Texture Loader & CubeMapLoader
         RenderTargetManager.Initialize();
         ImGuiManager.Initialize();
         PhysicsSimulation.Initialize();
+        ShaderLoader.Initialize(); // Must be before Texture Loader & CubeMapLoader
+        ModelLoader.Initialize();// Must be before Texture Loader & CubeMapLoader
+        CubeMapLoader.Initialize();
         TextureLoader.Initialize();
         MaterialLoader.Initialize();
-        ModelLoader.Initialize();
-        ShaderLoader.Initialize();
         AssetLoader.Initialize();
         AudioLoader.Initialize();
         GameState.Initialize();
@@ -321,7 +321,7 @@ public class Rift : Game
 
             // Create shared render component
             RenderComponent renderComponent = new RenderComponent(
-                            "donut",
+                            "Sphere",
                             "MatBlinn"
             );
 
@@ -401,7 +401,7 @@ public class Rift : Game
                         0.0f,
                         (i - (rows / 2)) * spacing
                     );
-                    TransformComponent transform = new TransformComponent(Position, Matrix4x4.Identity, Vector3.One * 0.2f);
+                    TransformComponent transform = new TransformComponent(Position, Matrix4x4.Identity, Vector3.One);
 
                     string MaterialName = $"DebugMat_{i}_{j}";
 

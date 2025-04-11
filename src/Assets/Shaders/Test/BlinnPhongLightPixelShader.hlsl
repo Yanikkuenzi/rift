@@ -19,13 +19,6 @@ struct SpotLight
     float Intensity;
 };
 
-struct DirectionalLight
-{
-    float3 Direction;
-    float _padding;
-    float3 Color;
-    float Intensity;
-};
 
 
 
@@ -48,10 +41,6 @@ cbuffer AmbientLightBuffer : register(b1)
     float AmbientIntensity;
 };
 
-cbuffer DirectionalLightBuffer : register(b2)
-{
-    DirectionalLight GlobalDirectionalLight;
-};
 
 
 Texture2D AlbedoMap : register(t0);
@@ -108,11 +97,9 @@ float3 fresnelSchlick(float cosTheta, float3 F0)
 }
 float4 PS(PS_INPUT input) : SV_Target
 {
-    // float4 albedoData = AlbedoMap.SampleLevel(SampleType, input.TexCoords, 0);
-    // float4 normalData = NormalMap.SampleLevel(SampleType, input.TexCoords, 0);
+    
     float4 specularShininess = SpecularShininessMap.SampleLevel(SampleType, input.TexCoords, 0);
     float4 emissionAO = Emission_AO_Map.SampleLevel(SampleType, input.TexCoords, 0);
-    // float4 worldPosData = PositionTexture.SampleLevel(SampleType, input.TexCoords, 0);
 
     float4 albedoData = AlbedoMap.SampleLevel(SampleType, input.TexCoords, 0);
     if (!all(isfinite(albedoData.rgb)))

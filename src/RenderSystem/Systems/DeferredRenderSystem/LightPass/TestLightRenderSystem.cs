@@ -18,6 +18,7 @@ using System.Numerics;
 using Vector4 = System.Numerics.Vector4;
 using Vector3 = System.Numerics.Vector3;
 using Vector2 = System.Numerics.Vector2;
+using Rift.Config;
 
 
 
@@ -49,7 +50,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
         private CameraBuffer _camera;
 
-        private string _pixelShader = "LightBlinn";
+        private string _pixelShader = "pbrIBLSpecularLight";
         private string _vertexShader = "LightBlinn";
 
         private string _inputLayout = "LightBlinn";
@@ -108,8 +109,10 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             updateConstantBuffers();
 
             _pointLightBuffer.PSSetShaderResource(context, 5);
-            _spotLightBuffer.PSSetShaderResource(context,6);
 
+            AssetLoader.Singleton.PSSetIrradianceMap(context, GameConfig.Graphics.skyBoxName, 6);
+            AssetLoader.Singleton.PSSetPreFilteredEnvMap(context, GameConfig.Graphics.skyBoxName, 7);
+            AssetLoader.Singleton.PSSetBRDFLUT(context, 8);
             context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData5>());
             context.IASetIndexBuffer(_indexBuffer, Vortice.DXGI.Format.R32_UInt, 0);
             context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
@@ -119,8 +122,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             assetLoader.SetPixelShader(context, _pixelShader);
 
             context.DrawIndexed(6, 0, 0);
-
-
         }
 
        
@@ -139,9 +140,11 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             context.UpdateSubresource(globalDirectionalLight, _directionalLightBuffer);
 
             BufferManager.Singleton.PSSetConstantBuffer(context, "cameraPosition", 0);
+            BufferManager.Singleton.PSSetConstantBuffer(context, "SkyboxIBLRot", 1);
+
             // context.PSSetConstantBuffer(0, _cameraPositionBuffer);
-            context.PSSetConstantBuffer(1, _ambientLightBuffer);
-            context.PSSetConstantBuffer(2, _directionalLightBuffer);
+            // context.PSSetConstantBuffer(1, _ambientLightBuffer);
+            // context.PSSetConstantBuffer(2, _directionalLightBuffer);
 
 
         }

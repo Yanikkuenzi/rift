@@ -3,6 +3,7 @@
 using System;
 using System.Numerics;
 using Rift.Components;
+using SharpDX.Direct3D9;
 
 namespace Rift.Config
 {
@@ -121,6 +122,16 @@ namespace Rift.Config
         public static class Audio
         {
             public static string songPath = "IgnisWrath";
+        }
+
+        public static class Graphics{
+            public static uint cubeMapResolution = 1024;
+            public static uint irradianceMapResolution = 32;
+            public static uint prefilteredEnvMapResolution = 1024;
+            public static uint prefiltedEnvMapSamples = 4096;
+            public static uint envMapLutResolution = 2048;
+            public static uint envMapLutSamples = 1024;
+            public static string skyBoxName = "Sky";
         }
     }
 }
