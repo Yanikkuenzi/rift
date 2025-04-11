@@ -7,6 +7,7 @@ using Rift.Input;
 using Rift.Enums;
 using Rift.Config;
 using System;
+using Rift.AudioSystem;
 
 //Leroy
 namespace Rift.UpdateSystem.Systems
@@ -126,15 +127,18 @@ namespace Rift.UpdateSystem.Systems
             Teams team = characterComponent.Team;
             ItemTypes itemType = itemComponent.ItemType;
             int progressPoints = 0;
+            
             if (itemType == ItemTypes.OrbSmall)
             {
                 progressPoints = GameConfig.Crystal.WeakPoints;
                 HUDDataCollector.Singleton.TrackSmallOrbs(team);
+                SoundEffectsSystem.Instance.PlaySound("PointsInAltar");
             }
             else if (itemType == ItemTypes.OrbLarge)
             {
                 progressPoints = GameConfig.Crystal.StrongPoints;
                  HUDDataCollector.Singleton.TrackLargeOrbs(team);
+                 SoundEffectsSystem.Instance.PlaySound("PointsInAltarLargeOrb");
             }
             else
             {

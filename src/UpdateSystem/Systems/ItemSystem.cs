@@ -47,6 +47,7 @@ namespace Rift.UpdateSystem.Systems
                 // var transform = _transformMapper.Get(entity);
                 var stateMachine = _stateMachineMapper.Get(entity);
                 var itemComponent = _itemMapper.Get(entity);
+                var transform = _transformMapper.Get(entity);
 
                 stateMachine.UpdateState(gameTime);
 

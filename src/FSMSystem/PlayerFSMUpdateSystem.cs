@@ -8,6 +8,7 @@ using System.Windows.Forms;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
 using MonoGame.Extended.ECS.Systems;
+using Rift.AudioSystem;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 
@@ -157,13 +158,14 @@ namespace Rift.UpdateSystem.Systems
                     }
                 }
                 // Give the item to the player picking it up
-                controller.Update(stateMachine, _itemFSMMapper.Get(closeItem), closeItem);
+                controller.Update(stateMachine, _itemFSMMapper.Get(closeItem), closeItem, transform.Position);
+                
 
             }
 
             if (closeBomb != -1) {
                 // TODO: uncomment, just for debugging
-                controller.Update(stateMachine, _bombFSMMapper.Get(closeBomb), closeBomb);
+                controller.Update(stateMachine, _bombFSMMapper.Get(closeBomb), closeBomb, transform.Position);
                 // if (controller.WasInteractPressed) {
                 //     _bombFSMMapper.Get(closeBomb).Fire(BombTrigger.Arm);
                 //     stateMachine.PickupItem(closeBomb, true);

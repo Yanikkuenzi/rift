@@ -24,6 +24,36 @@
             "Key": "StandardClick",
             "Path": "Effects/ClickStandard.wav",
             "Type": "SoundEffect"
+        },
+        {
+            "Key": "BombForgeDone",
+            "Path": "Effects/BombForgeDone.wav",
+            "Type": "SoundEffect"
+        },
+        {
+            "Key": "OrbForgeDone",
+            "Path": "Effects/OrbForgeDone.wav",
+            "Type": "SoundEffect"
+        },
+        {
+            "Key": "PointsInAltar",
+            "Path": "Effects/PointsInAltar.wav",
+            "Type": "SoundEffect"
+        },
+        {
+            "Key": "PointsInAltarLargeOrb",
+            "Path": "Effects/PointsInAltarLargeOrb.wav",
+            "Type": "SoundEffect"
+        },
+        {
+            "Key": "PlaceInForge",
+            "Path": "Effects/PlaceInForge.wav",
+            "Type": "SoundEffect"
+        },
+        {
+            "Key": "PickUp",
+            "Path": "Effects/PickUp.wav",
+            "Type": "SoundEffect"
         }
     ]
 }

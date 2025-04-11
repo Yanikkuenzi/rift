@@ -83,13 +83,14 @@ namespace Rift.Components.Audio
             }
         }
 
+        //Careful !! Only use with mono sounds
         public void PlaySpatialSound(string soundKey, Vector3 position, float volume = 1.0f)
         {
              
             float pan = CalculatePanFromPosition(position);
                 
             SoundEffect sound = AudioLoader.Singleton.GetSoundEffect(soundKey);
-           
+        
             sound?.Play(volume, 0.0f, pan);
             Logger.Maddie("Audio").Information($"Playing spatial sound: {soundKey} at position {position} with pan {pan}");
           
@@ -98,11 +99,11 @@ namespace Rift.Components.Audio
         private float CalculatePanFromPosition(Vector3 position)
         {
             float worldWidth = GameConfig.Map.MapWidth; 
-            float normalizedX = position.X / (worldWidth / 2.0f);
+            float normalizedZ = position.Z / (worldWidth / 2f);
             
-            float pan = Math.Clamp(normalizedX, -1.0f, 1.0f);
+            float pan = Math.Clamp(normalizedZ, -1.0f, 1.0f);
             
-            return pan;
+            return -pan;
         }
     }
 }

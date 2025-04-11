@@ -10,6 +10,7 @@ using System;
 using Vector3 = System.Numerics.Vector3;
 using Matrix = System.Numerics.Matrix4x4;
 using BepuPhysics.Collidables;
+using Rift.AudioSystem;
 
 //Samuel
 namespace Rift.UpdateSystem.Systems
@@ -188,6 +189,7 @@ namespace Rift.UpdateSystem.Systems
                             Logger.Samuel($"Forge: {forge}").Information($"crafted large orb");
 
                         }
+                        SoundEffectsSystem.Instance.PlaySpatialSound("OrbForgeDone", transform.Position);
                     }
 
 
@@ -277,6 +279,7 @@ namespace Rift.UpdateSystem.Systems
                             Logger.Samuel($"Forge: {forge}").Information($"crafted river bomb");
 
                         }
+                        SoundEffectsSystem.Instance.PlaySpatialSound("BombForgeDone", transform.Position);
                     }
 
 
