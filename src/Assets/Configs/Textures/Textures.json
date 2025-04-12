@@ -30,7 +30,57 @@
             "Type": "png",
             "UI": false,
             "AddToArray": true
+        },
+        {
+            "Key": "UIMainMenu",
+            "Path": "UIMainMenu.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UIQuitGame",
+            "Path": "UIQuitGame.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UIRestartGame",
+            "Path": "UIRestartGame.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UIResume",
+            "Path": "UIResume.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UISettings",
+            "Path": "UISettings.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UIStartGame",
+            "Path": "UIStartGame.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UITutorial",
+            "Path": "UITutorial.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
         }
+
         
     ]
 }
