@@ -22,11 +22,12 @@ public class PauseScreen : IScreenBase
     
     // Center the window on screen
     
-    float screenWidth = DX11Params.Singleton.Width;
+    float screenWidth = DX11Params.Singleton.Width; 
     float screenHeight = DX11Params.Singleton.Height;
-    float windowWidth = 300;
-    float windowHeight = 500;
-    Vector2 buttonSize = new Vector2(205, 91);
+
+    float windowWidth = GameConfig.UI.scalingWidth * screenWidth / 7.0f; // 400
+    float windowHeight = GameConfig.UI.scalingHeight * screenHeight / 1.5f; // 1000
+    Vector2 buttonSize = new Vector2(windowWidth * 0.88f, windowHeight * 0.175f);
 
     // Load textures for buttons
     var resumeTex = AssetLoader.Singleton.GetImGuiPointer("UIResume");

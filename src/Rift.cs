@@ -229,8 +229,8 @@ public class Rift : Game
         Logger.SetActiveUser("Leroy");
 
         _graphics.IsFullScreen = false;
-        _graphics.PreferredBackBufferWidth = 2800;
-        _graphics.PreferredBackBufferHeight = 1500;
+        _graphics.PreferredBackBufferWidth = 1920;
+        _graphics.PreferredBackBufferHeight = 1080;
 
         _graphics.ApplyChanges();
 
