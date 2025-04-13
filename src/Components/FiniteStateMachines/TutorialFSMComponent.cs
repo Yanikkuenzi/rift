@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace Rift.Components.FiniteStateMachines
 {
-    public enum TutorialState { Inactive, Movement, ItemInteraction, ForgeInteraction, CraftingInteraction, BombsInteraction, RiverBombsInteraction, AltarInteraction, Completed }
+    public enum TutorialState { Inactive, Loading, Movement, ItemInteraction, ForgeInteraction, CraftingInteraction, BombsInteraction, RiverBombsInteraction, AltarInteraction, Completed }
     public enum TutorialTrigger { Next, Previous, SetInactive}
 
     public class TutorialStateMachineComponent : StateMachineComponent<TutorialState, TutorialTrigger>
@@ -18,8 +18,15 @@ namespace Rift.Components.FiniteStateMachines
         public TutorialStateMachineComponent(): base(TutorialState.Inactive){
 
             _stateMachine.Configure(TutorialState.Inactive)
-                .Permit(TutorialTrigger.Next, TutorialState.Movement)
+                .Permit(TutorialTrigger.Next, TutorialState.Loading)
                 .OnEntry(() => Logger.Leroy("Tutorial").Information("Entered Inactive State"));
+
+            _stateMachine.Configure(TutorialState.Loading)
+                .Permit(TutorialTrigger.Next, TutorialState.Movement)
+                .OnEntry(() => {
+                    Logger.Leroy("Tutorial").Information("Entered Loading State");
+                    Fire(TutorialTrigger.Next);}
+                );
 
             _stateMachine.Configure(TutorialState.Movement)
                 .Permit(TutorialTrigger.Next, TutorialState.ItemInteraction)
@@ -72,6 +79,14 @@ namespace Rift.Components.FiniteStateMachines
                switch(CurrentState)
                {
                     case TutorialState.Inactive:
+                    if (CheckInputPressed(Keys.N, Buttons.Y))
+                    {
+                         Fire(TutorialTrigger.Next);
+                    
+                    }
+                    break;
+
+                    case TutorialState.Loading:
                     if (CheckInputPressed(Keys.N, Buttons.Y))
                     {
                          Fire(TutorialTrigger.Next);

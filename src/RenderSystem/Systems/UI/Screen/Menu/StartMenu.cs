@@ -63,6 +63,7 @@ public class StartMenu : IScreenBase{
         ImGui.SetCursorPosX(cursorPosX);
         if (ImGui.ImageButton("Tutorial", tutorialTex, buttonSize))
         {
+            GameState.GetTutorialStateFSM().Fire(TutorialTrigger.Next);
             Logger.Leroy("UI").Information("clicked Tutorial button");
         }
 
