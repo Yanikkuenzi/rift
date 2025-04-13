@@ -127,7 +127,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1f, 0.0f, 0.4f), new Vector3(1f, 0.0f, -0.1f));
+                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1.5f, 0.0f, 0.6f), new Vector3(1.5f, 0.0f, -0.6f));
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box itemBox = new Box(pos.X, pos.Y, pos.Z);
@@ -158,7 +158,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1f, 0.0f, 0.4f), new Vector3(1f, 0.0f, -0.1f));
+                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1.5f, 0.0f, 0.6f), new Vector3(1.5f, 0.0f, -0.6f));
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box itemBox = new Box(pos.X, pos.Y, pos.Z);
@@ -193,7 +193,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("bomb", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(-1f, 3.0f, 0.4f), new Vector3(-1f, 3.0f, -0.1f));
+                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1.5f, 0.0f, 0.6f), new Vector3(1.5f, 0.0f, -0.6f));
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box bombBox = new Box(pos.X, pos.Y, pos.Z);
@@ -222,7 +222,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("bomb", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1f, 0.0f, 0.4f), new Vector3(1f, 0.0f, -0.1f));
+                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1.5f, 0.0f, 0.6f), new Vector3(1.5f, 0.0f, -0.6f));
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box bombBox = new Box(pos.X, pos.Y, pos.Z);
