@@ -1,10 +1,13 @@
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
 using MonoGame.Extended.ECS.Systems;
+using Rift.Config;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Components.Render;
+using System;
 using Vector3 = System.Numerics.Vector3;
+using Vector2 = System.Numerics.Vector2;
 using Matrix = System.Numerics.Matrix4x4;
 using BepuPhysics.Collidables;
 using Rift.AudioSystem;
@@ -19,6 +22,7 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<ItemStateMachineComponent> _itemStateMachineMapper;
         private ComponentMapper<BombStateMachineComponent> _bombStateMachineMapper;
         private ComponentMapper<RenderInstanceComponent> _renderInstanceMapper;
+        private ComponentMapper<StatusBarComponent> _statusBarMapper;
 
         // Alternate item position on top of forge
         // May be removed in the future if items aren't displayed physically
@@ -36,6 +40,7 @@ namespace Rift.UpdateSystem.Systems
             _itemStateMachineMapper = mapperService.GetMapper<ItemStateMachineComponent>();
             _bombStateMachineMapper = mapperService.GetMapper<BombStateMachineComponent>();
             _renderInstanceMapper = mapperService.GetMapper<RenderInstanceComponent>();
+            _statusBarMapper = mapperService.GetMapper<StatusBarComponent>();
         }
 
         // Main forge update loop
@@ -72,6 +77,13 @@ namespace Rift.UpdateSystem.Systems
                 if (stateMachine.CurrentState == ForgeState.Finished)
                 {
                     ProcessCraftedItems(forge, stateMachine, transform, ref alternateOutput);
+                }
+
+                var statusBarComponent = _statusBarMapper.Get(entity);
+
+                if (statusBarComponent != null) 
+                {
+                    UpdateStatusBar(statusBarComponent, stateMachine);
                 }
             }
         }
@@ -257,6 +269,7 @@ namespace Rift.UpdateSystem.Systems
             ItemStateMachineComponent itemState2 = forge.RemoveFromItemBufferStates();
             itemState1.Fire(ItemTrigger.DestroyItem);
             itemState2.Fire(ItemTrigger.DestroyItem);
+            stateMachine._craftingTimer = 0;
         }
 
         // Alternate between output item location
@@ -265,6 +278,41 @@ namespace Rift.UpdateSystem.Systems
             Vector3 offset = alternateFlag ? optionA : optionB;
             alternateFlag = !alternateFlag;
             return basePosition + offset;
+        }
+
+        // Update status bar based on left column of spritesheet
+        private void UpdateStatusBar(StatusBarComponent statusBarComponent, ForgeStateMachineComponent stateMachine)
+        {
+            int totalFramesCoal = 6; // ignore empty sprite
+            int totalFramesCrafting = 7;
+
+            float progressCoal = (float)(stateMachine._coalTimer / GameConfig.Forge.heatDuration);
+            float progressCrafting = (float)(stateMachine._craftingTimer / GameConfig.Forge.craftingDuration);
+
+            progressCoal = Math.Clamp(progressCoal, 0f, 1f);
+            progressCrafting = Math.Clamp(progressCrafting, 0f, 1f);
+
+            // Inverted row index
+            int frameCoal = totalFramesCoal - (int)(progressCoal * totalFramesCoal);
+
+            // Normal row index
+            int frameCrafting = (int)(progressCrafting * totalFramesCrafting);
+
+            frameCoal = Math.Clamp(frameCoal, 1, totalFramesCoal);
+            frameCrafting = Math.Clamp(frameCrafting, 0, totalFramesCrafting - 1);
+
+            // Grab index at first column
+            if (stateMachine.CurrentState == ForgeState.Cold) {
+                statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, 0);
+                statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, 0);
+            } else {
+                statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, frameCoal);
+                statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, frameCrafting);
+            }
+
+            // Recompute sprite transform
+            statusBarComponent.StatusBars[0].SetLocalTransform();
+            statusBarComponent.StatusBars[1].SetLocalTransform();
         }
     }
 }

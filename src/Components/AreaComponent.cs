@@ -1,6 +1,7 @@
 using MonoGame.Extended.ECS;
 using Rift.DataStructures;
 using Vector3 = System.Numerics.Vector3;
+using Vector2 = System.Numerics.Vector2;
 using Matrix = System.Numerics.Matrix4x4;
 using Rift.Components.Render;
 using Rift.Config;
@@ -11,6 +12,7 @@ using Quaternion = System.Numerics.Quaternion;
 using Rift.Enums;
 using BepuPhysics;
 using Assimp;
+using System.Collections.Generic;
 
 
 
@@ -233,16 +235,31 @@ namespace Rift.Components
             RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "ForgeBase");
             RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(OrbForgesRenderComponent, "ForgeBase");
 
+            var statusBarsForge1 = new List<StatusBar> {
+                new StatusBar(new Vector3(0, 7.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0)),
+                new StatusBar(new Vector3(0, 8.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0))
+            };
+
+            var statusBarComponentForge1 = new StatusBarComponent(statusBarsForge1);
+
+            var statusBarsForge2 = new List<StatusBar> {
+                new StatusBar(new Vector3(0, 7.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0)),
+                new StatusBar(new Vector3(0, 8.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0))
+            };
+
+            var statusBarComponentForge2 = new StatusBarComponent(statusBarsForge2);
 
             entityForge1.Attach(transformComponentForge1);
             entityForge1.Attach(renderForgeInstanceComponent1);
             entityForge1.Attach(forgeComponent1);
             entityForge1.Attach(forgeFSM1);
+            entityForge1.Attach(statusBarComponentForge1);
 
             entityForge2.Attach(transformComponentForge2);
             entityForge2.Attach(renderForgeInstanceComponent2);
             entityForge2.Attach(forgeComponent2);
             entityForge2.Attach(forgeFSM2);
+            entityForge2.Attach(statusBarComponentForge2);
 
             if (!_physicsSimulation.hasShape("forgeBox"))
             {

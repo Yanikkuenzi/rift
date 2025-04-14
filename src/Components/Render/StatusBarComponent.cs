@@ -38,7 +38,7 @@ public class StatusBar{
         SetLocalTransform();
     }
 
-    private void SetLocalTransform()
+    public void SetLocalTransform()
     {
         var pivot = new Vector3(0.0f, 1.0f, 0.0f); 
 

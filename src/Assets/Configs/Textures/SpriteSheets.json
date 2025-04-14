@@ -6,7 +6,7 @@
             "FileName": "StatusBar",
             "ImgType": "dds",
             "ImgSize": {"X": 1024.0, "Y": 1024.0},
-            "SpriteSize": {"X": 474.0, "Y": 118.0}
+            "SpriteSize": {"X": 470.0, "Y": 118.0}
         }
     ]
 
