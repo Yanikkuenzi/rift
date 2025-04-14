@@ -10,6 +10,9 @@ using Rift.Components.Render;
 using Rift.Loaders;
 using Vector3 = System.Numerics.Vector3;
 using Vector2 = System.Numerics.Vector2;
+using Rift.RenderSystem.Utils;
+using System.Runtime.InteropServices;
+using Vortice.Mathematics;
 
 
 public class DebugScreen : EntityDrawSystem
@@ -46,6 +49,17 @@ public class DebugScreen : EntityDrawSystem
     public override void Initialize(IComponentMapperService mapperService)
     {
     }
+
+    [DllImport("user32.dll")]
+    static extern IntPtr GetThreadDpiAwarenessContext();
+
+    [DllImport("user32.dll")]
+    static extern bool AreDpiAwarenessContextsEqual(IntPtr a, IntPtr b);
+
+static readonly IntPtr PER_MONITOR_AWARE_V2 = new IntPtr(-4);
+
+
+
     
     public override void Draw(GameTime gameTime)
     {
@@ -70,6 +84,10 @@ public class DebugScreen : EntityDrawSystem
             AssetLoader.Singleton.CompileAndReloadVertexShader("LightBlinn");
         }
 
+        if (ImGui.Button("Shadow Shader")){
+            AssetLoader.Singleton.CompileAndReloadPixelShader("HDRGammaShadow");
+        }
+
 
         var texId = AssetLoader.Singleton.GetImGuiPointer("UITextureDebug");
         if (ImGui.ImageButton("hello", texId, new Vector2(64, 64)))
@@ -77,7 +95,25 @@ public class DebugScreen : EntityDrawSystem
             Logger.Bruce("AssetLoader").Information("Texture Button");
         }
 
+        if (ImGui.Button("change Resolution")){
+            DX11Params.Singleton.ResetResolution();
+        }
+          if (ImGui.Button("change Viewpport")){
+            DX11Params.Singleton.Context.RSSetViewport(new Viewport(200, 10 , DX11Params.Singleton.Width, (int) DX11Params.Singleton.Height, 0.0f, 1.0f));
+
+        }
+var io = ImGui.GetIO();
+
+        ImGui.Text($"Mouse: {ImGui.GetMousePos()}");
+        ImGui.Text($"DisplaySize: {io.DisplaySize}");
+        ImGui.Text($"FramebufferScale: {io.DisplayFramebufferScale}");
+        ImGui.Text($"DPI: {DX11Params.Singleton.GetCurrentDpiScale()}");
+
+        bool isDpiAware = AreDpiAwarenessContextsEqual(GetThreadDpiAwarenessContext(), PER_MONITOR_AWARE_V2);
+        ImGui.Text($"DPI Awareness: {(isDpiAware ? "PerMonitorV2 ✅" : "Something’s wrong ❌")}");
         ImGui.End();
+
+        
 
     }
     public void Register<T>(string label, Func<T> getter, Action<T> setter)

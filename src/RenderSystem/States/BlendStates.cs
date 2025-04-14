@@ -37,6 +37,9 @@ using Vortice.Direct3D11;
     public static ID3D11BlendState OpacityBlend;
 
 
+    public static ID3D11BlendState Opacity;
+
+
     public static void Initialize(ID3D11Device device)
 {
     
@@ -133,6 +136,20 @@ using Vortice.Direct3D11;
             op: BlendOperation.Add,
             srcAlpha: Blend.One,
             dstAlpha: Blend.One,
+            alphaOp: BlendOperation.Add,
+            writeMask: ColorWriteEnable.All)
+            );
+
+    Opacity = device.CreateBlendState(
+        CreateBlendDesc(
+            alphaToCoverage: false,
+            independentBlend: false,
+            blendEnable: false,
+            src: Blend.One,
+            dst: Blend.Zero,
+            op: BlendOperation.Add,
+            srcAlpha: Blend.One,
+            dstAlpha: Blend.Zero,
             alphaOp: BlendOperation.Add,
             writeMask: ColorWriteEnable.All)
             );

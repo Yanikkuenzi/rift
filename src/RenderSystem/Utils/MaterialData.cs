@@ -31,7 +31,7 @@ public struct MaterialData{
 
 
 
-        public MaterialData(Vector3 albedo, float opacity, Vector3 normal, Vector3 specularAlbedo, float shininess, float ambientOcclusion, Vector3 emission, float metallic = 0.0f, float roughness = 0.0f)
+        public MaterialData(Vector3 albedo, float opacity, Vector3 normal, Vector3 specularAlbedo, float shininess, float ambientOcclusion, Vector3 emission, float metallic = 0.5f, float roughness = 0.5f)
     {
         Albedo = albedo;
         Opacity = opacity;

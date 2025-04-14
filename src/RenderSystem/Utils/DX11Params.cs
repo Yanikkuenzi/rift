@@ -1,9 +1,14 @@
 ﻿using System;
+using System.Runtime.InteropServices;
 using ImGuiNET;
+using Microsoft.VisualBasic.Devices;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
+using Vortice.Win32;
+using Viewport = Vortice.Mathematics.Viewport;
 
 namespace Rift.RenderSystem.Utils
 {
@@ -20,22 +25,24 @@ namespace Rift.RenderSystem.Utils
             }
         }
 
-        private DX11Params(IntPtr hwnd, uint height, uint width, GameWindow window){
+        private DX11Params(IntPtr hwnd, uint height, uint width, GameWindow window, GraphicsDeviceManager monogameDeviceManager){
             windowHandle = hwnd;
             Height = height;
             Width = width;
             _window = window;
+            MonogameDeviceManager = monogameDeviceManager;
         }
-        public static void Initialize(IntPtr hwnd, uint height, uint width, GameWindow window){
+        public static void Initialize(IntPtr hwnd, uint height, uint width, GameWindow window, GraphicsDeviceManager monogameDeviceManager){
             if (_instance != null){
                 throw new InvalidOperationException("DX11 Params Is already Initialized");
             }
-            _instance = new DX11Params(hwnd, height, width, window);
+            _instance = new DX11Params(hwnd, height, width, window, monogameDeviceManager);
             _instance.InitalizeInternal();
 
         }
 
         private void InitalizeInternal(){
+            AspectRatio = Width / Height;
             InitializeDirectX();
             BlendStates.Initialize(Singleton.Device);
             SamplerStates.Initialize(Singleton.Device);
@@ -57,8 +64,11 @@ namespace Rift.RenderSystem.Utils
         public ID3D11Texture2D BackBufferTexture { get; private set; }
         public ID3D11RenderTargetView BackBufferRTV { get; private set; }
 
+        public GraphicsDeviceManager MonogameDeviceManager {get; private set;}
         public uint Height;
         public uint Width;
+
+        public float AspectRatio;
         public void Dispose()
         {
             BackBufferRTV?.Dispose();
@@ -82,15 +92,15 @@ namespace Rift.RenderSystem.Utils
             SampleDescription = new SampleDescription(1, 0), // No MSAA
             BufferUsage = Usage.RenderTargetOutput,
             BufferCount =3, 
-            Scaling = Scaling.Stretch,
+            Scaling = Scaling.None,
             SwapEffect = SwapEffect.FlipDiscard,
             AlphaMode = AlphaMode.Ignore,
-            Flags = SwapChainFlags.None
+            Flags = SwapChainFlags.AllowModeSwitch,
         };
 
 
  try{
-        using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false))
+        using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(true))
         {
             IDXGIAdapter1 adapter = null;
 
@@ -124,10 +134,11 @@ namespace Rift.RenderSystem.Utils
             var result = D3D11.D3D11CreateDevice(
                 adapter,
                 adapter == null ? DriverType.Hardware : DriverType.Unknown,
-                DeviceCreationFlags.BgraSupport, 
+                DeviceCreationFlags.BgraSupport | DeviceCreationFlags.Debug, 
                 featureLevels,
                 out device
             );
+
 
             Device = device;
 
@@ -140,6 +151,9 @@ namespace Rift.RenderSystem.Utils
 
                 
             SwapChain = factory.CreateSwapChainForHwnd(Device, windowHandle, swapChainDesc);
+        
+            var fact = SwapChain.GetParent<IDXGIFactory2>();
+            // fact.MakeWindowAssociation(windowHandle,     WindowAssociationFlags.IgnoreAltEnter | WindowAssociationFlags.IgnoreAll);
 
             Context = device.ImmediateContext;
         }
@@ -151,6 +165,169 @@ namespace Rift.RenderSystem.Utils
 
         BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
         BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
+
     }
+    public void ResetResolution(){
+        MonogameDeviceManager.PreferredBackBufferWidth = 3440;
+        MonogameDeviceManager.PreferredBackBufferHeight = 1440;
+        
+        // Apply the changes
+        MonogameDeviceManager.ApplyChanges();
+
+        Height =  (uint) MonogameDeviceManager.PreferredBackBufferHeight;
+        Width =  (uint) MonogameDeviceManager.PreferredBackBufferWidth;
+        AspectRatio = Width / Height;
+
+        
+        BackBufferTexture?.Dispose();
+        BackBufferRTV?.Dispose();
+        
+        TryResizeSwapChainUntilItWorks();
+        // // BackBufferTexture?.Dispose();
+        // var Result = SwapChain.ResizeBuffers(2, 0, 0, Format.Unknown, SwapChainFlags.AllowModeSwitch);
+
+        // if (Result.Failure){
+        //     // Logger.Bruce("Viewport").Information($"{}");
+
+        //     Logger.Bruce("Viewport").Information($"{Result.ToString()}");
+
+        // }
+        BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
+        BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
+
+
+        RenderTargetManager.Singleton.Reset();
+
+        var viewport = new Viewport(0, 0, (int)Width, (int)Height, 0.0f, 1.0f);
+        Context.RSSetViewport(viewport);
+
+
+        Viewport currentVPs =  Context.RSGetViewport();
+        Console.WriteLine($"Viewport after resize: {currentVPs.Width}x{currentVPs.Height}");
+
+        var io = ImGui.GetIO();
+        io.DisplaySize = new System.Numerics.Vector2(Width, Height);
+
+        Context.RSSetViewport(0, 0, Width,Height, 0.0f, 1.0f);
+
+
+        if (GetClientRect(windowHandle, out RECT rect))
+        {
+            int width = rect.Right - rect.Left;
+            int height = rect.Bottom - rect.Top;
+            Console.WriteLine($"[Win32] Actual client size: {width}x{height}");
+        }
+
+        uint dpi = GetDpiForWindow(windowHandle);
+        Console.WriteLine($"[Win32] DPI: {dpi}");
+
     }
+
+    public void TryResizeSwapChainUntilItWorks()
+{
+    // Sanity check
+
+
+    // Make sure nothing is bound
+        Context.OMSetRenderTargets(renderTargetView: null, null);
+        Context.ClearState();
+        Context.Flush();
+
+    // Dispose old targets if needed (assumed done already)
+
+    // Try common configurations
+    uint[] bufferCounts = { 2, 3 };
+    Format[] formats = { Format.R8G8B8A8_UNorm, Format.Unknown };
+    SwapChainFlags[] flags = { SwapChainFlags.None, SwapChainFlags.AllowModeSwitch };
+    uint[] Widths = {0, 3440};
+    uint[] Heights = {0,1440};
+
+    foreach(var w in Widths){
+        foreach (var h in Heights){
+
+
+    foreach (var bufferCount in bufferCounts)
+    {
+        foreach (var format in formats)
+        {
+            foreach (var flag in flags)
+            {
+                Console.WriteLine($"Trying ResizeBuffers with: BufferCount={bufferCount}, Format={format}, Flags={flag}");
+
+                var result = SwapChain.ResizeBuffers(
+                    bufferCount,
+                    w,
+                    h,
+                    format,
+                    flag
+                );
+
+                if (result.Success)
+                {
+                    Console.WriteLine($"✅ Resize succeeded with BufferCount={bufferCount}, Format={format}, Flags={flag}");
+
+                    // Optionally store result info
+                    // Recreate RTV here
+                    BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
+                    BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
+
+                    return;
+                }
+                else
+                {
+                    Console.WriteLine($"❌ Failed: {result.Code} ({result.Description})");
+                }
+            }
+        }
+    }
+            }
+    }
+
+    Console.WriteLine("🚫 All ResizeBuffers attempts failed.");
+}
+
+    
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetActiveWindow();
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+
+[StructLayout(LayoutKind.Sequential)]
+public struct RECT
+{
+    public int Left;
+    public int Top;
+    public int Right;
+    public int Bottom;
+}
+
+[DllImport("user32.dll", SetLastError = true)]
+static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
+
+
+
+    public Vector2 GetCurrentDpiScale()
+    {
+        IntPtr hwnd = GetActiveWindow();
+        if (hwnd == IntPtr.Zero)
+            return Vector2.One;
+
+        try
+        {
+            uint dpi = GetDpiForWindow(hwnd);
+            float scale = dpi / 96.0f;
+            return new Vector2(scale, scale);
+        }
+        catch
+        {
+            return Vector2.One;
+        }
+    }
+    
+    }
+
+
 }

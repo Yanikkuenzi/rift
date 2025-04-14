@@ -167,7 +167,64 @@
             "Entry": "PS",
             "Type": "ps_5_0",
             "Compiled": false
+        },
+        {
+            "Key": "HDRGamma",
+            "Path": "LightingPass",
+            "FileName": "HDRGammaPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "IBL",
+            "Path": "LightingPass",
+            "FileName": "IBLPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "PointLightPBR",
+            "Path": "LightingPass",
+            "FileName": "PointLightPBRPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "ShadowMapBasic",
+            "Path": "Shadows",
+            "FileName": "ShadowMapBasicDepthPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },        {
+            "Key": "ShadowMapOrthoDebug",
+            "Path": "Shadows",
+            "FileName": "ShadowMapOrthoDebugPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "HDRGammaShadow",
+            "Path": "LightingPass",
+            "FileName": "HDRGammaShadowPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "ShadowLightSpaceDebug",
+            "Path": "Shadows",
+            "FileName": "ShadowMapLightSpaceDebug",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
         }
+
+
     
     ]
 }

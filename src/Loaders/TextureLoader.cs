@@ -21,6 +21,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Rift.Loaders;
 
 using Viewport = Vortice.Mathematics.Viewport;
+using SharpDX.Win32;
 
 namespace Rift.RenderSystem.Utils;
 public class TextureLoader
@@ -61,7 +62,7 @@ public class TextureLoader
         _spriteSheetArraySRV = CreateTextureArray( _spriteSheetArraySources);
         CreateSpriteSheetDataBuffer();
 
-        InitImGuiFontsTexture();   
+        LoadImGuiFontsTexture();   
     }
 
 
@@ -73,12 +74,12 @@ public class TextureLoader
     private ID3D11ShaderResourceView _spriteSheetArraySRV;
 
     private readonly Dictionary<string, ID3D11ShaderResourceView> _textures = new Dictionary<string, ID3D11ShaderResourceView>();
-    private readonly Dictionary<IntPtr, ID3D11ShaderResourceView> _imGuiTextureResources = new Dictionary<IntPtr, ID3D11ShaderResourceView>();
+    private  Dictionary<IntPtr, ID3D11ShaderResourceView> _imGuiTextureResources = new Dictionary<IntPtr, ID3D11ShaderResourceView>();
 
 
     private readonly Dictionary<string, int> _textureArrayIndex = new();
     private readonly Dictionary<string, int> _spriteSheetArrayIndex = new();
-    private readonly Dictionary<string, IntPtr> _imGuiTexturePointers = new Dictionary<string, IntPtr>();
+    private  Dictionary<string, IntPtr> _imGuiTexturePointers = new Dictionary<string, IntPtr>();
 
     private List<(int slot, ScratchImage image, TexMetadata metadata)> _textureArraySources = new();
     private List<(int slot, ScratchImage image, TexMetadata metadata)> _spriteSheetArraySources = new();
@@ -358,10 +359,19 @@ public class TextureLoader
         image.Release();
     }
         
+    public unsafe void ReloadImGuiFontsTexture(){
+        _imGuiTexturePointers.TryGetValue("ImGuiFont", out var pointer);
+        _imGuiTextureResources.TryGetValue(pointer, out var srv);
+        srv.Release();
 
-    unsafe void InitImGuiFontsTexture(){
+        _imGuiTexturePointers.Remove("ImGuiFont");
+        _imGuiTextureResources.Remove(pointer);
+        LoadImGuiFontsTexture();
+    }
+    public unsafe void LoadImGuiFontsTexture(){
 
             string key = "ImGuiFont";
+
             var io = ImGui.GetIO();
             io.Fonts.GetTexDataAsRGBA32(out byte* pixels, out var width, out var height);
             var texDesc = new Texture2DDescription(Format.R8G8B8A8_UNorm, (uint)width, (uint)height, 1, 1);

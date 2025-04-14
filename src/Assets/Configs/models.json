@@ -362,6 +362,12 @@
         "Path": "FullScreenQuad.obj",
         "Animation": false,
         "Skeletal": false
+      },
+      { 
+        "Key": "PlaneGeometry",
+        "Path": "PlaneGeometry.obj",
+        "Animation": false,
+        "Skeletal": false
       }
       
       

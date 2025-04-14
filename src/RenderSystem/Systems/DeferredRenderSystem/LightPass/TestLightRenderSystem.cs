@@ -36,19 +36,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         private ComponentMapper<PointLightComponent> _pointLightMapper;
         private ComponentMapper<SpotLightComponent> _spotLightMapper;
 
-        private StructuredBuffer<PointLightData> _pointLightBuffer;
-        private StructuredBuffer<SpotLightData> _spotLightBuffer;
-
-        private ID3D11Buffer _ambientLightBuffer;
-        private ID3D11Buffer _cameraPositionBuffer;
-        private ID3D11Buffer _directionalLightBuffer;
-
-        private ID3D11Buffer _vertexBuffer;
-        private ID3D11Buffer _indexBuffer;
-
-
-
-        private CameraBuffer _camera;
 
         private string _pixelShader = "pbrIBLSpecularLight";
         private string _vertexShader = "LightBlinn";
@@ -60,10 +47,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         public TestLightRenderSystem()
             : base(Aspect.One(typeof(PointLightComponent), typeof(SpotLightComponent)))
         {
-            DebugScreen.Singleton.Register("ambientColor", () => ambientColor, v => ambientColor = v);
-            DebugScreen.Singleton.Register("LightDirection", () => LightDirection, v => LightDirection = v, Vector3Semantic.Direction);
-            DebugScreen.Singleton.Register("LightColor", () => LightColor, v => LightColor = v, Vector3Semantic.Color);
-            DebugScreen.Singleton.Register("LightIntensity", () => LightIntensity, v => LightIntensity = v);
         }
 
         public override void Initialize(IComponentMapperService mapperService)
@@ -75,14 +58,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
             // Initialize Buffers
             InitializeLightBuffer();
-
-            DirectionalLightData globalDirectionalLight = new DirectionalLightData(
-                new Vector3(0.0f, -1.0f, -0.5f),  // Light pointing downward (like the sun)
-                new Vector3(1.0f, 1.0f, 0.8f),   // Slightly yellowish sunlight
-                0.3f                              // Intensity
-            );
-
-            DX11Params.Singleton.Context.UpdateSubresource(globalDirectionalLight, _directionalLightBuffer);
 
         }
 
@@ -103,55 +78,38 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             .Select(e => _spotLightMapper.Get(e).LightData)
             .ToArray();
 
+
+            BufferManager.Singleton.UpdateStructuredBuffer(context, "pointLightsTest", pointLights);
+            BufferManager.Singleton.UpdateStructuredBuffer(context, "spotLightsTest", spotLights);
+
+            BufferManager.Singleton.PSSetConstantBuffer(context, "cameraPosition", 0);
+            BufferManager.Singleton.PSSetConstantBuffer(context, "SkyboxIBLRot", 1);
+
+            BufferManager.Singleton.PSSetStructuredBuffer(context, "pointLightsTest", 5);
+
+
+            assetLoader.PSSetIrradianceMap(context, GameConfig.Graphics.skyBoxName, 6);
+            assetLoader.PSSetPreFilteredEnvMap(context, GameConfig.Graphics.skyBoxName, 7);
+            assetLoader.PSSetBRDFLUT(context, 8);
             
-            _pointLightBuffer.Update(context, pointLights);
-            _spotLightBuffer.Update(context, spotLights);
-            updateConstantBuffers();
-
-            _pointLightBuffer.PSSetShaderResource(context, 5);
-
-            AssetLoader.Singleton.PSSetIrradianceMap(context, GameConfig.Graphics.skyBoxName, 6);
-            AssetLoader.Singleton.PSSetPreFilteredEnvMap(context, GameConfig.Graphics.skyBoxName, 7);
-            AssetLoader.Singleton.PSSetBRDFLUT(context, 8);
-            context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData5>());
-            context.IASetIndexBuffer(_indexBuffer, Vortice.DXGI.Format.R32_UInt, 0);
+            assetLoader.SetVertexBuffer(context, "FullScreenQuad", 0);
+            assetLoader.SetIndexBuffer(context, "FullScreenQuad", 0);
             context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
 
             assetLoader.SetInputLayout(context, _inputLayout);
             assetLoader.SetVertexShader(context, _vertexShader);
             assetLoader.SetPixelShader(context, _pixelShader);
 
-            context.DrawIndexed(6, 0, 0);
-        }
-
-       
-
-
-        public void updateConstantBuffers(){
-            ID3D11DeviceContext context = DX11Params.Singleton.Context;
-
-            context.UpdateSubresource(ambientColor, _ambientLightBuffer);
-            DirectionalLightData globalDirectionalLight = new DirectionalLightData(
-                Vector3.Normalize(LightDirection),  // Light pointing downward (like the sun)
-                LightColor,   // Slightly yellowish sunlight
-                LightIntensity                              // Intensity
-            );
-
-            context.UpdateSubresource(globalDirectionalLight, _directionalLightBuffer);
-
-            BufferManager.Singleton.PSSetConstantBuffer(context, "cameraPosition", 0);
-            BufferManager.Singleton.PSSetConstantBuffer(context, "SkyboxIBLRot", 1);
-
-            // context.PSSetConstantBuffer(0, _cameraPositionBuffer);
-            // context.PSSetConstantBuffer(1, _ambientLightBuffer);
-            // context.PSSetConstantBuffer(2, _directionalLightBuffer);
-
+            context.DrawIndexed(assetLoader.GetIndexCount("FullScreenQuad"), 0, 0);
 
         }
+
+    
 
 
         private void InitializeLightBuffer()
         {
+            ID3D11Device device = DX11Params.Singleton.Device;
             uint maxLights = 50;
 
             BufferDescription bufferDesc = new BufferDescription
@@ -172,51 +130,11 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
                 }
             };
 
-            _pointLightBuffer = new StructuredBuffer<PointLightData>(DX11Params.Singleton.Device, bufferDesc, srvDesc, maxLights);
-            _spotLightBuffer = new StructuredBuffer<SpotLightData>(DX11Params.Singleton.Device, bufferDesc, srvDesc, maxLights);
+            BufferManager.Singleton.createStructuredBuffer<PointLightData>(device, "pointLightsTest", bufferDesc, srvDesc, maxLights);
+            BufferManager.Singleton.createStructuredBuffer<SpotLightData>(device, "spotLightsTest", bufferDesc, srvDesc, maxLights);
 
 
-            var constBufferDesc = new BufferDescription
-            {
-                ByteWidth = 16,  // 4x4 Matrix (16 floats) * 4 bytes per float = 64 bytes
-                Usage = ResourceUsage.Default,
-                BindFlags = BindFlags.ConstantBuffer,
-                CPUAccessFlags = CpuAccessFlags.None,
-                MiscFlags = ResourceOptionFlags.None
-            };
-
-            _ambientLightBuffer = DX11Params.Singleton.Device.CreateBuffer(constBufferDesc);
-            _cameraPositionBuffer = DX11Params.Singleton.Device.CreateBuffer(constBufferDesc);
-
-             var directionalBufferDesc = new BufferDescription
-            {
-                ByteWidth = (uint) Marshal.SizeOf<DirectionalLightData>(),  // 4x4 Matrix (16 floats) * 4 bytes per float = 64 bytes
-                Usage = ResourceUsage.Default,
-                BindFlags = BindFlags.ConstantBuffer,
-                CPUAccessFlags = CpuAccessFlags.None,
-                MiscFlags = ResourceOptionFlags.None
-            };
-
-            _directionalLightBuffer = DX11Params.Singleton.Device.CreateBuffer(directionalBufferDesc);
-
-            VertexData5[] vertices =
-        {
-            new VertexData5(new Vector3( 1,  1, 0), new Vector2(1, 0)),  // Top-right
-            new VertexData5(new Vector3(-1,  1, 0), new Vector2(0, 0)),  // Top-left
-            new VertexData5(new Vector3(-1, -1, 0), new Vector2(0, 1)),  // Bottom-left
-            new VertexData5(new Vector3( 1, -1, 0), new Vector2(1, 1)),  // Bottom-right
-        };
-
-
-        int[] indices = { 2, 1, 0, 3, 2, 0}; // Two triangles
-
-
-        _vertexBuffer = DX11Params.Singleton.Device.CreateBuffer(vertices, BindFlags.VertexBuffer, ResourceUsage.Default);
-        _indexBuffer = DX11Params.Singleton.Device.CreateBuffer(indices, BindFlags.IndexBuffer, ResourceUsage.Default);
         }
-
-
-
     }
 
 }

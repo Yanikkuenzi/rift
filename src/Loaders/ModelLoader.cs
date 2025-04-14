@@ -268,7 +268,6 @@ namespace Rift.Loaders
             try
                 {
                     PostProcessSteps ppostPostProcessFlags = ParsePostProcessSteps(model.PostProcess);
-
                     var scene = importer.ImportFile(modelPath,
                           PostProcessSteps.Triangulate | PostProcessSteps.JoinIdenticalVertices |
                           PostProcessSteps.GenerateNormals | PostProcessSteps.FlipWindingOrder | PostProcessSteps.CalculateTangentSpace);
@@ -276,6 +275,8 @@ namespace Rift.Loaders
                     Mesh mesh = scene.Meshes[0];
 
                     VertexData[] vertices = GetVertexData(mesh);
+
+
                     
                     uint [] indices = mesh.GetUnsignedIndices().ToArray();
                     uint indexCount = (uint) indices.Length;

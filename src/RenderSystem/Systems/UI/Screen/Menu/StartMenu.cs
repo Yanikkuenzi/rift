@@ -27,8 +27,16 @@ public class StartMenu : IScreenBase{
     float windowHeight = 200;
     
     // Using System.Numerics.Vector2 instead of Microsoft.Xna.Framework.Vector2
-    ImGui.SetNextWindowPos(new System.Numerics.Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
-    ImGui.SetNextWindowSize(new System.Numerics.Vector2(windowWidth, windowHeight));
+    ImGui.SetNextWindowPos(
+        new System.Numerics.Vector2(
+            (screenWidth - windowWidth) * 0.5f,
+            (screenHeight - windowHeight) * 0.5f
+        ),
+        ImGuiCond.Always
+    );
+
+    ImGui.SetNextWindowSize(new System.Numerics.Vector2(windowWidth, windowHeight),         ImGuiCond.Always
+);
     
     if (ImGui.Begin("StartMenu", windowFlags))
     {

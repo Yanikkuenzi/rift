@@ -119,6 +119,30 @@
             "Entry": "VS",
             "Type": "vs_5_0",
             "Compiled": false
+        },
+        {
+            "Key": "FullScreenQuad",
+            "Path": "Base",
+            "FileName": "FullScreenQuadVertex",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "ShadowMapBasic",
+            "Path": "Shadows",
+            "FileName": "ShadowMapBasicDepthVertex",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "MatBlinnRandom",
+            "Path": "Test",
+            "FileName": "MatRandomOffset",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
         }
     ]
 }

@@ -132,6 +132,12 @@ namespace Rift.Config
             public static uint envMapLutResolution = 2048;
             public static uint envMapLutSamples = 1024;
             public static string skyBoxName = "Sky";
+            public static bool skyBoxEnabled = false;
+            public static uint shadowMapResolution = 512;
+            public static uint screenWidth = 1920;
+            public static uint screenHeight = 1080;
+
+
         }
     }
 }

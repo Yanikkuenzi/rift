@@ -59,8 +59,8 @@ namespace Rift.RenderSystem
 
             //_statusBarRenderSystem.Draw(gameTime);
 
-            // _debugRenderSystem.Draw(gameTime);
-           // _uiRenderSystem.Draw(gameTime); 
+           // _debugRenderSystem.Draw(gameTime);
+           _uiRenderSystem.Draw(gameTime); 
 
             DX11Params.Singleton.SwapChain.Present(1, PresentFlags.None);
         }
@@ -70,7 +70,11 @@ namespace Rift.RenderSystem
             context.ClearRenderTargetView(DX11Params.Singleton.BackBufferRTV, new Color4(0.0f, 0, 0, 0.0f));
             RenderTargetManager.Singleton.gBuffer.ClearRenderTargets(context, new Color4(0.0f, 0.0f, 0.0f, 0.0f));
             RenderTargetManager.Singleton.gBuffer.ClearDepthStencil(context);
-            context.RSSetViewport(0, 0, DX11Params.Singleton.Width, DX11Params.Singleton.Height, 0.0f, 1.0f);
+
+            float width = DX11Params.Singleton.Width;
+            float height = DX11Params.Singleton.Height;
+            context.RSSetViewport(0, 0, width,height, 0.0f, 1.0f);
+
 
             // Matrix4x4 rotation = Matrix4x4.CreateRotationX(-3.14159f);
             Matrix4x4 rotation = Matrix4x4.Identity;

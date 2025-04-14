@@ -46,6 +46,7 @@ namespace Rift.RenderSystem.Systems.UI
             var io = ImGui.GetIO();
             io.BackendFlags |= ImGuiBackendFlags.RendererHasVtxOffset;
 
+
             Init();
 
 

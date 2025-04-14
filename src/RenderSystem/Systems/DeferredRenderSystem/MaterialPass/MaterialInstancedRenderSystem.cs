@@ -99,7 +99,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
                     // **Set shaders**
                     assetLoader.SetVertexShader(context, renderData.VertexShader);
-                    assetLoader.SetPixelShader(context, renderData.PixelShader);
+                    // assetLoader.SetPixelShader(context, renderData.PixelShader);
+                    assetLoader.SetPixelShader(context, "MatBlinn");
+
                  
 
                     BufferManager.Singleton.VSSetConstantBuffer(context, "cameraProjection", 0);

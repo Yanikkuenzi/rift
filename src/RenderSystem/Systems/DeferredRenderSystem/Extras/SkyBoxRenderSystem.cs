@@ -69,6 +69,14 @@ public class SkyBoxRenderSystem{
         ID3D11DeviceContext context = DX11Params.Singleton.Context;
 
         context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV, RenderTargetManager.Singleton.gBuffer.GetDepthStencil());
+        context.RSSetViewport(new Viewport(
+                0,
+                0,
+                (int)DX11Params.Singleton.Width,
+                (int)DX11Params.Singleton.Height,
+                0.0f,
+                1.0f
+            ));
         context.OMSetBlendState(BlendStates.BlendDisabled);
         context.OMSetDepthStencilState(DepthStencilStates.DepthEnabled);
         context.RSSetState(RasterizerStates.NoCull);

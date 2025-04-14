@@ -37,10 +37,10 @@ namespace Rift.Components.Render
             VertexShader = shaderName;
             InputLayout = shaderName;
             MeshOffset = Matrix4x4.CreateScale(1f);
-            if (modelName.Equals("cube"))
-            {
-                MeshOffset = Matrix4x4.CreateScale(0.5f);
-            }
+            // if (modelName.Equals("cube"))
+            // {
+            //     MeshOffset = Matrix4x4.CreateScale(0.5f);
+            // }
         }
 
         public RenderComponent(string modelName, string vertexShaderName, string PixelShaderName, string InputLayoutName)

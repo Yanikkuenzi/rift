@@ -22,6 +22,7 @@ using System;
 using System.Data;
 
 using SharpDX.DirectWrite;
+using Rift.Config;
 namespace Rift;
 
 public class Rift : Game
@@ -61,7 +62,7 @@ public class Rift : Game
     protected override void Initialize()
     {
         Logger.Initialize();
-        InitializeBruce();
+        InitializeBruceBoxes();
         //InitializeMaddie();
         // In your Game class (or wherever you construct ImGuiInputManager)
 
@@ -96,15 +97,19 @@ public class Rift : Game
         uint width = (uint)GraphicsDevice.PresentationParameters.BackBufferWidth;
         uint height = (uint)GraphicsDevice.PresentationParameters.BackBufferHeight;
 
-        DX11Params.Initialize(Window.Handle, height, width, Window);
+        DX11Params.Initialize(Window.Handle, height, width, Window, _graphics);
         BufferManager.Initialize(); // Must be before Texture Loader & CubeMapLoader
         RenderTargetManager.Initialize();
-        ImGuiManager.Initialize();
         PhysicsSimulation.Initialize();
+        ImGuiManager.Initialize();
+
         ShaderLoader.Initialize(); // Must be before Texture Loader & CubeMapLoader
         ModelLoader.Initialize();// Must be before Texture Loader & CubeMapLoader
-        CubeMapLoader.Initialize();
+        if (GameConfig.Graphics.skyBoxEnabled){
+            CubeMapLoader.Initialize();
+        }
         TextureLoader.Initialize();
+
         MaterialLoader.Initialize();
         AssetLoader.Initialize();
         AudioLoader.Initialize();
@@ -296,7 +301,7 @@ public class Rift : Game
         //map.AddLightening();
     }
 
-    private void InitializeBruce()
+    private void InitializeBruceSphereGrid()
         {
             Logger.SetActiveUser("Bruce");
             _graphics.IsFullScreen = false;
@@ -342,12 +347,6 @@ public class Rift : Game
                 planeRenderComponent,
                 "Blue"
             );
-
-            // var plane = _world.CreateEntity();
-            // plane.Attach(planeTransformComponent);
-            // plane.Attach(planeRenderInstanceComponent);
-
-
 
             PointLightComponent pl1 = new PointLightComponent(
                 new Vector3(-10f, 10, 10f),
@@ -426,15 +425,163 @@ public class Rift : Game
                     entity.Attach(renderInstance);
                 }
             }
+        }
+
+        private void InitializeBruceBoxes()
+        {
+            Logger.SetActiveUser("Bruce");
+            _graphics.IsFullScreen = false;
+            _graphics.PreferredBackBufferWidth = (int)GameConfig.Graphics.screenWidth;
+            _graphics.PreferredBackBufferHeight = (int) GameConfig.Graphics.screenHeight;
+
+            _graphics.ApplyChanges();
 
 
+            WorldBuilder worldBuilder = new WorldBuilder();
+            InitializeSingletons(worldBuilder);
+
+            _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
+            _renderSystem = new FullPassRenderer(worldBuilder, _camera);
+            _movementSystem = new MovementSystemManager(worldBuilder);
+
+            _world = worldBuilder.Build();
+            _musicSystem = new MusicSystem(_world);
 
 
+            EntityFactory.Initialize(_world);
+
+            // Create shared render component
+            RenderComponent renderComponent = new RenderComponent(
+                            "cube",
+                            "MatBlinn"
+            );
+
+            RenderComponent planeRenderComponent = new RenderComponent(
+                    "PlaneGeometry",
+                    "MatBlinn"
+            );
 
 
+            TransformComponent planeTransformComponent = new TransformComponent(
+                           new Vector3(0f, -0.5f, 0.0f),
+                           Matrix4x4.Identity,
+                           new Vector3(25f)
+            );
+
+            RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
+            (
+                planeRenderComponent,
+                "Blue"
+            );
 
 
+            var plane = _world.CreateEntity();
+            plane.Attach(planeRenderInstanceComponent);
+            plane.Attach(planeTransformComponent);
 
+            PointLightComponent pl1 = new PointLightComponent(
+                new Vector3(-10f, 10, 10f),
+                new Vector3(1, 1, 1) * 30,
+                1.0f,
+                9.0f);
+
+            var entity1 = _world.CreateEntity();
+            entity1.Attach(pl1);
+
+            PointLightComponent pl2 = new PointLightComponent(
+                new Vector3(10f, 10.0f, -10f),
+                new Vector3(1, 1, 1) * 30,
+                1.0f,
+                9.0f);
+
+            var entity2 = _world.CreateEntity();
+            entity2.Attach(pl2);
+
+            PointLightComponent pl3 = new PointLightComponent(
+                new Vector3(-10f, 10.0f, -10f),
+                new Vector3(1, 1, 1) * 30,
+                1.0f,
+                25.0f);
+
+            var entity3 = _world.CreateEntity();
+            entity3.Attach(pl3);
+
+
+            PointLightComponent pl4 = new PointLightComponent(
+                new Vector3(10f, 10.0f, 10f),
+                new Vector3(1, 1, 1) * 30,
+                1.0f,
+                9.0f);
+
+            var entity4 = _world.CreateEntity();
+            entity4.Attach(pl4);
+
+
+            int rows = 7;
+            int cols = 7;
+            float spacing = 4f;
+            Vector3 albedo = new Vector3(0.5f, 0.0f, 0.0f);
+            float ao = 1.0f;
+
+
+            // for (int i = 0; i < rows; i ++){
+            //     for (int j = 0; j < cols; j ++){
+            //         Vector3 Position = new Vector3(
+            //             (j - (cols / 2)) * spacing,
+            //            1f,
+            //             (i - (rows / 2)) * spacing
+            //         );
+            //         TransformComponent transform = new TransformComponent(Position, Matrix4x4.Identity, Vector3.One * 0.5f);
+
+            //         string MaterialName = $"DebugMat_{i}_{j}";
+
+            //         float metallic = (float) i / (float) rows;
+            //         float roughness = (float) j / (float) cols;
+            //         roughness = Math.Clamp(roughness, 0.05f, 1.0f);
+
+            //         MaterialData data = new MaterialData{
+            //             Albedo = albedo,
+            //             AmbientOcclusion = ao,
+            //             Metallic = metallic,
+            //             Roughness = roughness,
+            //         };
+
+            //         AssetLoader.Singleton.AddMaterial(MaterialName, data);
+
+
+            //         RenderInstanceComponent renderInstance = new RenderInstanceComponent(renderComponent, MaterialName);
+
+            //         Entity entity = _world.CreateEntity();
+            //         entity.Attach(transform);
+            //         entity.Attach(renderInstance);
+            //     }
+            // }
+
+            // TransformComponent transformCenter = new TransformComponent(new Vector3(0,0.5f,0), Matrix4x4.Identity, Vector3.One * 0.5f);
+            // RenderInstanceComponent renderInstanceCenter = new RenderInstanceComponent(renderComponent, "Green");
+
+            // Entity Center = _world.CreateEntity();
+            // Center.Attach(transformCenter);
+            // Center.Attach(renderInstanceCenter);
+
+            TransformComponent transformComponent1 = new TransformComponent( new Vector3(0, 1.5f, 0), Matrix4x4.Identity, new Vector3(0.5f));
+            RenderInstanceComponent renderInstance1 = new RenderInstanceComponent(renderComponent, "Red");
+
+            Entity block1 = _world.CreateEntity();
+            block1.Attach(transformComponent1);
+            block1.Attach(renderInstance1);
+
+            TransformComponent transformComponent2 = new TransformComponent( new Vector3(2.0f, 0.0f, 1.0f), Matrix4x4.Identity, new Vector3(0.5f));
+            RenderInstanceComponent renderInstance2 = new RenderInstanceComponent(renderComponent, "Yellow");
+            Entity block2 = _world.CreateEntity();
+            block2.Attach(transformComponent2);
+            block2.Attach(renderInstance2);
+
+            TransformComponent transformComponent3 = new TransformComponent( new Vector3(-1.0f, 0.0f, 2.0f), Matrix4x4.CreateRotationX(1.0472f) * Matrix4x4.CreateRotationZ(1.0472f), new Vector3(0.5f));
+            RenderInstanceComponent renderInstance3 = new RenderInstanceComponent(renderComponent, "Green");
+            Entity block3 = _world.CreateEntity();
+            block3.Attach(transformComponent3);
+            block3.Attach(renderInstance3);
         }
 
     /*

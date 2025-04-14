@@ -31,8 +31,8 @@ public class TextureRenderSystem
         AssetLoader assetLoader = AssetLoader.Singleton;
         // _textureSRV = assetLoader.GetTextureShaderResourceView("TextureDebug");
         // CubeMapLoader.Singleton.EquiRectuanglarMaps.TryGetValue("Sky", out _textureSRV);
-        // _textureSRV = AssetLoader.Singleton.GetTextureShaderResourceView("TextureDebug");
-        _textureSRV = CubeMapLoader.Singleton.BRDFLUTSRV;
+        _textureSRV = AssetLoader.Singleton.GetTextureShaderResourceView("TextureDebug");
+        // _textureSRV = CubeMapLoader.Singleton.BRDFLUTSRV;
         _cameraBuffer = camera;
 
 
