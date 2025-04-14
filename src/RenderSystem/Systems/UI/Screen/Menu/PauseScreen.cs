@@ -3,19 +3,21 @@ using Microsoft.Xna.Framework;
 using Rift.Config;
 using Rift.Components.FiniteStateMachines;
 using Rift.RenderSystem.Utils;
+using Vector2 = System.Numerics.Vector2;
+using Vector4 = System.Numerics.Vector4;
+using Rift.Loaders;
 
 public class PauseScreen : IScreenBase
 {
     public PauseScreen() { }
-    bool settingsFlag = false;
+    bool settingsFlag = true;
 
-    public override void Draw(GameTime gameTime)
-    {
-
-
+    public override void Draw(GameTime gameTime){
+        // Set window flags to make the menu window cleaner
     ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar | 
                                   ImGuiWindowFlags.NoResize | 
                                   ImGuiWindowFlags.NoMove | 
+                                  ImGuiWindowFlags.NoBackground |
                                   ImGuiWindowFlags.NoScrollbar;
     
     // Center the window on screen
@@ -23,118 +25,122 @@ public class PauseScreen : IScreenBase
     float screenWidth = DX11Params.Singleton.Width;
     float screenHeight = DX11Params.Singleton.Height;
     float windowWidth = 300;
-    float windowHeight = 200;
+    float windowHeight = 500;
+    Vector2 buttonSize = new Vector2(205, 91);
+
+    // Load textures for buttons
+    var resumeTex = AssetLoader.Singleton.GetImGuiPointer("UIResume");
+    var mainMenuTex = AssetLoader.Singleton.GetImGuiPointer("UIMainMenu");
+    var optionsTex = AssetLoader.Singleton.GetImGuiPointer("UISettings");
+    var quitTex = AssetLoader.Singleton.GetImGuiPointer("UIQuitGame");
     
     // Using System.Numerics.Vector2 instead of Microsoft.Xna.Framework.Vector2
-    ImGui.SetNextWindowPos(new System.Numerics.Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
-    ImGui.SetNextWindowSize(new System.Numerics.Vector2(windowWidth, windowHeight));
-    
+    ImGui.SetNextWindowPos(new Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
+    ImGui.SetNextWindowSize(new Vector2(windowWidth, windowHeight));
+          
+    // Set the background color to transparent
+    ImGui.PushStyleColor(ImGuiCol.Button, new Vector4(0, 0, 0, 0));  
+    ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4(0f, 0f, 0f, 0f));  
+    ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4(0f, 0f, 0f, 0f));   
+
+
     if (ImGui.Begin("PauseMenu", windowFlags))
     {
-        
-            float buttonWidth = 200;
-            float buttonHeight = 40;
-            
-        
-            float cursorPosX = (ImGui.GetWindowWidth() - buttonWidth) * 0.5f;
-            ImGui.GetIO().NavActive = true;
-            
-        
-            ImGui.SetCursorPosX(cursorPosX);
-            if (ImGui.Button("Resume", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
-            {
-                GameState.GetGameStateFSM().Fire(EGameTrigger.Unpause);
-                GameState.Singleton.Unpause();
-                Logger.Leroy("UI").Information("clicked Resume Button");
-            }
+        float cursorPosX = (ImGui.GetWindowWidth() - buttonSize.X) * 0.5f;
 
-        
+        ImGui.SetCursorPosX(cursorPosX);
+        if (ImGui.ImageButton("Resume", resumeTex, buttonSize))
+        {
+            GameState.GetGameStateFSM().Fire(EGameTrigger.Unpause);
+            GameState.Singleton.Unpause();
+            Logger.Leroy("UI").Information("clicked Resume Button");
+        }
 
-            ImGui.SetItemDefaultFocus();
+        ImGui.Spacing();
+        ImGui.SetCursorPosX(cursorPosX);
+        if (ImGui.ImageButton("Main Menu", mainMenuTex, buttonSize))
+        {
+            GameState.GetGameStateFSM().Fire(EGameTrigger.LoadMenu);
+            Logger.Leroy("UI").Information("clicked Main Menu button");
+        }
 
-            
+        ImGui.Spacing();
+        ImGui.SetCursorPosX(cursorPosX);
+        if (ImGui.ImageButton("Settings", optionsTex, buttonSize))
+        {
+            GameState.GetGameStateFSM().Fire(EGameTrigger.LoadSettings);
+            Logger.Leroy("UI").Information("clicked options button");
+        }
 
-            ImGui.Spacing(); 
-            ImGui.SetCursorPosX(cursorPosX); //set horizontal position for next button
-            if (ImGui.Button("Main Menu", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
-            {   
-                GameState.GetGameStateFSM().Fire(EGameTrigger.LoadMenu);
-                Logger.Leroy("UI").Information("clicked Main Menu button");
-            
-            }
-            
-            
-            
-            ImGui.Spacing(); 
-            ImGui.SetCursorPosX(cursorPosX); 
-            if (ImGui.Button("Options", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
-            {
-                Logger.Leroy("UI").Information("clicked options button");
-                settingsFlag = !settingsFlag;
-            
-            }
-            
-            
-            ImGui.Spacing(); 
-            ImGui.SetCursorPosX(cursorPosX);
-            if (ImGui.Button("Quit Game", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
-            {
-                Logger.Leroy("UI").Information("clicked quit game button");
-                GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
-            }
-            }
-            ImGui.End();
+        ImGui.Spacing();
+        ImGui.SetCursorPosX(cursorPosX);
+        if (ImGui.ImageButton("QuitGame", quitTex, buttonSize))
+        {
+            Logger.Leroy("UI").Information("clicked quit game button");
+            GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
+        }
 
-            ImGui.Separator();
-            ImGui.Text("Developer Config UI");
-
-            if(settingsFlag){
-            // Player settings
-            if (ImGui.CollapsingHeader("Player Settings"))
-            {
-                ImGui.InputFloat("Dash Duration", ref GameConfig.Player.DashDuration);
-                ImGui.InputFloat("Stun Duration", ref GameConfig.Player.StunDuration);
-                ImGui.InputFloat("Base Movement Speed", ref GameConfig.Player.BaseMovementSpeed);
-                ImGui.InputFloat("Dash Speed", ref GameConfig.Player.DashSpeed);
-                ImGui.InputFloat("Carrying Speed Multiplier", ref GameConfig.Player.CarryingSpeedMultiplier);
-            }
-
-            // Forge settings
-            if (ImGui.CollapsingHeader("Forge Settings"))
-            {
-                ImGui.InputFloat("Heat Duration", ref GameConfig.Forge.heatDuration);
-                ImGui.InputFloat("Crafting Duration", ref GameConfig.Forge.craftingDuration);
-            }
-
-            // Area settings
-            if (ImGui.CollapsingHeader("Area Settings"))
-            {
-                ImGui.InputFloat("Spawn Interval", ref GameConfig.Area.SpawnInterval);
-                ImGui.InputFloat("Spawn Chance", ref GameConfig.Area.SpawnChance);
-            }
-
-            // Crystal settings
-            if (ImGui.CollapsingHeader("Crystal Settings"))
-            {
-                ImGui.InputInt("Strong Points", ref GameConfig.Crystal.StrongPoints);
-                ImGui.InputInt("Weak Points", ref GameConfig.Crystal.WeakPoints);
-            }
-
-            // Bomb settings
-            if (ImGui.CollapsingHeader("Bomb Settings"))
-            {
-                ImGui.InputFloat("Standard Bomb Countdown", ref GameConfig.Bomb.StandardBombCountdown);
-                ImGui.InputFloat("River Bomb Countdown", ref GameConfig.Bomb.RiverBombCountdown);
-                ImGui.InputFloat("Standard Bomb Radius", ref GameConfig.Bomb.StandardBombRadius);
-                ImGui.InputFloat("River Bomb Radius", ref GameConfig.Bomb.RiverBombRadius);
-                ImGui.InputFloat("Explosion Duration", ref GameConfig.Bomb.ExplosionDuration);
-                ImGui.InputFloat("Standard Bomb Effect Duration", ref GameConfig.Bomb.StandardBombEffectDuration);
-                ImGui.InputFloat("River Bomb Effect Duration", ref GameConfig.Bomb.RiverBombEffectDuration);
-            }
-            }
-        
+        ImGui.End();
     }
 
+    ImGui.PopStyleColor(3);
+
+    if (settingsFlag)
+    {
+    // Set the position BEFORE ImGui.Begin
+    ImGui.SetNextWindowPos(new Vector2(100, 100)); // Or ImGuiCond.Always
+
+    // Begin the settings window
+    ImGui.Begin("Game Settings");
+
+    // Player settings
+    if (ImGui.CollapsingHeader("Player Settings"))
+    {
+        ImGui.InputFloat("Dash Duration", ref GameConfig.Player.DashDuration);
+        ImGui.InputFloat("Stun Duration", ref GameConfig.Player.StunDuration);
+        ImGui.InputFloat("Base Movement Speed", ref GameConfig.Player.BaseMovementSpeed);
+        ImGui.InputFloat("Dash Speed", ref GameConfig.Player.DashSpeed);
+        ImGui.InputFloat("Carrying Speed Multiplier", ref GameConfig.Player.CarryingSpeedMultiplier);
+    }
+
+    // Forge settings
+    if (ImGui.CollapsingHeader("Forge Settings"))
+    {
+        ImGui.InputFloat("Heat Duration", ref GameConfig.Forge.heatDuration);
+        ImGui.InputFloat("Crafting Duration", ref GameConfig.Forge.craftingDuration);
+    }
+
+    // Area settings
+    if (ImGui.CollapsingHeader("Area Settings"))
+    {
+        ImGui.InputFloat("Spawn Interval", ref GameConfig.Area.SpawnInterval);
+        ImGui.InputFloat("Spawn Chance", ref GameConfig.Area.SpawnChance);
+    }
+
+    // Crystal settings
+    if (ImGui.CollapsingHeader("Crystal Settings"))
+    {
+        ImGui.InputInt("Strong Points", ref GameConfig.Crystal.StrongPoints);
+        ImGui.InputInt("Weak Points", ref GameConfig.Crystal.WeakPoints);
+    }
+
+    // Bomb settings
+    if (ImGui.CollapsingHeader("Bomb Settings"))
+    {
+        ImGui.InputFloat("Standard Bomb Countdown", ref GameConfig.Bomb.StandardBombCountdown);
+        ImGui.InputFloat("River Bomb Countdown", ref GameConfig.Bomb.RiverBombCountdown);
+        ImGui.InputFloat("Standard Bomb Radius", ref GameConfig.Bomb.StandardBombRadius);
+        ImGui.InputFloat("River Bomb Radius", ref GameConfig.Bomb.RiverBombRadius);
+        ImGui.InputFloat("Explosion Duration", ref GameConfig.Bomb.ExplosionDuration);
+        ImGui.InputFloat("Standard Bomb Effect Duration", ref GameConfig.Bomb.StandardBombEffectDuration);
+        ImGui.InputFloat("River Bomb Effect Duration", ref GameConfig.Bomb.RiverBombEffectDuration);
+    }
+
+    ImGui.End();
+    }
+    }
+
+    
     public override void Update(GameTime gameTime)
     {
         IsActive = (GameState.GetGameStateFSM().CurrentState == EGameState.Pausing);

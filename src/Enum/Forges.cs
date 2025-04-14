@@ -1,5 +1,3 @@
-// Samuel
-
 namespace Rift.Enums
 {
     public enum ForgeTypes
