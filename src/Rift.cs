@@ -281,6 +281,7 @@ public class Rift : Game
         SoundEffectsSystem.Initialize(_world);
         EntityFactory.Initialize(_world);
         MapServices.InitializeWorld(_world);
+        FMODExample.InitializeFMOD();
         // Create shared render component
 
         var map = MapServices.Singleton;
