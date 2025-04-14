@@ -32,6 +32,8 @@ namespace Rift.RenderSystem.Systems.UI
 
         private TutorialScreen _tutorialScreen;
 
+        private CharacterScreen _characterScreen;
+
 
         public UIRenderSystem(WorldBuilder worldBuilder)
         {
@@ -48,6 +50,7 @@ namespace Rift.RenderSystem.Systems.UI
             _restartScreen = new RestartScreen();
             _settingsScreen = new SettingsScreen();
             _tutorialScreen = new TutorialScreen();
+            _characterScreen = new CharacterScreen();
 
             
         }
@@ -66,6 +69,7 @@ namespace Rift.RenderSystem.Systems.UI
             _restartScreen.Update(gameTime);  
             _settingsScreen.Update(gameTime);
             _tutorialScreen.Update(gameTime);
+            _characterScreen.Update(gameTime);
 
             ImGuiManager.Singleton.AfterUpdate(gameTime);
         }
@@ -104,6 +108,10 @@ namespace Rift.RenderSystem.Systems.UI
 
             if(_tutorialScreen.IsActive){
                 _tutorialScreen.Draw(gameTime);
+            }
+
+            if(_characterScreen.IsActive){
+                _characterScreen.Draw(gameTime);
             }
 
             //DebugScreen.Singleton.Draw(gameTime);

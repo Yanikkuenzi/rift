@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 namespace Rift.Components.FiniteStateMachines
 {
-     public enum EGameState { Menu, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Final, ExitGame}
+     public enum EGameState { Menu, CharacterChoice, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Final, ExitGame}
      public enum EGameTrigger { StartTutorial, LoadGame, StartGame, FireWins, WaterWins, LoadMenu, QuitGame, LoadFinal, Pause, Unpause, LoadSettings, QuitSettings, UnpauseTutorial}
 
      public class GameStateMachineComponent : StateMachineComponent<EGameState, EGameTrigger>
@@ -32,6 +32,12 @@ namespace Rift.Components.FiniteStateMachines
                     .OnExit(() => {
                          previousState = CurrentState;
                     });
+
+               _stateMachine.Configure(EGameState.CharacterChoice)
+                    .Permit(EGameTrigger.StartGame, EGameState.Loading)
+                    .OnEntry(() => {
+                         Logger.Leroy("Game").Information("Entered Loading State");
+                         Fire(EGameTrigger.StartGame);});
 
                _stateMachine.Configure(EGameState.Loading)
                     .Permit(EGameTrigger.StartGame, EGameState.Playing)
