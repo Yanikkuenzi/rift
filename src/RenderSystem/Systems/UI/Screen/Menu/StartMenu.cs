@@ -77,6 +77,7 @@ public class StartMenu : IScreenBase{
             GameState.GetGameStateFSM().Fire(EGameTrigger.LoadSettings);
             Logger.Leroy("UI").Information("clicked options button");
             SoundEffectsSystem.Instance.PlaySound("StandardClick");
+          
         }
 
         ImGui.Spacing();

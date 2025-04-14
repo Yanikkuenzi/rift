@@ -184,6 +184,7 @@ namespace Rift.UpdateSystem.Systems
                     forge.AddToOutputBuffer(craftedItem);
                     Logger.Samuel($"Forge: {forge}").Information($"crafted large orb");
                 }
+                        SoundEffectsSystem.Instance.PlaySpatialSound("OrbForgeDone", transform.Position);
             }
 
             // Bomb forge item creation
@@ -246,6 +247,7 @@ namespace Rift.UpdateSystem.Systems
                     forge.AddToOutputBuffer(craftedBomb);
                     Logger.Samuel($"Forge: {forge}").Information($"crafted river bomb");
                 }
+                        SoundEffectsSystem.Instance.PlaySpatialSound("BombForgeDone", transform.Position);
             }
 
             // Remove items from input buffer and destroy them after crafting is done
