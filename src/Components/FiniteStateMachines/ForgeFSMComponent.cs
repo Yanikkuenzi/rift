@@ -22,10 +22,10 @@ namespace Rift.Components.FiniteStateMachines
     public class ForgeStateMachineComponent : StateMachineComponent<ForgeState, ForgeTrigger>
     {
         // Timer to check if forge still has fuel
-        private double _coalTimer;
+        public double _coalTimer;
 
         // Timer to check if crafting is done
-        private double _craftingTimer;
+        public double _craftingTimer;
 
         // Flag to check if coal was taken from buffer
         public bool _tookCoal;

@@ -1,10 +1,13 @@
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
 using MonoGame.Extended.ECS.Systems;
+using Rift.Config;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Components.Render;
+using System;
 using Vector3 = System.Numerics.Vector3;
+using Vector2 = System.Numerics.Vector2;
 using Matrix = System.Numerics.Matrix4x4;
 using BepuPhysics.Collidables;
 
@@ -18,6 +21,7 @@ namespace Rift.UpdateSystem.Systems
         private ComponentMapper<ItemStateMachineComponent> _itemStateMachineMapper;
         private ComponentMapper<BombStateMachineComponent> _bombStateMachineMapper;
         private ComponentMapper<RenderInstanceComponent> _renderInstanceMapper;
+        private ComponentMapper<StatusBarComponent> _statusBarMapper;
 
         // Alternate item position on top of forge
         // May be removed in the future if items aren't displayed physically
@@ -35,6 +39,7 @@ namespace Rift.UpdateSystem.Systems
             _itemStateMachineMapper = mapperService.GetMapper<ItemStateMachineComponent>();
             _bombStateMachineMapper = mapperService.GetMapper<BombStateMachineComponent>();
             _renderInstanceMapper = mapperService.GetMapper<RenderInstanceComponent>();
+            _statusBarMapper = mapperService.GetMapper<StatusBarComponent>();
         }
 
         // Main forge update loop
@@ -71,6 +76,13 @@ namespace Rift.UpdateSystem.Systems
                 if (stateMachine.CurrentState == ForgeState.Finished)
                 {
                     ProcessCraftedItems(forge, stateMachine, transform, ref alternateOutput);
+                }
+
+                var statusBarComponentCoal = _statusBarMapper.Get(entity);
+
+                if (statusBarComponentCoal != null) 
+                {
+                    UpdateCoalStatusBar(statusBarComponentCoal, stateMachine);
                 }
             }
         }
@@ -262,6 +274,37 @@ namespace Rift.UpdateSystem.Systems
             Vector3 offset = alternateFlag ? optionA : optionB;
             alternateFlag = !alternateFlag;
             return basePosition + offset;
+        }
+
+        // Update status bar based on left column of spritesheet
+        private void UpdateCoalStatusBar(StatusBarComponent statusBarComponentCoal, ForgeStateMachineComponent stateMachine)
+        {
+            int totalFrames = 7;
+
+            float progress = (float)(stateMachine._coalTimer / GameConfig.Forge.heatDuration);
+
+            progress = Math.Clamp(progress, 0f, 1f);
+
+            // Map progress to frame row index
+            //int frameY = (int)(progress * totalFrames);
+
+            // Inverted row index
+            int frameY = totalFrames - 1 - (int)(progress * totalFrames);
+
+            frameY = Math.Clamp(frameY, 0, totalFrames - 1);
+
+            // Grab index at first column
+            foreach (var statusBar in statusBarComponentCoal.StatusBars)
+            {
+                if (stateMachine.CurrentState == ForgeState.Cold) {
+                    statusBar.SpriteIndex = new Vector2(0, 0);
+                } else {
+                    statusBar.SpriteIndex = new Vector2(0, frameY);
+                }
+
+                // Recompute sprite transform
+                statusBar.SetLocalTransform();
+            }
         }
     }
 }

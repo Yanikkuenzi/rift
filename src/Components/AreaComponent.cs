@@ -1,6 +1,7 @@
 using MonoGame.Extended.ECS;
 using Rift.DataStructures;
 using Vector3 = System.Numerics.Vector3;
+using Vector2 = System.Numerics.Vector2;
 using Matrix = System.Numerics.Matrix4x4;
 using Rift.Components.Render;
 using Rift.Config;
@@ -11,6 +12,7 @@ using Quaternion = System.Numerics.Quaternion;
 using Rift.Enums;
 using BepuPhysics;
 using Assimp;
+using System.Collections.Generic;
 
 
 
@@ -233,16 +235,29 @@ namespace Rift.Components
             RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "ForgeBase");
             RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(OrbForgesRenderComponent, "ForgeBase");
 
+            var statusBarsCoal1 = new List<StatusBar> {
+                new StatusBar(new Vector3(0, 7.5f, 0), 1.0f, "StatusBar", new Vector2(0, 0))
+            };
+
+            var statusBarComponentCoal1 = new StatusBarComponent(statusBarsCoal1);
+
+            var statusBarsCoal2 = new List<StatusBar> {
+                new StatusBar(new Vector3(0, 7.5f, 0), 1.0f, "StatusBar", new Vector2(0, 0))
+            };
+
+            var statusBarComponentCoal2 = new StatusBarComponent(statusBarsCoal2);
 
             entityForge1.Attach(transformComponentForge1);
             entityForge1.Attach(renderForgeInstanceComponent1);
             entityForge1.Attach(forgeComponent1);
             entityForge1.Attach(forgeFSM1);
+            entityForge1.Attach(statusBarComponentCoal1);
 
             entityForge2.Attach(transformComponentForge2);
             entityForge2.Attach(renderForgeInstanceComponent2);
             entityForge2.Attach(forgeComponent2);
             entityForge2.Attach(forgeFSM2);
+            entityForge2.Attach(statusBarComponentCoal2);
 
             if (!_physicsSimulation.hasShape("forgeBox"))
             {
