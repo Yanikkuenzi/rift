@@ -1,9 +1,9 @@
 using System;
 
 
-public class TutorialService {
+public class TutorialServices {
 
-    private static TutorialService _instance;
+    private static TutorialServices _instance;
 
 
 
@@ -11,10 +11,10 @@ public class TutorialService {
         if (_instance != null){
             throw new InvalidOperationException("TutorialState Is already Initialized");
         }
-        _instance = new TutorialService();
+        _instance = new TutorialServices();
     }
 
-    public static TutorialService Singleton{
+    public static TutorialServices Singleton{
         get{
             if (_instance == null){
                 throw new System.Exception("PhysicsSimulation not Initialized");
@@ -50,5 +50,5 @@ public class TutorialService {
     public static void InitializeAltarInteraction(){
 
     }
-    
+
 }

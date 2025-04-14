@@ -19,7 +19,9 @@ namespace Rift.Components.FiniteStateMachines
 
             _stateMachine.Configure(TutorialState.Inactive)
                 .Permit(TutorialTrigger.Next, TutorialState.Loading)
-                .OnEntry(() => Logger.Leroy("Tutorial").Information("Entered Inactive State"));
+                .OnEntry(() => {
+                    Logger.Leroy("Tutorial").Information("Entered Inactive State");
+                    });
 
             _stateMachine.Configure(TutorialState.Loading)
                 .Permit(TutorialTrigger.Next, TutorialState.Movement)
@@ -31,42 +33,57 @@ namespace Rift.Components.FiniteStateMachines
             _stateMachine.Configure(TutorialState.Movement)
                 .Permit(TutorialTrigger.Next, TutorialState.ItemInteraction)
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
-                .OnEntry(() => Logger.Leroy("Tutorial").Information("Entered Movement State"));
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Movement State");
+                    TutorialServices.InitializeMovement();
+                
+                });
 
             _stateMachine.Configure(TutorialState.ItemInteraction)
                 .Permit(TutorialTrigger.Next, TutorialState.ForgeInteraction)
                 .Permit(TutorialTrigger.Previous, TutorialState.Movement)
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
-                .OnEntry(() => Logger.Leroy("Tutorial").Information("Entered ItemInteraction State"));
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered ItemInteraction State");
+                    TutorialServices.InitializeItemInteraction();
+                });
 
             _stateMachine.Configure(TutorialState.ForgeInteraction)
                 .Permit(TutorialTrigger.Next, TutorialState.CraftingInteraction)
                 .Permit(TutorialTrigger.Previous, TutorialState.ItemInteraction)
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
-                .OnEntry(() => Logger.Leroy("Tutorial").Information("Entered ForgeInteraction State"));
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered ForgeInteraction State");
+                    TutorialServices.InitializeForgeInteraction();
+                });
 
             _stateMachine.Configure(TutorialState.CraftingInteraction)
                 .Permit(TutorialTrigger.Next, TutorialState.AltarInteraction)
                 .Permit(TutorialTrigger.Previous, TutorialState.ForgeInteraction)
-                .OnEntry(() => Logger.Leroy("Tutorial").Information("Entered CraftingInteraction State"));
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered CraftingInteraction State");
+                    TutorialServices.InitializeCraftingInteraction();
+                });
 
                 _stateMachine.Configure(TutorialState.AltarInteraction)
                 .Permit(TutorialTrigger.Next, TutorialState.BombsInteraction)
                 .Permit(TutorialTrigger.Previous, TutorialState.CraftingInteraction)
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
-                .OnEntry(() => Logger.Leroy("Tutorial").Information("Entered AltarInteraction State"));
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered AltarInteraction State");
+                    TutorialServices.InitializeAltarInteraction();
+                });
 
             _stateMachine.Configure(TutorialState.BombsInteraction)
                 .Permit(TutorialTrigger.Next, TutorialState.RiverBombsInteraction)
                 .Permit(TutorialTrigger.Previous, TutorialState.AltarInteraction)
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
-                .OnEntry(() => Logger.Leroy("Tutorial").Information("Entered BombsInteraction State"));
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered BombsInteraction State");
+                    TutorialServices.InitializeBombsInteraction();
+                });
 
             _stateMachine.Configure(TutorialState.RiverBombsInteraction)
                 .Permit(TutorialTrigger.Next, TutorialState.Completed)
                 .Permit(TutorialTrigger.Previous, TutorialState.BombsInteraction)
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
-                .OnEntry(() => Logger.Leroy("Tutorial").Information("Entered RiverBombsInteraction State"));
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered RiverBombsInteraction State");
+                    TutorialServices.InitializeRiverBombsInteraction();
+                });
 
         
             _stateMachine.Configure(TutorialState.Completed)
