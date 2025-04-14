@@ -32,6 +32,16 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <ContentWithTargetPath Include="Assets\Libs\fmod\x64\fmod.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>fmod.dll</TargetPath>
+    </ContentWithTargetPath>
+    <ContentWithTargetPath Include="Assets\Libs\fmod\x64\fmodstudio.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>fmodstudio.dll</TargetPath>
+    </ContentWithTargetPath>
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="AssimpNetter" Version="5.4.3.3" />
     <PackageReference Include="BepuPhysics" Version="2.4.0" />
     <PackageReference Include="Hexa.NET.DirectXTex.Standalone" Version="2.0.0" />
