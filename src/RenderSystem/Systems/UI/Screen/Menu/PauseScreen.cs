@@ -52,7 +52,15 @@ public class PauseScreen : IScreenBase
         ImGui.SetCursorPosX(cursorPosX);
         if (ImGui.ImageButton("Resume", resumeTex, buttonSize))
         {
-            GameState.GetGameStateFSM().Fire(EGameTrigger.Unpause);
+            if(GameState.GetGameStateFSM().previousState == EGameState.Tutorial)
+            {
+                GameState.GetGameStateFSM().Fire(EGameTrigger.UnpauseTutorial);
+            }
+            else
+            {
+                GameState.GetGameStateFSM().Fire(EGameTrigger.Unpause);
+            }
+            
             GameState.Singleton.Unpause();
             Logger.Leroy("UI").Information("clicked Resume Button");
         }

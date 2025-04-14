@@ -51,6 +51,7 @@ public class GameState {
         return _instance.GameStateFSM;
     }
 
+
     public static TutorialStateMachineComponent GetTutorialStateFSM(){
         return _instance.TutorialFSM;
     }
