@@ -63,16 +63,17 @@ public class ForgeServices : EntitySystem
         }
     }
 
+    // TODO: Not working yet, reset isnt called
     public void Reset() {
         foreach (var entity in ActiveEntities) {
             if (_forgeStateMachineMapper.Has(entity)) {
                 var forgeComponent = _forgeMapper.Get(entity);
-                forgeComponent.emptyBuffers();
+                forgeComponent.EmptyBuffers();
                 var forgeStateMachine = _forgeStateMachineMapper.Get(entity);
+                forgeStateMachine.Unpause();
                 forgeStateMachine.Reset();
+                Logger.Samuel($"Forge: ").Information("reset was applied");
             }
         }
     }
-
-   
 }

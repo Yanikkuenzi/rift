@@ -3,6 +3,9 @@ using Microsoft.Xna.Framework;
 using Rift.Config;
 using Rift.Components.FiniteStateMachines;
 using Rift.RenderSystem.Utils;
+using Vector2 = System.Numerics.Vector2;
+using Vector4 = System.Numerics.Vector4;
+using Rift.Loaders;
 public class RestartScreen : IScreenBase{
 
     
@@ -14,68 +17,68 @@ public class RestartScreen : IScreenBase{
     public override void Draw(GameTime gameTime)
     {
 
-    
-        
-        ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar | 
+     // Set window flags to make the menu window cleaner
+    ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar | 
                                   ImGuiWindowFlags.NoResize | 
                                   ImGuiWindowFlags.NoMove | 
+                                  ImGuiWindowFlags.NoBackground |
                                   ImGuiWindowFlags.NoScrollbar;
     
     // Center the window on screen
     
-     float screenWidth = DX11Params.Singleton.Width;
+    float screenWidth = DX11Params.Singleton.Width;
     float screenHeight = DX11Params.Singleton.Height;
     float windowWidth = 300;
-    float windowHeight = 200;
+    float windowHeight = 500;
+    Vector2 buttonSize = new Vector2(205, 91);
+
+    // Load textures for buttons
+    var restartGameTex = AssetLoader.Singleton.GetImGuiPointer("UIRestartGame");
+    var mainMenuTex = AssetLoader.Singleton.GetImGuiPointer("UIMainMenu");
+    var quitTex = AssetLoader.Singleton.GetImGuiPointer("UIQuitGame");
     
     // Using System.Numerics.Vector2 instead of Microsoft.Xna.Framework.Vector2
-    ImGui.SetNextWindowPos(new System.Numerics.Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
-    ImGui.SetNextWindowSize(new System.Numerics.Vector2(windowWidth, windowHeight));
-    
-    if (ImGui.Begin("PauseMenu", windowFlags))
+    ImGui.SetNextWindowPos(new Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
+    ImGui.SetNextWindowSize(new Vector2(windowWidth, windowHeight));
+          
+    // Set the background color to transparent
+    ImGui.PushStyleColor(ImGuiCol.Button, new Vector4(0, 0, 0, 0));  
+    ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4(0f, 0f, 0f, 0f));  
+    ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4(0f, 0f, 0f, 0f));   
+
+
+    if (ImGui.Begin("RestartMenu", windowFlags))
     {
-        
-            float buttonWidth = 200;
-            float buttonHeight = 40;
-            
-        
-            float cursorPosX = (ImGui.GetWindowWidth() - buttonWidth) * 0.5f;
-            ImGui.GetIO().NavActive = true;
-            
-        
-            ImGui.SetCursorPosX(cursorPosX);
-            if (ImGui.Button("Restart Game", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
-            {
-                Logger.Leroy("UI").Information("clicked Restart Button");
-                GameState.GetGameStateFSM().Fire(EGameTrigger.LoadGame);
-                GameState.Singleton.ResetGame();
-            }
+        float cursorPosX = (ImGui.GetWindowWidth() - buttonSize.X) * 0.5f;
 
-        
+        ImGui.SetCursorPosX(cursorPosX);
+        if (ImGui.ImageButton("Restart Game", restartGameTex, buttonSize))
+        {
+            Logger.Leroy("UI").Information("clicked Restart Button");
+            GameState.GetGameStateFSM().Fire(EGameTrigger.LoadGame);
+            GameState.Singleton.ResetGame();
+        }
 
-            ImGui.SetItemDefaultFocus();
+        ImGui.Spacing();
+        ImGui.SetCursorPosX(cursorPosX);
+        if (ImGui.ImageButton("Main Menu", mainMenuTex, buttonSize))
+        {
+            GameState.GetGameStateFSM().Fire(EGameTrigger.LoadMenu);
+            Logger.Leroy("UI").Information("clicked Main Menu button");
+        }
 
-            
+        ImGui.Spacing();
+        ImGui.SetCursorPosX(cursorPosX);
+        if (ImGui.ImageButton("QuitGame", quitTex, buttonSize))
+        {
+            Logger.Leroy("UI").Information("clicked quit game button");
+            GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
+        }
 
-            ImGui.Spacing(); 
-            ImGui.SetCursorPosX(cursorPosX); //set horizontal position for next button
-            if (ImGui.Button("Main Menu", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
-            {   
-                GameState.GetGameStateFSM().Fire(EGameTrigger.LoadMenu);
-                Logger.Leroy("UI").Information("clicked Main Menu button");
-            
-            }
-            
-            
-            ImGui.Spacing(); 
-            ImGui.SetCursorPosX(cursorPosX);
-            if (ImGui.Button("Quit Game", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
-            {
-                Logger.Leroy("UI").Information("clicked quit game button");
-                GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
-            }
-            }
-            ImGui.End();
+        ImGui.End();
+    }
+
+    ImGui.PopStyleColor(3);
     }
 
     public override void Update(GameTime gameTime)

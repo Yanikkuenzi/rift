@@ -7,24 +7,30 @@ using System.Collections.Generic;
 
 namespace Rift.Components.FiniteStateMachines
 {
-     public enum EGameState { Menu, Loading, Tutorial, Pausing, VictoryFire, VictoryWater, Playing, Final, ExitGame}
-     public enum EGameTrigger { StartTutorial, LoadGame, StartGame, FireWins, WaterWins, LoadMenu, QuitGame, LoadFinal, Pause, Unpause}
+     public enum EGameState { Menu, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Final, ExitGame}
+     public enum EGameTrigger { StartTutorial, LoadGame, StartGame, FireWins, WaterWins, LoadMenu, QuitGame, LoadFinal, Pause, Unpause, LoadSettings, QuitSettings}
 
      public class GameStateMachineComponent : StateMachineComponent<EGameState, EGameTrigger>
      {
           private Dictionary<PlayerIndex, bool> previousButtonStates = new();
 
           private KeyboardState previousKeyboardState;
+
+          private EGameState previousStateBeforeSettings;
           public GameStateMachineComponent() : base(EGameState.Menu)
           {
 
                _stateMachine.Configure(EGameState.Menu)
                     .Permit(EGameTrigger.LoadGame, EGameState.Loading)
                     .Permit(EGameTrigger.StartTutorial, EGameState.Tutorial)
+                    .Permit(EGameTrigger.LoadSettings, EGameState.Settings)
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
                     .OnEntry(() => {
                          Logger.Leroy("Game").Information("Entered Menu State");
                          GameState.Singleton.ResetGame();
+                    })
+                    .OnExit(() => {
+                         previousStateBeforeSettings = CurrentState;
                     });
 
                _stateMachine.Configure(EGameState.Loading)
@@ -62,8 +68,12 @@ namespace Rift.Components.FiniteStateMachines
                _stateMachine.Configure(EGameState.Pausing)
                     .Permit(EGameTrigger.Unpause, EGameState.Playing)
                     .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
+                    .Permit(EGameTrigger.LoadSettings, EGameState.Settings)
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
-                    .OnEntry(() => Logger.Leroy($"Game").Information("Entered Game Pausing State"));
+                    .OnEntry(() => Logger.Leroy($"Game").Information("Entered Game Pausing State"))
+                    .OnExit(() => {
+                         previousStateBeforeSettings = CurrentState;
+                    });
                
                _stateMachine.Configure(EGameState.Final)
                     .Permit(EGameTrigger.LoadGame, EGameState.Loading)
@@ -75,6 +85,13 @@ namespace Rift.Components.FiniteStateMachines
                
                _stateMachine.Configure(EGameState.ExitGame)
                     .OnEntry(() => System.Environment.Exit(0));
+
+               _stateMachine.Configure(EGameState.Settings)
+                    .Permit(EGameTrigger.QuitSettings, EGameState.Pausing)
+                    .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
+                    .OnEntry(() => {
+                         Logger.Leroy("Game").Information("Entered Settings State");
+                    });
           }
 
           public void UpdateState(GameTime gameTime)
@@ -92,7 +109,7 @@ namespace Rift.Components.FiniteStateMachines
 
                     case EGameState.Playing:
 
-                    if(CheckPauseState())
+                    if(CheckInputPressed(Keys.P, Buttons.Start))
                     {
                          Fire(EGameTrigger.Pause);
                          GameState.Singleton.Pause();
@@ -101,26 +118,38 @@ namespace Rift.Components.FiniteStateMachines
                     break;
 
                     case EGameState.VictoryFire:
-                     if(CheckAButtonPressed()){
+                     if(CheckInputPressed(Keys.Space, Buttons.A)){
                          Fire(EGameTrigger.LoadFinal);
                     }
                     break;
 
                     case EGameState.VictoryWater:
-                    if(CheckAButtonPressed()){
+                    if(CheckInputPressed(Keys.Space, Buttons.A)){
                          Fire(EGameTrigger.LoadFinal);
                     }
                     break;
 
                     case EGameState.Pausing:
 
-                    if(CheckPauseState())
+                    if(CheckInputPressed(Keys.P, Buttons.Start))
                     {
                          Fire(EGameTrigger.Unpause);
                          GameState.Singleton.Unpause();
                          Logger.Leroy("Game").Information("Unpaused Game");
+                    }                   
+                    break;
+
+                    case EGameState.Settings:
+
+                     if(CheckInputPressed(Keys.Escape, Buttons.B))
+                    {
+                         if (previousStateBeforeSettings == EGameState.Menu)
+                              Fire(EGameTrigger.LoadMenu);
+                         else
+                              Fire(EGameTrigger.QuitSettings);
+
+                         Logger.Leroy("Game").Information("Quit Settings Menu");
                     }
-                   
                     break;
 
                
@@ -129,20 +158,20 @@ namespace Rift.Components.FiniteStateMachines
 
           }
 
-          private bool CheckPauseState()
-          {
+          
 
+         private bool CheckInputPressed(Keys keyboardKey, Buttons gamepadButton)
+          {
           var keyboardState = Keyboard.GetState();
-          bool isPKeyPressed = keyboardState.IsKeyDown(Keys.P);
-          bool wasPKeyPreviouslyPressed = previousKeyboardState.IsKeyDown(Keys.P);
-          bool pauseState = false;
+          bool isKeyPressed = keyboardState.IsKeyDown(keyboardKey);
+          bool wasKeyPreviouslyPressed = previousKeyboardState.IsKeyDown(keyboardKey);
+          bool inputPressed = false;
 
-          if (isPKeyPressed && !wasPKeyPreviouslyPressed)
+          if (isKeyPressed && !wasKeyPreviouslyPressed)
           {
-               pauseState = true;
+               inputPressed = true;
           }
 
-          // Check gamepad input
           foreach (PlayerIndex playerIndex in Enum.GetValues(typeof(PlayerIndex)))
           {
                var gamepad = GamePad.GetState(playerIndex);
@@ -150,58 +179,22 @@ namespace Rift.Components.FiniteStateMachines
                if (!gamepad.IsConnected)
                     continue;
 
-               bool isCurrentlyPressed = gamepad.IsButtonDown(Buttons.Start);
+               bool isCurrentlyPressed = gamepad.IsButtonDown(gamepadButton);
                bool wasPreviouslyPressed = previousButtonStates.TryGetValue(playerIndex, out bool prevState) && prevState;
 
                if (isCurrentlyPressed && !wasPreviouslyPressed)
                {
-                    pauseState = true;
+                    inputPressed = true;
                }
 
                previousButtonStates[playerIndex] = isCurrentlyPressed;
           }
 
-          // Update the keyboard state after checking
           previousKeyboardState = keyboardState;
 
-          return pauseState;
+          return inputPressed;
           }
 
-
-         private bool CheckAButtonPressed()
-          {
-          var keyboardState = Keyboard.GetState();
-          bool isSpacePressed = keyboardState.IsKeyDown(Keys.Space);
-          bool wasSpacePreviouslyPressed = previousKeyboardState.IsKeyDown(Keys.Space);
-          bool aButtonPressed = false;
-
-          if (isSpacePressed && !wasSpacePreviouslyPressed)
-          {
-               aButtonPressed = true;
-          }
-
-          // Check gamepad input
-          foreach (PlayerIndex playerIndex in Enum.GetValues(typeof(PlayerIndex)))
-          {
-               var gamepad = GamePad.GetState(playerIndex);
-
-               if (!gamepad.IsConnected)
-                    continue;
-
-               bool isCurrentlyPressed = gamepad.IsButtonDown(Buttons.A);
-               bool wasPreviouslyPressed = previousButtonStates.TryGetValue(playerIndex, out bool prevState) && prevState;
-
-               if (isCurrentlyPressed && !wasPreviouslyPressed)
-               {
-                    aButtonPressed = true;
-               }
-
-               previousButtonStates[playerIndex] = isCurrentlyPressed;
-          }
-          previousKeyboardState = keyboardState;
-
-          return aButtonPressed;
-          }
 
      }
 
