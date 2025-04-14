@@ -100,19 +100,23 @@ namespace Rift.RenderSystem.Utils
 
 
  try{
-        using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(true))
+        using (IDXGIFactory6 factory = DXGI.CreateDXGIFactory2<IDXGIFactory6>(debug: true))
         {
             IDXGIAdapter1 adapter = null;
 
             Logger.Bruce("DirectX").Information("Enumerating Adapters:");
           
-
-            for (uint i = 0; factory.EnumAdapters1(i, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
+            
+            for (uint i = 0; factory.EnumAdapterByGpuPreference<IDXGIAdapter1>(i, GpuPreference.HighPerformance, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
             {
-                var desc = tempAdapter.Description1;
-                Logger.Bruce("DirectX").Information($"Adapter {i}: {desc.Description}");
-                adapter = tempAdapter;
-                break;
+            var desc = tempAdapter.Description1;
+
+                if ((desc.Flags & AdapterFlags.Software) == 0) // ignore software adapters
+                {
+                    Logger.Bruce("DirectX").Information($"Selected adapter: {desc.Description}");
+                    adapter = tempAdapter;
+                    break;
+                }
             }
 
             if (adapter == null)
