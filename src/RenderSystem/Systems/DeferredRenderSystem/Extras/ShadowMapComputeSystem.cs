@@ -133,7 +133,7 @@ private void BeginDraw()
     // Bind both dummy RTV and the actual depth stencil
     context.OMSetRenderTargets(renderTargetView: null, dsv);
 
-    // Set viewport to shadow map resolution
+    // // Set viewport to shadow map resolution
     // context.RSSetViewport(new Viewport(
     //     0,
     //     0,

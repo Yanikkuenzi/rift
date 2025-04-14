@@ -40,7 +40,7 @@ public class DebugRenderSystem
         context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
         float screenWidth = DX11Params.Singleton.Width;
         float screenHeight = DX11Params.Singleton.Height;
-        float viewportSize = 1024; // Size of square viewport
+        float viewportSize = 512; // Size of square viewport
 
         Viewport topLeft = new Viewport(0, 0, screenWidth / 2f, screenHeight / 2f);
         Viewport topRight = new Viewport(screenWidth / 2f, 0, screenWidth / 2f, screenHeight / 2f);
@@ -63,8 +63,8 @@ public class DebugRenderSystem
         // DrawGBufferDepthStencil(bottomRight);
         // DrawLightViewport(bottomRight);
         // DrawShadowMapDSV(FullScreen);
-        // DrawShadowMapDSV(bottomRight);
-        DrawRenderTargetViewport(FullScreen, "shadowMapDebug");
+        DrawShadowMapDSV(bottomRightSquare);
+        // DrawRenderTargetViewport(bottomRightSquare, "shadowMapDebug");
 
     }
 

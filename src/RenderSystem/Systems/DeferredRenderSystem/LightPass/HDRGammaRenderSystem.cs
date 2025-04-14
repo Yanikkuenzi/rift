@@ -25,9 +25,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass;
 public class HDRGammaRenderSystem 
 {
 
-    private string _pixelShader = "HDRGamma";
+    // private string _pixelShader = "HDRGamma";
 
-    // private string _pixelShader = "HDRGammaShadow";
+    private string _pixelShader = "HDRGamma";
 
     private string _vertexShader = "FullScreenQuad";
     private string _inputLayout = "FullScreenQuad";

@@ -96,7 +96,7 @@ static readonly IntPtr PER_MONITOR_AWARE_V2 = new IntPtr(-4);
         }
 
         if (ImGui.Button("change Resolution")){
-            DX11Params.Singleton.ResetResolution();
+            DX11Params.Singleton.ResetResolution(3440, 1440);
         }
           if (ImGui.Button("change Viewpport")){
             DX11Params.Singleton.Context.RSSetViewport(new Viewport(200, 10 , DX11Params.Singleton.Width, (int) DX11Params.Singleton.Height, 0.0f, 1.0f));

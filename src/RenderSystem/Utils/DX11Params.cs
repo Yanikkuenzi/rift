@@ -42,7 +42,7 @@ namespace Rift.RenderSystem.Utils
         }
 
         private void InitalizeInternal(){
-            AspectRatio = Width / Height;
+            AspectRatio = (float) Width / (float) Height;
             InitializeDirectX();
             BlendStates.Initialize(Singleton.Device);
             SamplerStates.Initialize(Singleton.Device);
@@ -167,31 +167,28 @@ namespace Rift.RenderSystem.Utils
         BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
 
     }
-    public void ResetResolution(){
-        MonogameDeviceManager.PreferredBackBufferWidth = 3440;
-        MonogameDeviceManager.PreferredBackBufferHeight = 1440;
+    public void ResetResolution(int newWidth, int NewHeigt){
+        MonogameDeviceManager.PreferredBackBufferWidth = newWidth;
+        MonogameDeviceManager.PreferredBackBufferHeight = NewHeigt;
         
         // Apply the changes
         MonogameDeviceManager.ApplyChanges();
 
-        Height =  (uint) MonogameDeviceManager.PreferredBackBufferHeight;
         Width =  (uint) MonogameDeviceManager.PreferredBackBufferWidth;
-        AspectRatio = Width / Height;
-
+        Height =  (uint) MonogameDeviceManager.PreferredBackBufferHeight;
+        AspectRatio = (float) Width /(float) Height;
         
+
+        // IMPORTANT WHEN RESIZING SWAPCHAIN
         BackBufferTexture?.Dispose();
         BackBufferRTV?.Dispose();
-        
-        TryResizeSwapChainUntilItWorks();
-        // // BackBufferTexture?.Dispose();
-        // var Result = SwapChain.ResizeBuffers(2, 0, 0, Format.Unknown, SwapChainFlags.AllowModeSwitch);
 
-        // if (Result.Failure){
-        //     // Logger.Bruce("Viewport").Information($"{}");
+        var Result = SwapChain.ResizeBuffers(3, 0, 0, Format.Unknown, 0);
 
-        //     Logger.Bruce("Viewport").Information($"{Result.ToString()}");
+        if (Result.Failure){
+            Logger.Bruce("Viewport").Information($"{Result.ToString()}");
+        }
 
-        // }
         BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
         BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
 
@@ -201,91 +198,11 @@ namespace Rift.RenderSystem.Utils
         var viewport = new Viewport(0, 0, (int)Width, (int)Height, 0.0f, 1.0f);
         Context.RSSetViewport(viewport);
 
-
-        Viewport currentVPs =  Context.RSGetViewport();
-        Console.WriteLine($"Viewport after resize: {currentVPs.Width}x{currentVPs.Height}");
-
         var io = ImGui.GetIO();
         io.DisplaySize = new System.Numerics.Vector2(Width, Height);
-
         Context.RSSetViewport(0, 0, Width,Height, 0.0f, 1.0f);
 
-
-        if (GetClientRect(windowHandle, out RECT rect))
-        {
-            int width = rect.Right - rect.Left;
-            int height = rect.Bottom - rect.Top;
-            Console.WriteLine($"[Win32] Actual client size: {width}x{height}");
-        }
-
-        uint dpi = GetDpiForWindow(windowHandle);
-        Console.WriteLine($"[Win32] DPI: {dpi}");
-
     }
-
-    public void TryResizeSwapChainUntilItWorks()
-{
-    // Sanity check
-
-
-    // Make sure nothing is bound
-        Context.OMSetRenderTargets(renderTargetView: null, null);
-        Context.ClearState();
-        Context.Flush();
-
-    // Dispose old targets if needed (assumed done already)
-
-    // Try common configurations
-    uint[] bufferCounts = { 2, 3 };
-    Format[] formats = { Format.R8G8B8A8_UNorm, Format.Unknown };
-    SwapChainFlags[] flags = { SwapChainFlags.None, SwapChainFlags.AllowModeSwitch };
-    uint[] Widths = {0, 3440};
-    uint[] Heights = {0,1440};
-
-    foreach(var w in Widths){
-        foreach (var h in Heights){
-
-
-    foreach (var bufferCount in bufferCounts)
-    {
-        foreach (var format in formats)
-        {
-            foreach (var flag in flags)
-            {
-                Console.WriteLine($"Trying ResizeBuffers with: BufferCount={bufferCount}, Format={format}, Flags={flag}");
-
-                var result = SwapChain.ResizeBuffers(
-                    bufferCount,
-                    w,
-                    h,
-                    format,
-                    flag
-                );
-
-                if (result.Success)
-                {
-                    Console.WriteLine($"✅ Resize succeeded with BufferCount={bufferCount}, Format={format}, Flags={flag}");
-
-                    // Optionally store result info
-                    // Recreate RTV here
-                    BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
-                    BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
-
-                    return;
-                }
-                else
-                {
-                    Console.WriteLine($"❌ Failed: {result.Code} ({result.Description})");
-                }
-            }
-        }
-    }
-            }
-    }
-
-    Console.WriteLine("🚫 All ResizeBuffers attempts failed.");
-}
-
     
 
     [DllImport("user32.dll")]
