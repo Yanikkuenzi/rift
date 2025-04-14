@@ -78,11 +78,11 @@ namespace Rift.UpdateSystem.Systems
                     ProcessCraftedItems(forge, stateMachine, transform, ref alternateOutput);
                 }
 
-                var statusBarComponentCoal = _statusBarMapper.Get(entity);
+                var statusBarComponent = _statusBarMapper.Get(entity);
 
-                if (statusBarComponentCoal != null) 
+                if (statusBarComponent != null) 
                 {
-                    UpdateCoalStatusBar(statusBarComponentCoal, stateMachine);
+                    UpdateStatusBar(statusBarComponent, stateMachine);
                 }
             }
         }
@@ -266,6 +266,7 @@ namespace Rift.UpdateSystem.Systems
             ItemStateMachineComponent itemState2 = forge.RemoveFromItemBufferStates();
             itemState1.Fire(ItemTrigger.DestroyItem);
             itemState2.Fire(ItemTrigger.DestroyItem);
+            stateMachine._craftingTimer = 0;
         }
 
         // Alternate between output item location
@@ -277,34 +278,38 @@ namespace Rift.UpdateSystem.Systems
         }
 
         // Update status bar based on left column of spritesheet
-        private void UpdateCoalStatusBar(StatusBarComponent statusBarComponentCoal, ForgeStateMachineComponent stateMachine)
+        private void UpdateStatusBar(StatusBarComponent statusBarComponent, ForgeStateMachineComponent stateMachine)
         {
-            int totalFrames = 7;
+            int totalFramesCoal = 6; // ignore empty sprite
+            int totalFramesCrafting = 7;
 
-            float progress = (float)(stateMachine._coalTimer / GameConfig.Forge.heatDuration);
+            float progressCoal = (float)(stateMachine._coalTimer / GameConfig.Forge.heatDuration);
+            float progressCrafting = (float)(stateMachine._craftingTimer / GameConfig.Forge.craftingDuration);
 
-            progress = Math.Clamp(progress, 0f, 1f);
-
-            // Map progress to frame row index
-            //int frameY = (int)(progress * totalFrames);
+            progressCoal = Math.Clamp(progressCoal, 0f, 1f);
+            progressCrafting = Math.Clamp(progressCrafting, 0f, 1f);
 
             // Inverted row index
-            int frameY = totalFrames - 1 - (int)(progress * totalFrames);
+            int frameCoal = totalFramesCoal - (int)(progressCoal * totalFramesCoal);
 
-            frameY = Math.Clamp(frameY, 0, totalFrames - 1);
+            // Normal row index
+            int frameCrafting = (int)(progressCrafting * totalFramesCrafting);
+
+            frameCoal = Math.Clamp(frameCoal, 1, totalFramesCoal);
+            frameCrafting = Math.Clamp(frameCrafting, 0, totalFramesCrafting - 1);
 
             // Grab index at first column
-            foreach (var statusBar in statusBarComponentCoal.StatusBars)
-            {
-                if (stateMachine.CurrentState == ForgeState.Cold) {
-                    statusBar.SpriteIndex = new Vector2(0, 0);
-                } else {
-                    statusBar.SpriteIndex = new Vector2(0, frameY);
-                }
-
-                // Recompute sprite transform
-                statusBar.SetLocalTransform();
+            if (stateMachine.CurrentState == ForgeState.Cold) {
+                statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, 0);
+                statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, 0);
+            } else {
+                statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, frameCoal);
+                statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, frameCrafting);
             }
+
+            // Recompute sprite transform
+            statusBarComponent.StatusBars[0].SetLocalTransform();
+            statusBarComponent.StatusBars[1].SetLocalTransform();
         }
     }
 }

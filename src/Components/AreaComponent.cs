@@ -235,29 +235,31 @@ namespace Rift.Components
             RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "ForgeBase");
             RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(OrbForgesRenderComponent, "ForgeBase");
 
-            var statusBarsCoal1 = new List<StatusBar> {
-                new StatusBar(new Vector3(0, 7.5f, 0), 1.0f, "StatusBar", new Vector2(0, 0))
+            var statusBarsForge1 = new List<StatusBar> {
+                new StatusBar(new Vector3(0, 7.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0)),
+                new StatusBar(new Vector3(0, 8.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0))
             };
 
-            var statusBarComponentCoal1 = new StatusBarComponent(statusBarsCoal1);
+            var statusBarComponentForge1 = new StatusBarComponent(statusBarsForge1);
 
-            var statusBarsCoal2 = new List<StatusBar> {
-                new StatusBar(new Vector3(0, 7.5f, 0), 1.0f, "StatusBar", new Vector2(0, 0))
+            var statusBarsForge2 = new List<StatusBar> {
+                new StatusBar(new Vector3(0, 7.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0)),
+                new StatusBar(new Vector3(0, 8.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0))
             };
 
-            var statusBarComponentCoal2 = new StatusBarComponent(statusBarsCoal2);
+            var statusBarComponentForge2 = new StatusBarComponent(statusBarsForge2);
 
             entityForge1.Attach(transformComponentForge1);
             entityForge1.Attach(renderForgeInstanceComponent1);
             entityForge1.Attach(forgeComponent1);
             entityForge1.Attach(forgeFSM1);
-            entityForge1.Attach(statusBarComponentCoal1);
+            entityForge1.Attach(statusBarComponentForge1);
 
             entityForge2.Attach(transformComponentForge2);
             entityForge2.Attach(renderForgeInstanceComponent2);
             entityForge2.Attach(forgeComponent2);
             entityForge2.Attach(forgeFSM2);
-            entityForge2.Attach(statusBarComponentCoal2);
+            entityForge2.Attach(statusBarComponentForge2);
 
             if (!_physicsSimulation.hasShape("forgeBox"))
             {
