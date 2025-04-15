@@ -124,7 +124,7 @@ namespace Rift.UpdateSystem.Systems
                 // Check if coal needs to be removed from buffer and destroyed
                 ItemComponent coal = forge.RemoveFromCoalBuffer();
                 ItemStateMachineComponent coalState = forge.RemoveFromCoalBufferStates();
-                coalState.Fire(ItemTrigger.DestroyItem);
+                coalState.Fire(ItemTrigger.ForgeDestroy);
                 stateMachine._tookCoal = false;
             }
         }
@@ -267,8 +267,8 @@ namespace Rift.UpdateSystem.Systems
             ItemComponent item2 = forge.RemoveFromItemBuffer();
             ItemStateMachineComponent itemState1 = forge.RemoveFromItemBufferStates();
             ItemStateMachineComponent itemState2 = forge.RemoveFromItemBufferStates();
-            itemState1.Fire(ItemTrigger.DestroyItem);
-            itemState2.Fire(ItemTrigger.DestroyItem);
+            itemState1.Fire(ItemTrigger.ForgeDestroy);
+            itemState2.Fire(ItemTrigger.ForgeDestroy);
             stateMachine._craftingTimer = 0;
         }
 
