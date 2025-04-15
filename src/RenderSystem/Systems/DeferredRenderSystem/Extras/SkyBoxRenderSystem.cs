@@ -41,7 +41,7 @@ public class SkyBoxRenderSystem{
 
         BeginDraw();
         
-        // 🔥 **Set Pipeline States**
+        // **Set Pipeline States**
          assetLoader.SetInputLayout(context, _inputLayout);
          
          context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData>());
@@ -50,9 +50,6 @@ public class SkyBoxRenderSystem{
          assetLoader.SetVertexShader(context, _vertexShader);
          assetLoader.SetPixelShader(context, _pixelShader);
         
-        // Matrix4x4 world = Matrix4x4.Transpose(Matrix4x4.CreateScale(30f) * Matrix4x4.CreateRotationX(-1.5708f) * Matrix4x4.CreateTranslation(Vector3.Zero));
-        // Matrix4x4 world = Matrix4x4.Transpose(Matrix4x4.CreateScale(30f) * Matrix4x4.CreateRotationX(-3.14159f) * Matrix4x4.CreateTranslation(Vector3.Zero));
-
 
         BufferManager.Singleton.VSSetConstantBuffer(context, "cameraProjection", 0);
         BufferManager.Singleton.VSSetConstantBuffer(context, "SkyboxWorld", 1);

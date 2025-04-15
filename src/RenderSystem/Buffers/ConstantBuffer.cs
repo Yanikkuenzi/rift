@@ -32,7 +32,7 @@ public class ConstantBuffer<T> : IDisposable, IConstantBuffer where T : unmanage
             Marshal.StructureToPtr(data, mapped.DataPointer, false);
             context.Unmap(_buffer, 0);
         }
-        else if (_usage == ResourceUsage.Default)
+        else if (_usage == ResourceUsage.Default )
         {
             context.UpdateSubresource(data, _buffer);
         }

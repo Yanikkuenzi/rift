@@ -62,7 +62,7 @@ public class Rift : Game
     protected override void Initialize()
     {
         Logger.Initialize();
-        InitializeBruceBoxes();
+        InitializeBruceSphereGrid();
         //InitializeMaddie();
         // In your Game class (or wherever you construct ImGuiInputManager)
 

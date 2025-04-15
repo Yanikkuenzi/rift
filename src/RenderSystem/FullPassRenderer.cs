@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS;
+using Rift.Config;
 using Rift.Loaders;
 using Rift.RenderSystem.Buffers;
 using Rift.RenderSystem.Systems;
@@ -36,6 +37,8 @@ namespace Rift.RenderSystem
 
         public FullPassRenderer( WorldBuilder worldBuilder, CameraBuffer cameraBuffer)
         {
+
+
             _deferredRenderSystem = new DeferredRenderSystem(cameraBuffer, worldBuilder);
             _uiRenderSystem = new UIRenderSystem(worldBuilder);
             _textureRenderer = new TextureRenderSystem(cameraBuffer);
@@ -74,35 +77,37 @@ namespace Rift.RenderSystem
             float width = DX11Params.Singleton.Width;
             float height = DX11Params.Singleton.Height;
             context.RSSetViewport(0, 0, width,height, 0.0f, 1.0f);
-
-
-            // Matrix4x4 rotation = Matrix4x4.CreateRotationX(-3.14159f);
-            Matrix4x4 rotation = Matrix4x4.Identity;
-            Matrix4x4 rotationTransposed = rotation;
-            Matrix4x4 rotPadded = new Matrix4x4(
-                rotationTransposed.M11, rotationTransposed.M12, rotationTransposed.M13, 0.0f,
-                rotationTransposed.M21, rotationTransposed.M22, rotationTransposed.M23, 0.0f,
-                rotationTransposed.M31, rotationTransposed.M32, rotationTransposed.M33, 0.0f,
-                0.0f,       0.0f,       0.0f,       0.0f
-            );
-            Matrix4x4 world = Matrix4x4.Transpose(Matrix4x4.CreateScale(30f) * rotation * Matrix4x4.CreateTranslation(Vector3.Zero));
-            BufferManager.Singleton.UpdateConstantBuffer(context, "SkyboxWorld", world);
-            BufferManager.Singleton.UpdateConstantBuffer(context, "SkyboxIBLRot",Matrix4x4.Transpose(rotPadded));
         }   
 
 
         private void CreateBuffers()
         {
+
+        Matrix4x4 skyboxRot = GameConfig.Graphics.skyboxRotXRad == 0 ? Matrix4x4.Identity : Matrix4x4.CreateRotationX(GameConfig.Graphics.skyboxRotXRad);
+        Matrix4x4 skyboxWorld = Matrix4x4.Transpose(Matrix4x4.CreateScale(GameConfig.Graphics.skyboxCubeScale) * skyboxRot * Matrix4x4.CreateTranslation(Vector3.Zero));
+
+        ID3D11DeviceContext context = DX11Params.Singleton.Context;
+
         var bufferDesc = new BufferDescription
         {
-            Usage = ResourceUsage.Dynamic,
+            Usage = ResourceUsage.Default,
             BindFlags = BindFlags.ConstantBuffer,
-            CPUAccessFlags = CpuAccessFlags.Write,
-            MiscFlags = ResourceOptionFlags.None
+            CPUAccessFlags = CpuAccessFlags.None,
+            MiscFlags = ResourceOptionFlags.None,
+            StructureByteStride = 0,
         };
         ID3D11Device device = DX11Params.Singleton.Device;
         BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "SkyboxWorld", bufferDesc);
         BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "SkyboxIBLRot", bufferDesc);
+        BufferManager.Singleton.UpdateConstantBuffer(context, "SkyboxWorld", skyboxWorld);
+
+        Matrix4x4 rotPadded = new Matrix4x4(
+                        skyboxRot.M11, skyboxRot.M12, skyboxRot.M13, 0.0f,
+                        skyboxRot.M21, skyboxRot.M22, skyboxRot.M23, 0.0f,
+                        skyboxRot.M31, skyboxRot.M32, skyboxRot.M33, 0.0f,
+                        0.0f,       0.0f,       0.0f,       0.0f
+                    );
+        BufferManager.Singleton.UpdateConstantBuffer(context, "SkyboxIBLRot",Matrix4x4.Transpose(rotPadded));
 
     }
     }

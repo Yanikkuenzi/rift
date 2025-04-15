@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using ImGuiNET;
 using Microsoft.VisualBasic.Devices;
@@ -169,6 +171,16 @@ namespace Rift.RenderSystem.Utils
 
         BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
         BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
+
+        var availableModes = GraphicsAdapter.DefaultAdapter.SupportedDisplayModes;
+        List<string> resolutions = availableModes
+            .Select(mode => $"{mode.Width}x{mode.Height}")
+            .Distinct()
+            .ToList();
+
+        foreach (var res in resolutions){
+            Logger.Bruce("DirectX11").Information($"Resolution: {res}");
+        }
 
     }
     public void ResetResolution(int newWidth, int NewHeigt){

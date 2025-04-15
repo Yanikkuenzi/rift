@@ -96,7 +96,7 @@ static readonly IntPtr PER_MONITOR_AWARE_V2 = new IntPtr(-4);
         }
 
         if (ImGui.Button("change Resolution")){
-            DX11Params.Singleton.ResetResolution(3440, 1440);
+            DX11Params.Singleton.ResetResolution(3840, 2160);
         }
           if (ImGui.Button("change Viewpport")){
             DX11Params.Singleton.Context.RSSetViewport(new Viewport(200, 10 , DX11Params.Singleton.Width, (int) DX11Params.Singleton.Height, 0.0f, 1.0f));
@@ -111,6 +111,24 @@ var io = ImGui.GetIO();
 
         bool isDpiAware = AreDpiAwarenessContextsEqual(GetThreadDpiAwarenessContext(), PER_MONITOR_AWARE_V2);
         ImGui.Text($"DPI Awareness: {(isDpiAware ? "PerMonitorV2 ✅" : "Something’s wrong ❌")}");
+        string[] resolutions = new[] { "1280x720", "1920x1080", "2560x1440", "3440x1440" };
+        int currentResolutionIndex = 1;
+        if (ImGui.BeginCombo("Resolution", resolutions[currentResolutionIndex]))
+        {
+        for (int i = 0; i < resolutions.Length; i++)
+        {
+            bool isSelected = (i == currentResolutionIndex);
+            if (ImGui.Selectable(resolutions[i], isSelected))
+            {
+                currentResolutionIndex = i;
+            }
+
+            if (isSelected)
+                ImGui.SetItemDefaultFocus();
+        }
+        ImGui.EndCombo();
+        }
+
         ImGui.End();
 
         
