@@ -11,6 +11,8 @@ using Vortice.Direct3D11;
 using Vortice.DXGI;
 using Vortice.Win32;
 using Viewport = Vortice.Mathematics.Viewport;
+using ResultCode = Vortice.DXGI.ResultCode;
+using Rift.Config;
 
 namespace Rift.RenderSystem.Utils
 {
@@ -33,6 +35,7 @@ namespace Rift.RenderSystem.Utils
             Width = width;
             _window = window;
             MonogameDeviceManager = monogameDeviceManager;
+            isFullScreen = window.IsBorderless || monogameDeviceManager.IsFullScreen;
         }
         public static void Initialize(IntPtr hwnd, uint height, uint width, GameWindow window, GraphicsDeviceManager monogameDeviceManager){
             if (_instance != null){
@@ -70,6 +73,14 @@ namespace Rift.RenderSystem.Utils
         public uint Height;
         public uint Width;
 
+        public List<(int, int)> CurrentResolutions;
+        public int CurrentResolutionIndex;
+        private IDXGIAdapter4 currentAdapter;
+
+        private IDXGIFactory6 factory;
+
+        bool isFullScreen;
+        private Point lastPosition;
         public float AspectRatio;
         public void Dispose()
         {
@@ -84,7 +95,8 @@ namespace Rift.RenderSystem.Utils
     {
         Logger.Bruce("DirectX").Information("Initializing DirectX");
 
-        // **1. SwapChain Description (1:1 with SharpDX)**
+        factory = DXGI.CreateDXGIFactory2<IDXGIFactory6>(debug: true);
+
         var swapChainDesc = new SwapChainDescription1
         {
             Width = Width,
@@ -102,26 +114,25 @@ namespace Rift.RenderSystem.Utils
 
 
  try{
-        using (IDXGIFactory6 factory = DXGI.CreateDXGIFactory2<IDXGIFactory6>(debug: true))
-        {
-            IDXGIAdapter1 adapter = null;
+        
+            currentAdapter = null;
 
             Logger.Bruce("DirectX").Information("Enumerating Adapters:");
           
             
-            for (uint i = 0; factory.EnumAdapterByGpuPreference<IDXGIAdapter1>(i, GpuPreference.HighPerformance, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
+            for (uint i = 0; factory.EnumAdapterByGpuPreference<IDXGIAdapter4>(i, GpuPreference.HighPerformance, out var tempAdapter) != ResultCode.NotFound; i++)
             {
-            var desc = tempAdapter.Description1;
+                var desc = tempAdapter.Description1;
 
-                if ((desc.Flags & AdapterFlags.Software) == 0) // ignore software adapters
-                {
-                    Logger.Bruce("DirectX").Information($"Selected adapter: {desc.Description}");
-                    adapter = tempAdapter;
-                    break;
+                    if ((desc.Flags & AdapterFlags.Software) == 0) // ignore software adapters
+                    {
+                        Logger.Bruce("DirectX").Information($"Selected adapter: {desc.Description}");
+                        currentAdapter = tempAdapter;
+                        break;
+                    }
                 }
-            }
 
-            if (adapter == null)
+            if (currentAdapter == null)
             {
                 Logger.Bruce("DirectX").Warning("No adapter found, falling back to default.");
 
@@ -138,8 +149,8 @@ namespace Rift.RenderSystem.Utils
             ID3D11Device device = null;
 
             var result = D3D11.D3D11CreateDevice(
-                adapter,
-                adapter == null ? DriverType.Hardware : DriverType.Unknown,
+                currentAdapter,
+                currentAdapter == null ? DriverType.Hardware : DriverType.Unknown,
                 DeviceCreationFlags.BgraSupport | DeviceCreationFlags.Debug, 
                 featureLevels,
                 out device
@@ -157,12 +168,9 @@ namespace Rift.RenderSystem.Utils
 
                 
             SwapChain = factory.CreateSwapChainForHwnd(Device, windowHandle, swapChainDesc);
-        
-            var fact = SwapChain.GetParent<IDXGIFactory2>();
-            // fact.MakeWindowAssociation(windowHandle,     WindowAssociationFlags.IgnoreAltEnter | WindowAssociationFlags.IgnoreAll);
 
             Context = device.ImmediateContext;
-        }
+        
           }catch (Exception ex)
         {
 
@@ -171,18 +179,46 @@ namespace Rift.RenderSystem.Utils
 
         BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
         BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
-
-        var availableModes = GraphicsAdapter.DefaultAdapter.SupportedDisplayModes;
-        List<string> resolutions = availableModes
-            .Select(mode => $"{mode.Width}x{mode.Height}")
-            .Distinct()
-            .ToList();
-
-        foreach (var res in resolutions){
-            Logger.Bruce("DirectX11").Information($"Resolution: {res}");
-        }
+        UpdateCurrentAdapterResolutions();
 
     }
+
+private void UpdateCurrentAdapterResolutions()
+{
+    var result = new List<(int Width, int Height)>();
+    result.Add(((int) GameConfig.Graphics.screenWidthDefault, (int) GameConfig.Graphics.screenHeightDefault));
+
+    result.Add((3440, 1440));
+    result.Add((2560, 1440));
+    result.Add((3840, 2160));
+    result.Add((3840, 2400));
+
+
+    CurrentResolutions = result.ToList();
+
+}   
+
+    public void ToggleFullScreen(){
+        if (!isFullScreen){
+            lastPosition = _window.Position;
+            _window.IsBorderless = true;
+            _window.Position = Point.Zero;
+            MonogameDeviceManager.ApplyChanges();
+            ResetResolution(3840, 2400);
+            SwapChain.SetFullscreenState(true);
+            isFullScreen = true;
+        }else{
+            _window.Position = lastPosition;
+            _window.IsBorderless = false;
+            MonogameDeviceManager.ApplyChanges();
+            SwapChain.SetFullscreenState(false);
+            ResetResolution(1920, 1080);
+            isFullScreen = false;
+        }
+      
+    }
+
+
     public void ResetResolution(int newWidth, int NewHeigt){
         MonogameDeviceManager.PreferredBackBufferWidth = newWidth;
         MonogameDeviceManager.PreferredBackBufferHeight = NewHeigt;
@@ -199,7 +235,7 @@ namespace Rift.RenderSystem.Utils
         BackBufferTexture?.Dispose();
         BackBufferRTV?.Dispose();
 
-        var Result = SwapChain.ResizeBuffers(3, 0, 0, Format.Unknown, 0);
+        var Result = SwapChain.ResizeBuffers(3, 0, 0, Format.Unknown, SwapChainFlags.AllowModeSwitch);
 
         if (Result.Failure){
             Logger.Bruce("Viewport").Information($"{Result.ToString()}");
@@ -216,8 +252,9 @@ namespace Rift.RenderSystem.Utils
 
         var io = ImGui.GetIO();
         io.DisplaySize = new System.Numerics.Vector2(Width, Height);
+        // io.FontGlobalScale *= 2.5f;
+        // ImGui.GetStyle().ScaleAllSizes(5);
         Context.RSSetViewport(0, 0, Width,Height, 0.0f, 1.0f);
-
     }
     
 

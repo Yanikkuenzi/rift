@@ -431,8 +431,8 @@ public class Rift : Game
         {
             Logger.SetActiveUser("Bruce");
             _graphics.IsFullScreen = false;
-            _graphics.PreferredBackBufferWidth = (int)GameConfig.Graphics.screenWidth;
-            _graphics.PreferredBackBufferHeight = (int) GameConfig.Graphics.screenHeight;
+            _graphics.PreferredBackBufferWidth = (int)GameConfig.Graphics.screenWidthDefault;
+            _graphics.PreferredBackBufferHeight = (int) GameConfig.Graphics.screenHeightDefault;
 
             _graphics.ApplyChanges();
 

@@ -13,6 +13,7 @@ using Vector2 = System.Numerics.Vector2;
 using Rift.RenderSystem.Utils;
 using System.Runtime.InteropServices;
 using Vortice.Mathematics;
+using System.Linq;
 
 
 public class DebugScreen : EntityDrawSystem
@@ -39,7 +40,16 @@ public class DebugScreen : EntityDrawSystem
         _instance.InitalizeInternal();
     }
     private void InitalizeInternal(){
-    }
+        this.CurrentResolutions = DX11Params.Singleton.CurrentResolutions;
+        this.CurrentResolutionIndex = DX11Params.Singleton.CurrentResolutionIndex;
+        ResolutionNames = CurrentResolutions
+            .Select(r => $"{r.Item1} x {r.Item2}")
+            .ToArray();
+            }
+    string[] ResolutionNames = {""};
+    int CurrentResolutionIndex = 0;
+    int PreviousResolutionIndex = 0;
+    List<(int, int)> CurrentResolutions;
 
 
     private DebugScreen() 
@@ -56,7 +66,7 @@ public class DebugScreen : EntityDrawSystem
     [DllImport("user32.dll")]
     static extern bool AreDpiAwarenessContextsEqual(IntPtr a, IntPtr b);
 
-static readonly IntPtr PER_MONITOR_AWARE_V2 = new IntPtr(-4);
+    static readonly IntPtr PER_MONITOR_AWARE_V2 = new IntPtr(-4);
 
 
 
@@ -111,16 +121,16 @@ var io = ImGui.GetIO();
 
         bool isDpiAware = AreDpiAwarenessContextsEqual(GetThreadDpiAwarenessContext(), PER_MONITOR_AWARE_V2);
         ImGui.Text($"DPI Awareness: {(isDpiAware ? "PerMonitorV2 ✅" : "Something’s wrong ❌")}");
-        string[] resolutions = new[] { "1280x720", "1920x1080", "2560x1440", "3440x1440" };
-        int currentResolutionIndex = 1;
-        if (ImGui.BeginCombo("Resolution", resolutions[currentResolutionIndex]))
+
+        PreviousResolutionIndex = CurrentResolutionIndex;
+        if (ImGui.BeginCombo("Resolution", ResolutionNames[CurrentResolutionIndex]))
         {
-        for (int i = 0; i < resolutions.Length; i++)
+        for (int i = 0; i < ResolutionNames.Length; i++)
         {
-            bool isSelected = (i == currentResolutionIndex);
-            if (ImGui.Selectable(resolutions[i], isSelected))
+            bool isSelected = (i == CurrentResolutionIndex);
+            if (ImGui.Selectable(ResolutionNames[i], isSelected))
             {
-                currentResolutionIndex = i;
+                CurrentResolutionIndex = i;
             }
 
             if (isSelected)
@@ -128,8 +138,16 @@ var io = ImGui.GetIO();
         }
         ImGui.EndCombo();
         }
-
+          if (ImGui.Button("Set FullScreen Resolution")){
+            DX11Params.Singleton.ToggleFullScreen();
+        }
         ImGui.End();
+
+        if (CurrentResolutionIndex != PreviousResolutionIndex){
+            (int rWidth, int rHeight) = CurrentResolutions[CurrentResolutionIndex];
+            DX11Params.Singleton.ResetResolution(rWidth, rHeight);
+        }
+
 
         
 
