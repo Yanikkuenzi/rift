@@ -14,6 +14,9 @@ using Rift.RenderSystem.Utils;
 using System.Runtime.InteropServices;
 using Vortice.Mathematics;
 using System.Linq;
+using System.Text;
+using Microsoft.Xna.Framework.Input;
+using System.Drawing.Printing;
 
 
 public class DebugScreen : EntityDrawSystem
@@ -51,7 +54,12 @@ public class DebugScreen : EntityDrawSystem
     int PreviousResolutionIndex = 0;
     List<(int, int)> CurrentResolutions;
 
+    int[] buttonNumbers = Enumerable.Range(0, 16).ToArray();
+    int payloadSize = Marshal.SizeOf<int>();
 
+    string[] draggableItems = new[] { "Item A", "Item B", "Item C", "Item D" };
+
+    string[] gridSlots = new string[4];
     private DebugScreen() 
     : base(Aspect.All(typeof(RenderInstanceComponent))){
 
@@ -138,9 +146,12 @@ var io = ImGui.GetIO();
         }
         ImGui.EndCombo();
         }
-          if (ImGui.Button("Set FullScreen Resolution")){
+
+        if (ImGui.Button("Toggle FullScreen Resolution")){
             DX11Params.Singleton.ToggleFullScreen();
         }
+        
+        gptdemo();
         ImGui.End();
 
         if (CurrentResolutionIndex != PreviousResolutionIndex){
@@ -160,6 +171,58 @@ var io = ImGui.GetIO();
     public void Register(string label, Func<Vector3> getter, Action<Vector3> setter, Vector3Semantic semantic = Vector3Semantic.Generic)
     {
         _entries.Add(new DebugVector3Entry(label, getter, setter, semantic));
+    }
+    public unsafe void gptdemo(){
+
+
+// Render draggable item list
+ImGui.BeginChild("Draggable Items", new Vector2(150, 0), ImGuiChildFlags.Borders);
+foreach (string item in draggableItems)
+{
+    ImGui.Selectable(item);
+
+    if (ImGui.BeginDragDropSource())
+    {
+        IntPtr dataPtr = Marshal.StringToHGlobalAnsi(item);
+        ImGui.SetDragDropPayload("ITEM", dataPtr, (uint)item.Length + 1);
+        ImGui.Text("Dragging " + item);
+        ImGui.EndDragDropSource();
+        Marshal.FreeHGlobal(dataPtr); // ImGui copies data, so we can free it
+    }
+}
+ImGui.EndChild();
+
+// Right panel with 2x2 grid
+ImGui.SameLine();
+ImGui.BeginGroup();
+
+for (int i = 0; i < 4; i++)
+{
+    ImGui.PushID(i);
+
+    // Show current item in slot or "Empty"
+    string label = gridSlots[i] ?? "Empty";
+    ImGui.Button(label, new Vector2(100, 100));
+
+    // Accept drag-drop payload
+    if (ImGui.BeginDragDropTarget())
+    {
+        var payload = ImGui.AcceptDragDropPayload("ITEM");
+        if (payload.NativePtr != null)
+        {
+            string dropped = Marshal.PtrToStringAnsi(payload.Data);
+            gridSlots[i] = dropped;
+            Logger.Bruce("Hello").Information("Item Dropped");
+        }
+        ImGui.EndDragDropTarget();
+    }
+
+    ImGui.PopID();
+
+    if (i % 2 == 0) ImGui.SameLine();
+}
+
+ImGui.EndGroup();
     }
 
 

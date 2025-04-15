@@ -8,7 +8,7 @@ using Vortice.DXGI;
 using Rift.RenderSystem.Buffers;
 
 
-class GBuffer{
+class GBuffer : IDisposable{
     
     private  ID3D11RenderTargetView[] _renderTargetViews;
     private  ID3D11ShaderResourceView[] _shaderResourceViews;
@@ -159,4 +159,17 @@ class GBuffer{
         CreateBuffer(device, Height, Width);
     }
 
+    public void Dispose()
+    
+    {
+        for (int i = 0; i < _size - 1; i ++){
+            _renderTargetViews[i]?.Release();
+            _renderTargetViews[i] = null;
+
+            _shaderResourceViews[i]?.Release();
+            _shaderResourceViews[i] = null;
+        }
+        _depthStencil?.Release();
+        _depthStencil = null;
+    }
 }

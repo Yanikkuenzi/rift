@@ -95,8 +95,7 @@ class RenderTargetManager{
             MiscFlags = ResourceOptionFlags.None
         };
 
-        var lightIndirectTexture = device.CreateTexture2D(lightPassTextureDesc);
-        var lightDirectTexture = device.CreateTexture2D(lightPassTextureDesc);
+
 
         var rtvDesc = new RenderTargetViewDescription
         {
@@ -119,6 +118,9 @@ class RenderTargetManager{
             }
         };
 
+        var lightIndirectTexture = device.CreateTexture2D(lightPassTextureDesc);
+        var lightDirectTexture = device.CreateTexture2D(lightPassTextureDesc);
+
         var LightIndirectRTV = device.CreateRenderTargetView(lightIndirectTexture, rtvDesc);
         var LightDirectRTV = device.CreateRenderTargetView(lightDirectTexture, rtvDesc);
 
@@ -130,6 +132,9 @@ class RenderTargetManager{
         shaderResources.Add("lightDirect", LightDirectSRV);
         renderTargets.Add("lightIndirect", LightIndirectRTV);
         renderTargets.Add("lightDirect", LightDirectRTV);
+
+        lightIndirectTexture?.Release();
+        lightDirectTexture?.Release();
 
     }
 
@@ -169,7 +174,6 @@ class RenderTargetManager{
         MiscFlags = ResourceOptionFlags.None,
     };
 
-    var dummyTexture = device.CreateTexture2D(dummyRTDesc);
   
         var dsvDesc = new DepthStencilViewDescription
         {
@@ -189,6 +193,7 @@ class RenderTargetManager{
                 MostDetailedMip = 0
             }
         };
+        var dummyTexture = device.CreateTexture2D(dummyRTDesc);
 
         var ShadowMapDSV = device.CreateDepthStencilView(depthTexture, dsvDesc);
         var ShadowDebugRTV = device.CreateRenderTargetView(dummyTexture); // store this
@@ -200,6 +205,7 @@ class RenderTargetManager{
 
         renderTargets.Add("shadowMapDebug", ShadowDebugRTV);
         depthStencils.Add("shadowMap", ShadowMapDSV);
+        dummyTexture?.Release();
     }
 
 
@@ -306,7 +312,7 @@ class RenderTargetManager{
         RemoveDepthStencil(dsvKeys);
         RemoveRenderTarget(rtvKeys);
         RemoveShaderResource(srvKeys);
-        InitializeGBuffer();
+        gBuffer.ResetBuffer();
         InializeLightPassRTV();
         InitializeShadowMap();
     }
