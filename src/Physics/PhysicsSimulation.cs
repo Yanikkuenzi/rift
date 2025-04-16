@@ -163,7 +163,6 @@ public class PhysicsSimulation
         PhysicsObjectTypes[handle] = objectType;
         LayerMask[handle] = layerMask;
 
-
         StaticPhysicsComponent component = new StaticPhysicsComponent(this, handle);
         entity.Set(component);
         return handle;
