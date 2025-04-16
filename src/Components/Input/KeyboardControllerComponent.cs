@@ -12,6 +12,10 @@ public class KeyboardControllerComponent : BaseControllerComponent
     private Keys Down;
     private Keys Left;
     private Keys Right;
+    private Keys AimUp;
+    private Keys AimDown;
+    private Keys AimLeft;
+    private Keys AimRight;
 
     private Keys Dash;
     private Keys Interact;
@@ -31,7 +35,7 @@ public class KeyboardControllerComponent : BaseControllerComponent
         this.Dash = Keys.LeftShift;
         this.Interact = Keys.Space;
         this.ForgeInteract = Keys.E;
-        this.Charging = Keys.CapsLock;
+        this.Charging = Keys.Enter;
 
         CurrentState = KeyboardExtended.GetState();
         PreviousState = CurrentState;
@@ -42,10 +46,14 @@ public class KeyboardControllerComponent : BaseControllerComponent
         this.Down = Keys.S;
         this.Left = Keys.A;
         this.Right = Keys.D;
+        this.AimUp = Keys.Up;
+        this.AimDown = Keys.Down;
+        this.AimLeft = Keys.Left;
+        this.AimRight = Keys.Right;
         this.Dash = Keys.LeftShift;
         this.Interact = Keys.Space;
         this.ForgeInteract = Keys.E;
-        this.Charging = Keys.CapsLock;
+        this.Charging = Keys.Enter;
         
         CurrentState = KeyboardExtended.GetState();
         PreviousState = CurrentState;
@@ -75,13 +83,30 @@ public class KeyboardControllerComponent : BaseControllerComponent
             Vector3.Normalize(Direction);
         }
 
+        if (CurrentState.IsKeyDown(AimUp)){
+            Aim.X -= 1;
+        }
+        if (CurrentState.IsKeyDown(AimDown)){
+            Aim.X += 1;
+        }
+        if (CurrentState.IsKeyDown(AimLeft)){
+            Aim.Z += 1;
+        }
+        if(CurrentState.IsKeyDown(AimRight)){
+            Aim.Z -= 1;
+        }
+
+        if (Aim != Vector3.Zero){
+            Vector3.Normalize(Aim);
+        }
+
         IsDashPressed = CurrentState.IsKeyDown(Dash);
         IsInteractPressed = CurrentState.IsKeyDown(Interact);
         WasInteractPressed = CurrentState.IsKeyDown(Interact) && !PreviousState.IsKeyDown(Interact);
         WasForgeInteractPressed = CurrentState.IsKeyDown(ForgeInteract) && !PreviousState.IsKeyDown(ForgeInteract);
         IsForgeInteractPressed = CurrentState.IsKeyDown(ForgeInteract);
         WasDashPressed = CurrentState.IsKeyDown(Dash) && !PreviousState.IsKeyDown(Dash);
-        WasThrowPressed = CurrentState.IsKeyUp(Charging) && PreviousState.IsKeyDown(Charging);
+        WasThrowPressed = CurrentState.IsKeyDown(Charging) && PreviousState.IsKeyUp(Charging);
         WasThrowReleased = CurrentState.IsKeyUp(Charging) && PreviousState.IsKeyDown(Charging);
         PreviousState = CurrentState;
     }

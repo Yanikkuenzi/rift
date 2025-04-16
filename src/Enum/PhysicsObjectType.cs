@@ -11,4 +11,5 @@ public enum PhysicsObjectType
 
     WaterTeam = 7,
     River = 8,
+    Forge = 9,
 }

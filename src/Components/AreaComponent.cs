@@ -194,7 +194,7 @@ namespace Rift.Components
                                                 characterRenderComponent, team, true);
             EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity,
                                                 playerTransformComponent2.Scale, name2, player_2, material,
-                                                characterRenderComponent, team, true);
+                                                characterRenderComponent, team, false);
         }
         private void CreateForges()
         {
@@ -268,8 +268,8 @@ namespace Rift.Components
 
             }
 
-            _physicsSimulation.AddStaticEntity(entityForge1, "forgeBox", new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y, transformComponentForge1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
-            _physicsSimulation.AddStaticEntity(entityForge2, "forgeBox", new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y, transformComponentForge2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+            _physicsSimulation.AddStaticEntity(entityForge1, "forgeBox", new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y, transformComponentForge1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
+            _physicsSimulation.AddStaticEntity(entityForge2, "forgeBox", new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y, transformComponentForge2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
 
 
             // Create orb above second forge

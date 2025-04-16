@@ -94,16 +94,19 @@ namespace Rift.UpdateSystem.Systems
             var movement = _movementMapper.Get(entity);
             var transform = _transformMapper.Get(entity);
 
-            if (stateMachine.ItemToDelete != -1) {
+            if (stateMachine.ItemToDelete != -1)
+            {
                 var itemFSM = _itemFSMMapper.Get(stateMachine.ItemToDelete);
                 itemFSM.Fire(ItemTrigger.DestroyItem);
                 Logger.Maddie("Bomb").Information("item delete state: {state}", _itemFSMMapper.Get(stateMachine.ItemToDelete).CurrentState);
                 stateMachine.ItemToDelete = -1;
-                Logger.Maddie("Bomb").Information("Bomb destroyed carried item"); 
-            } else if (stateMachine.BombToDelete != -1) {
+                Logger.Maddie("Bomb").Information("Bomb destroyed carried item");
+            }
+            else if (stateMachine.BombToDelete != -1)
+            {
                 _bombFSMMapper.Get(stateMachine.BombToDelete).Fire(BombTrigger.Expire);
                 stateMachine.BombToDelete = -1;
-                Logger.Maddie("Bomb").Information("Bomb destroyed carried bomb"); 
+                Logger.Maddie("Bomb").Information("Bomb destroyed carried bomb");
             }
 
             // Store indices of closest entities (i.e., item, bomb, forge)
@@ -112,26 +115,36 @@ namespace Rift.UpdateSystem.Systems
             int closeForge = -1;
 
 
-            // Compute close item that can be picked up
-            // TODO: Might be clearer if we split this into three loops where each loop
-            // only checks for one type of entity (item, bomb, forge) using the
-            // corresponding argument for GetAllNearbyEntitiesSphere
-            var entities = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f);
-            foreach (var nearbyEntity in entities)
+            // Compute closest item that can be picked up
+            var items = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Item);
+            foreach (var nearbyEntity in items)
             {
-                if (_itemMapper.Has(nearbyEntity.entityId) && closeItem == -1) {
+                if (_itemMapper.Has(nearbyEntity.entityId) && closeItem == -1)
+                {
                     closeItem = nearbyEntity.entityId;
-                    //break; -- commented out for now cause we could have close item and close bomb ?
+                    break;
                 }
+            }
 
-                if (_bombMapper.Has(nearbyEntity.entityId) && closeBomb == -1) {
+            // Compute closest bomb that can be picked up
+            var bombs = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Bomb);
+            foreach (var nearbyEntity in bombs)
+            {
+                if (_bombMapper.Has(nearbyEntity.entityId) && closeBomb == -1)
+                {
                     closeBomb = nearbyEntity.entityId;
-                    //break;
+                    break;
                 }
+            }
 
-                if (_forgeMapper.Has(nearbyEntity.entityId) && closeForge == -1) {
+            // Compute closest forge that can be interacted with
+            var forges = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Forge);
+            foreach (var nearbyEntity in forges)
+            {
+                if (_forgeMapper.Has(nearbyEntity.entityId) && closeForge == -1)
+                {
                     closeForge = nearbyEntity.entityId;
-                    //break;
+                    break;
                 }
             }
 
@@ -140,41 +153,49 @@ namespace Rift.UpdateSystem.Systems
             // Update direction of movement component
             controller.UpdateDirection(movement);
 
-            // Update add item if interact to character
             if (closeItem != -1)
             {
-                // Remove item from other player, if exists.
-                // This probably should be done somewhere else,
-                // but here is the last point where we have access to the character mapper
-                if (controller.WasInteractPressed) {
+                // Handle item stealing
+                if (controller.WasInteractPressed)
+                {
                     foreach (var player in ActiveEntities)
                     {
                         if (!_characterMapper.Has(player) || player == entity) continue;
                         CharacterComponent victim = _characterMapper.Get(player);
-                        if (victim.Item == closeItem) {
+                        if (victim.Item == closeItem)
+                        {
                             victim.Item = -1;
                             Logger.Yanik("Item").Information($"Item removed from player {victim.Name}");
-                        } 
+                        }
                     }
                 }
                 // Give the item to the player picking it up
                 controller.Update(stateMachine, _itemFSMMapper.Get(closeItem), closeItem, transform.Position);
-                
+
 
             }
 
-            if (closeBomb != -1) {
-                // TODO: uncomment, just for debugging
+            if (closeBomb != -1)
+            {
+                if (controller.WasInteractPressed)
+                {
+                    // Handle bomb stealing
+                    foreach (var player in ActiveEntities)
+                    {
+                        if (!_characterMapper.Has(player) || player == entity) continue;
+                        CharacterComponent victim = _characterMapper.Get(player);
+                        if (victim.Bomb == closeBomb)
+                        {
+                            victim.Bomb = -1;
+                            Logger.Yanik("Item").Information($"Item removed from player {victim.Name}");
+                        }
+                    }
+                }
                 controller.Update(stateMachine, _bombFSMMapper.Get(closeBomb), closeBomb, transform.Position);
-                // if (controller.WasInteractPressed) {
-                //     _bombFSMMapper.Get(closeBomb).Fire(BombTrigger.Arm);
-                //     stateMachine.PickupItem(closeBomb, true);
-                //     Logger.Yanik("Bomb").Information($"Bomb picked up, {stateMachine.IsBomb}, {stateMachine.IsCarrying}");
-                // }
-
             }
 
-            if (closeForge != -1) {
+            if (closeForge != -1)
+            {
                 controller.UpdateForge(character, stateMachine, entity, _forgeMapper.Get(closeForge), _forgeFSMMapper.Get(closeForge), closeForge, _itemMapper, _itemFSMMapper, _transformMapper, _bombFSMMapper);
             }
 
@@ -188,7 +209,8 @@ namespace Rift.UpdateSystem.Systems
 
         // Updates the target position of the bomb if the 
         // player is carrying one and currently aiming
-        public void AimBomb(BaseControllerComponent controller, CharacterComponent character) {
+        public void AimBomb(BaseControllerComponent controller, CharacterComponent character)
+        {
             if (character.Bomb == -1) return;
 
             BombStateMachineComponent bombFSM = _bombFSMMapper.Get(character.Bomb);
