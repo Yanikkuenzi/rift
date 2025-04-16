@@ -13,7 +13,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
     {
 
         private CameraBuffer _cameraBuffer;
-        private  DynamicInstancedRenderSystem _instancedRenderSystem;
         private MaterialInstanceRenderSystem _materialInstanceRenderSystem;
         private ID3D11BlendState _blendState;
         private ID3D11RasterizerState _rasterState;
@@ -28,11 +27,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             
             InitRenderStates();
 
-            _instancedRenderSystem = new DynamicInstancedRenderSystem(_cameraBuffer);
             _materialInstanceRenderSystem = new MaterialInstanceRenderSystem(_cameraBuffer);
             _animationRenderSystem = new AnimationRenderSystem(_cameraBuffer);
 
-            worldBuilder.AddSystem(_instancedRenderSystem);
             worldBuilder.AddSystem(_materialInstanceRenderSystem);
             worldBuilder.AddSystem(_animationRenderSystem);
 

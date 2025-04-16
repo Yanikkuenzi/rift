@@ -24,8 +24,10 @@ using Assimp;
 using Rift.Config;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
-{
+namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass;
+
+
+
     public class ShadowMapComputeSystem : EntityDrawSystem
     {
 
@@ -156,4 +158,4 @@ private void BeginDraw()
 }
 
     }
-}
+

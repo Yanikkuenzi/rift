@@ -15,7 +15,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
     public class LightPassRenderSystem
     {
 
-        private TestLightRenderSystem _testLightRenderSystem;
         
         private PointLightRenderSystem _pointLightRenderSystem;
         private HDRGammaRenderSystem _hdrGammaRenderSystem;
@@ -29,13 +28,11 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
 
 
-            _testLightRenderSystem = new TestLightRenderSystem();
             _pointLightRenderSystem = new PointLightRenderSystem();
             _hdrGammaRenderSystem = new HDRGammaRenderSystem();
             _iblEnvMapRenderSystem = new IBLEnvMapRenderSystem();
 
 
-            worldBuilder.AddSystem(_testLightRenderSystem);
             worldBuilder.AddSystem(_pointLightRenderSystem);
 
 
