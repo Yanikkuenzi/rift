@@ -125,5 +125,11 @@ namespace Rift.Config
         {
             public static string songPath = "IgnisWrath";
         }
+
+        public static class UI
+        {
+            public static float scalingWidth = 1.0f;
+            public static float scalingHeight = 1.0f;
+        }
     }
 }
