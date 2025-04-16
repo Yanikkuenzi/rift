@@ -8,7 +8,10 @@ using Rift.Components.Render;
 using BepuPhysics.Collidables;
 using Matrix = System.Numerics.Matrix4x4;
 using Rift.AudioSystem;
+using Rift.Config;
+using Microsoft.Xna.Framework;
 namespace Rift.Components;
+using Vector3 = System.Numerics.Vector3;
 
 public abstract class BaseControllerComponent
 {
@@ -85,7 +88,7 @@ public abstract class BaseControllerComponent
         if (WasInteractPressed)
         {
             itemState.Update(stateMachine, itemId);
-            if (stateMachine.IsCarrying) SoundEffectsSystem.Instance.PlaySpatialSound("PickUp", position);
+            if (stateMachine.IsCarrying) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PickUp, position);
         }
         
     }
@@ -97,7 +100,7 @@ public abstract class BaseControllerComponent
         {
             Logger.Yanik("Bomb").Information($"Trying to pick up bomb {bombId}");
             bombState.Update(stateMachine, bombId);
-            if (stateMachine.IsCarrying) SoundEffectsSystem.Instance.PlaySpatialSound("PickUp", position);
+            if (stateMachine.IsCarrying) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PickUp, position);
         }
 
         // Let the player aim/fire the bomb if they're carrying one
@@ -161,7 +164,7 @@ public abstract class BaseControllerComponent
                 }
             } else if (forgeId != -1 && character.Item != -1 && character.Bomb == -1) {
                 forgeFSM.updateForgeInputInteraction(characterId, character, stateMachine, forgeId, forge, itemMapper, itemStateMapper, transformMapper);
-                SoundEffectsSystem.Instance.PlaySpatialSound("PlaceInForge", transformMapper.Get(forgeId).Position);
+                if (!forge.IsItemBufferFull())FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PlaceInForge, transformMapper.Get(forgeId).Position);
             }
         }
 

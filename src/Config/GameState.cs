@@ -1,6 +1,7 @@
 using System;
 using System.Windows.Forms;
 using MonoGame.Extended.ECS;
+using Rift.AudioSystem;
 using Rift.Components.FiniteStateMachines;
 
 public class GameState {

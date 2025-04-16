@@ -6,6 +6,7 @@ using Rift.RenderSystem.Utils;
 using Vector2 = System.Numerics.Vector2;
 using Vector4 = System.Numerics.Vector4;
 using Rift.Loaders;
+using Rift.AudioSystem;
 
 public class PauseScreen : IScreenBase
 {
@@ -53,6 +54,7 @@ public class PauseScreen : IScreenBase
         {
             GameState.GetGameStateFSM().Fire(EGameTrigger.Unpause);
             GameState.Singleton.Unpause();
+            FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
             Logger.Leroy("UI").Information("clicked Resume Button");
         }
 
@@ -61,6 +63,7 @@ public class PauseScreen : IScreenBase
         if (ImGui.ImageButton("Main Menu", mainMenuTex, buttonSize))
         {
             GameState.GetGameStateFSM().Fire(EGameTrigger.LoadMenu);
+            FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
             Logger.Leroy("UI").Information("clicked Main Menu button");
         }
 
@@ -69,6 +72,7 @@ public class PauseScreen : IScreenBase
         if (ImGui.ImageButton("Settings", optionsTex, buttonSize))
         {
             GameState.GetGameStateFSM().Fire(EGameTrigger.LoadSettings);
+            FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
             Logger.Leroy("UI").Information("clicked options button");
         }
 
@@ -77,6 +81,7 @@ public class PauseScreen : IScreenBase
         if (ImGui.ImageButton("QuitGame", quitTex, buttonSize))
         {
             Logger.Leroy("UI").Information("clicked quit game button");
+            FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
             GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
         }
 

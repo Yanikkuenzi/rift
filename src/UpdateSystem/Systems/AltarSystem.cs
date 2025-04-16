@@ -132,13 +132,13 @@ namespace Rift.UpdateSystem.Systems
             {
                 progressPoints = GameConfig.Crystal.WeakPoints;
                 HUDDataCollector.Singleton.TrackSmallOrbs(team);
-                SoundEffectsSystem.Instance.PlaySound("PointsInAltar");
+                FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardOrb);
             }
             else if (itemType == ItemTypes.OrbLarge)
             {
                 progressPoints = GameConfig.Crystal.StrongPoints;
-                 HUDDataCollector.Singleton.TrackLargeOrbs(team);
-                 SoundEffectsSystem.Instance.PlaySound("PointsInAltarLargeOrb");
+                HUDDataCollector.Singleton.TrackLargeOrbs(team);
+                FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.LargeOrb);
             }
             else
             {

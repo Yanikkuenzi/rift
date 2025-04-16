@@ -99,7 +99,6 @@ namespace Rift.UpdateSystem.Systems
                             Logger.Yanik("Bomb").Information($"Removed kinematic component from bomb and added dynamic");
                             Throw(entity, bombFsm, physicsSimulation);
                         }
-                        Logger.Maddie("Bomb").Information($"Being thrown : {_transformMapper.Get(entity).Position}");
                         break;
 
                     case BombState.Exploding:
@@ -153,21 +152,16 @@ namespace Rift.UpdateSystem.Systems
 
         public void triggerStandardExplodingEffects(int entityId, BombComponent bomb, PhysicsSimulation physicsSimulation) 
         {
-            Logger.Maddie("Bomb").Information("Bomb effectes are triggering");
-
-            
-
             var transform = _transformMapper.Get(entityId);
             if (transform == null)
             {
-                Logger.Maddie("Bomb").Warning($"No transform found for entity {entityId}!");
                 return;
             }
             
             var bombPosition = transform.Position;
             var entities = physicsSimulation.GetAllNearbyEntitiesSphere(bombPosition, bomb.ExplosionRadius);
 
-            SoundEffectsSystem.Instance.PlayRandomSpatialSound("Bomb", bombPosition);
+            FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.BombEvent, bombPosition);
 
             foreach (var nearbyEntity in entities)
             {
@@ -175,9 +169,8 @@ namespace Rift.UpdateSystem.Systems
                 {
                     var playerFsm = _playerFSMMapper.Get(nearbyEntity.entityId);
                     playerFsm.Stun();
-                    Logger.Maddie("Bomb").Information($"Player stunned!");
                 }
-                // ADDED - desroy all objects in radius
+                // destroy all objects in radius
                 if (_itemFsmMapper.Has(nearbyEntity.entityId)) {
                     var itemFsm = _itemFsmMapper.Get(nearbyEntity.entityId);
                     itemFsm.Fire(ItemTrigger.DestroyItem);
@@ -241,6 +234,7 @@ namespace Rift.UpdateSystem.Systems
             impulse.Z = diff.Z / t;
 
             bodyReference.ApplyLinearImpulse(impulse); 
+            FMODSoundEffectsSystem.Instance.PlayProjectileSound(GameConfig.Audio.BombThrow, transformStart.Position, transformEnd.Position);
             Logger.Yanik("Bomb").Information($"Bomb Thrown in direction : {impulse}");
 
         }

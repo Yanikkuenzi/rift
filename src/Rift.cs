@@ -78,6 +78,7 @@ public class Rift : Game
 
         _renderSystem.Update(gameTime);
         _musicSystem.Update(gameTime);
+        FMODManager.Instance.Update();
         base.Update(gameTime);
     }
 
@@ -278,10 +279,10 @@ public class Rift : Game
         _movementSystem = new MovementSystemManager(worldBuilder);
         _world = worldBuilder.Build();
         _musicSystem = new MusicSystem(_world);
-        SoundEffectsSystem.Initialize(_world);
+        FMODManager.Initialize(_world);
         EntityFactory.Initialize(_world);
         MapServices.InitializeWorld(_world);
-        FMODExample.InitializeFMOD();
+        
         // Create shared render component
 
         var map = MapServices.Singleton;
