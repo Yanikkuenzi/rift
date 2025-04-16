@@ -23,6 +23,8 @@ public class MovementSystemManager
 
     private NodeAnimationUpdateSystem _nodeAnimationUpdateSystem;
     private BombSystem _bombSystem;
+    private ParticleSystem _particleSystem;
+    private ParticleSystemSystem _particleSystemSystem;
     private RiverSystem _riverSystem;
 
 

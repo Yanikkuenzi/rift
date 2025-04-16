@@ -257,6 +257,10 @@ public class MapServices
         middle.Set(mixedAreaTransformComponent);
 
         AddBoundary();
+
+        // TODO: remove
+        // EntityFactory.CreateParticleSystem(new Vector3(0f, 5f, 0f), Vector3.UnitY, 3f, 1f, 3f, 0.1f, 1.5f, 0, 0.5f, 0.05f);
+
     }
 
     public void AddLightening()
