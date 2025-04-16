@@ -125,7 +125,25 @@ namespace Rift.Config
 
         public static class Audio
         {
-            public static string songPath = "IgnisWrath";
+            // Bomb sounds
+            public static string BombEvent = "event:/SFX/Bomb/Bomb Explode";
+            public static string BombThrow = "event:/SFX/Bomb/Throw";
+    
+            // UI sounds
+            public static string StandardClick = "event:/SFX/UI/StandardClick";
+    
+     
+            // Altar sounds
+            public static string StandardOrb = "event:/SFX/Altar/StandardOrb";
+            public static string LargeOrb = "event:/SFX/Altar/LargeOrb";
+    
+            // Forge sounds
+            public static string BombForgeDone = "event:/SFX/Forge/BombForgeDone";
+            public static string OrbForgeDone = "event:/SFX/Forge/OrbForgeDone";
+            public static string PlaceInForge = "event:/SFX/Forge/PlaceInForge";
+    
+            // Player sounds
+            public static string PickUp = "event:/SFX/Player/PickUp";
         }
     }
 }

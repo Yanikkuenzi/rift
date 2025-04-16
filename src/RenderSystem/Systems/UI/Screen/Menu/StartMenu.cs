@@ -57,7 +57,7 @@ public class StartMenu : IScreenBase{
         if (ImGui.ImageButton("StartGame", startGameTex, buttonSize))
         {
             GameState.GetGameStateFSM().Fire(EGameTrigger.LoadGame);
-            SoundEffectsSystem.Instance.PlaySound("StandardClick");
+            FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
             Logger.Leroy("UI").Information("clicked start game button");
         }
 
@@ -66,7 +66,7 @@ public class StartMenu : IScreenBase{
         if (ImGui.ImageButton("Tutorial", tutorialTex, buttonSize))
         {
             Logger.Leroy("UI").Information("clicked Tutorial button");
-            SoundEffectsSystem.Instance.PlaySound("StandardClick");
+            FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
           
         }
 
@@ -76,7 +76,7 @@ public class StartMenu : IScreenBase{
         {   
             GameState.GetGameStateFSM().Fire(EGameTrigger.LoadSettings);
             Logger.Leroy("UI").Information("clicked options button");
-            SoundEffectsSystem.Instance.PlaySound("StandardClick");
+            FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
           
         }
 
