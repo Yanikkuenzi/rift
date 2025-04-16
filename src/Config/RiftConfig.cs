@@ -14,8 +14,6 @@ namespace Rift.Config
         // For Yanik
         // public static string AssetDirectory = "C:\\Users\\b_bal\\Code\\Gamelab2025-Mountain-Team3\\src\\";
 
-        public static float Gravity = 9.81f; 
-
         public static class Camera
         {
             public static Vector3 cameraPos = new Vector3(43, 37, 0);
