@@ -14,7 +14,6 @@ namespace Rift.UpdateSystem.Systems
     {
 
         private ComponentMapper<ItemComponent> _itemMapper;
-        private ComponentMapper<TransformComponent> _transformMapper;
         private ComponentMapper<ItemStateMachineComponent> _stateMachineMapper;
 
         public ItemSystem() :
@@ -27,7 +26,6 @@ namespace Rift.UpdateSystem.Systems
         {
             Logger.Yanik("Item").Information("ItemSystem Initialized");
             _itemMapper = mapperService.GetMapper<ItemComponent>();
-            _transformMapper = mapperService.GetMapper<TransformComponent>();
             _stateMachineMapper = mapperService.GetMapper<ItemStateMachineComponent>();
         }
 
@@ -47,7 +45,6 @@ namespace Rift.UpdateSystem.Systems
                 // var transform = _transformMapper.Get(entity);
                 var stateMachine = _stateMachineMapper.Get(entity);
                 var itemComponent = _itemMapper.Get(entity);
-                var transform = _transformMapper.Get(entity);
 
                 stateMachine.UpdateState(gameTime);
 
