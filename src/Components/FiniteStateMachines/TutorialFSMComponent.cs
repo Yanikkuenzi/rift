@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace Rift.Components.FiniteStateMachines
 {
-    public enum TutorialState { Inactive, Loading, Movement, ItemInteraction, ForgeInteraction, CraftingInteraction, BombsInteraction, RiverBombsInteraction, AltarInteraction, Completed }
+    public enum TutorialState { Inactive, Loading, Movement, ItemInteraction, ForgeInteraction, CraftingInteraction, BombsInteraction, RiverBombsInteraction, AltarInteraction, Completed, RestartMenu }
     public enum TutorialTrigger { Next, Previous, SetInactive}
 
     public class TutorialStateMachineComponent : StateMachineComponent<TutorialState, TutorialTrigger>
@@ -87,8 +87,16 @@ namespace Rift.Components.FiniteStateMachines
 
         
             _stateMachine.Configure(TutorialState.Completed)
-                .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
+                .Permit(TutorialTrigger.Next, TutorialState.RestartMenu)
+                 .Permit(TutorialTrigger.Previous, TutorialState.RiverBombsInteraction)
                 .OnEntry(() => Logger.Leroy("Tutorial").Information("Entered Completed State"));
+
+            _stateMachine.Configure(TutorialState.RestartMenu)
+                .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
+                .OnEntry(() => Logger.Leroy("Tutorial").Information("Entered Restart State"));
+
+
+
         }
 
         public void UpdateState(GameTime gameTime)

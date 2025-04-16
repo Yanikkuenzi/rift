@@ -48,6 +48,7 @@ namespace Rift.Components.FiniteStateMachines
                _stateMachine.Configure(EGameState.Tutorial)
                     .Permit(EGameTrigger.LoadGame, EGameState.Loading)
                     .Permit(EGameTrigger.Pause, EGameState.Pausing)
+                    .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
                     .OnEntry(() => Logger.Leroy("Game").Information("Entered Tutorial State"))
                     .OnExit(() => {
                          previousState = CurrentState;
