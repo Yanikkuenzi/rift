@@ -138,6 +138,9 @@ namespace Rift.Config
             public static uint shadowMapResolution = 512;
             public static uint screenWidthDefault = 1920;
             public static uint screenHeightDefault = 1080;
+            public static uint materialTextureHeight = 1024;
+            public static uint materialTextureWidth= 1024;
+            public static uint materialTextureMipLevels = 1024;
 
 
         }

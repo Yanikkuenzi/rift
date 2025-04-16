@@ -1,13 +1,13 @@
 {
-    "Colors": [
+    "Textures": [
         {
             "Key": "Red",
-            "RGB": {
+            "Value": {
                 "X": 1,
                 "Y": 0,
-                "Z": 0
-            },
-            "Opacity": 1
+                "Z": 0,
+                "W": 1
+            }
         }
     ]
 }

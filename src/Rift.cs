@@ -109,6 +109,7 @@ public class Rift : Game
             CubeMapLoader.Initialize();
         }
         TextureLoader.Initialize();
+        MaterialLoaderNew.Initialize();
 
         MaterialLoader.Initialize();
         AssetLoader.Initialize();
@@ -124,8 +125,9 @@ public class Rift : Game
         _dx11Params = DX11Params.Singleton;
         // _gBuffer = GBuffer.Singleton;
         _physicsSimulation = PhysicsSimulation.Singleton;
-
     }
+
+
 
     /*
     protected void InitializeYanik()
