@@ -1,5 +1,5 @@
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
+
 using Rift.Config;
 using Rift.Loaders;
 using Rift.RenderSystem.Buffers;

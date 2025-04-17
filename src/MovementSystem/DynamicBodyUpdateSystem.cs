@@ -1,45 +1,36 @@
 
 using Microsoft.Xna.Framework.Input;
 using BepuPhysics;
-using MonoGame.Extended.ECS;
+
 using Rift.Components;
-using MonoGame.Extended.ECS.Systems;
 using Microsoft.Xna.Framework;
 using Vector3 = System.Numerics.Vector3;
+using DefaultEcs.System;
+using DefaultEcs;
+using System;
 
 namespace Rift;
-public class DynamicBodyTransformUpdateSystem : EntityUpdateSystem
+public class DynamicBodyTransformUpdateSystem : AEntitySetSystem<GameTime>
 {
-    private ComponentMapper<TransformComponent> _transformMapper;
-    private ComponentMapper<DynamicPhysicsComponent> _physicsMapper;
-
-    public DynamicBodyTransformUpdateSystem()
-        : base(Aspect.All(typeof(TransformComponent), typeof(DynamicPhysicsComponent)))
+    public DynamicBodyTransformUpdateSystem(World world)
+        : base(world.GetEntities().With<TransformComponent>().With<DynamicPhysicsComponent>().AsSet())
     {
     }
 
-    public override void Initialize(IComponentMapperService mapperService)
-    {
-        _transformMapper = mapperService.GetMapper<TransformComponent>();
-        _physicsMapper = mapperService.GetMapper<DynamicPhysicsComponent>();
-    }
-
-    public override void Update(GameTime gameTime)
+    protected override void Update(GameTime state, ReadOnlySpan<Entity> entities)
     {
         var physicsSimulation = PhysicsSimulation.Singleton;
-
-        foreach (var entity in ActiveEntities)
-        {
-        var transform = _transformMapper.Get(entity);
-        var physics = _physicsMapper.Get(entity);
-
-        var bodyHandle = physics.Body.Handle;
-        var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
-
-        transform.Position = bodyReference.Pose.Position;
-    
+        foreach (Entity entity in entities){
+            TransformComponent transform = entity.Get<TransformComponent>();
+            DynamicPhysicsComponent physics = entity.Get<DynamicPhysicsComponent>();
+            var bodyHandle = physics.Body.Handle;
+            var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
+            transform.Position = bodyReference.Pose.Position;
         }
+
     }
+
+
 }
 
 

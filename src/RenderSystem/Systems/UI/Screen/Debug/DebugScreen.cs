@@ -17,9 +17,11 @@ using System.Linq;
 using System.Text;
 using Microsoft.Xna.Framework.Input;
 using System.Drawing.Printing;
+using DefaultEcs;
+using World = DefaultEcs.World;
 
 
-public class DebugScreen : EntityDrawSystem
+public class DebugScreen 
 {
     List<IDebugEntry> _entries = new();
 
@@ -34,12 +36,11 @@ public class DebugScreen : EntityDrawSystem
         }
     }
 
-    public static void Initialize(WorldBuilder worldBuilder){
+    public static void Initialize(World world){
         if (_instance != null){
             throw new InvalidOperationException("AssetLoader Is already Initialized");
         }
-        _instance = new DebugScreen();
-        worldBuilder.AddSystem(_instance);
+        _instance = new DebugScreen(world);
         _instance.InitalizeInternal();
     }
     private void InitalizeInternal(){
@@ -60,13 +61,14 @@ public class DebugScreen : EntityDrawSystem
     string[] draggableItems = new[] { "Item A", "Item B", "Item C", "Item D" };
 
     string[] gridSlots = new string[4];
-    private DebugScreen() 
-    : base(Aspect.All(typeof(RenderInstanceComponent))){
 
+    private readonly EntitySet _itemSet;
+
+    private DebugScreen(World world) {
+        _itemSet = world.GetEntities()
+                        .AsSet();
     }
-    public override void Initialize(IComponentMapperService mapperService)
-    {
-    }
+
 
     [DllImport("user32.dll")]
     static extern IntPtr GetThreadDpiAwarenessContext();
@@ -79,7 +81,7 @@ public class DebugScreen : EntityDrawSystem
 
 
     
-    public override void Draw(GameTime gameTime)
+    public  void Draw(GameTime gameTime)
     {
         ImGui.Begin("Debug Variables");
 

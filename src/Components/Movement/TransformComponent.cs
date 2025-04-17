@@ -1,10 +1,11 @@
-﻿using System.Numerics;
+﻿using System;
+using System.Numerics;
 using SharpDX.Direct3D11;
 using Vortice.Mathematics;
 
 namespace Rift.Components
 {
-    public class TransformComponent
+    public class TransformComponent 
     {
 
         public Vector3 Position { get; set; }
@@ -67,5 +68,7 @@ namespace Rift.Components
 
             return Quaternion.CreateFromRotationMatrix(matrix);
         }
+
+
     }
 }

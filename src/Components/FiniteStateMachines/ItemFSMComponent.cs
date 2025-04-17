@@ -6,6 +6,7 @@ using Rift.Config;
 using Rift.UpdateSystem.Systems;
 using SharpDX.Win32;
 using SharpDX.XAPO.Fx;
+using DefaultEcs;
 
 namespace Rift.Components.FiniteStateMachines
 {
@@ -132,7 +133,7 @@ namespace Rift.Components.FiniteStateMachines
             }
         }
 
-        public void Update(PlayerStateMachineComponent playerStateMachineComponent, int itemId){
+        public void Update(PlayerStateMachineComponent playerStateMachineComponent, in Entity item){
             bool isCarrying = playerStateMachineComponent.IsCarrying;
             if (lockedForge) {
                 Fire(ItemTrigger.UseItem);
@@ -143,7 +144,7 @@ namespace Rift.Components.FiniteStateMachines
                 playerStateMachineComponent.DropItem();
             }else{
                 Fire(ItemTrigger.StopTimer);
-                playerStateMachineComponent.PickupItem(itemId, false);
+                playerStateMachineComponent.PickupItem(item, false);
             }
         }
     }

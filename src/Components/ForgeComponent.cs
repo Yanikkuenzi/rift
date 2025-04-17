@@ -1,7 +1,7 @@
 // Samuel
 using System.Collections.Generic;
 using System.Linq;
-using MonoGame.Extended.ECS;
+using DefaultEcs;
 using Rift.Components.FiniteStateMachines;
 
 namespace Rift.Components
@@ -71,7 +71,7 @@ namespace Rift.Components
             return null;
         }
 
-        private Entity RemoveFromBufferEntity(List<Entity> buffer)
+        private Entity? RemoveFromBufferEntity(List<Entity> buffer)
         {
             if (buffer.Count > 0) {
                 var item = buffer[0];
@@ -132,7 +132,7 @@ namespace Rift.Components
         public ItemStateMachineComponent RemoveFromCoalBufferStates() => RemoveFromBufferStates(_coalBufferStates);
         public ItemComponent RemoveFromItemBuffer() => RemoveFromBuffer(_itemBuffer);
         public ItemStateMachineComponent RemoveFromItemBufferStates() => RemoveFromBufferStates(_itemBufferStates);
-        public Entity RemoveFromOutputBuffer() => RemoveFromBufferEntity(_outputBuffer);
+        public Entity? RemoveFromOutputBuffer() => RemoveFromBufferEntity(_outputBuffer);
 
         public bool IsCoalBufferEmpty() => IsBufferEmpty(_coalBuffer);
         public bool IsItemBufferEmpty() => IsBufferEmpty(_itemBuffer);

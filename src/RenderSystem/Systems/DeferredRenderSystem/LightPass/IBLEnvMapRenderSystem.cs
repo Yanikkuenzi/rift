@@ -28,15 +28,17 @@ public sealed class IBLEnvMapRenderSystem  : ISystem<GameTime>
     private string _inputLayout = "FullScreenQuad";
     public IBLEnvMapRenderSystem()
     {
-
+        IsEnabled = GameConfig.Graphics.skyBoxEnabled;
     }
 
-    public bool IsEnabled { get; set; } = true;
+    public bool IsEnabled { get; set; } = false;
 
     
 
     public void Update(GameTime state)
     {
+        if (!IsEnabled)
+            return;
         ID3D11DeviceContext context = DX11Params.Singleton.Context;
         AssetLoader assetLoader = AssetLoader.Singleton;
 
@@ -62,7 +64,7 @@ public sealed class IBLEnvMapRenderSystem  : ISystem<GameTime>
 
     public void Dispose()
     {
-        throw new System.NotImplementedException();
+        return;
     }
 }
 

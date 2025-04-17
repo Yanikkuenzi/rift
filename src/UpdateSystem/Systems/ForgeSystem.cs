@@ -1,6 +1,5 @@
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
+
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Components.Render;
@@ -10,18 +9,20 @@ using System;
 using Vector3 = System.Numerics.Vector3;
 using Matrix = System.Numerics.Matrix4x4;
 using BepuPhysics.Collidables;
+using DefaultEcs;
+using DefaultEcs.System;
 
 //Samuel
 namespace Rift.UpdateSystem.Systems
 {
-    public class ForgeSystem : EntityUpdateSystem
+    public class ForgeSystem :  AEntitySetSystem<GameTime>
     {
-        private ComponentMapper<TransformComponent> _transformMapper;
-        private ComponentMapper<ForgeComponent> _forgeMapper;
-        private ComponentMapper<ForgeStateMachineComponent> _stateMachineMapper;
-        private ComponentMapper<ItemStateMachineComponent> _itemStateMachineMapper;
-        private ComponentMapper<BombStateMachineComponent> _bombStateMachineMapper;
-        private ComponentMapper<RenderInstanceComponent> _renderInstanceMapper;
+        // private ComponentMapper<TransformComponent> _transformMapper;
+        // private ComponentMapper<ForgeComponent> _forgeMapper;
+        // private ComponentMapper<ForgeStateMachineComponent> _stateMachineMapper;
+        // private ComponentMapper<ItemStateMachineComponent> _itemStateMachineMapper;
+        // private ComponentMapper<BombStateMachineComponent> _bombStateMachineMapper;
+        // private ComponentMapper<RenderInstanceComponent> _renderInstanceMapper;
 
         //private PhysicsSimulation _physicsSimulation;
 
@@ -29,28 +30,19 @@ namespace Rift.UpdateSystem.Systems
 
         //Box wall = new Box(0.5f, 0.5f, 0.5f);
 
-        public ForgeSystem()
-            : base(Aspect.One(typeof(ForgeComponent))) { }
+        public ForgeSystem(World world)
+            : base(world.GetEntities().With<ForgeComponent>().AsSet()){}
 
-        public override void Initialize(IComponentMapperService mapperService)
-        {
-            _transformMapper = mapperService.GetMapper<TransformComponent>();
-            _forgeMapper = mapperService.GetMapper<ForgeComponent>();
-            _stateMachineMapper = mapperService.GetMapper<ForgeStateMachineComponent>();
-            _itemStateMachineMapper = mapperService.GetMapper<ItemStateMachineComponent>();
-            _bombStateMachineMapper = mapperService.GetMapper<BombStateMachineComponent>();
-            _renderInstanceMapper = mapperService.GetMapper<RenderInstanceComponent>();
-        }
+       
 
-
-        public override void Update(GameTime gameTime)
+        protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
         {
 
-            foreach (var entity in ActiveEntities)
+            foreach (var entity in entities)
             {
 
-                var transform = _transformMapper.Get(entity);
-                var forge = _forgeMapper.Get(entity);
+                var transform = entity.Get<TransformComponent>();
+                var forge = entity.Get<ForgeComponent>();
 
                 if (forge == null)
                 {
@@ -59,8 +51,8 @@ namespace Rift.UpdateSystem.Systems
 
                 
 
-                var stateMachine = _stateMachineMapper.Get(entity);
-                var renderInstance = _renderInstanceMapper.Get(entity);
+                var stateMachine = entity.Get<ForgeStateMachineComponent>();
+                var renderInstance = entity.Get<RenderInstanceComponent>();
 
                 // ADD PLAYER INTERACTION
 
@@ -135,7 +127,7 @@ namespace Rift.UpdateSystem.Systems
                                 renderComponent
                                 );
 
-                            ItemStateMachineComponent craftedItemFSM = _itemStateMachineMapper.Get(craftedItem.Id);
+                            ItemStateMachineComponent craftedItemFSM = craftedItem.Get<ItemStateMachineComponent>();
                             craftedItemFSM.lockedForge = true;
                             craftedItemFSM.Fire(ItemTrigger.UseItem);
 
@@ -180,7 +172,7 @@ namespace Rift.UpdateSystem.Systems
                                 renderComponent
                                 );
 
-                            ItemStateMachineComponent craftedItemFSM = _itemStateMachineMapper.Get(craftedItem.Id);
+                            ItemStateMachineComponent craftedItemFSM = craftedItem.Get<ItemStateMachineComponent>();
                             craftedItemFSM.lockedForge = true;
                             craftedItemFSM.Fire(ItemTrigger.UseItem);
 
@@ -229,7 +221,7 @@ namespace Rift.UpdateSystem.Systems
                                 renderComponent
                                 );
 
-                            BombStateMachineComponent craftedBombFSM = _bombStateMachineMapper.Get(craftedBomb.Id);
+                            BombStateMachineComponent craftedBombFSM = craftedBomb.Get<BombStateMachineComponent>();
                             craftedBombFSM.lockedForge = true;
 
                             forge.AddToOutputBuffer(craftedBomb);
@@ -273,7 +265,7 @@ namespace Rift.UpdateSystem.Systems
                                 renderComponent
                                 );
 
-                            BombStateMachineComponent craftedBombFSM = _bombStateMachineMapper.Get(craftedBomb.Id);
+                            BombStateMachineComponent craftedBombFSM = craftedBomb.Get<BombStateMachineComponent>();
                             craftedBombFSM.lockedForge = true;
 
                             forge.AddToOutputBuffer(craftedBomb);

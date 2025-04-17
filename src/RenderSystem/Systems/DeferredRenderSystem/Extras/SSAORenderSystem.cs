@@ -35,6 +35,9 @@ public class SSAORenderSystem  : ISystem<GameTime>
 
     public void Update(GameTime state)
     {
+         if (!IsEnabled)
+                return;
+
         ID3D11DeviceContext context = DX11Params.Singleton.Context;
         AssetLoader assetLoader = AssetLoader.Singleton;
     }

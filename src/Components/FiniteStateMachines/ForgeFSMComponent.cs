@@ -6,8 +6,8 @@ using Stateless;
 using Rift.Input;
 using Rift.Config;
 using System.Runtime.InteropServices;
-using MonoGame.Extended.ECS;
 using Vector3 = System.Numerics.Vector3;
+using DefaultEcs;
 
 namespace Rift.Components.FiniteStateMachines
 {
@@ -210,51 +210,67 @@ namespace Rift.Components.FiniteStateMachines
             }
         }
 
-        public void updateForgeOutputInteraction(int characterId, int forgeId, ForgeComponent forge, ComponentMapper<ItemStateMachineComponent> itemStateMapper,
-        PlayerStateMachineComponent stateMachine, ComponentMapper<BombStateMachineComponent> bombStateMapper)
+        public void updateForgeOutputInteraction(Entity characterEntity, Entity forgeEntity, ForgeComponent forge,
+        PlayerStateMachineComponent stateMachine)
         {
             if (forge.ForgeType == Enums.ForgeTypes.BasicForge)
             {
-                Logger.Yanik($"Player {characterId}").Information($"trying to get item from output of basic forge {forgeId}");
+                Logger.Yanik($"Player {characterEntity}").Information($"trying to get item from output of basic forge {forgeEntity}");
 
-                Entity craftedItem = forge.RemoveFromOutputBuffer();
-                ItemStateMachineComponent craftedItemState = itemStateMapper.Get(craftedItem.Id);
+                Entity? craftedItem = forge.RemoveFromOutputBuffer();
+                if (!craftedItem.HasValue) {
+                    Logger.Bruce("Forge").Error("The forge output Null");
+                    return;
+                }
+
+                ItemStateMachineComponent craftedItemState = craftedItem.Value.Get<ItemStateMachineComponent>();
                 craftedItemState.lockedForge = false;
-                craftedItemState.Update(stateMachine, craftedItem.Id);
+                craftedItemState.Update(stateMachine, craftedItem.Value);
             }
             else
             {
-                Logger.Yanik($"Player {characterId}").Information($"trying to get item from output of bomb forge {forgeId}");
+                Logger.Yanik($"Player {characterEntity}").Information($"trying to get item from output of bomb forge {forgeEntity}");
 
-                Entity craftedBomb = forge.RemoveFromOutputBuffer();
-                BombStateMachineComponent craftedBombState = bombStateMapper.Get(craftedBomb.Id);
+                Entity? craftedBomb = forge.RemoveFromOutputBuffer();
+                if (!craftedBomb.HasValue) {
+                    Logger.Bruce("Forge").Error("The forge output Null");
+                    return;
+                }
+
+                BombStateMachineComponent craftedBombState = craftedBomb.Value.Get<BombStateMachineComponent>();
                 craftedBombState.lockedForge = false;
-                craftedBombState.Update(stateMachine, craftedBomb.Id);
+                craftedBombState.Update(stateMachine, craftedBomb.Value);
             }
 
 
         }
 
-        public void updateForgeInputInteraction(int characterId, CharacterComponent character, PlayerStateMachineComponent stateMachine, int forgeId, ForgeComponent forge,
-            ComponentMapper<ItemComponent> itemMapper, ComponentMapper<ItemStateMachineComponent> itemStateMapper, ComponentMapper<TransformComponent> transformMapper)
+        public void updateForgeInputInteraction(in Entity character, CharacterComponent characterComponent, PlayerStateMachineComponent stateMachine, in Entity forgeEntity, ForgeComponent forgeComponent)
         {
-            Logger.Yanik($"Player {characterId}").Information($"trying to put item in forge {forgeId}");
+            Logger.Yanik($"Player {character}").Information($"trying to put item in forge {forgeEntity}");
 
-            ItemComponent item = itemMapper.Get(character.Item);
+            if (!characterComponent.Item.HasValue){
+                Logger.Bruce("Items").Information("character doesn't have a compoment");
+            }
+
+            Entity itemEntity = characterComponent.Item.Value;
+            ItemComponent itemComponent = itemEntity.Get<ItemComponent>();
 
             // add to coal buffer
-            if (item.ItemType == Enums.ItemTypes.Coal)
+            if (itemComponent.ItemType == Enums.ItemTypes.Coal)
             {
-                if (forge.IsCoalBufferFull())
+                if (forgeComponent.IsCoalBufferFull())
                 {
-                    Logger.Yanik($"Forge {forgeId}").Information($"coal buffer is full");
+                    Logger.Yanik($"Forge {forgeEntity}").Information($"coal buffer is full");
                 }
                 else
                 {
                     //Logger.Yanik($"Check: ").Information($"entered coal else block");
 
-                    TransformComponent itemTransform = transformMapper.Get(character.Item);
-                    TransformComponent forgeTransform = transformMapper.Get(forgeId);
+                    TransformComponent itemTransform = itemEntity.Get<TransformComponent>();
+                    TransformComponent forgeTransform = forgeEntity.Get<TransformComponent>();
+
+
 
                     if (alternateCoalForge)
                     {
@@ -267,36 +283,38 @@ namespace Rift.Components.FiniteStateMachines
                         alternateCoalForge = true;
                     }
 
-                    forge.AddToCoalBuffer(item);
-                    ItemStateMachineComponent itemState = itemStateMapper.Get(character.Item);
-                    forge.AddToCoalBufferStates(itemState);
+                    forgeComponent.AddToCoalBuffer(itemComponent);
+                    ItemStateMachineComponent itemState = itemEntity.Get<ItemStateMachineComponent>();
+                    forgeComponent.AddToCoalBufferStates(itemState);
                     itemState.lockedForge = true;
 
-                    itemState.Update(stateMachine, character.Item);
-                    Logger.Yanik($"Player {characterId}").Information($"added coal to forge {forgeId}");
+                    itemState.Update(stateMachine, itemEntity);
+                    Logger.Yanik($"Player {character}").Information($"added coal to forge {forgeEntity}");
                 }
                 return;
             }
 
             // interact with basic forge
-            if (forge.ForgeType == Enums.ForgeTypes.BasicForge)
+            if (forgeComponent.ForgeType == Enums.ForgeTypes.BasicForge)
             {
-                if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.CrystalStrong)
+                if (itemComponent.ItemType == Enums.ItemTypes.Iron || itemComponent.ItemType == Enums.ItemTypes.CrystalWeak || itemComponent.ItemType == Enums.ItemTypes.CrystalStrong)
                 {
-                    if (forge.IsItemBufferFull())
+                    if (forgeComponent.IsItemBufferFull())
                     {
-                        Logger.Yanik($"Basic Forge {forgeId}").Information($"item input buffer is full");
+                        Logger.Yanik($"Basic Forge {forgeEntity}").Information($"item input buffer is full");
                     }
                     else
                     {
                         // very ugly way to prevent duplicate items in input buffer
-                        if (forge.IsItemBufferEmpty() || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.Iron && (forge.HasItem(Enums.ItemTypes.CrystalWeak) || forge.HasItem(Enums.ItemTypes.CrystalStrong)))
-                            || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.CrystalWeak && forge.HasItem(Enums.ItemTypes.Iron))
-                            || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.CrystalStrong && forge.HasItem(Enums.ItemTypes.Iron)))
+                        if (forgeComponent.IsItemBufferEmpty() || (!forgeComponent.IsItemBufferEmpty() && itemComponent.ItemType == Enums.ItemTypes.Iron && (forgeComponent.HasItem(Enums.ItemTypes.CrystalWeak) || forgeComponent.HasItem(Enums.ItemTypes.CrystalStrong)))
+                            || (!forgeComponent.IsItemBufferEmpty() && itemComponent.ItemType == Enums.ItemTypes.CrystalWeak && forgeComponent.HasItem(Enums.ItemTypes.Iron))
+                            || (!forgeComponent.IsItemBufferEmpty() && itemComponent.ItemType == Enums.ItemTypes.CrystalStrong && forgeComponent.HasItem(Enums.ItemTypes.Iron)))
                         {
 
-                            TransformComponent itemTransform = transformMapper.Get(character.Item);
-                            TransformComponent forgeTransform = transformMapper.Get(forgeId);
+                            TransformComponent itemTransform = itemEntity.Get<TransformComponent>();
+                            TransformComponent forgeTransform = forgeEntity.Get<TransformComponent>();
+
+
 
                             if (alternateOreForge)
                             {
@@ -309,37 +327,39 @@ namespace Rift.Components.FiniteStateMachines
                                 alternateOreForge = true;
                             }
 
-                            forge.AddToItemBuffer(item);
-                            ItemStateMachineComponent itemState = itemStateMapper.Get(character.Item);
-                            forge.AddToItemBufferStates(itemState);
+                            forgeComponent.AddToItemBuffer(itemComponent);
+                            ItemStateMachineComponent itemState = itemEntity.Get<ItemStateMachineComponent>();
+                            forgeComponent.AddToItemBufferStates(itemState);
                             itemState.lockedForge = true;
 
-                            itemState.Update(stateMachine, character.Item);
-                            Logger.Yanik($"Player {characterId}").Information($"added {item.ItemType} to basic forge {forgeId}");
+                            itemState.Update(stateMachine, itemEntity);
+                            Logger.Yanik($"Player {character}").Information($"added {itemComponent.ItemType} to basic forge {forgeEntity}");
                         }
                     }
                 }
             }
 
             // interact with bomb forge
-            if (forge.ForgeType == Enums.ForgeTypes.BombForge)
+            if (forgeComponent.ForgeType == Enums.ForgeTypes.BombForge)
             {
-                if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.Diamond)
+                if (itemComponent.ItemType == Enums.ItemTypes.Iron || itemComponent.ItemType == Enums.ItemTypes.CrystalWeak || itemComponent.ItemType == Enums.ItemTypes.Diamond)
                 {
-                    if (forge.IsItemBufferFull())
+                    if (forgeComponent.IsItemBufferFull())
                     {
-                        Logger.Yanik($"Bomb Forge {forgeId}").Information($"item input buffer is full");
+                        Logger.Yanik($"Bomb Forge {forgeEntity}").Information($"item input buffer is full");
                     }
                     else
                     {
                         // very ugly way to prevent duplicate items in input buffer
-                        if (forge.IsItemBufferEmpty() || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.Iron && (forge.HasItem(Enums.ItemTypes.CrystalWeak) || forge.HasItem(Enums.ItemTypes.Diamond)))
-                            || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.CrystalWeak && forge.HasItem(Enums.ItemTypes.Iron))
-                            || (!forge.IsItemBufferEmpty() && item.ItemType == Enums.ItemTypes.Diamond && forge.HasItem(Enums.ItemTypes.Iron)))
+                        if (forgeComponent.IsItemBufferEmpty() || (!forgeComponent.IsItemBufferEmpty() && itemComponent.ItemType == Enums.ItemTypes.Iron && (forgeComponent.HasItem(Enums.ItemTypes.CrystalWeak) || forgeComponent.HasItem(Enums.ItemTypes.Diamond)))
+                            || (!forgeComponent.IsItemBufferEmpty() && itemComponent.ItemType == Enums.ItemTypes.CrystalWeak && forgeComponent.HasItem(Enums.ItemTypes.Iron))
+                            || (!forgeComponent.IsItemBufferEmpty() && itemComponent.ItemType == Enums.ItemTypes.Diamond && forgeComponent.HasItem(Enums.ItemTypes.Iron)))
                         {
 
-                            TransformComponent itemTransform = transformMapper.Get(character.Item);
-                            TransformComponent forgeTransform = transformMapper.Get(forgeId);
+                            TransformComponent itemTransform = itemEntity.Get<TransformComponent>();
+                            TransformComponent forgeTransform = forgeEntity.Get<TransformComponent>();
+
+
 
                             if (alternateOreForge)
                             {
@@ -352,13 +372,13 @@ namespace Rift.Components.FiniteStateMachines
                                 alternateOreForge = true;
                             }
 
-                            forge.AddToItemBuffer(item);
-                            ItemStateMachineComponent itemState = itemStateMapper.Get(character.Item);
-                            forge.AddToItemBufferStates(itemState);
+                            forgeComponent.AddToItemBuffer(itemComponent);
+                            ItemStateMachineComponent itemState = itemEntity.Get<ItemStateMachineComponent>();
+                            forgeComponent.AddToItemBufferStates(itemState);
                             itemState.lockedForge = true;
 
-                            itemState.Update(stateMachine, character.Item);
-                            Logger.Yanik($"Player {characterId}").Information($"added {item.ItemType} to bomb forge {forgeId}");
+                            itemState.Update(stateMachine, itemEntity);
+                            Logger.Yanik($"Player {character}").Information($"added {itemComponent.ItemType} to bomb forge {forgeEntity}");
                         }
                     }
                 }

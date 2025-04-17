@@ -1,32 +1,32 @@
+using System;
+using DefaultEcs;
+using DefaultEcs.System;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
+
 using Rift.Components;
 
-public class TransformUpdateSystem : EntityUpdateSystem
+public class TransformUpdateSystem : AEntitySetSystem<GameTime>
 {
 
-    private ComponentMapper<TransformComponent> _transformMapper;
+    // private ComponentMapper<TransformComponent> _transformMapper;
 
-    private ComponentMapper<MovementComponent> _movementMapper;
+    // private ComponentMapper<MovementComponent> _movementMapper;
 
-    public TransformUpdateSystem() : base(Aspect.All(typeof(TransformComponent), typeof(MovementComponent)))
-    {
+    public TransformUpdateSystem(World world): base(
+        world.GetEntities()
+        .With<MovementComponent>()
+        .With<TransformComponent>()
+        .AsSet()
+        ){
     }
 
-    public override void Initialize(IComponentMapperService mapperService)
-    {
-        _transformMapper = mapperService.GetMapper<TransformComponent>();
-        _movementMapper = mapperService.GetMapper<MovementComponent>();
 
-    }
-
-    public override void Update(GameTime gameTime)
+    protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
     {
     
 
-        foreach (var entity in ActiveEntities){
-            TransformComponent transform = _transformMapper.Get(entity);
+        foreach (var entity in entities){
+            TransformComponent transform = entity.Get<TransformComponent>();
             transform.Update();
         }
     }

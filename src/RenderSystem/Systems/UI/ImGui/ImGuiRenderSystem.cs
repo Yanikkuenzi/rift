@@ -17,11 +17,9 @@ namespace Rift.RenderSystem.Systems.UI
 {
 
 
-    class ImGuiRenderSystem
+    class ImGuiRenderSystem 
     {
         const int VertexConstantBufferSize = 16 * 4;
-        readonly BACKUP_DX11_STATE old = new BACKUP_DX11_STATE();
-
 
         ID3D11Buffer _vertexBuffer;
         ID3D11Buffer _indexBuffer;
@@ -45,7 +43,6 @@ namespace Rift.RenderSystem.Systems.UI
 
             var io = ImGui.GetIO();
             io.BackendFlags |= ImGuiBackendFlags.RendererHasVtxOffset;
-
 
             Init();
 
@@ -272,98 +269,6 @@ namespace Rift.RenderSystem.Systems.UI
             ctx.RSSetState(_rasterizerState);
         }
 
-
-        void BackupDX11State(ID3D11DeviceContext ctx)
-        {
-            old.ScissorRectsCount = ctx.RSGetScissorRects();
-            if (old.ScissorRectsCount > 0)
-            {
-                ctx.RSGetScissorRects(ref old.ScissorRectsCount, old.ScissorRects);
-            }
-
-            old.ViewportsCount = ctx.RSGetViewports();
-            if (old.ViewportsCount > 0)
-            {
-                ctx.RSGetScissorRects(ref old.ViewportsCount, old.ScissorRects);
-            }
-
-            old.RS = ctx.RSGetState();
-            old.BlendState = ctx.OMGetBlendState(out old.BlendFactor, out old.SampleMask);
-            ctx.OMGetDepthStencilState(out old.DepthStencilState, out old.StencilRef);
-            ctx.PSGetShaderResources(0, old.PSShaderResource);
-            ctx.PSGetSamplers(0, old.PSSampler);
-            ctx.PSGetShader(out old.PS, old.PSInstances, ref old.PSInstancesCount);
-            ctx.VSGetShader(out old.VS, old.VSInstances, ref old.VSInstancesCount);
-            ctx.VSGetConstantBuffers(0, old.VSConstantBuffer);
-            ctx.GSGetShader(out old.GS, old.GSInstances, ref old.GSInstancesCount);
-            old.PrimitiveTopology = ctx.IAGetPrimitiveTopology();
-            ctx.IAGetIndexBuffer(out old.IndexBuffer, out old.IndexBufferFormat, out old.IndexBufferOffset);
-            ctx.IAGetVertexBuffers(0, 1, old.VertexBuffer, old.VertexBufferStride, old.VertexBufferOffset);
-            old.InputLayout = ctx.IAGetInputLayout();
-        }
-
-
-        void RestoreDX11State(ID3D11DeviceContext ctx)
-        {
-            ctx.RSSetScissorRects(old.ScissorRects);
-            ctx.RSSetViewports(old.Viewports);
-            ctx.RSSetState(old.RS);
-            old.RS?.Release();
-            ctx.OMSetBlendState(old.BlendState, old.BlendFactor, old.SampleMask);
-            //if (old.BlendState != null) old.BlendState.Release();
-            ctx.OMSetDepthStencilState(old.DepthStencilState, old.StencilRef);
-            old.DepthStencilState?.Release();
-            ctx.PSSetShaderResources(0, old.PSShaderResource);
-            old.PSShaderResource[0]?.Release();
-            ctx.PSSetSamplers(0, old.PSSampler);
-            old.PSSampler[0]?.Release();
-            ctx.PSSetShader(old.PS, old.PSInstances, old.PSInstancesCount);
-            old.PS?.Release();
-            for (int i = 0; i < old.PSInstancesCount; i++) old.PSInstances[i]?.Release();
-            ctx.VSSetShader(old.VS, old.VSInstances, old.VSInstancesCount);
-            old.VS?.Release();
-            ctx.VSSetConstantBuffers(0, old.VSConstantBuffer);
-            old.VSConstantBuffer[0]?.Release();
-            ctx.GSSetShader(old.GS, old.GSInstances, old.GSInstancesCount);
-            for (int i = 0; i < old.VSInstancesCount; i++) old.VSInstances[i]?.Release();
-            ctx.IASetPrimitiveTopology(old.PrimitiveTopology);
-            ctx.IASetIndexBuffer(old.IndexBuffer, old.IndexBufferFormat, old.IndexBufferOffset);
-            old.IndexBuffer?.Release();
-            ctx.IASetVertexBuffers(0, 1, old.VertexBuffer, old.VertexBufferStride, old.VertexBufferOffset);
-            old.VertexBuffer[0]?.Release();
-            ctx.IASetInputLayout(old.InputLayout);
-            old.InputLayout?.Release();
-        }
-
-
-        private class BACKUP_DX11_STATE
-        {
-            public uint ScissorRectsCount = 0, ViewportsCount = 0;
-            public RawRect[] ScissorRects = new RawRect[16];
-            public Viewport[] Viewports = new Viewport[16];
-            public ID3D11RasterizerState RS = default;
-            public ID3D11BlendState BlendState = default;
-            public Color4 BlendFactor = default;
-            public uint SampleMask = 0;
-            public uint StencilRef = 0;
-            public ID3D11DepthStencilState DepthStencilState = default;
-            public ID3D11ShaderResourceView[] PSShaderResource = new ID3D11ShaderResourceView[1];
-            public ID3D11SamplerState[] PSSampler = new ID3D11SamplerState[1];
-            public ID3D11PixelShader PS = default;
-            public ID3D11VertexShader VS = default;
-            public ID3D11GeometryShader GS = default;
-            public uint PSInstancesCount = 256, VSInstancesCount = 256, GSInstancesCount = 256;
-            public ID3D11ClassInstance[] PSInstances = new ID3D11ClassInstance[256];
-            public ID3D11ClassInstance[] VSInstances = new ID3D11ClassInstance[256];
-            public ID3D11ClassInstance[] GSInstances = new ID3D11ClassInstance[256];
-            public PrimitiveTopology PrimitiveTopology = 0;
-            public ID3D11Buffer IndexBuffer = default;
-            public ID3D11Buffer[] VertexBuffer = new ID3D11Buffer[1], VSConstantBuffer = new ID3D11Buffer[1];
-            public uint IndexBufferOffset = 0;
-            public uint[] VertexBufferStride = new uint[1], VertexBufferOffset = new uint[1];
-            public Format IndexBufferFormat = 0;
-            public ID3D11InputLayout InputLayout = default;
-        }
 
     }
 }

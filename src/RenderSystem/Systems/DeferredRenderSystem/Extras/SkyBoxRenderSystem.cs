@@ -38,7 +38,7 @@ public class SkyBoxRenderSystem : ISystem<GameTime> {
 
     }
 
-    public bool IsEnabled { get; set; }
+    public bool IsEnabled { get; set; } = false;
 
     public void PreUpdate(GameTime state){
         ID3D11DeviceContext context = DX11Params.Singleton.Context;
@@ -59,6 +59,10 @@ public class SkyBoxRenderSystem : ISystem<GameTime> {
     }
     public void Update(GameTime state)
     {      
+         if (!IsEnabled)
+                return;
+
+        PreUpdate(state);
         ID3D11DeviceContext context = DX11Params.Singleton.Context;
         AssetLoader assetLoader = AssetLoader.Singleton;
 

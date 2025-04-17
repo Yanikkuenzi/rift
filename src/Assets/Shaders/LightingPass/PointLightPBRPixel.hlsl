@@ -147,9 +147,6 @@ float4 PS(PS_INPUT input) : SV_Target
 
         Lo += (kD * albedo / PI + specular ) * radiance * NdotL ;
     }
-
-
     return float4(Lo, 1.0);
-
 
 }

@@ -8,9 +8,7 @@ namespace Rift.Backend
 {
     public class ImGuiInputManager
     {
-        private System.Numerics.Vector2 _lastMousePosition;
         private bool _initialized;
-
         private bool _previousAButtonState = false;
         private bool _previousBButtonState = false;  
         private bool _previousStartButtonState = false;

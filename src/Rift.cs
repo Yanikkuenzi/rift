@@ -63,7 +63,7 @@ public class Rift : Game
     protected override void Initialize()
     {
         Logger.Initialize();
-        InitializeBruceSphereGrid();
+        InitializeAimen();
     }
 
 
@@ -71,12 +71,12 @@ public class Rift : Game
     {
         KeyboardExtended.Update();
 
-        // GameState.GetGameStateFSM().UpdateState(gameTime);
+        GameState.GetGameStateFSM().UpdateState(gameTime);
 
-        // if (GameState.GetGameStateFSM().CurrentState == EGameState.Playing)
-        // {
-        //     _movementSystem.Update(gameTime);
-        // }
+        if (GameState.GetGameStateFSM().CurrentState == EGameState.Playing)
+        {
+            _movementSystem.MovementUpdateSystem.Update(gameTime);
+        }
 
         _renderSystem.Update(gameTime);
         // _musicSystem.Update(gameTime);
@@ -101,59 +101,62 @@ public class Rift : Game
 
         ShaderLoader.Initialize(); // Must be before Texture Loader & CubeMapLoader
         ModelLoader.Initialize();// Must be before Texture Loader & CubeMapLoader
-        if (GameConfig.Graphics.skyBoxEnabled){
-            CubeMapLoader.Initialize();
-        }
+        CubeMapLoader.Initialize();
+        
         TextureLoader.Initialize();
         MaterialLoaderNew.Initialize();
 
         MaterialLoader.Initialize();
         AssetLoader.Initialize();
-        // AudioLoader.Initialize();
-        // GameState.Initialize();
-        // DebugScreen.Initialize(worldBuilder); // must be done before all other render systems
-        // ItemServices.Initialize(worldBuilder);
-        // ForgeServices.Initialize(worldBuilder);
-        // MapServices.Initialize(worldBuilder);
-        // DecorationComponent.Initialize();
+        AudioLoader.Initialize();
+        GameState.Initialize();
+        DebugScreen.Initialize(_world); // must be done before all other render systems
+        ItemServices.Initialize(_world);
+        ForgeServices.Initialize(_world);
+        MapServices.Initialize(_world);
+        DecorationComponent.Initialize();
 
 
         _dx11Params = DX11Params.Singleton;
-        // _gBuffer = GBuffer.Singleton;
         _physicsSimulation = PhysicsSimulation.Singleton;
     }
 
 
 
-    // private void InitializeAimen()
-    // {
-    //     Logger.SetActiveUser("Aimen");
+    private void InitializeAimen()
+    {
+        Logger.SetActiveUser("Aimen");
 
-    //     _graphics.IsFullScreen = false;
-    //     _graphics.PreferredBackBufferWidth = 2500;
-    //     _graphics.PreferredBackBufferHeight = 1000;
+        Logger.SetActiveUser("Bruce");
+        _graphics.IsFullScreen = false;
+        _graphics.PreferredBackBufferWidth = (int)GameConfig.Graphics.screenWidthDefault;
+        _graphics.PreferredBackBufferHeight = (int) GameConfig.Graphics.screenHeightDefault;
 
-    //     _graphics.ApplyChanges();
-
-    //     WorldBuilder worldBuilder = new WorldBuilder();
-    //     InitializeSingletons(worldBuilder);
-
-    //     _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
-    //     _renderSystem = new FullPassRenderer(worldBuilder, _camera);
+        _graphics.ApplyChanges();
 
 
-    //     _movementSystem = new MovementSystemManager(worldBuilder);
-    //     _world = worldBuilder.Build();
-    //     _musicSystem = new MusicSystem(_world);
+       _world = new World();
+        InitializeSingletons();
 
-    //     EntityFactory.Initialize(_world);
-    //     MapServices.InitializeWorld(_world);
-    //     // Create shared render component
+         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
 
-    //     var map = MapServices.Singleton;
 
-    //     map.BuildMap();
-    // }
+        _renderSystem = new FullPassRenderer(_world, _camera);
+        _movementSystem = new MovementSystemManager(_world);
+
+
+
+        
+        // _musicSystem = new MusicSystem(_world);
+
+        EntityFactory.Initialize(_world);
+        MapServices.InitializeWorld(_world);
+        // Create shared render component
+
+        var map = MapServices.Singleton;
+
+        map.BuildMap();
+    }
 
     // private void InitializeMaddie()
     // {
@@ -198,22 +201,21 @@ public class Rift : Game
 
             _graphics.ApplyChanges();
 
-
+            _world = new World();
             InitializeSingletons();
 
-            _world = new World();
+
 
             _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
 
 
             _renderSystem = new FullPassRenderer(_world, _camera);
-            // _movementSystem = new MovementSystemManager(worldBuilder);
+            _movementSystem = new MovementSystemManager(_world);
 
-            // _world = worldBuilder.Build();
             // _musicSystem = new MusicSystem(_world);
 
 
-            // EntityFactory.Initialize(_world);
+            EntityFactory.Initialize(_world);
 
             // Create shared render component
             RenderComponent renderComponent = new RenderComponent(

@@ -1,7 +1,7 @@
 
 using System;
+using DefaultEcs;
 using Microsoft.VisualBasic.Logging;
-using MonoGame.Extended.ECS;
 using Rift.Config;
 using Vector3 = System.Numerics.Vector3;
 
@@ -172,7 +172,7 @@ namespace Rift.DataStructures
 
         public bool isOccupied;
 
-        public Entity entity { get; private set; }
+        public Entity? entity { get; private set; }
 
         public Cell(float row, float col, float cell_width, float cell_height, float AreaWidth, float areaHeight)
         {
@@ -203,7 +203,11 @@ namespace Rift.DataStructures
 
         public Entity PickUpItem()
         {
-            Entity toBeReturned = entity;
+
+            if (!entity.HasValue){
+                Logger.Bruce("Grid").Error("This should not happen");
+            }
+            Entity toBeReturned = entity.Value;
             entity = null;
             isOccupied = false;
 

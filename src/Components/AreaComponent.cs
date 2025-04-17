@@ -1,4 +1,3 @@
-using MonoGame.Extended.ECS;
 using Rift.DataStructures;
 using Vector3 = System.Numerics.Vector3;
 using Matrix = System.Numerics.Matrix4x4;
@@ -11,6 +10,7 @@ using Quaternion = System.Numerics.Quaternion;
 using Rift.Enums;
 using BepuPhysics;
 using Assimp;
+using DefaultEcs;
 
 
 
@@ -120,8 +120,12 @@ namespace Rift.Components
                 );
 
                 var entityTerrain = _world.CreateEntity();
-                entityTerrain.Attach(terrainTransformComponent);
-                entityTerrain.Attach(renderInstanceComponent);
+                entityTerrain.Set(terrainTransformComponent);
+                entityTerrain.Set(renderInstanceComponent);
+
+                var renderKey = new RenderKeyComponent();
+                renderKey.renderComponent = terrainRenderComponent;
+                entityTerrain.Set(renderKey);
 
                 if (!_physicsSimulation.hasShape("terrainBox"))
                 {
@@ -233,16 +237,21 @@ namespace Rift.Components
             RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "ForgeBase");
             RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(OrbForgesRenderComponent, "ForgeBase");
 
+            var renderKey = new RenderKeyComponent();
+            renderKey.renderComponent = OrbForgesRenderComponent;
+            entityForge1.Set(renderKey);
+            entityForge2.Set(renderKey);
 
-            entityForge1.Attach(transformComponentForge1);
-            entityForge1.Attach(renderForgeInstanceComponent1);
-            entityForge1.Attach(forgeComponent1);
-            entityForge1.Attach(forgeFSM1);
 
-            entityForge2.Attach(transformComponentForge2);
-            entityForge2.Attach(renderForgeInstanceComponent2);
-            entityForge2.Attach(forgeComponent2);
-            entityForge2.Attach(forgeFSM2);
+            entityForge1.Set(transformComponentForge1);
+            entityForge1.Set(renderForgeInstanceComponent1);
+            entityForge1.Set(forgeComponent1);
+            entityForge1.Set(forgeFSM1);
+
+            entityForge2.Set(transformComponentForge2);
+            entityForge2.Set(renderForgeInstanceComponent2);
+            entityForge2.Set(forgeComponent2);
+            entityForge2.Set(forgeFSM2);
 
             if (!_physicsSimulation.hasShape("forgeBox"))
             {
@@ -267,8 +276,12 @@ namespace Rift.Components
             //TODO : add bomb and orb meshes
             RenderComponent orbRenderComponent = new RenderComponent("orb1", "MatBlinn");
             RenderInstanceComponent renderOrbInstanceComponent = new RenderInstanceComponent(orbRenderComponent, "GreenGlow");
-            entityOrb.Attach(transformComponentOrb);
-            entityOrb.Attach(renderOrbInstanceComponent);
+            entityOrb.Set(transformComponentOrb);
+            entityOrb.Set(renderOrbInstanceComponent);
+
+             var renderKey2 = new RenderKeyComponent();
+            renderKey2.renderComponent = orbRenderComponent;
+            entityOrb.Set(renderKey2);
 
             // Create bomb above second forge
             var entityBomb = _world.CreateEntity();
@@ -279,8 +292,12 @@ namespace Rift.Components
             );
             RenderComponent bombRenderComponent = new RenderComponent("bomb", "MatBlinn");
             RenderInstanceComponent renderBombInstanceComponent = new RenderInstanceComponent(bombRenderComponent, "BombForgeEmission");
-            entityBomb.Attach(transformComponentBomb);
-            entityBomb.Attach(renderBombInstanceComponent);
+            entityBomb.Set(transformComponentBomb);
+            entityBomb.Set(renderBombInstanceComponent);
+
+            var renderKey3 = new RenderKeyComponent();
+            renderKey3.renderComponent = bombRenderComponent;
+            entityBomb.Set(renderKey3);
 
             PointLightComponent orbLightComponent = new PointLightComponent(
                 new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y + 2.0f, transformComponentForge1.Position.Z),
@@ -290,7 +307,7 @@ namespace Rift.Components
             );
 
             var orbLightEntity = _world.CreateEntity();
-            orbLightEntity.Attach(orbLightComponent);
+            orbLightEntity.Set(orbLightComponent);
 
             // Add point light above bomb forge
             PointLightComponent bombLightComponent = new PointLightComponent(
@@ -301,7 +318,7 @@ namespace Rift.Components
             );
 
             var bombLightEntity = _world.CreateEntity();
-            bombLightEntity.Attach(bombLightComponent);
+            bombLightEntity.Set(bombLightComponent);
 
 
         }
@@ -323,10 +340,15 @@ namespace Rift.Components
             RenderInstanceComponent altarRenderInstanceComponent = new RenderInstanceComponent(altarRenderComponent, "White");
 
             var entityAltar = _world.CreateEntity();
-            entityAltar.Attach(altarRenderInstanceComponent);
-            entityAltar.Attach(transformComponentAltar);
-            entityAltar.Attach(altarComponent);
-            entityAltar.Attach(altarFSM);
+            entityAltar.Set(altarRenderInstanceComponent);
+            entityAltar.Set(transformComponentAltar);
+            entityAltar.Set(altarComponent);
+            entityAltar.Set(altarFSM);
+
+            
+            var renderKey = new RenderKeyComponent();
+            renderKey.renderComponent = altarRenderComponent;
+            entityAltar.Set(renderKey);
 
             Box altarBox = new Box(transformComponentAltar.Scale.X, transformComponentAltar.Scale.Y, transformComponentAltar.Scale.Z);
             _physicsSimulation.AddShape("altarBox", altarBox);

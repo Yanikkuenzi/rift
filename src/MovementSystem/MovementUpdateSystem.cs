@@ -1,59 +1,55 @@
 using System;
+using DefaultEcs;
+using DefaultEcs.System;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
+
 using Rift.Components;
 
 using Vector3 = System.Numerics.Vector3;
 
-public class MovementUpdateSystem : EntityUpdateSystem
+public class MovementUpdateSystem :  AEntitySetSystem<GameTime>
 {
-    private ComponentMapper<MovementComponent> _movementMapper;
-
-    private ComponentMapper<TransformComponent> _transformMapper;
-    private ComponentMapper<CharacterComponent> _characterMapper;
 
 
-    public MovementUpdateSystem() : base(Aspect.All(typeof(TransformComponent), typeof(MovementComponent)))
-    {
+    public MovementUpdateSystem(World world): base(
+        world.GetEntities()
+        .With<MovementComponent>()
+        .With<TransformComponent>()
+        .AsSet()
+        ){
+        
     }
 
-    public override void Initialize(IComponentMapperService mapperService)
-    {
-        Logger.Bruce("Movement").Error($"MovementUpdateSystem initialized");
-
-        _transformMapper = mapperService.GetMapper<TransformComponent>();
-        _movementMapper = mapperService.GetMapper<MovementComponent>();
-        _characterMapper = mapperService.GetMapper<CharacterComponent>();
-    }
-
-    public override void Update(GameTime gameTime)
+    protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
     {
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-        foreach (var entity in ActiveEntities){
-            TransformComponent transform = _transformMapper.Get(entity);
-            MovementComponent movement = _movementMapper.Get(entity);
+        foreach (var entity in entities){
+            TransformComponent transform = entity.Get<TransformComponent>();
+            MovementComponent movement = entity.Get<MovementComponent>();
+
 
             transform.Position += movement.Velocity * deltaTime;
             
-            if (_characterMapper.Has(entity)) {
+            if (entity.Has<CharacterComponent>()) {
                 // Updating character position
-                int itemId = _characterMapper.Get(entity).Item;
-                int bombId = _characterMapper.Get(entity).Bomb;
+                CharacterComponent characterComponent = entity.Get<CharacterComponent>();
+                Entity? itemMaybe = characterComponent.Item;
+                Entity? bombMaybe = characterComponent.Bomb;
                 // Player does not carry an item
-                if (itemId != -1) {
-                    TransformComponent itemTransform = _transformMapper.Get(itemId);
-                    itemTransform.Position = transform.Position + Vector3.UnitY;
-                    _transformMapper.Put(itemId, itemTransform);
-                } else if (bombId != -1) {
-                    TransformComponent bombTransform = _transformMapper.Get(bombId);
+                if (itemMaybe.HasValue) {
+
+                    Entity itemEntity = itemMaybe.Value;
+                    TransformComponent itemTransform = itemEntity.Get<TransformComponent>();
+                    itemTransform.Position =  transform.Position + Vector3.UnitY;
+
+                } else if (bombMaybe.HasValue) {
+
+                    Entity bombEntity = bombMaybe.Value;
+                    TransformComponent bombTransform = bombEntity.Get<TransformComponent>();
                     bombTransform.Position = transform.Position + Vector3.UnitY;
-                    _transformMapper.Put(bombId, bombTransform);
 
                 }
-
-                
             }
         }
     }

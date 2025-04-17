@@ -1,7 +1,7 @@
 using System;
 using System.Net;
 using System.Numerics;
-using MonoGame.Extended.ECS;
+using DefaultEcs;
 using Rift.Components.FiniteStateMachines;
 namespace Rift.Components;
 
@@ -40,7 +40,7 @@ public abstract class BaseControllerComponent
         movementComponent.Velocity = Direction * movementComponent.Speed;
     }
 
-    public void Update(PlayerStateMachineComponent stateMachine, ItemStateMachineComponent itemState, int itemId)
+    public void Update(PlayerStateMachineComponent stateMachine, ItemStateMachineComponent itemState, Entity itemId)
     {
         if (WasInteractPressed)
         {
@@ -49,7 +49,7 @@ public abstract class BaseControllerComponent
         
     }
 
-    public void Update(PlayerStateMachineComponent stateMachine, BombStateMachineComponent bombState, int bombId)
+    public void Update(PlayerStateMachineComponent stateMachine, BombStateMachineComponent bombState, Entity bombId)
     {
         if (WasInteractPressed)
         {
@@ -90,16 +90,22 @@ public abstract class BaseControllerComponent
         
     }
 
-    public void UpdateForge(CharacterComponent character, PlayerStateMachineComponent stateMachine, int characterId, ForgeComponent forge, ForgeStateMachineComponent forgeFSM, int forgeId, 
-    ComponentMapper<ItemComponent> itemMapper, ComponentMapper<ItemStateMachineComponent> itemStateMapper, ComponentMapper<TransformComponent> transformMapper, ComponentMapper<BombStateMachineComponent> bombStateMapper) {
+    public void UpdateForge(CharacterComponent charachterComponent, PlayerStateMachineComponent stateMachine, in Entity character, ForgeComponent forgeComponent, ForgeStateMachineComponent forgeFSM, Entity? forge) {
         if (WasForgeInteractPressed) {
-            if (forgeId != -1 && character.Item == -1 && character.Bomb == -1) {
-                if (!forge.IsOutputBufferEmpty()) {
-                    forgeFSM.updateForgeOutputInteraction(characterId, forgeId, forge, itemStateMapper, stateMachine, bombStateMapper);
+
+            Entity? characterItem = charachterComponent.Item;
+            Entity? characterBomb = charachterComponent.Bomb;
+
+            if (forge.HasValue && !characterItem.HasValue && !characterBomb.HasValue){
+                if (!forgeComponent.IsOutputBufferEmpty()) {
+                    forgeFSM.updateForgeOutputInteraction(character, forge.Value, forgeComponent, stateMachine);
                 }
-            } else if (forgeId != -1 && character.Item != -1 && character.Bomb == -1) {
-                forgeFSM.updateForgeInputInteraction(characterId, character, stateMachine, forgeId, forge, itemMapper, itemStateMapper, transformMapper);
+            }else if (forge.HasValue && characterItem.HasValue && !characterBomb.HasValue){
+                forgeFSM.updateForgeInputInteraction(character, charachterComponent, stateMachine, forge.Value, forgeComponent);
+
             }
+
+            /// What about bombs ? why are we checking the existence of forge again 
         }
     }
 

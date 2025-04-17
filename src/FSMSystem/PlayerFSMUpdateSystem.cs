@@ -4,109 +4,104 @@ using System.ComponentModel;
 using System.Numerics;
 using System.Security.Cryptography.Xml;
 using System.Threading.Tasks.Dataflow;
+using DefaultEcs;
+using DefaultEcs.System;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
+using SharpDX.MediaFoundation;
 
 // Yanik - Update
 namespace Rift.UpdateSystem.Systems
 {
-    public class PlayerFSMUpdateSystem : EntityUpdateSystem
+    public class PlayerFSMUpdateSystem : AEntitySetSystem<GameTime>
     {
-        private ComponentMapper<KeyboardControllerComponent> _keyboardControllerMapper;
-        private ComponentMapper<GamepadControllerComponent> _gamepadControllerMapper;
-        private ComponentMapper<MovementComponent> _movementMapper;
-        private ComponentMapper<TransformComponent> _transformMapper;
-        private ComponentMapper<PlayerStateMachineComponent> _stateMachineMapper;
-        private ComponentMapper<CharacterComponent> _characterMapper;
-        private ComponentMapper<ItemComponent> _itemMapper;
-        private ComponentMapper<ItemStateMachineComponent> _itemFSMMapper;
-        private ComponentMapper<BombComponent> _bombMapper;
-        private ComponentMapper<BombStateMachineComponent> _bombFSMMapper;
-        private ComponentMapper<ForgeComponent> _forgeMapper;
-        private ComponentMapper<ForgeStateMachineComponent> _forgeFSMMapper;
+        // private ComponentMapper<KeyboardControllerComponent> _keyboardControllerMapper;
+        // private ComponentMapper<GamepadControllerComponent> _gamepadControllerMapper;
+        // private ComponentMapper<MovementComponent> _movementMapper;
+        // private ComponentMapper<TransformComponent> _transformMapper;
+        // private ComponentMapper<PlayerStateMachineComponent> _stateMachineMapper;
+        // private ComponentMapper<CharacterComponent> _characterMapper;
+        // private ComponentMapper<ItemComponent> _itemMapper;
+        // private ComponentMapper<ItemStateMachineComponent> _itemFSMMapper;
+        // private ComponentMapper<BombComponent> _bombMapper;
+        // private ComponentMapper<BombStateMachineComponent> _bombFSMMapper;
+        // private ComponentMapper<ForgeComponent> _forgeMapper;
+        // private ComponentMapper<ForgeStateMachineComponent> _forgeFSMMapper;
 
 
-        public PlayerFSMUpdateSystem()
-            : base(Aspect.All(typeof(MovementComponent), typeof(PlayerStateMachineComponent)).One(typeof(KeyboardControllerComponent), typeof(GamepadControllerComponent), typeof(ForgeComponent)))
-        {
-        }
-
-        public override void Initialize(IComponentMapperService mapperService)
-        {
-            _movementMapper = mapperService.GetMapper<MovementComponent>();
-            _stateMachineMapper = mapperService.GetMapper<PlayerStateMachineComponent>();
-            _characterMapper = mapperService.GetMapper<CharacterComponent>();
-            _keyboardControllerMapper = mapperService.GetMapper<KeyboardControllerComponent>();
-            _gamepadControllerMapper = mapperService.GetMapper<GamepadControllerComponent>();
-            _transformMapper = mapperService.GetMapper<TransformComponent>();
-            _itemMapper = mapperService.GetMapper<ItemComponent>();
-            _itemFSMMapper = mapperService.GetMapper<ItemStateMachineComponent>();
-            _bombMapper = mapperService.GetMapper<BombComponent>();
-            _bombFSMMapper = mapperService.GetMapper<BombStateMachineComponent>();
-            _forgeMapper = mapperService.GetMapper<ForgeComponent>();
-            _forgeFSMMapper = mapperService.GetMapper<ForgeStateMachineComponent>();
-        }
-
-        public override void Update(GameTime gameTime)
-        {
-            float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+    public PlayerFSMUpdateSystem(World world): base(
+        world.GetEntities()
+        .With<MovementComponent>()
+        .With<PlayerStateMachineComponent>()
+        .WithEither<KeyboardControllerComponent>()
+        .Or<GamepadControllerComponent>()
+        .Or<ForgeComponent>()
+        .AsSet()
+        ){
+    }
 
 
 
-            foreach (var entity in ActiveEntities)
+    protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities) 
+    {
+
+        foreach(ref readonly Entity entity in entities){
+            bool isKeyboard = entity.Has<KeyboardControllerComponent>();
+            bool isGamePad =  entity.Has<GamepadControllerComponent>();
+
+            if (!isKeyboard && !isGamePad)
+                throw new NullReferenceException("No keyboard or gamepad found");
+
+            if (isKeyboard && isGamePad)
+                throw new Exception("A character may not have both a gamepad and a keyboard controller");
+
+            if (isKeyboard)
             {
-
-
-                bool isKeyboard = _keyboardControllerMapper.Has(entity);
-                bool isGamePad = _gamepadControllerMapper.Has(entity);
-
-                if (!isKeyboard && !isGamePad)
-                    throw new NullReferenceException("No keyboard or gamepad found");
-
-                if (isKeyboard && isGamePad)
-                    throw new Exception("A character may not have both a gamepad and a keyboard controller");
-
-                if (isKeyboard)
-                {
-                    UpdateStates(gameTime, entity, _keyboardControllerMapper.Get(entity));
-                }
-                else
-                {
-                    UpdateStates(gameTime, entity, _gamepadControllerMapper.Get(entity));
-                }
-
+                UpdateStates(gameTime, entity, entity.Get<KeyboardControllerComponent>(), ref entities);
+            }
+            else
+            {
+                UpdateStates(gameTime, entity, entity.Get<GamepadControllerComponent>(), ref entities);
             }
         }
+        
+    }
 
-        private void UpdateStates(GameTime gameTime, int entity, BaseControllerComponent controller)
+        private void UpdateStates(GameTime gameTime, in Entity entity, BaseControllerComponent controller, ref readonly ReadOnlySpan<Entity> activeEntities)
         {
             var physicsSimulation = PhysicsSimulation.Singleton;
+            PlayerStateMachineComponent stateMachine = entity.Get<PlayerStateMachineComponent>();
+            CharacterComponent character = entity.Get<CharacterComponent>();
+            MovementComponent movement = entity.Get<MovementComponent>();
+            TransformComponent transform = entity.Get<TransformComponent>();
 
-            var stateMachine = _stateMachineMapper.Get(entity);
-            var character = _characterMapper.Get(entity);
-            var movement = _movementMapper.Get(entity);
-            var transform = _transformMapper.Get(entity);
+            if (stateMachine.ItemToDelete.HasValue) {
 
-            if (stateMachine.ItemToDelete != -1) {
-                var itemFSM = _itemFSMMapper.Get(stateMachine.ItemToDelete);
+                Entity itemToDelete = stateMachine.ItemToDelete.Value;
+                var itemFSM = itemToDelete.Get<ItemStateMachineComponent>();
                 itemFSM.Fire(ItemTrigger.DestroyItem);
-                Logger.Maddie("Bomb").Information("item delete state: {state}", _itemFSMMapper.Get(stateMachine.ItemToDelete).CurrentState);
-                stateMachine.ItemToDelete = -1;
+                stateMachine.ItemToDelete = null;
+
+
+                Logger.Maddie("Bomb").Information("item delete state: {state}", itemFSM.CurrentState);
                 Logger.Maddie("Bomb").Information("Bomb destroyed carried item"); 
-            } else if (stateMachine.BombToDelete != -1) {
-                _bombFSMMapper.Get(stateMachine.BombToDelete).Fire(BombTrigger.Expire);
-                stateMachine.BombToDelete = -1;
+            } else if (stateMachine.BombToDelete.HasValue) {
+                
+                Entity BombToDelete = stateMachine.BombToDelete.Value;
+                var bombFSM = BombToDelete.Get<BombStateMachineComponent>();
+                bombFSM.Fire(BombTrigger.Expire);
+                stateMachine.BombToDelete = null;
+
+
                 Logger.Maddie("Bomb").Information("Bomb destroyed carried bomb"); 
             }
 
-            int closeItem = -1;
+            Entity? closeItem = null;
 
-            int closeBomb = -1;
+            Entity? closeBomb = null;
 
-            int closeForge = -1;
+            Entity? closeForge = null;
 
 
             // Compute close item that can be picked up
@@ -114,25 +109,25 @@ namespace Rift.UpdateSystem.Systems
             var entities = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f);
             foreach (var nearbyEntity in entities)
             {
-                if (_itemMapper.Has(nearbyEntity.entityId))
+
+                if (nearbyEntity.entity.Has<ItemComponent>())
                 {
-                    closeItem = nearbyEntity.entityId;
-                    //break; -- commented out for now cause we could have close item and close bomb ?
+                    closeItem = nearbyEntity.entity;
                 }
 
-                if (_bombMapper.Has(nearbyEntity.entityId))
+                if (nearbyEntity.entity.Has<BombComponent>())
                 {
-                    closeBomb = nearbyEntity.entityId;
-                    //break;
+                    closeBomb = nearbyEntity.entity;
                 }
             }
 
             var entitiesForge = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Environment);
             foreach (var nearbyEntity in entitiesForge)
             {
-                if (_forgeMapper.Has(nearbyEntity.entityId))
+
+                if (nearbyEntity.entity.Has<ForgeComponent>())
                 {
-                    closeForge = nearbyEntity.entityId;
+                    closeForge = nearbyEntity.entity;
                     break;
                 }
             }
@@ -143,35 +138,45 @@ namespace Rift.UpdateSystem.Systems
             controller.Update(movement);
             // Update add item if interact to character
 
-            if (closeItem != -1)
+            if (closeItem.HasValue)
             {
                 // Remove item from other player, if exists.
                 // This probably should be done somewhere else,
                 // but here is the last point where we have access to the character mapper
                 if (controller.WasInteractPressed) {
-                    foreach (var player in ActiveEntities)
+                    foreach (Entity player in activeEntities)
                     {
-                        if (!_characterMapper.Has(player) || player == entity) continue;
-                        CharacterComponent victim = _characterMapper.Get(player);
-                        if (victim.Item == closeItem) {
-                            victim.Item = -1;
-                            Logger.Yanik("Item").Information($"Item removed from player {victim.Name}");
-                        } 
+                        if (!player.Has<CharacterComponent>() || player == entity) continue;
+                        CharacterComponent victim = player.Get<CharacterComponent>();
+
+                        if (victim.Item.HasValue){
+                            if (victim.Item.Value == closeItem.Value) {
+                                victim.Item = null;
+                                Logger.Yanik("Item").Information($"Item removed from player {victim.Name}");
+                            } 
+                        }
                     }
                 }
                 // Give the item to the player picking it up
-                controller.Update(stateMachine, _itemFSMMapper.Get(closeItem), closeItem);
+                controller.Update(stateMachine, closeItem.Value.Get<ItemStateMachineComponent>(), closeItem.Value);
 
             }
 
-            if (closeBomb != -1)
+            if (closeBomb.HasValue)
             {
-                controller.Update(stateMachine, _bombFSMMapper.Get(closeBomb), closeBomb);
+                controller.Update(stateMachine, closeBomb.Value.Get<BombStateMachineComponent>(), closeBomb.Value);
             }
 
-            if (closeForge != -1)
+            if (closeForge.HasValue)
             {
-                controller.UpdateForge(character, stateMachine, entity, _forgeMapper.Get(closeForge), _forgeFSMMapper.Get(closeForge), closeForge, _itemMapper, _itemFSMMapper, _transformMapper, _bombFSMMapper);
+                controller.UpdateForge(
+                    character, 
+                    stateMachine, 
+                    entity, 
+                    closeForge.Value.Get<ForgeComponent>(), 
+                    closeForge.Value.Get<ForgeStateMachineComponent>(), 
+                    closeForge
+                    );
             }
             // Update statemachine depending on controller
             stateMachine.UpdateState(controller, gameTime);

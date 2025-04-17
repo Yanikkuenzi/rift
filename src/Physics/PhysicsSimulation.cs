@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using BepuPhysics;
-using MonoGame.Extended.ECS;
 using Rift.Physics;
 using System.Numerics;
 using BepuUtilities.Memory;
@@ -12,6 +11,7 @@ using Rift;
 using System.Reflection.Metadata;
 using System.CodeDom.Compiler;
 using System.Windows.Forms.Design;
+using DefaultEcs;
 
 public class PhysicsSimulation
 {
@@ -46,9 +46,9 @@ public class PhysicsSimulation
     private CustomNarrowPhaseCallbacks _customNarrowPhaseCallbacks;
 
 
-    private BiDictionary<BodyHandle, int> _kinematicBodyToEntityMap = new BiDictionary<BodyHandle, int>();
-    private BiDictionary<BodyHandle, int> _dynamicBodyToEntityMap = new BiDictionary<BodyHandle, int>();
-    private BiDictionary<StaticHandle, int> _staticBodyToEntityMap = new BiDictionary<StaticHandle, int>();
+    private BiDictionary<BodyHandle, Entity> _kinematicBodyToEntityMap = new BiDictionary<BodyHandle, Entity>();
+    private BiDictionary<BodyHandle, Entity> _dynamicBodyToEntityMap = new BiDictionary<BodyHandle, Entity>();
+    private BiDictionary<StaticHandle, Entity> _staticBodyToEntityMap = new BiDictionary<StaticHandle, Entity>();
     private Dictionary<string, TypedIndex> _shapeIndexCache = new Dictionary<string, TypedIndex>();
 
 
@@ -101,13 +101,13 @@ public class PhysicsSimulation
         );
 
         BodyHandle handle = PhysicsSim.Bodies.Add(bodyDescription);
-        _dynamicBodyToEntityMap.Add(handle, entity.Id);
+        _dynamicBodyToEntityMap.Add(handle, entity);
 
         PhysicsObjectTypes[handle] = objectType;
         LayerMask[handle] = layerMask;
 
         DynamicPhysicsComponent component = new DynamicPhysicsComponent(this, handle);
-        entity.Attach(component);
+        entity.Set(component);
 
     }
 
@@ -126,13 +126,13 @@ public class PhysicsSimulation
 
         BodyHandle handle = PhysicsSim.Bodies.Add(bodyDescription);
 
-        _kinematicBodyToEntityMap.Add(handle, entity.Id);
+        _kinematicBodyToEntityMap.Add(handle, entity);
 
         PhysicsObjectTypes[handle] = objectType;
         LayerMask[handle] = layerMask;
 
         KinematicPhysicsComponent component = new KinematicPhysicsComponent(this, handle);
-        entity.Attach(component);
+        entity.Set(component);
     }
 
     public StaticHandle AddStaticEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
@@ -151,14 +151,14 @@ public class PhysicsSimulation
 
         StaticHandle handle = PhysicsSim.Statics.Add(staticBodyDescription);
 
-        _staticBodyToEntityMap.Add(handle, entity.Id);
+        _staticBodyToEntityMap.Add(handle, entity);
 
         PhysicsObjectTypes[handle] = objectType;
         LayerMask[handle] = layerMask;
 
 
         StaticPhysicsComponent component = new StaticPhysicsComponent(this, handle);
-        entity.Attach(component);
+        entity.Set(component);
         return handle;
 
     }
@@ -197,26 +197,26 @@ public class PhysicsSimulation
         return result;
     }
 
-    public bool RemoveKinematicPhysicsEntity(int entityId)
+    public bool RemoveKinematicPhysicsEntity(Entity entity)
     {
-        if (!_kinematicBodyToEntityMap.TryGetByValue(entityId, out BodyHandle handle)) return false;
-        Logger.Yanik("Bomb system").Information($"Removed KinematicPhysicsEntity: {entityId} --");
+        if (!_kinematicBodyToEntityMap.TryGetByValue(entity, out BodyHandle handle)) return false;
+        Logger.Yanik("Bomb system").Information($"Removed KinematicPhysicsEntity: {entity} --");
         PhysicsSim.Bodies.Remove(handle);
         bool result = _kinematicBodyToEntityMap.RemoveByKey(handle);
         return result;
     }
 
-    public bool RemoveDynamicPhysicsEntity(int entityId)
+    public bool RemoveDynamicPhysicsEntity(Entity entity)
     {
-        if (!_dynamicBodyToEntityMap.TryGetByValue(entityId, out BodyHandle handle)) return false;
+        if (!_dynamicBodyToEntityMap.TryGetByValue(entity, out BodyHandle handle)) return false;
         PhysicsSim.Bodies.Remove(handle);
         bool result = _dynamicBodyToEntityMap.RemoveByKey(handle);
         return result;
     }
 
-    public bool RemoveStaticPhysicsEntity(int entityId)
+    public bool RemoveStaticPhysicsEntity(Entity entity)
     {
-        if (!_staticBodyToEntityMap.TryGetByValue(entityId, out StaticHandle handle)) return false;
+        if (!_staticBodyToEntityMap.TryGetByValue(entity, out StaticHandle handle)) return false;
         PhysicsSim.Statics.Remove(handle);
         bool result = _staticBodyToEntityMap.RemoveByKey(handle);
         return result;
@@ -224,9 +224,9 @@ public class PhysicsSimulation
 
 
 
-    public List<(int entityId, Vector3 position)> GetAllNearbyEntitiesBBox(Vector3 position, float radius, PhysicsObjectType targetType = PhysicsObjectType.All)
+    public List<(Entity entity, Vector3 position)> GetAllNearbyEntitiesBBox(Vector3 position, float radius, PhysicsObjectType targetType = PhysicsObjectType.All)
     {
-        List<(int entityId, Vector3 position)> result = new();
+        List<(Entity entity, Vector3 position)> result = new();
 
         BoundingBox searchBounds = new BoundingBox(
             position - new Vector3(radius),
@@ -239,7 +239,7 @@ public class PhysicsSimulation
     }
 
 
-    public List<(int entityId, Vector3 position)> GetAllNearbyEntitiesSphere(Vector3 position, float radius, PhysicsObjectType targetType = PhysicsObjectType.All)
+    public List<(Entity entity, Vector3 position)> GetAllNearbyEntitiesSphere(Vector3 position, float radius, PhysicsObjectType targetType = PhysicsObjectType.All)
     {
         return GetAllNearbyEntitiesBBox(position, radius, targetType)
             .Where(tuple => Vector3.DistanceSquared(position, tuple.position) < radius * radius)

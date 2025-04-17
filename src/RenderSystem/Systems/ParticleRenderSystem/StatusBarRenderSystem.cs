@@ -35,8 +35,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass;
 
     protected override void PreUpdate(GameTime state)
     {
-                BeforeDraw();
-
+        BeforeDraw();
     }
 
     protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)

@@ -37,12 +37,15 @@ public class HDRGammaRenderSystem : ISystem<GameTime>
 
     }
 
-    public bool IsEnabled { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
+    public bool IsEnabled { get; set; } = true;
 
 
 
     public void Update(GameTime state)
     {
+         if (!IsEnabled)
+                return;
+
         ID3D11DeviceContext context = DX11Params.Singleton.Context;
         AssetLoader assetLoader = AssetLoader.Singleton;
         RenderTargetManager.Singleton.PSSetShaderResource(context,"lightDirect", 9);

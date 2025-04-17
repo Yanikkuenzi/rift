@@ -27,11 +27,11 @@ namespace Rift.RenderSystem
 
 
         private DeferredRenderSystem _deferredRenderSystem;
-        // private UIRenderSystem _uiRenderSystem;
+        private UIRenderSystem _uiRenderSystem;
 
         // private TextureRenderSystem _textureRenderer;
 
-        // private StatusBarRenderSystem _statusBarRenderSystem;
+        private StatusBarRenderSystem _statusBarRenderSystem;
 
         // private DebugRenderSystem _debugRenderSystem;
 
@@ -40,16 +40,17 @@ namespace Rift.RenderSystem
 
 
             _deferredRenderSystem = new DeferredRenderSystem(cameraBuffer, world);
-            // _uiRenderSystem = new UIRenderSystem(worldBuilder);
+            _statusBarRenderSystem = new StatusBarRenderSystem(world);
+
+            _uiRenderSystem = new UIRenderSystem();
             // _textureRenderer = new TextureRenderSystem(cameraBuffer);
-            // _statusBarRenderSystem = new StatusBarRenderSystem(null);
             // _debugRenderSystem = new DebugRenderSystem();
             CreateBuffers();
         }
 
         public void Update(GameTime gameTime)
         {
-            // _uiRenderSystem.Update(gameTime);
+            _uiRenderSystem.Update(gameTime);
         }
         public void Draw(GameTime gameTime)
         {
@@ -62,7 +63,7 @@ namespace Rift.RenderSystem
             //_statusBarRenderSystem.Draw(gameTime);
 
         //    _debugRenderSystem.Draw(gameTime);
-        //    _uiRenderSystem.Draw(gameTime); 
+            _uiRenderSystem.Draw(gameTime);
 
             DX11Params.Singleton.SwapChain.Present(1, PresentFlags.None);
         }

@@ -17,20 +17,13 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
     public class LightPassRenderSystem 
     {
 
-        
-        private PointLightRenderSystem _pointLightRenderSystem;
-        private HDRGammaRenderSystem _hdrGammaRenderSystem;
-        private IBLEnvMapRenderSystem _iblEnvMapRenderSystem;
 
         public ISystem<GameTime> LightPassSystem;
-
         private ISystem<GameTime> _beginComputeDrawSystem;
         private ISystem<GameTime> _endComputeDrawSystem;
         private ISystem<GameTime> _beginDrawIndirectLight;
         private ISystem<GameTime> _beginDrawDirectLight;
         private ISystem<GameTime> _beginDrawAccumulateLight;
-
-        public bool IsEnabled { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
 
         public LightPassRenderSystem(World world)
         {

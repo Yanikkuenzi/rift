@@ -29,12 +29,8 @@ namespace Rift.RenderSystem.Systems.UI
         private RestartScreen _restartScreen;
 
 
-        public UIRenderSystem(WorldBuilder worldBuilder)
+        public UIRenderSystem()
         {
-
-           
-
-
 
             _startMenu = new StartMenu();
             _loadingScreen = new LoadingScreen();
@@ -49,8 +45,6 @@ namespace Rift.RenderSystem.Systems.UI
         public void Update(GameTime gameTime)
         {
             ImGuiManager.Singleton.BeforeUpdate(gameTime);
-
-
 
             _startMenu.Update(gameTime);
             _loadingScreen.Update(gameTime);
@@ -90,7 +84,7 @@ namespace Rift.RenderSystem.Systems.UI
                 _restartScreen.Draw(gameTime);
             }
 
-            // DebugScreen.Singleton.Draw(gameTime);
+            DebugScreen.Singleton.Draw(gameTime);
 
             ImGuiManager.Singleton.AfterDraw(gameTime);
         }

@@ -5,12 +5,14 @@ using BepuPhysics.Collidables;
 using Microsoft.Xna.Framework;
 using Vector3 = System.Numerics.Vector3;
 using Quaternion = System.Numerics.Quaternion;
-using MonoGame.Extended.ECS;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Components.Render;
 using Rift.Config;
 using Rift.Enums;
+using DefaultEcs;
+using SharpDX.Win32;
+using SharpDX.MediaFoundation;
 
 public static class EntityFactory
 {
@@ -64,20 +66,20 @@ public static class EntityFactory
                 playerIndex = PlayerIndex.Four;
             }
             var controller = new GamepadControllerComponent(playerIndex);
-            entity.Attach(controller);
+            entity.Set(controller);
         }
         else
         {
             var controller = new KeyboardControllerComponent();
-            entity.Attach(controller);
+            entity.Set(controller);
         }
 
-        entity.Attach(transformComponent);
-        entity.Attach(movementComponent);
-        entity.Attach(characterComponent);
+        entity.Set(transformComponent);
+        entity.Set(movementComponent);
+        entity.Set(characterComponent);
         // entity.Attach(renderInstanceComponent);
-        entity.Attach(stateMachineComponent);
-        entity.Attach(animationComponent);
+        entity.Set(stateMachineComponent);
+        entity.Set(animationComponent);
 
         if (!physicsSimulation.hasShape("character"))
         {
@@ -104,9 +106,13 @@ public static class EntityFactory
 
         var transformComponent = new TransformComponent(position, rotation, scale);
         var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
-        entity.Attach(transformComponent);
-        entity.Attach(renderInstanceComponent);
+        entity.Set(transformComponent);
+        entity.Set(renderInstanceComponent);
         physicsSimulation.AddStaticEntity(entity, physicsShapeKey, physicsPos, Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+
+        var renderKey = new RenderKeyComponent();
+        renderKey.renderComponent = renderComponent;
+        entity.Set(renderKey);
 
         return entity;
     }
@@ -127,11 +133,15 @@ public static class EntityFactory
 
         stateMachineComponent.Fire(ItemTrigger.StartTimer);
 
-        entity.Attach(transformComponent);
-        entity.Attach(renderInstanceComponent);
-        entity.Attach(stateMachineComponent);
-        entity.Attach(movementComponent);
-        entity.Attach(itemComponent);
+        entity.Set(transformComponent);
+        entity.Set(renderInstanceComponent);
+        entity.Set(stateMachineComponent);
+        entity.Set(movementComponent);
+        entity.Set(itemComponent);
+
+        var renderKey = new RenderKeyComponent();
+        renderKey.renderComponent = renderComponent;
+        entity.Set(renderKey);
 
         physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
@@ -153,14 +163,45 @@ public static class EntityFactory
         var itemComponent = new BombComponent(bombType);
         var movementComponent = new MovementComponent(0f);
 
-        entity.Attach(transformComponent);
-        entity.Attach(renderInstanceComponent);
-        entity.Attach(stateMachineComponent);
-        entity.Attach(movementComponent);
-        entity.Attach(itemComponent);
+        var renderKey = new RenderKeyComponent();
+        renderKey.renderComponent = renderComponent;
+        entity.Set(renderKey);
+        entity.Set(transformComponent);
+        entity.Set(renderInstanceComponent);
+        entity.Set(stateMachineComponent);
+        entity.Set(movementComponent);
+        entity.Set(itemComponent);
 
         physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
         return entity;
+    }
+
+    public static void DestoryItem(Entity entity){
+        Logger.Bruce("Destroying Item").Information("destroyed");
+
+
+        // var transformComponent = entity.Get<TransformComponent>();
+        // var renderInstanceComponent = entity.Get<RenderInstanceComponent>();
+        // var stateMachineComponnet = entity.Get<ItemStateMachineComponent>();
+        // var movementComponent = entity.Get<MovementComponent>();
+        // var itemComponent = entity.Get<ItemComponent>();
+
+        entity.Remove<TransformComponent>();
+        entity.Remove<RenderInstanceComponent>();
+        entity.Remove<ItemStateMachineComponent>();
+        entity.Remove<MovementComponent>();
+        entity.Remove<ItemComponent>();
+        entity.Remove<KinematicPhysicsComponent>();
+
+        var physicsSimulation = PhysicsSimulation.Singleton;
+        physicsSimulation.RemoveKinematicPhysicsEntity(entity);
+        // transformComponent?.Dispose();
+        // renderInstanceComponent?.Dispose();
+        // stateMachineComponnet?.Dispose();
+        // movementComponent?.Dispose();
+        // itemComponent?.Dispose();
+
+        entity.Dispose();
     }
 }

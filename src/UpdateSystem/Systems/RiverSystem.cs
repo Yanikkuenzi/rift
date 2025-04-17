@@ -1,6 +1,5 @@
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
+
 using Rift.Components;
 using Vector3 = System.Numerics.Vector3;
 using Matrix = System.Numerics.Matrix4x4;
@@ -11,31 +10,26 @@ using SharpDX;
 using Rift.Config;
 using BepuPhysics.Collidables;
 using Rift.Components.FiniteStateMachines;
+using DefaultEcs.System;
+using DefaultEcs;
 namespace Rift.UpdateSystem.Systems
 {
-    public class RiverSystem : EntityUpdateSystem
+    public class RiverSystem : AEntitySetSystem<GameTime>
     {
 
-        private ComponentMapper<RiverStateMachineComponent> _stateMachineMapper;
-        private ComponentMapper<RiverComponent> _riverMapper;
-
-        public RiverSystem()
-                    : base(Aspect.All(typeof(RiverComponent), typeof(RiverStateMachineComponent)))
+        public RiverSystem(World world)
+                    : base(world.GetEntities().With<RiverComponent>().With<RiverStateMachineComponent>().AsSet())
         {
         }
 
-        public override void Initialize(IComponentMapperService mapperService)
-        {
-            _stateMachineMapper = mapperService.GetMapper<RiverStateMachineComponent>();
-            _riverMapper = mapperService.GetMapper<RiverComponent>();
-        }
 
-        public override void Update(GameTime gameTime)
+        protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
         {
-            foreach (var entity in ActiveEntities)
+            foreach (var entity in entities)
             {
-                var river = _riverMapper.Get(entity);
-                var stateMachine = _stateMachineMapper.Get(entity);
+
+                var river = entity.Get<RiverComponent>();
+                var stateMachine = entity.Get<RiverStateMachineComponent>();
 
                 // Update the state machine for each area
                 // to count down time until the area is unblocked

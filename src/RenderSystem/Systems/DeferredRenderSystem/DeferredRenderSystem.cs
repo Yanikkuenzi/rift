@@ -53,9 +53,9 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
 
         ISystem<GameTime> _lightUpdateSystem;
 
-        ISystem<GameTime> _deferredRednerSystem;
+        ISystem<GameTime> _deferredRenderSystem;
 
-        public bool IsEnabled { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public bool IsEnabled { get; set; } = true;
 
         public DeferredRenderSystem(
                         CameraBuffer cameraBuffer,
@@ -76,7 +76,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
             _lightUpdateSystem = new ActionSystem<GameTime>(UpdateLightBuffer);
             _cameraUpdateSystem = new ActionSystem<GameTime>(UpdateCameraBuffer);
 
-            _deferredRednerSystem = new SequentialSystem<GameTime>(
+            _deferredRenderSystem = new SequentialSystem<GameTime>(
                 _cameraUpdateSystem,
                 MaterialPassRenderSystem.MaterialPassDrawSystem,
                 _lightUpdateSystem,
@@ -146,7 +146,11 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
 
         public void Update(GameTime state)
         {
-            _deferredRednerSystem.Update(state);
+            if (!IsEnabled)
+                return;
+
+                
+            _deferredRenderSystem.Update(state);
         }
     }
 }
