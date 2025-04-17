@@ -79,7 +79,7 @@ public class Rift : Game
         }
 
         _renderSystem.Update(gameTime);
-        // _musicSystem.Update(gameTime);
+        _musicSystem.Update(gameTime);
         base.Update(gameTime);
     }
 
@@ -147,7 +147,7 @@ public class Rift : Game
 
 
         
-        // _musicSystem = new MusicSystem(_world);
+        _musicSystem = new MusicSystem(_world);
 
         EntityFactory.Initialize(_world);
         MapServices.InitializeWorld(_world);
