@@ -78,7 +78,6 @@ namespace Rift.Components.FiniteStateMachines
                 .OnEntry(() =>
                 {
                     changeColorCrafting = true;
-                    _craftingTimer = 0;
                     Logger.Samuel($"Forge: {Forge}").Information("Entered Crafting State");
                 });
 
