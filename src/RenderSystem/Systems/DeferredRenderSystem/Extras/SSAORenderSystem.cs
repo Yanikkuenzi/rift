@@ -17,9 +17,10 @@ using Rift.Components.Render;
 
 using Vector4 = System.Numerics.Vector4;
 using Rift.Config;
+using DefaultEcs.System;
 
 namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass;
-public class SSAORenderSystem 
+public class SSAORenderSystem  : ISystem<GameTime> 
 {
 
     private string _pixelShader = "IBL";
@@ -30,14 +31,17 @@ public class SSAORenderSystem
 
     }
 
-   
+    public bool IsEnabled { get; set; } = false;
 
-    public  void Draw(GameTime gameTime)
+    public void Update(GameTime state)
     {
         ID3D11DeviceContext context = DX11Params.Singleton.Context;
         AssetLoader assetLoader = AssetLoader.Singleton;
+    }
 
-
+    public void Dispose()
+    {
+        throw new System.NotImplementedException();
     }
 }
 

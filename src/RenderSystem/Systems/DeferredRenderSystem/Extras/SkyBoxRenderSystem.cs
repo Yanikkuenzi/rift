@@ -2,6 +2,8 @@ using System;
 using System.Drawing.Text;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using DefaultEcs.System;
+using Microsoft.Xna.Framework;
 using Rift.Config;
 using Rift.Loaders;
 using Rift.RenderSystem.Buffers;
@@ -13,7 +15,7 @@ using Vortice.Mathematics;
 
 namespace Rift.RenderSystem;
 
-public class SkyBoxRenderSystem{
+public class SkyBoxRenderSystem : ISystem<GameTime> {
 
 
     private ID3D11Buffer _vertexBuffer;
@@ -24,7 +26,7 @@ public class SkyBoxRenderSystem{
     private string _inputLayout = "CubeMap";
 
     private uint _indexCount;
-    public SkyBoxRenderSystem(CameraBuffer camera){
+    public SkyBoxRenderSystem(){
         AssetLoader assetLoader = AssetLoader.Singleton;
 
 
@@ -32,14 +34,34 @@ public class SkyBoxRenderSystem{
         _indexBuffer = assetLoader.GetIndexBuffer("cube");
         _indexCount = assetLoader.GetIndexCount("cube");
 
+        IsEnabled = GameConfig.Graphics.skyBoxEnabled;
+
     }
 
-    public void Draw()
-    {           
-    ID3D11DeviceContext context = DX11Params.Singleton.Context;
-    AssetLoader assetLoader = AssetLoader.Singleton;
+    public bool IsEnabled { get; set; }
 
-        BeginDraw();
+    public void PreUpdate(GameTime state){
+        ID3D11DeviceContext context = DX11Params.Singleton.Context;
+
+        context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV, RenderTargetManager.Singleton.gBuffer.GetDepthStencil());
+        context.RSSetViewport(new Viewport(
+                0,
+                0,
+                (int)DX11Params.Singleton.Width,
+                (int)DX11Params.Singleton.Height,
+                0.0f,
+                1.0f
+            ));
+        context.OMSetBlendState(BlendStates.BlendDisabled);
+        context.OMSetDepthStencilState(DepthStencilStates.DepthEnabled);
+        context.RSSetState(RasterizerStates.NoCull);
+        context.PSSetSampler(0, SamplerStates.LinearClamp);
+    }
+    public void Update(GameTime state)
+    {      
+        ID3D11DeviceContext context = DX11Params.Singleton.Context;
+        AssetLoader assetLoader = AssetLoader.Singleton;
+
         
         // **Set Pipeline States**
          assetLoader.SetInputLayout(context, _inputLayout);
@@ -59,39 +81,11 @@ public class SkyBoxRenderSystem{
         // AssetLoader.Singleton.PSSetIrradianceMap(context, "Sky",0);
 
         context.DrawIndexed(_indexCount, 0, 0);
-    }
-
-
-    private void BeginDraw(){
-        ID3D11DeviceContext context = DX11Params.Singleton.Context;
-
-        context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV, RenderTargetManager.Singleton.gBuffer.GetDepthStencil());
-        context.RSSetViewport(new Viewport(
-                0,
-                0,
-                (int)DX11Params.Singleton.Width,
-                (int)DX11Params.Singleton.Height,
-                0.0f,
-                1.0f
-            ));
-        context.OMSetBlendState(BlendStates.BlendDisabled);
-        context.OMSetDepthStencilState(DepthStencilStates.DepthEnabled);
-        context.RSSetState(RasterizerStates.NoCull);
-        context.PSSetSampler(0, SamplerStates.LinearClamp);
-
-    }
-
-    // private void CreateBuffers()
-    // {
-    //     var bufferDesc = new BufferDescription
-    //     {
-    //         Usage = ResourceUsage.Dynamic,
-    //         BindFlags = BindFlags.ConstantBuffer,
-    //         CPUAccessFlags = CpuAccessFlags.Write,
-    //         MiscFlags = ResourceOptionFlags.None
-    //     };
-    //     ID3D11Device device = DX11Params.Singleton.Device;
-    //     BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "SkyboxWorld", bufferDesc);
-    // }
     
+    }
+
+    public void Dispose()
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -20,15 +20,14 @@ using Vector3 = System.Numerics.Vector3;
 
 using Rift.Config;
 using System.Numerics;
+using DefaultEcs.System;
 
 namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass;
-public class HDRGammaRenderSystem 
+public class HDRGammaRenderSystem : ISystem<GameTime> 
 {
 
-    // private string _pixelShader = "HDRGamma";
 
     private string _pixelShader = "HDRGamma";
-
     private string _vertexShader = "FullScreenQuad";
     private string _inputLayout = "FullScreenQuad";
 
@@ -38,7 +37,11 @@ public class HDRGammaRenderSystem
 
     }
 
-    public  void Draw(GameTime gameTime)
+    public bool IsEnabled { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
+
+
+
+    public void Update(GameTime state)
     {
         ID3D11DeviceContext context = DX11Params.Singleton.Context;
         AssetLoader assetLoader = AssetLoader.Singleton;
@@ -83,6 +86,11 @@ public class HDRGammaRenderSystem
 
     }
 
-    
+
+
+    public void Dispose()
+    {
+        throw new System.NotImplementedException();
+    }
 }
 

@@ -1,111 +1,100 @@
-﻿using System.IO;
-using System.Linq;
+﻿using System;
+using System.Numerics;
 using System.Runtime.InteropServices;
+using DefaultEcs;
+using DefaultEcs.System;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
-
+using Rift.Components.Render;
+using Rift.Loaders;
+using Rift.RenderSystem.Buffers;
+using Rift.RenderSystem.Utils;
 using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
-using MapFlags = Vortice.Direct3D11.MapFlags;
-
-using Rift.RenderSystem.Buffers;
-using Rift.RenderSystem.Utils;
-using Rift.Loaders;
-using Rift.Components.Render;
-
 using Vector4 = System.Numerics.Vector4;
 
-namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
+public sealed class PointLightRenderSystem : AEntitySetSystem<GameTime>
 {
-    public class PointLightRenderSystem : EntityDrawSystem
+    private readonly string _pixelShader = "PointLightPBR";
+    private readonly string _vertexShader = "FullScreenQuad";
+    private readonly string _inputLayout = "FullScreenQuad";
+
+    public PointLightRenderSystem(World world)
+        : base(world.GetEntities().With<PointLightComponent>().AsSet(), false)
     {
-        private ComponentMapper<PointLightComponent> _lightMapper;
+        InitializeLightBuffer();
+    }
 
+    protected override void Update(GameTime state, ReadOnlySpan<Entity> entities)
+    {
+        ID3D11DeviceContext context = DX11Params.Singleton.Context;
+        AssetLoader assetLoader = AssetLoader.Singleton;
 
-        private string _pixelShader = "PointLightPBR";
-        private string _vertexShader = "FullScreenQuad";
-        private string _inputLayout = "FullScreenQuad";
-        public PointLightRenderSystem()
-            : base(Aspect.All(typeof(PointLightComponent)))
+        // Gather light data
+        var lightCount = entities.Length;
+        var lightDataArray = new PointLightData[lightCount];
+
+        for (int i = 0; i < lightCount; i++)
         {
-
+            lightDataArray[i] = entities[i].Get<PointLightComponent>().LightData;
         }
 
-        public override void Initialize(IComponentMapperService mapperService)
+        // Upload to GPU
+        BufferManager.Singleton.UpdateStructuredBuffer(context, "pointLightBuffer", lightDataArray);
+        BufferManager.Singleton.UpdateConstantBuffer(context, "lightCount", new Vector4(lightCount, 0, 0, 0));
+
+        // Set light buffers
+        BufferManager.Singleton.PSSetConstantBuffer(context, "cameraPosition", 0);
+        BufferManager.Singleton.PSSetConstantBuffer(context, "lightCount", 1);
+        BufferManager.Singleton.PSSetStructuredBuffer(context, "pointLightBuffer", 5);
+
+        // Set quad and shaders
+        assetLoader.SetVertexBuffer(context, "FullScreenQuad", 0);
+        assetLoader.SetIndexBuffer(context, "FullScreenQuad", 0);
+        context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+
+        assetLoader.SetInputLayout(context, _inputLayout);
+        assetLoader.SetVertexShader(context, _vertexShader);
+        assetLoader.SetPixelShader(context, _pixelShader);
+
+        context.DrawIndexed(assetLoader.GetIndexCount("FullScreenQuad"), 0, 0);
+    }
+
+    private void InitializeLightBuffer()
+    {
+        ID3D11Device device = DX11Params.Singleton.Device;
+
+        uint maxLights = 100;
+        uint dataSize = (uint)Marshal.SizeOf<PointLightData>();
+
+        BufferDescription bufferDesc = new BufferDescription
         {
-            _lightMapper = mapperService.GetMapper<PointLightComponent>();
-         
-            InitializeLightBuffer();
-        }
+            Usage = ResourceUsage.Dynamic,
+            BindFlags = BindFlags.ShaderResource,
+            CPUAccessFlags = CpuAccessFlags.Write,
+            MiscFlags = ResourceOptionFlags.BufferStructured,
+        };
 
-        public override void Draw(GameTime gameTime)
+        ShaderResourceViewDescription srvDesc = new ShaderResourceViewDescription
         {
-            ID3D11DeviceContext context = DX11Params.Singleton.Context;
-            AssetLoader assetLoader = AssetLoader.Singleton;
-
-            var pointLights = ActiveEntities.Select(e => _lightMapper.Get(e).LightData).ToArray();
-
-            BufferManager.Singleton.UpdateStructuredBuffer(context, "pointLightBuffer", pointLights);
-            BufferManager.Singleton.UpdateConstantBuffer(context, "lightCount", new Vector4(pointLights.Length, 0, 0, 0));
-
-            BufferManager.Singleton.PSSetConstantBuffer(context, "cameraPosition", 0);
-            BufferManager.Singleton.PSSetConstantBuffer(context, "lightCount", 1);
-            BufferManager.Singleton.PSSetStructuredBuffer(context, "pointLightBuffer", 5);
-            
-
-            assetLoader.SetVertexBuffer(context, "FullScreenQuad", 0);
-            assetLoader.SetIndexBuffer(context, "FullScreenQuad", 0);
-            context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-
-            assetLoader.SetInputLayout(context, _inputLayout);
-            assetLoader.SetVertexShader(context, _vertexShader);
-            assetLoader.SetPixelShader(context, _pixelShader);
-
-            context.DrawIndexed(assetLoader.GetIndexCount("FullScreenQuad"), 0, 0);
-        }
-
-
-        private void InitializeLightBuffer()
-        {
-            uint maxLights = 100;
-            uint dataSize = (uint)Marshal.SizeOf<PointLightData>();
-
-            ID3D11Device device = DX11Params.Singleton.Device;
-
-            BufferDescription bufferDesc = new BufferDescription
+            Format = Format.Unknown,
+            ViewDimension = ShaderResourceViewDimension.Buffer,
+            Buffer = new BufferShaderResourceView
             {
-                Usage = ResourceUsage.Dynamic,  // Allows CPU writes
-                BindFlags = BindFlags.ShaderResource,  // Use it in shaders
-                CPUAccessFlags = CpuAccessFlags.Write, // Allows CPU modification
-                MiscFlags = ResourceOptionFlags.BufferStructured
-            };
+                FirstElement = 0,
+                NumElements = maxLights
+            }
+        };
 
+        var constBufferDesc = new BufferDescription
+        {
+            Usage = ResourceUsage.Dynamic,
+            BindFlags = BindFlags.ConstantBuffer,
+            CPUAccessFlags = CpuAccessFlags.Write,
+            MiscFlags = ResourceOptionFlags.None
+        };
 
-            // **Create Shader Resource View (SRV)**
-            ShaderResourceViewDescription srvDesc = new ShaderResourceViewDescription
-            {
-                Format = Format.Unknown, // For structured buffers, use "Unknown"
-                ViewDimension = ShaderResourceViewDimension.Buffer,
-                Buffer = new BufferShaderResourceView
-                {
-                    FirstElement = 0,
-                    NumElements = maxLights
-                }
-            };
-
-            var constBufferDesc = new BufferDescription
-            {
-                Usage = ResourceUsage.Dynamic,
-                BindFlags = BindFlags.ConstantBuffer,
-                CPUAccessFlags = CpuAccessFlags.Write,
-                MiscFlags = ResourceOptionFlags.None
-            };
-
-            BufferManager.Singleton.createStructuredBuffer<PointLightData>(device, "pointLightBuffer", bufferDesc, srvDesc, maxLights);
-            BufferManager.Singleton.createConstantBuffer<Vector4>(device, "lightCount", constBufferDesc);
-
-        }
+        BufferManager.Singleton.createStructuredBuffer<PointLightData>(device, "pointLightBuffer", bufferDesc, srvDesc, maxLights);
+        BufferManager.Singleton.createConstantBuffer<Vector4>(device, "lightCount", constBufferDesc);
     }
 }

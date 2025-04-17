@@ -27,9 +27,9 @@ namespace Rift.RenderSystem.Buffers
             InitializeConstantBuffer(device);
             InitializeCameraMatrices(aspectRatio);
 
-            DebugScreen.Singleton.Register("Camera Position", () => CameraPosition, v => CameraPosition = v);
-            DebugScreen.Singleton.Register("Camera Target", () => _cameraTarget, v => _cameraTarget = v);
-            DebugScreen.Singleton.Register("Camera Up", () => _cameraUp, v => _cameraUp = v);
+            // DebugScreen.Singleton.Register("Camera Position", () => CameraPosition, v => CameraPosition = v);
+            // DebugScreen.Singleton.Register("Camera Target", () => _cameraTarget, v => _cameraTarget = v);
+            // DebugScreen.Singleton.Register("Camera Up", () => _cameraUp, v => _cameraUp = v);
         }
 
         private void InitializeCameraMatrices(float aspectRatio)

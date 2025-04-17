@@ -6,6 +6,12 @@ using System.Numerics;
 
 namespace Rift.Components.Render
 {
+    /// <summary>
+    /// Used to group renderinstance components by Rendercomponent in DefaultECS
+    /// </summary>
+    public struct RenderKeyComponent{
+        public RenderComponent renderComponent;
+    }
     public class RenderComponent
     {
         public ID3D11Buffer VertexBuffer;

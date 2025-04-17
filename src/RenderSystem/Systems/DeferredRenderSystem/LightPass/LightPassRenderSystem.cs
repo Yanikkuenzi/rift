@@ -1,5 +1,7 @@
-﻿using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
+﻿using DefaultEcs;
+using DefaultEcs.System;
+using Microsoft.Xna.Framework;
+
 using Rift.Config;
 using Rift.Loaders;
 using Rift.RenderSystem.Buffers;
@@ -12,7 +14,7 @@ using Vortice.Mathematics;
 
 namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 {
-    public class LightPassRenderSystem
+    public class LightPassRenderSystem 
     {
 
         
@@ -20,58 +22,42 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         private HDRGammaRenderSystem _hdrGammaRenderSystem;
         private IBLEnvMapRenderSystem _iblEnvMapRenderSystem;
 
-        public LightPassRenderSystem( WorldBuilder worldBuilder)
+        public ISystem<GameTime> LightPassSystem;
+
+        private ISystem<GameTime> _beginComputeDrawSystem;
+        private ISystem<GameTime> _endComputeDrawSystem;
+        private ISystem<GameTime> _beginDrawIndirectLight;
+        private ISystem<GameTime> _beginDrawDirectLight;
+        private ISystem<GameTime> _beginDrawAccumulateLight;
+
+        public bool IsEnabled { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
+
+        public LightPassRenderSystem(World world)
         {
 
+            _beginDrawDirectLight = new ActionSystem<GameTime>(BeginDrawDirectLight);
+            _beginDrawIndirectLight = new ActionSystem<GameTime>(BeginDrawIndirectLight);
+            _beginDrawAccumulateLight = new ActionSystem<GameTime>(BeginDrawAccumulate);
+            _beginComputeDrawSystem = new ActionSystem<GameTime> (BeginCompute);
+            _endComputeDrawSystem = new ActionSystem<GameTime> (EndCompute);
 
-   
-
-
-
-            _pointLightRenderSystem = new PointLightRenderSystem();
-            _hdrGammaRenderSystem = new HDRGammaRenderSystem();
-            _iblEnvMapRenderSystem = new IBLEnvMapRenderSystem();
-
-
-            worldBuilder.AddSystem(_pointLightRenderSystem);
-
+            LightPassSystem = new SequentialSystem<GameTime>(
+                _beginComputeDrawSystem,
+                _endComputeDrawSystem,
+                _beginDrawDirectLight,
+                new PointLightRenderSystem(world),
+                _beginDrawIndirectLight,
+                new IBLEnvMapRenderSystem(),
+                _beginDrawAccumulateLight,
+                new HDRGammaRenderSystem()
+            );
 
         }
 
-        public void Draw(GameTime gameTime)
-        {
+
+        private void BeginDrawDirectLight(GameTime gameTime){
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
-
-            // BeginCompute();
-
-            // _pointLightComputeRenderSystem.Draw(gameTime);
-            // _spotLightComputeRenderSystem.Draw(gameTime);
-
-            // EndCompute();
-
-
-
-
-            BeginDrawDirect();
-
-            _pointLightRenderSystem.Draw(gameTime);
-            
-
-            BeginDrawIndirect();
-
-            if (GameConfig.Graphics.skyBoxEnabled){
-                _iblEnvMapRenderSystem.Draw(gameTime);
-            }
-
-            BeginAccumulate();
-            _hdrGammaRenderSystem.Draw(gameTime);
-
-
-
-        }
-
-        private void BeginDrawDirect(){
-            ID3D11DeviceContext context = DX11Params.Singleton.Context;
+            RenderTargetManager.Singleton.ClearRenderTargets(context, new [] {"lightIndirect", "lightDirect"},  new Color4(0,0,0,0));
             ID3D11DepthStencilView depthStencilView = RenderTargetManager.Singleton.gBuffer.GetDepthStencil();
             ID3D11RenderTargetView directLightRTV = RenderTargetManager.Singleton.GetRenderTargetView("lightDirect");
             context.ClearRenderTargetView(directLightRTV, new Color4(0,0,0,0));
@@ -99,7 +85,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
         }
 
-        private void BeginDrawIndirect(){
+        private void BeginDrawIndirectLight(GameTime gameTime){
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
             ID3D11DepthStencilView depthStencilView = RenderTargetManager.Singleton.gBuffer.GetDepthStencil();
             ID3D11RenderTargetView indirectLightRTV = RenderTargetManager.Singleton.GetRenderTargetView("lightIndirect");
@@ -112,7 +98,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
         }
 
-        private void BeginAccumulate(){
+        private void BeginDrawAccumulate(GameTime gameTime){
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
 
             ID3D11DepthStencilView depthStencilView = RenderTargetManager.Singleton.gBuffer.GetDepthStencil();
@@ -132,7 +118,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
         }
 
 
-        private void BeginCompute()
+        private void BeginCompute(GameTime gameTime)
         {
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
 
@@ -144,7 +130,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             // context.CSSetShaderResource(2, GBuffer.Singleton.PositionSRV);
         }
 
-        private void EndCompute()
+        private void EndCompute(GameTime gameTime)
         {
 
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
@@ -155,6 +141,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             context.CSUnsetShaderResource(2);
             context.CSUnsetUnorderedAccessView(0);
         }
+
+
 
     }
 }

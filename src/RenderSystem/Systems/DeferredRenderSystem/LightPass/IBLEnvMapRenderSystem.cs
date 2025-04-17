@@ -17,9 +17,10 @@ using Rift.Components.Render;
 
 using Vector4 = System.Numerics.Vector4;
 using Rift.Config;
+using DefaultEcs.System;
 
 namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass;
-public class IBLEnvMapRenderSystem 
+public sealed class IBLEnvMapRenderSystem  : ISystem<GameTime>
 {
 
     private string _pixelShader = "IBL";
@@ -30,9 +31,11 @@ public class IBLEnvMapRenderSystem
 
     }
 
-   
+    public bool IsEnabled { get; set; } = true;
 
-    public  void Draw(GameTime gameTime)
+    
+
+    public void Update(GameTime state)
     {
         ID3D11DeviceContext context = DX11Params.Singleton.Context;
         AssetLoader assetLoader = AssetLoader.Singleton;
@@ -55,6 +58,11 @@ public class IBLEnvMapRenderSystem
         assetLoader.SetPixelShader(context, _pixelShader);
 
         context.DrawIndexed(assetLoader.GetIndexCount("FullScreenQuad"), 0, 0);
+    }
+
+    public void Dispose()
+    {
+        throw new System.NotImplementedException();
     }
 }
 

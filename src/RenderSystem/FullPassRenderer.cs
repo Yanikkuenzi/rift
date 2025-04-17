@@ -1,5 +1,5 @@
-﻿using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
+﻿using DefaultEcs;
+using Microsoft.Xna.Framework;
 using Rift.Config;
 using Rift.Loaders;
 using Rift.RenderSystem.Buffers;
@@ -27,43 +27,42 @@ namespace Rift.RenderSystem
 
 
         private DeferredRenderSystem _deferredRenderSystem;
-        private UIRenderSystem _uiRenderSystem;
+        // private UIRenderSystem _uiRenderSystem;
 
-        private TextureRenderSystem _textureRenderer;
+        // private TextureRenderSystem _textureRenderer;
 
-        private StatusBarRenderSystem _statusBarRenderSystem;
+        // private StatusBarRenderSystem _statusBarRenderSystem;
 
-        private DebugRenderSystem _debugRenderSystem;
+        // private DebugRenderSystem _debugRenderSystem;
 
-        public FullPassRenderer( WorldBuilder worldBuilder, CameraBuffer cameraBuffer)
+        public FullPassRenderer(World world, CameraBuffer cameraBuffer)
         {
 
 
-            _deferredRenderSystem = new DeferredRenderSystem(cameraBuffer, worldBuilder);
-            _uiRenderSystem = new UIRenderSystem(worldBuilder);
-            _textureRenderer = new TextureRenderSystem(cameraBuffer);
-            _statusBarRenderSystem = new StatusBarRenderSystem(cameraBuffer);
-            _debugRenderSystem = new DebugRenderSystem();
-            worldBuilder.AddSystem(_statusBarRenderSystem);
+            _deferredRenderSystem = new DeferredRenderSystem(cameraBuffer, world);
+            // _uiRenderSystem = new UIRenderSystem(worldBuilder);
+            // _textureRenderer = new TextureRenderSystem(cameraBuffer);
+            // _statusBarRenderSystem = new StatusBarRenderSystem(null);
+            // _debugRenderSystem = new DebugRenderSystem();
             CreateBuffers();
         }
 
         public void Update(GameTime gameTime)
         {
-            _uiRenderSystem.Update(gameTime);
+            // _uiRenderSystem.Update(gameTime);
         }
         public void Draw(GameTime gameTime)
         {
             BeginDraw();
 
 
-            _deferredRenderSystem.Draw(gameTime);
+            _deferredRenderSystem.Update(gameTime);
             // _textureRenderer.Draw();
 
             //_statusBarRenderSystem.Draw(gameTime);
 
         //    _debugRenderSystem.Draw(gameTime);
-           _uiRenderSystem.Draw(gameTime); 
+        //    _uiRenderSystem.Draw(gameTime); 
 
             DX11Params.Singleton.SwapChain.Present(1, PresentFlags.None);
         }

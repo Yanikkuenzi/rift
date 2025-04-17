@@ -4,8 +4,6 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework;
 
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
 
 using Vortice.Direct3D;
 using Vortice.Direct3D11;
@@ -21,52 +19,46 @@ using System.Collections.Generic;
 
 using Vector2 = System.Numerics.Vector2;
 using Vector3 = System.Numerics.Vector3;
+using DefaultEcs.System;
+using DefaultEcs;
 
-namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
-{
-    public class StatusBarRenderSystem : EntityDrawSystem
+namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass;
+    public sealed class StatusBarRenderSystem : AEntitySetSystem<GameTime>
     {
-
-
-        private ComponentMapper<StatusBarComponent> _statusBarMapper;
-        private ComponentMapper<TransformComponent> _transformMapper;
-        private CameraBuffer _camera;
-
-
-
-        public StatusBarRenderSystem(
-            CameraBuffer cameraBuffer
-        ) : base(Aspect.All(typeof(StatusBarComponent), typeof(TransformComponent)))
-        {
-            _camera = cameraBuffer;
-        }
-
-        public override void Initialize(IComponentMapperService mapperService)
-        {
-            _statusBarMapper = mapperService.GetMapper<StatusBarComponent>();
-            _transformMapper = mapperService.GetMapper<TransformComponent>();
+        public StatusBarRenderSystem(World world):  base(world.GetEntities()
+            .With<StatusBarComponent>()
+            .With<TransformComponent>() // Required for skeletal
+            .AsSet()){
             InitializeInstanceBuffer();
             InitializeRenderComponentBuffer();
-        }
+            }
 
-        public override void Draw(GameTime gameTime)
-        {
-            BeforeDraw();
+    protected override void PreUpdate(GameTime state)
+    {
+                BeforeDraw();
+
+    }
+
+    protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
+    {
+       
+    
+
+       
             List<Matrix4x4> localStatusBarTransforms = new List<Matrix4x4>();
             List<Matrix4x4> worldStatusBarTransforms = new List<Matrix4x4>();
             List<Vector2> statusFrames = new List<Vector2>();
             List<int> statusBarTextures = new List<int>();
-            foreach (var Entity in ActiveEntities){
-                StatusBarComponent statusBarComponent = _statusBarMapper.Get(Entity);
-
-                foreach (StatusBar statusBar in statusBarComponent.StatusBars){
-                    if (statusBar.IsActive){
-                        TransformComponent transform = _transformMapper.Get(Entity);
-                        localStatusBarTransforms.Add(statusBar.LocalTransform);
-                        worldStatusBarTransforms.Add(transform.WorldMatrix);
-                        statusFrames.Add(statusBar.SpriteIndex);
-                        statusBarTextures.Add(statusBar.SpriteSheetIndex);
-                    }
+                foreach (ref readonly Entity entity in entities){
+                    ref StatusBarComponent  statusBarComponent = ref entity.Get<StatusBarComponent>();
+                    foreach (StatusBar statusBar in statusBarComponent.StatusBars){
+                        if (statusBar.IsActive){
+                            ref TransformComponent transform = ref entity.Get<TransformComponent>();
+                            localStatusBarTransforms.Add(statusBar.LocalTransform);
+                            worldStatusBarTransforms.Add(transform.WorldMatrix);
+                            statusFrames.Add(statusBar.SpriteIndex);
+                            statusBarTextures.Add(statusBar.SpriteSheetIndex);
+                        }
                 }
                
             }
@@ -153,6 +145,5 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
 
         }
 
-
     }
-}
+
