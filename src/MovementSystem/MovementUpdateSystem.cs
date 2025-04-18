@@ -10,6 +10,8 @@ using Vector3 = System.Numerics.Vector3;
 public class MovementUpdateSystem :  AEntitySetSystem<GameTime>
 {
 
+    private Vector3 _itemOffset = Vector3.UnitY;
+    private Vector3 _bombOffset = Vector3.UnitY;
 
     public MovementUpdateSystem(World world): base(
         world.GetEntities()
@@ -18,6 +20,7 @@ public class MovementUpdateSystem :  AEntitySetSystem<GameTime>
         .AsSet()
         ){
         
+
     }
 
     protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
@@ -41,13 +44,13 @@ public class MovementUpdateSystem :  AEntitySetSystem<GameTime>
 
                     Entity itemEntity = itemMaybe.Value;
                     TransformComponent itemTransform = itemEntity.Get<TransformComponent>();
-                    itemTransform.Position =  transform.Position + Vector3.UnitY;
+                    itemTransform.Position =  transform.Position + _itemOffset;
 
                 } else if (bombMaybe.HasValue) {
 
                     Entity bombEntity = bombMaybe.Value;
                     TransformComponent bombTransform = bombEntity.Get<TransformComponent>();
-                    bombTransform.Position = transform.Position + Vector3.UnitY;
+                    bombTransform.Position = transform.Position + _bombOffset;
 
                 }
             }

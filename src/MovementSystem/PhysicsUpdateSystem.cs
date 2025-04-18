@@ -41,6 +41,7 @@ namespace Rift
                 
                 physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
                 
+                // TODO: rewrite
                 bool isThrownBomb = false;
               
                 isThrownBomb =  entity.Has<BombComponent>() && 
@@ -48,13 +49,10 @@ namespace Rift
                                 entity.Get<BombStateMachineComponent>().CurrentState == BombState.Thrown;
             
                 
-                if (isThrownBomb)
-                {
+                if (isThrownBomb) {
+                    Logger.Yanik("Bomb").Information("Updating bomb");
                     transform.Position = bodyReference.Pose.Position;
-                    Logger.Maddie("Bomb").Information($"Being thrown: {bodyReference.Velocity.Linear}");
-                }
-                else
-                {
+                } else {
                     Vector3 currentVelocity = bodyReference.Velocity.Linear;
                     Vector3 horizontalCurrent = new Vector3(currentVelocity.X, 0, currentVelocity.Z);
                     Vector3 horizontalTarget;

@@ -11,8 +11,7 @@ using Rift.Components.Render;
 using Rift.Config;
 using Rift.Enums;
 using DefaultEcs;
-using SharpDX.Win32;
-using SharpDX.MediaFoundation;
+
 
 public static class EntityFactory
 {
@@ -149,32 +148,56 @@ public static class EntityFactory
 
     }
 
-    public static Entity CreateBomb(Vector3 position, Matrix4x4 rotation, Vector3 scale, Vector3 physicsPos, string physicsShapeKey, string material, Rift.Enums.BombTypes bombType, RenderComponent renderComponent)
+    public static Entity CreateBomb(Vector3 position, Matrix4x4 rotation, Vector3 scale, string physicsShapeKey, string material, Rift.Enums.BombTypes bombType, RenderComponent renderComponent)
     {
+        
+        Logger.Yanik("Bomb").Information($"Create bomb entity at {position} with scale {scale}");
         var physicsSimulation = PhysicsSimulation.Singleton;
-        if (!physicsSimulation.hasShape(physicsShapeKey))
-        {
-            throw new Exception($"No physics Object with key '{physicsShapeKey}' in physics simulation");
+        if (!physicsSimulation.hasShape(physicsShapeKey)) {
+            Box bombBox = new Box(scale.X, scale.Y, scale.Z);
+            // Box bombBox = new Box(position.X, position.Y, position.Z);
+            physicsSimulation.AddShape(physicsShapeKey, bombBox);
         }
-        var entity = CreateEmptyEntity();
+
+        // Create the target entity for the bomb first and 
+        // pass it as a reference to the bomb component
+        var targetEntity = CreateEmptyEntity();
+        // Initialize target at the center of the map
+        var targetComponent = new TargetComponent();
+        // var targetTransformComponent = new TransformComponent(Vector3.UnitY, Matrix4x4.Identity, new Vector3(1f, .1f, 1f));
+        var targetTransformComponent = new TransformComponent(Vector3.UnitY, Matrix4x4.Identity, new Vector3(10f, .1f, 10f));
+        var targetMovementComponent = new MovementComponent(GameConfig.Bomb.AimingSpeed);
+        var targetInstanceRenderComponent = new RenderInstanceComponent(new RenderComponent("cube", "MatBlinn"), "Red");
+        targetInstanceRenderComponent.IsVisible = false;
+
+        targetEntity.Set(targetComponent);
+        targetEntity.Set(targetTransformComponent);
+        targetEntity.Set(targetInstanceRenderComponent);
+        targetEntity.Set(targetMovementComponent);
+
+
+        var bombEntity = CreateEmptyEntity();
         var transformComponent = new TransformComponent(position, rotation, scale);
         var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
-        var stateMachineComponent = new BombStateMachineComponent();
-        var itemComponent = new BombComponent(bombType);
-        var movementComponent = new MovementComponent(0f);
+        var itemComponent = new BombComponent(bombType, targetEntity);
+        var stateMachineComponent = new BombStateMachineComponent(itemComponent.CountdownDuration, itemComponent.ExplosionDuration);
+        var movementComponent = new MovementComponent();
+        // transformComponent.Debug = true;
 
         var renderKey = new RenderKeyComponent();
         renderKey.renderComponent = renderComponent;
-        entity.Set(renderKey);
-        entity.Set(transformComponent);
-        entity.Set(renderInstanceComponent);
-        entity.Set(stateMachineComponent);
-        entity.Set(movementComponent);
-        entity.Set(itemComponent);
+        bombEntity.Set(renderKey);
+        bombEntity.Set(transformComponent);
+        bombEntity.Set(renderInstanceComponent);
+        bombEntity.Set(stateMachineComponent);
+        bombEntity.Set(movementComponent);
+        bombEntity.Set(itemComponent);
 
-        physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
+        physicsSimulation.AddKinematicEntity(bombEntity, physicsShapeKey, position, CollisionLayerMask.Sensor, PhysicsObjectType.Bomb);
+        // physicsSimulation.AddDynamicEntity(bombEntity, physicsShapeKey, position, CollisionLayerMask.Environment, PhysicsObjectType.Bomb);
 
-        return entity;
+        Logger.Yanik("Bomb").Information($"Creat bomb entity at {position}");
+        return bombEntity;
     }
 
     public static void DestoryItem(Entity entity){

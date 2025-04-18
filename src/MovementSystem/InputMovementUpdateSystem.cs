@@ -26,12 +26,12 @@ public class InputMovementUpdateSystem : AEntitySetSystem<GameTime>
             
             if (entity.Has<KeyboardControllerComponent>()){
                 KeyboardControllerComponent keyboard = entity.Get<KeyboardControllerComponent>();
-                keyboard.Update(movementComponent);
+                keyboard.UpdateDirection(movementComponent);
             }
 
             if (entity.Has<GamepadControllerComponent>()){
                 GamepadControllerComponent gamepad = entity.Get<GamepadControllerComponent>();
-                gamepad.Update(movementComponent);
+                gamepad.UpdateDirection(movementComponent);
             }
          
         }

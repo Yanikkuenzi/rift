@@ -57,6 +57,10 @@ monodroid*.msi
 /CompiledContent/Windows/IgnoreMe.dll
 *.cachefile
 *.dll
+!fmod.dll
+!fmodstudio.dll 
+!fmodL.dll 
+!fmodstudioL.dll 
 *.VC.db
 *.VC.opendb
 

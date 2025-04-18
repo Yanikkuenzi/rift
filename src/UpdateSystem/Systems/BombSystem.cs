@@ -6,7 +6,7 @@ using System.Security.Cryptography.Xml;
 using DefaultEcs;
 using DefaultEcs.System;
 using Microsoft.Xna.Framework;
-
+using Rift.AudioSystem;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Components.Render;
@@ -57,7 +57,9 @@ namespace Rift.UpdateSystem.Systems
                 }
             }
 
-            switch (bombFsm.CurrentState) {
+            // Hide the target, only show it when aiming
+            bomb.TargetEntity.Get<RenderInstanceComponent>().IsVisible = false;
+                switch (bombFsm.CurrentState) {
                 case BombState.Thrown:
 
                     if (bombFsm.StartThrow) {
@@ -66,10 +68,10 @@ namespace Rift.UpdateSystem.Systems
                             physicsSimulation.RemoveKinematicPhysicsEntity(entity);
                             entity.Remove<KinematicPhysicsComponent>();
                         }
-                        physicsSimulation.AddDynamicEntity(entity, "bomb", entity.Get<TransformComponent>().Position, CollisionLayerMask.Item | CollisionLayerMask.Environment, PhysicsObjectType.Item);
+                        physicsSimulation.AddDynamicEntity(entity, "bomb", entity.Get<TransformComponent>().Position, CollisionLayerMask.Environment, PhysicsObjectType.Bomb);
                         bombFsm.StartThrow = false;
                         
-                        Logger.Maddie("Bomb").Information($"Removed kinematic component from bomb and added dynamic");
+                        Logger.Yanik("Bomb").Information($"Removed kinematic component from bomb and added dynamic");
                         Throw(entity, bombFsm, physicsSimulation);
                     }
                     Logger.Maddie("Bomb").Information($"Being thrown : { entity.Get<TransformComponent>().Position}");
@@ -108,8 +110,12 @@ namespace Rift.UpdateSystem.Systems
                     entity.Remove<ItemComponent>();
                     entity.Remove<ItemStateMachineComponent>();
                     entity.Remove<TransformComponent>();
-
+                    bomb.TargetEntity.Dispose();
                     entity.Dispose();
+                    break;
+                case BombState.Aiming:
+                    // Show the target while aiming
+                    bomb.TargetEntity.Get<RenderInstanceComponent>().IsVisible = true;
                     break;
                 default:
                     break;
@@ -133,6 +139,8 @@ namespace Rift.UpdateSystem.Systems
             var bombPosition = transform.Position;
             var entities = physicsSimulation.GetAllNearbyEntitiesSphere(bombPosition, bomb.ExplosionRadius);
 
+            SoundEffectsSystem.Instance.PlayRandomSpatialSound("Bomb", bombPosition);
+
             foreach (var nearbyEntity in entities)
             {   
                 if (nearbyEntity.entity.Has<PlayerStateMachineComponent>()){
@@ -140,6 +148,13 @@ namespace Rift.UpdateSystem.Systems
                     playerFSM.Stun();
                     Logger.Maddie("Bomb").Information($"Player stunned!");
                 }
+                
+                if (nearbyEntity.entity.Has<ItemStateMachineComponent>()){
+                    var itemFSM = nearbyEntity.entity.Get<ItemStateMachineComponent>();
+                    itemFSM.Fire(ItemTrigger.DestroyItem);
+                    Logger.Maddie("Bomb").Information($"Item Destroyed!");
+                }
+
             }
     
         }
@@ -181,26 +196,29 @@ namespace Rift.UpdateSystem.Systems
             var bodyHandle = physics.Body.Handle;
             var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
             physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
-            Vector3 throwVector = bombFsm.ThrowDirection * bombFsm.ThrowForce;
-            throwVector.Y = 5f;
+            var bomb = entityId.Get<BombComponent>();
+            var transformStart = entityId.Get<TransformComponent>();
+            var transformEnd = bomb.TargetEntity.Get<TransformComponent>();
 
-            bodyReference.ApplyLinearImpulse(throwVector); 
-            Logger.Maddie("Bomb").Information($"Bomb Thrown in direction : {throwVector}");
+            // Vector from the curent position of the bomb to the target position
+            Vector3 diff = (transformEnd.Position - transformStart.Position);
+            // The maximum height over the current bomb position the throw should reach
+            // Compute the Y-component of the throw vector using conservation of energy
+            // E_potential = E_kinetic => mgh = 1/2 mv^2 => v = sqrt(2gh)
+            Vector3 impulse = Vector3.Zero;
+            impulse.Y = (float)Math.Sqrt(2* GameConfig.Gravity * GameConfig.Bomb.ThrowHeight);
+            // Compute the time the bomb needs to go up and come back down
+            float t = 2*impulse.Y / GameConfig.Gravity;
+            // Compute the X and Z components of the throw vector using the time of flight
+            impulse.X = diff.X / t;
+            impulse.Z = diff.Z / t;
+
+            bodyReference.ApplyLinearImpulse(impulse); 
+            Logger.Yanik("Bomb").Information($"Bomb Thrown in direction : {impulse}");
 
         }
 
         public void throwMovement(PhysicsSimulation physicsSimulation) {}
 
-
-       
-
-
-        //ThrowBomb
-        public void ThrowBomb()
-        {
-            
-        }
-
-        
     }
 }

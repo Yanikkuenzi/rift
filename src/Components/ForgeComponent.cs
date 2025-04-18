@@ -1,4 +1,3 @@
-// Samuel
 using System.Collections.Generic;
 using System.Linq;
 using DefaultEcs;
@@ -6,49 +5,85 @@ using Rift.Components.FiniteStateMachines;
 
 namespace Rift.Components
 {
+    // Generic buffer class
+    public class Buffer<T>
+    {
+        private readonly List<T> _items;
+        private readonly int _capacity;
+
+        public Buffer(int capacity)
+        {
+            _capacity = capacity;
+            _items = new List<T>();
+        }
+
+        public bool Add(T item)
+        {
+            if (_items.Count >= _capacity) return false;
+            _items.Add(item);
+            return true;
+        }
+
+        public T Remove()
+        {
+            if (_items.Count == 0) return default;
+            var item = _items[0];
+            _items.RemoveAt(0);
+            return item;
+        }
+
+        // Helper functions
+        public bool IsEmpty() => _items.Count == 0;
+        public bool IsFull() => _items.Count >= _capacity;
+        public void Clear() => _items.Clear();
+        public int Count => _items.Count;
+        public List<T> Items => _items;
+
+        public List<T> ToList() => new List<T>(_items);
+    }
+
     public class ForgeComponent
     {
         public Enums.ForgeTypes ForgeType { get; private set; }
 
-        // Item buffers
-        private List<ItemComponent> _coalBuffer;
-        private List<ItemStateMachineComponent> _coalBufferStates;
-        private List<ItemComponent> _itemBuffer;
-        private List<ItemStateMachineComponent> _itemBufferStates;
-        private List<Entity> _outputBuffer;
-
         private const int bufferSize = 2;
+
+        private readonly Buffer<ItemComponent> _coalBuffer;
+        private readonly Buffer<ItemStateMachineComponent> _coalBufferStates;
+        private readonly Buffer<ItemComponent> _itemBuffer;
+        private readonly Buffer<ItemStateMachineComponent> _itemBufferStates;
+        private readonly Buffer<Entity> _outputBuffer;
 
         public ForgeComponent(Enums.ForgeTypes forgeType)
         {
             ForgeType = forgeType;
-            _coalBuffer = new List<ItemComponent>();
-            _coalBufferStates = new List<ItemStateMachineComponent>();
-            _itemBuffer = new List<ItemComponent>();
-            _itemBufferStates = new List<ItemStateMachineComponent>();
-            _outputBuffer = new List<Entity>();
+            _coalBuffer = new Buffer<ItemComponent>(bufferSize);
+            _coalBufferStates = new Buffer<ItemStateMachineComponent>(bufferSize);
+            _itemBuffer = new Buffer<ItemComponent>(bufferSize);
+            _itemBufferStates = new Buffer<ItemStateMachineComponent>(bufferSize);
+            _outputBuffer = new Buffer<Entity>(bufferSize);
         }
 
-        // Add item to buffer is not full yet
-        private bool AddToBuffer(List<ItemComponent> buffer, ItemComponent item)
-        {
-            if (buffer.Count < bufferSize) {
-                buffer.Add(item);
-                return true;
-            }
-            
-            return false;
-        }
+        // Public accessors for buffer interactions
+        public bool AddToCoalBuffer(ItemComponent item) => _coalBuffer.Add(item);
+        public bool AddToCoalBufferStates(ItemStateMachineComponent state) => _coalBufferStates.Add(state);
+        public bool AddToItemBuffer(ItemComponent item) => _itemBuffer.Add(item);
+        public bool AddToItemBufferStates(ItemStateMachineComponent state) => _itemBufferStates.Add(state);
+        public bool AddToOutputBuffer(Entity entity) => _outputBuffer.Add(entity);
 
-        private bool AddToBufferEntity(List<Entity> buffer, Entity item)
-        {
-            if (buffer.Count < bufferSize) {
-                buffer.Add(item);
-                return true;
-            }
-            
-            return false;
-        }
+        public ItemComponent RemoveFromCoalBuffer() => _coalBuffer.Remove();
+        public ItemStateMachineComponent RemoveFromCoalBufferStates() => _coalBufferStates.Remove();
+        public ItemComponent RemoveFromItemBuffer() => _itemBuffer.Remove();
+        public ItemStateMachineComponent RemoveFromItemBufferStates() => _itemBufferStates.Remove();
+        public Entity? RemoveFromOutputBuffer() => _outputBuffer.Remove();
+
+        public bool IsCoalBufferEmpty() => _coalBuffer.IsEmpty();
+        public bool IsItemBufferEmpty() => _itemBuffer.IsEmpty();
+        public bool IsOutputBufferEmpty() => _outputBuffer.IsEmpty();
+
+        public bool IsCoalBufferFull() => _coalBuffer.IsFull();
+        public bool IsItemBufferFull() => _itemBuffer.IsFull();
+        public bool IsOutputBufferFull() => _outputBuffer.IsFull();
 
         private bool AddToBufferStates(List<ItemStateMachineComponent> bufferStates, ItemStateMachineComponent itemState)
         {
@@ -112,7 +147,7 @@ namespace Rift.Components
             return buffer.Count >= bufferSize;
         }
 
-        public void emptyBuffers()
+        public void EmptyBuffers()
         {
             _coalBuffer.Clear();
             _coalBufferStates.Clear();
@@ -121,42 +156,21 @@ namespace Rift.Components
             _outputBuffer.Clear();
         }
 
-        // Public methods for buffer interaction
-        public bool AddToCoalBuffer(ItemComponent item) => AddToBuffer(_coalBuffer, item);
-        public bool AddToCoalBufferStates(ItemStateMachineComponent itemState) => AddToBufferStates(_coalBufferStates, itemState);
-        public bool AddToItemBuffer(ItemComponent item) => AddToBuffer(_itemBuffer, item);
-        public bool AddToItemBufferStates(ItemStateMachineComponent itemState) => AddToBufferStates(_itemBufferStates, itemState);
-        public bool AddToOutputBuffer(Entity entity) => AddToBufferEntity(_outputBuffer, entity);
-
-        public ItemComponent RemoveFromCoalBuffer() => RemoveFromBuffer(_coalBuffer);
-        public ItemStateMachineComponent RemoveFromCoalBufferStates() => RemoveFromBufferStates(_coalBufferStates);
-        public ItemComponent RemoveFromItemBuffer() => RemoveFromBuffer(_itemBuffer);
-        public ItemStateMachineComponent RemoveFromItemBufferStates() => RemoveFromBufferStates(_itemBufferStates);
-        public Entity? RemoveFromOutputBuffer() => RemoveFromBufferEntity(_outputBuffer);
-
-        public bool IsCoalBufferEmpty() => IsBufferEmpty(_coalBuffer);
-        public bool IsItemBufferEmpty() => IsBufferEmpty(_itemBuffer);
-        public bool IsOutputBufferEmpty() => IsBufferEntityEmpty(_outputBuffer);
-
-        public bool IsCoalBufferFull() => IsBufferFull(_coalBuffer);
-        public bool IsItemBufferFull() => IsBufferFull(_itemBuffer);
-        public bool IsOutputBufferFull() => IsBufferEntityFull(_outputBuffer);
-
-
+        // Check for recipe in item buffer (2 types)
         public bool HasItemCombination(Enums.ItemTypes type1, Enums.ItemTypes type2)
         {
             if (_itemBuffer.Count != 2) return false;
 
-            var types = _itemBuffer.Select(item => item.ItemType).ToList();
+            var types = _itemBuffer.Items.Select(item => item.ItemType).ToList();
             return types.Contains(type1) && types.Contains(type2);
         }
 
+        // Check if single type contained in item buffer
         public bool HasItem(Enums.ItemTypes type)
         {
-            if (IsItemBufferEmpty()) return false;
+            if (_itemBuffer.IsEmpty()) return false;
 
-            var types = _itemBuffer.Select(item => item.ItemType).ToList();
-            return types.Contains(type);
+            return _itemBuffer.Items.Any(item => item.ItemType == type);
         }
     }
 }

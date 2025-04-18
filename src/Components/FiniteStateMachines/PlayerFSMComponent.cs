@@ -17,20 +17,13 @@ namespace Rift.Components.FiniteStateMachines
     public class PlayerStateMachineComponent : StateMachineComponent<PlayerState, PlayerTrigger>
     {
         // is player carrying flag
-        private bool _isCarrying;
-
         private bool _isBomb;
 
         public AnimationRuntimeComponent animationRuntime;
         private bool _canDash = true;
         private double dashCoolDownTimer;
-        private double maxDashCoolDown;
-
-        
         
         // getter
-        public bool IsCarrying => _isCarrying;
-
         public bool IsBomb => _isBomb;
         
         private event Action<bool> _onCarryingChanged;
@@ -53,9 +46,10 @@ namespace Rift.Components.FiniteStateMachines
         public Entity? Item => Player.Item;
         public Entity? Bomb => Player.Bomb;
         
+        public bool IsCarrying => Item.HasValue || Bomb.HasValue;
+
         public PlayerStateMachineComponent(CharacterComponent player) : base(PlayerState.Idle)
         {
-            maxDashCoolDown = GameConfig.Player.DashCoolDown;
             Player = player;
             
             // all state transitions
@@ -121,9 +115,6 @@ namespace Rift.Components.FiniteStateMachines
         {
             if (CanPickupItem())
             {
-                _isCarrying = true;
-                _onCarryingChanged?.Invoke(true);
-
                 if (!isBomb) {
                     _isBomb = false;
                     Player.Item = entity;
@@ -142,20 +133,17 @@ namespace Rift.Components.FiniteStateMachines
                 }else{
                     animationRuntime.SetAnimation("IdleCarry", true);
                     animationRuntime.SetSpeed(1.0f);
-
                 }
-
                 
             }
         }
         
         public void DropItem()
         {
-            if (_isCarrying)
+            if (IsCarrying)
             {
                 Player.Item = null;
                 Player.Bomb = null;
-                _isCarrying = false;
                 _isBomb = false;
                 _onCarryingChanged?.Invoke(false);
                 Logger.Bruce($"Player {Player.Name}").Information("Now Dropped an Item");
@@ -176,7 +164,7 @@ namespace Rift.Components.FiniteStateMachines
         private bool CanPickupItem()
         {
             // already carrying or stunned
-            if (_isCarrying || CurrentState == PlayerState.Stunned)
+            if (IsCarrying || CurrentState == PlayerState.Stunned)
                 return false;
                 
             return true;
@@ -200,7 +188,7 @@ namespace Rift.Components.FiniteStateMachines
                     break;
             }
             
-            if (_isCarrying) //penalty : player slightly slower when carrying item
+            if (IsCarrying) //penalty : player slightly slower when carrying item
             {
                 baseSpeed *= GameConfig.Player.CarryingSpeedMultiplier;
             }
@@ -210,7 +198,7 @@ namespace Rift.Components.FiniteStateMachines
 
         public void Stun() {
             
-            if (_isCarrying) {
+            if (IsCarrying) {
                 if (!IsBomb)  ItemToDelete = Item;
                 else BombToDelete = Bomb;
             }
@@ -220,7 +208,7 @@ namespace Rift.Components.FiniteStateMachines
         
         private void UpdateDashCoolDownState(GameTime gameTime){
                 if (!_canDash) dashCoolDownTimer += gameTime.ElapsedGameTime.TotalSeconds;
-                if (dashCoolDownTimer >= maxDashCoolDown){
+                if (dashCoolDownTimer >= GameConfig.Player.DashCoolDown){
                     dashCoolDownTimer = 0;
                     _canDash = true;
                 }
@@ -236,10 +224,6 @@ namespace Rift.Components.FiniteStateMachines
                     {
                         Fire(PlayerTrigger.StartWalk);
                     }
-                    // else if (controllerComponent.IsDashPressed)
-                    // {
-                    //     Fire(PlayerTrigger.StartDash);
-                    // }
                     break;
                    
                 case PlayerState.Walking:

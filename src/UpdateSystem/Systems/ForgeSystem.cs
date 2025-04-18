@@ -1,18 +1,18 @@
 using Microsoft.Xna.Framework;
 
+using Rift.Config;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Components.Render;
-using Rift.Input;
-using Rift.Loaders;
 using System;
 using Vector3 = System.Numerics.Vector3;
+using Vector2 = System.Numerics.Vector2;
 using Matrix = System.Numerics.Matrix4x4;
 using BepuPhysics.Collidables;
 using DefaultEcs;
 using DefaultEcs.System;
+using Rift.AudioSystem;
 
-//Samuel
 namespace Rift.UpdateSystem.Systems
 {
     public class ForgeSystem :  AEntitySetSystem<GameTime>
@@ -24,8 +24,8 @@ namespace Rift.UpdateSystem.Systems
         // private ComponentMapper<BombStateMachineComponent> _bombStateMachineMapper;
         // private ComponentMapper<RenderInstanceComponent> _renderInstanceMapper;
 
-        //private PhysicsSimulation _physicsSimulation;
-
+        // Alternate item position on top of forge
+        // May be removed in the future if items aren't displayed physically
         bool alternateOutput = false;
 
         //Box wall = new Box(0.5f, 0.5f, 0.5f);
@@ -54,236 +54,262 @@ namespace Rift.UpdateSystem.Systems
                 var stateMachine = entity.Get<ForgeStateMachineComponent>();
                 var renderInstance = entity.Get<RenderInstanceComponent>();
 
-                // ADD PLAYER INTERACTION
-
                 bool coalBufferEmpty = forge.IsCoalBufferEmpty();
                 bool itemBufferFull = forge.IsItemBufferFull();
                 bool outputBufferFull = forge.IsOutputBufferFull();
 
+                // Update FSM of forge
                 stateMachine.UpdateState(gameTime, coalBufferEmpty, itemBufferFull, outputBufferFull);
 
-                if (stateMachine.CurrentState == ForgeState.Warm)
-                {
-                // Coal exists in the forge - switch to emissive material
-                // Note - later we could change this to like a nice fire that activates when there is coal but for now just changing the material helps
-                    if (forge.ForgeType == Enums.ForgeTypes.BasicForge)
-                    {
-                        renderInstance.changeMaterial("GreenGlow");
-                    }
-                    else if (forge.ForgeType == Enums.ForgeTypes.BombForge)
-                    {
-                        renderInstance.changeMaterial("BombForgeEmission");
-                    }
-                } else {
-                    renderInstance.changeMaterial("ForgeBase");
-                }
+                // Check if color change after state transition
+                // Maybe in the future add a color when crafting is done (short 1-2 seconds indicator)
+                ProcessColorChanges(stateMachine, renderInstance);
 
-                if (stateMachine.CurrentState == ForgeState.Warm && stateMachine._tookCoal)
-                {
-                    ItemComponent coal = forge.RemoveFromCoalBuffer();
-                    ItemStateMachineComponent coalState = forge.RemoveFromCoalBufferStates();
-                    coalState.Fire(ItemTrigger.DestroyItem);
-                    stateMachine._tookCoal = false;
-                }
+                // Check if coal needs to be removed from buffer and destroyed
+                ProcessCoalRemoval(stateMachine, forge);
 
+                // Create items after crafting
                 if (stateMachine.CurrentState == ForgeState.Finished)
                 {
+                    ProcessCraftedItems(forge, stateMachine, transform, ref alternateOutput);
+                }
 
-                    if (forge.ForgeType == Enums.ForgeTypes.BasicForge)
-                    {
-                        if (forge.HasItemCombination(Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.Iron))
-                        {
-                            RenderComponent renderComponent = new RenderComponent(
-                                "orb1",
-                                "MatBlinn");
+                var statusBarComponent = entity.Get<StatusBarComponent>();
 
-                            Vector3 pos;
-
-                            if (alternateOutput)
-                            {
-                                pos = new Vector3(1f, 0.0f, 0.4f);
-                                alternateOutput = false;
-                            }
-                            else
-                            {
-                                pos = new Vector3(1f, 0.0f, -0.1f);
-                                alternateOutput = true;
-                            }
-
-                            pos = transform.Position + pos;
-
-                            var physicsSimulation = PhysicsSimulation.Singleton;
-                            Box itemBox = new Box(pos.X, pos.Y, pos.Z);
-                            physicsSimulation.AddShape("item", itemBox);
-
-                            Entity craftedItem = EntityFactory.CreateItem(
-                                pos,
-                                Matrix.Identity,
-                                new Vector3(0.5f),
-                                pos,
-                                "item",
-                                "DarkGreenGlow",
-                                Enums.ItemTypes.OrbSmall,
-                                renderComponent
-                                );
-
-                            ItemStateMachineComponent craftedItemFSM = craftedItem.Get<ItemStateMachineComponent>();
-                            craftedItemFSM.lockedForge = true;
-                            craftedItemFSM.Fire(ItemTrigger.UseItem);
-
-                            forge.AddToOutputBuffer(craftedItem);
-                            Logger.Samuel($"Forge: {forge}").Information($"crafted small orb");
-                        }
-
-                        if (forge.HasItemCombination(Enums.ItemTypes.CrystalStrong, Enums.ItemTypes.Iron))
-                        {
-                            RenderComponent renderComponent = new RenderComponent(
-                                "orb1",
-                                "MatBlinn"
-                            );
-
-                            Vector3 pos;
-
-                            if (alternateOutput)
-                            {
-                                pos = new Vector3(1f, 0.0f, 0.4f);
-                                alternateOutput = false;
-                            }
-                            else
-                            {
-                                pos = new Vector3(1f, 0.0f, -0.1f);
-                                alternateOutput = true;
-                            }
-
-                            pos = transform.Position + pos;
-
-                            var physicsSimulation = PhysicsSimulation.Singleton;
-                            Box itemBox = new Box(pos.X, pos.Y, pos.Z);
-                            physicsSimulation.AddShape("item", itemBox);
-
-                            Entity craftedItem = EntityFactory.CreateItem(
-                                pos,
-                                Matrix.Identity,
-                                new Vector3(0.25f),
-                                pos,
-                                "item",
-                                "GreenGlow",
-                                Enums.ItemTypes.OrbLarge,
-                                renderComponent
-                                );
-
-                            ItemStateMachineComponent craftedItemFSM = craftedItem.Get<ItemStateMachineComponent>();
-                            craftedItemFSM.lockedForge = true;
-                            craftedItemFSM.Fire(ItemTrigger.UseItem);
-
-                            forge.AddToOutputBuffer(craftedItem);
-                            Logger.Samuel($"Forge: {forge}").Information($"crafted large orb");
-
-                        }
-                    }
-
-
-                    if (forge.ForgeType == Enums.ForgeTypes.BombForge)
-                    {
-                        if (forge.HasItemCombination(Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.Iron))
-                        {
-                            RenderComponent renderComponent = new RenderComponent(
-                                "bomb",
-                                "MatBlinn");
-
-                            Vector3 pos;
-
-                            if (alternateOutput)
-                            {
-                                pos = new Vector3(1f, 0.0f, 0.4f);
-                                alternateOutput = false;
-                            }
-                            else
-                            {
-                                pos = new Vector3(1f, 0.0f, -0.1f);
-                                alternateOutput = true;
-                            }
-
-                            pos = transform.Position + pos;
-
-                            var physicsSimulation = PhysicsSimulation.Singleton;
-                            Box bombBox = new Box(pos.X, pos.Y, pos.Z);
-                            physicsSimulation.AddShape("bomb", bombBox);
-
-                            Entity craftedBomb = EntityFactory.CreateBomb(
-                                pos,
-                                Matrix.Identity,
-                                new Vector3(0.7f),
-                                pos,
-                                "bomb",
-                                "BombMaterial",
-                                Enums.BombTypes.StandardBomb,
-                                renderComponent
-                                );
-
-                            BombStateMachineComponent craftedBombFSM = craftedBomb.Get<BombStateMachineComponent>();
-                            craftedBombFSM.lockedForge = true;
-
-                            forge.AddToOutputBuffer(craftedBomb);
-                            Logger.Samuel($"Forge: {forge}").Information($"crafted standard bomb");
-                        }
-
-                        if (forge.HasItemCombination(Enums.ItemTypes.Diamond, Enums.ItemTypes.Iron))
-                        {
-                            RenderComponent renderComponent = new RenderComponent(
-                                "cube",
-                                "MatBlinn"
-                            );
-
-                            Vector3 pos;
-
-                            if (alternateOutput)
-                            {
-                                pos = new Vector3(1f, 0.0f, 0.4f);
-                                alternateOutput = false;
-                            }
-                            else
-                            {
-                                pos = new Vector3(1f, 0.0f, -0.1f);
-                                alternateOutput = true;
-                            }
-
-                            pos = transform.Position + pos;
-
-                            var physicsSimulation = PhysicsSimulation.Singleton;
-                            Box bombBox = new Box(pos.X, pos.Y, pos.Z);
-                            physicsSimulation.AddShape("bomb", bombBox);
-
-                            Entity craftedBomb = EntityFactory.CreateBomb(
-                                pos,
-                                Matrix.Identity,
-                                new Vector3(0.5f),
-                                pos,
-                                "bomb",
-                                "Yellow",
-                                Enums.BombTypes.RiverBomb,
-                                renderComponent
-                                );
-
-                            BombStateMachineComponent craftedBombFSM = craftedBomb.Get<BombStateMachineComponent>();
-                            craftedBombFSM.lockedForge = true;
-
-                            forge.AddToOutputBuffer(craftedBomb);
-                            Logger.Samuel($"Forge: {forge}").Information($"crafted river bomb");
-
-                        }
-                    }
-
-
-
-                    ItemComponent item1 = forge.RemoveFromItemBuffer();
-                    ItemComponent item2 = forge.RemoveFromItemBuffer();
-                    ItemStateMachineComponent itemState1 = forge.RemoveFromItemBufferStates();
-                    ItemStateMachineComponent itemState2 = forge.RemoveFromItemBufferStates();
-                    itemState1.Fire(ItemTrigger.DestroyItem);
-                    itemState2.Fire(ItemTrigger.DestroyItem);
+                if (statusBarComponent != null) 
+                {
+                    UpdateStatusBar(statusBarComponent, stateMachine);
                 }
             }
+        }
+
+        // Processes the color change triggers
+        private void ProcessColorChanges(ForgeStateMachineComponent stateMachine, RenderInstanceComponent renderInstance)
+        {
+            if (stateMachine.changeColorCold)
+            {
+                renderInstance.changeMaterial("ForgeBase");
+                stateMachine.changeColorCold = false;
+            }
+
+            if (stateMachine.changeColorWarm)
+            {
+                renderInstance.changeMaterial("Orange");
+                stateMachine.changeColorWarm = false;
+            }
+
+            if (stateMachine.changeColorCrafting)
+            {
+                renderInstance.changeMaterial("Yellow");
+                stateMachine.changeColorCrafting = false;
+            }
+
+            if (stateMachine.changeColorFull)
+            {
+                renderInstance.changeMaterial("Red");
+                stateMachine.changeColorFull = false;
+            }
+        }
+
+        // Removes coal from the forge buffer if needed and destroys it
+        private void ProcessCoalRemoval(ForgeStateMachineComponent stateMachine, ForgeComponent forge)
+        {
+            if (stateMachine.CurrentState == ForgeState.Warm && stateMachine._tookCoal)
+            {
+                // Check if coal needs to be removed from buffer and destroyed
+                ItemComponent coal = forge.RemoveFromCoalBuffer();
+                ItemStateMachineComponent coalState = forge.RemoveFromCoalBufferStates();
+                coalState.Fire(ItemTrigger.ForgeDestroy);
+                stateMachine._tookCoal = false;
+            }
+        }
+
+        // Processes item or bomb creation when crafting is done
+        private void ProcessCraftedItems(ForgeComponent forge, ForgeStateMachineComponent stateMachine, TransformComponent transform, ref bool alternateOutput)
+        {
+            // Basic forge item creation
+            if (forge.ForgeType == Enums.ForgeTypes.BasicForge)
+            {
+                // Check for small orb recipe and create item
+                if (forge.HasItemCombination(Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.Iron))
+                {
+                    RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
+
+                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1.5f, 0.0f, 0.6f), new Vector3(1.5f, 0.0f, -0.6f));
+
+                    var physicsSimulation = PhysicsSimulation.Singleton;
+                    Box itemBox = new Box(pos.X, pos.Y, pos.Z);
+                    physicsSimulation.AddShape("item", itemBox);
+
+                    Entity craftedItem = EntityFactory.CreateItem(
+                        pos,
+                        Matrix.Identity,
+                        new Vector3(0.5f),
+                        pos,
+                        "item",
+                        "DarkGreenGlow",
+                        Enums.ItemTypes.OrbSmall,
+                        renderComponent
+                    );
+
+                    // Prevent item from being picked up without interacting with forge
+
+                    ItemStateMachineComponent craftedItemFSM = craftedItem.Get<ItemStateMachineComponent>();
+                    craftedItemFSM.lockedForge = true;
+                    craftedItemFSM.Fire(ItemTrigger.UseItem);
+
+                    forge.AddToOutputBuffer(craftedItem);
+                    Logger.Samuel($"Forge: {forge}").Information($"crafted small orb");
+                }
+
+                // Check for large orb recipe and create item
+                if (forge.HasItemCombination(Enums.ItemTypes.CrystalStrong, Enums.ItemTypes.Iron))
+                {
+                    RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
+
+                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1.5f, 0.0f, 0.6f), new Vector3(1.5f, 0.0f, -0.6f));
+
+                    var physicsSimulation = PhysicsSimulation.Singleton;
+                    Box itemBox = new Box(pos.X, pos.Y, pos.Z);
+                    physicsSimulation.AddShape("item", itemBox);
+
+                    Entity craftedItem = EntityFactory.CreateItem(
+                        pos,
+                        Matrix.Identity,
+                        new Vector3(0.25f),
+                        pos,
+                        "item",
+                        "GreenGlow",
+                        Enums.ItemTypes.OrbLarge,
+                        renderComponent
+                    );
+
+                    // Prevent item from being picked up without interacting with forge
+
+                            ItemStateMachineComponent craftedItemFSM = craftedItem.Get<ItemStateMachineComponent>();
+                            craftedItemFSM.lockedForge = true;
+                            craftedItemFSM.Fire(ItemTrigger.UseItem);
+
+                    forge.AddToOutputBuffer(craftedItem);
+                    Logger.Samuel($"Forge: {forge}").Information($"crafted large orb");
+                }
+                        SoundEffectsSystem.Instance.PlaySpatialSound("OrbForgeDone", transform.Position);
+            }
+
+            // Bomb forge item creation
+            if (forge.ForgeType == Enums.ForgeTypes.BombForge)
+            {
+                // Check for standard bomb recipe and create item
+                if (forge.HasItemCombination(Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.Iron))
+                {
+                    RenderComponent renderComponent = new RenderComponent("bomb", "MatBlinn");
+
+                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1.5f, 0.0f, 0.6f), new Vector3(1.5f, 0.0f, -0.6f));
+
+                    var physicsSimulation = PhysicsSimulation.Singleton;
+                    Box bombBox = new Box(pos.X, pos.Y, pos.Z);
+                    physicsSimulation.AddShape("bomb", bombBox);
+
+                    Entity craftedBomb = EntityFactory.CreateBomb(
+                        pos,
+                        Matrix.Identity,
+                        new Vector3(0.7f),
+                        "bomb",
+                        "BombMaterial",
+                        Enums.BombTypes.StandardBomb,
+                        renderComponent
+                    );
+                    // Prevent item from being picked up without interacting with forge
+                            BombStateMachineComponent craftedBombFSM = craftedBomb.Get<BombStateMachineComponent>();
+                            craftedBombFSM.lockedForge = true;
+
+                    forge.AddToOutputBuffer(craftedBomb);
+                    Logger.Samuel($"Forge: {forge}").Information($"crafted standard bomb");
+                }
+
+                // Check for river bomb recipe and create item
+                if (forge.HasItemCombination(Enums.ItemTypes.Diamond, Enums.ItemTypes.Iron))
+                {
+                    RenderComponent renderComponent = new RenderComponent("bomb", "MatBlinn");
+
+                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1.5f, 0.0f, 0.6f), new Vector3(1.5f, 0.0f, -0.6f));
+
+                    var physicsSimulation = PhysicsSimulation.Singleton;
+                    Box bombBox = new Box(pos.X, pos.Y, pos.Z);
+                    physicsSimulation.AddShape("bomb", bombBox);
+
+                    Entity craftedBomb = EntityFactory.CreateBomb(
+                        pos,
+                        Matrix.Identity,
+                        new Vector3(0.5f),
+                        "bomb",
+                        "BombMaterial",
+                        Enums.BombTypes.RiverBomb,
+                        renderComponent
+                    );
+
+                    // Prevent item from being picked up without interacting with forge
+
+                            BombStateMachineComponent craftedBombFSM = craftedBomb.Get<BombStateMachineComponent>();
+                            craftedBombFSM.lockedForge = true;
+
+                    forge.AddToOutputBuffer(craftedBomb);
+                    Logger.Samuel($"Forge: {forge}").Information($"crafted river bomb");
+                }
+                        SoundEffectsSystem.Instance.PlaySpatialSound("BombForgeDone", transform.Position);
+            }
+
+            // Remove items from input buffer and destroy them after crafting is done
+            ItemComponent item1 = forge.RemoveFromItemBuffer();
+            ItemComponent item2 = forge.RemoveFromItemBuffer();
+            ItemStateMachineComponent itemState1 = forge.RemoveFromItemBufferStates();
+            ItemStateMachineComponent itemState2 = forge.RemoveFromItemBufferStates();
+            itemState1.Fire(ItemTrigger.ForgeDestroy);
+            itemState2.Fire(ItemTrigger.ForgeDestroy);
+            stateMachine._craftingTimer = 0;
+        }
+
+        // Alternate between output item location
+        private Vector3 GetAlternatePosition(Vector3 basePosition, ref bool alternateFlag, Vector3 optionA, Vector3 optionB)
+        {
+            Vector3 offset = alternateFlag ? optionA : optionB;
+            alternateFlag = !alternateFlag;
+            return basePosition + offset;
+        }
+
+        // Update status bar based on left column of spritesheet
+        private void UpdateStatusBar(StatusBarComponent statusBarComponent, ForgeStateMachineComponent stateMachine)
+        {
+            int totalFramesCoal = 6; // ignore empty sprite
+            int totalFramesCrafting = 7;
+
+            float progressCoal = (float)(stateMachine._coalTimer / GameConfig.Forge.heatDuration);
+            float progressCrafting = (float)(stateMachine._craftingTimer / GameConfig.Forge.craftingDuration);
+
+            progressCoal = Math.Clamp(progressCoal, 0f, 1f);
+            progressCrafting = Math.Clamp(progressCrafting, 0f, 1f);
+
+            // Inverted row index
+            int frameCoal = totalFramesCoal - (int)(progressCoal * totalFramesCoal);
+
+            // Normal row index
+            int frameCrafting = (int)(progressCrafting * totalFramesCrafting);
+
+            frameCoal = Math.Clamp(frameCoal, 1, totalFramesCoal);
+            frameCrafting = Math.Clamp(frameCrafting, 0, totalFramesCrafting - 1);
+
+            // Grab index at first column
+            if (stateMachine.CurrentState == ForgeState.Cold) {
+                statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, 0);
+                statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, 0);
+            } else {
+                statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, frameCoal);
+                statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, frameCrafting);
+            }
+
+            // Recompute sprite transform
+            statusBarComponent.StatusBars[0].SetLocalTransform();
+            statusBarComponent.StatusBars[1].SetLocalTransform();
         }
     }
 }

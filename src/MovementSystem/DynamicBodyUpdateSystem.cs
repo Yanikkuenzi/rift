@@ -27,10 +27,7 @@ public class DynamicBodyTransformUpdateSystem : AEntitySetSystem<GameTime>
             var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
             transform.Position = bodyReference.Pose.Position;
         }
-
     }
-
-
 }
 
 

@@ -6,10 +6,12 @@ using System.Security.Cryptography.Xml;
 using System.Threading.Tasks.Dataflow;
 using DefaultEcs;
 using DefaultEcs.System;
+using System.Windows.Forms;
 using Microsoft.Xna.Framework;
+using Rift.AudioSystem;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
-using SharpDX.MediaFoundation;
+using Rift.Config;
 
 // Yanik - Update
 namespace Rift.UpdateSystem.Systems
@@ -104,28 +106,35 @@ namespace Rift.UpdateSystem.Systems
             Entity? closeForge = null;
 
 
-            // Compute close item that can be picked up
-            // TODO: pick closest item instead of arbitrary one in the sphere
-            var entities = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f);
-            foreach (var nearbyEntity in entities)
+            // Compute closest item that can be picked up
+            var items = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Item);
+            foreach (var nearbyEntity in items)
             {
 
-                if (nearbyEntity.entity.Has<ItemComponent>())
+                if (nearbyEntity.entity.Has<ItemComponent>() && !closeItem.HasValue)
                 {
                     closeItem = nearbyEntity.entity;
+                    break;
                 }
+            }
+            
+            var bombs = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Bomb);
+            foreach (var nearbyEntity in bombs)
+            {
 
-                if (nearbyEntity.entity.Has<BombComponent>())
+                if (nearbyEntity.entity.Has<BombComponent>() && !closeBomb.HasValue)
                 {
                     closeBomb = nearbyEntity.entity;
+                    break;
                 }
             }
 
-            var entitiesForge = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Environment);
-            foreach (var nearbyEntity in entitiesForge)
+            // Compute closest forge that can be interacted with
+            var forges = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Forge);
+            foreach (var nearbyEntity in forges)
             {
 
-                if (nearbyEntity.entity.Has<ForgeComponent>())
+                if (nearbyEntity.entity.Has<ForgeComponent>() && !closeForge.HasValue)
                 {
                     closeForge = nearbyEntity.entity;
                     break;
@@ -135,14 +144,12 @@ namespace Rift.UpdateSystem.Systems
             // Update Controller State
             controller.Update();
             // Update direction of movement component
-            controller.Update(movement);
-            // Update add item if interact to character
+            controller.UpdateDirection(movement);
 
             if (closeItem.HasValue)
             {
-                // Remove item from other player, if exists.
-                // This probably should be done somewhere else,
-                // but here is the last point where we have access to the character mapper
+                // Handle item stealing
+
                 if (controller.WasInteractPressed) {
                     foreach (Entity player in activeEntities)
                     {
@@ -158,13 +165,27 @@ namespace Rift.UpdateSystem.Systems
                     }
                 }
                 // Give the item to the player picking it up
-                controller.Update(stateMachine, closeItem.Value.Get<ItemStateMachineComponent>(), closeItem.Value);
+                controller.Update(stateMachine, closeItem.Value.Get<ItemStateMachineComponent>(), closeItem.Value, transform.Position);
 
             }
 
             if (closeBomb.HasValue)
             {
-                controller.Update(stateMachine, closeBomb.Value.Get<BombStateMachineComponent>(), closeBomb.Value);
+                if (controller.WasInteractPressed) {
+                    foreach (Entity player in activeEntities)
+                    {
+                        if (!player.Has<CharacterComponent>() || player == entity) continue;
+                        CharacterComponent victim = player.Get<CharacterComponent>();
+
+                        if (victim.Bomb.HasValue){
+                            if (victim.Bomb.Value == closeBomb.Value) {
+                                victim.Item = null;
+                                Logger.Yanik("Item").Information($"Item removed from player {victim.Name}");
+                            } 
+                        }
+                    }
+                }
+                controller.Update(stateMachine, closeBomb.Value.Get<BombStateMachineComponent>(), closeBomb.Value, transform.Position);
             }
 
             if (closeForge.HasValue)
@@ -178,10 +199,29 @@ namespace Rift.UpdateSystem.Systems
                     closeForge
                     );
             }
+
             // Update statemachine depending on controller
             stateMachine.UpdateState(controller, gameTime);
-            // Update movementcomponent depending on controller
+            // Update statemachine depending on movementcomponent
             stateMachine.Update(movement);
+
+            AimBomb(controller, character);
+        }
+
+        // Updates the target position of the bomb if the 
+        // player is carrying one and currently aiming
+        public void AimBomb(BaseControllerComponent controller, CharacterComponent character)
+        {
+            if (!character.Bomb.HasValue) return;
+
+            BombStateMachineComponent bombFSM = character.Bomb.Value.Get<BombStateMachineComponent>();
+            // Don't need to do anything if the player is not aiming at the moment
+            if (bombFSM.CurrentState != BombState.Aiming) return;
+
+            BombComponent bomb = character.Bomb.Value.Get<BombComponent>();
+            MovementComponent movement = bomb.TargetEntity.Get<MovementComponent>();
+            controller.UpdateAim(movement);
         }
     }
+
 }

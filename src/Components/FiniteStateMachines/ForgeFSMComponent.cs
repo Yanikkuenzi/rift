@@ -1,9 +1,5 @@
-// Yanik
-
 using System;
 using Microsoft.Xna.Framework;
-using Stateless;
-using Rift.Input;
 using Rift.Config;
 using System.Runtime.InteropServices;
 using Vector3 = System.Numerics.Vector3;
@@ -27,60 +23,81 @@ namespace Rift.Components.FiniteStateMachines
     public class ForgeStateMachineComponent : StateMachineComponent<ForgeState, ForgeTrigger>
     {
         // Timer to check if forge still has fuel
-        private double _coalTimer;
+        public double _coalTimer;
 
-        private double _craftingTimer;
+        // Timer to check if crafting is done
+        public double _craftingTimer;
 
-        // TODO: Timers still run at twice the speed of item timer
-
-        // flag to check if coal was taken from buffer
+        // Flag to check if coal was taken from buffer
         public bool _tookCoal;
 
+        // Alternate item position on top of forge
+        // May be removed in the future if items aren't displayed physically
         public bool alternateCoalForge = false;
         public bool alternateOreForge = false;
 
-        private ForgeState _startState = ForgeState.Cold;
-        // Forge reference
-        public Enums.ForgeTypes Forge { get; private set; }
+        // Check if entered state to change color
+        public bool changeColorCold = false;
+        public bool changeColorWarm = false;
+        public bool changeColorCrafting = false;
+        public bool changeColorFull = false;
 
+        private ForgeState _startState = ForgeState.Cold;
+
+        // Forge type reference
+        public Enums.ForgeTypes Forge { get; private set; }
 
         public ForgeStateMachineComponent(Enums.ForgeTypes forge) : base(ForgeState.Cold)
         {
-
             SetLastState(_startState);
-
             Forge = forge;
 
             // State transitions
             _stateMachine.Configure(ForgeState.Cold)
                 .Permit(ForgeTrigger.TakeCoal, ForgeState.Warm)
                 .Permit(ForgeTrigger.Pause, ForgeState.Paused)
-                .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Cold State"));
+                .OnEntry(() => 
+                {
+                    changeColorCold = true;
+                    Logger.Samuel($"Forge: {Forge}").Information("Entered Cold State");
+                });
 
             _stateMachine.Configure(ForgeState.Warm)
                 .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
                 .Permit(ForgeTrigger.TakeItems, ForgeState.Crafting)
                 .Permit(ForgeTrigger.Pause, ForgeState.Paused)
-                .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Warm State"));
+                .OnEntry(() => 
+                {
+                    changeColorWarm = true;
+                    Logger.Samuel($"Forge: {Forge}").Information("Entered Warm State");
+                });
 
             _stateMachine.Configure(ForgeState.Crafting)
                 .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
                 .Permit(ForgeTrigger.PutItem, ForgeState.Finished)
                 .Permit(ForgeTrigger.Pause, ForgeState.Paused)
-                .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Crafting State"));
+                .OnEntry(() =>
+                {
+                    changeColorCrafting = true;
+                    Logger.Samuel($"Forge: {Forge}").Information("Entered Crafting State");
+                });
 
             _stateMachine.Configure(ForgeState.Finished)
                 .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
                 .Permit(ForgeTrigger.OutputFull, ForgeState.Full)
                 .Permit(ForgeTrigger.OutputNotFull, ForgeState.Warm)
                 .Permit(ForgeTrigger.Pause, ForgeState.Paused)
-                .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Finished State"));
+                .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Finished State"));
 
             _stateMachine.Configure(ForgeState.Full)
                 .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
                 .Permit(ForgeTrigger.OutputNotFull, ForgeState.Warm)
                 .Permit(ForgeTrigger.Pause, ForgeState.Paused)
-                .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Full State"));
+                .OnEntry(() => 
+                {
+                    changeColorFull = true;
+                    Logger.Samuel($"Forge: {Forge}").Information("Entered Full State");
+                });
 
             _stateMachine.Configure(ForgeState.Paused)
                 .Permit(ForgeTrigger.OutputFull, ForgeState.Full)
@@ -88,10 +105,10 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(ForgeTrigger.TakeItems, ForgeState.Crafting)
                 .Permit(ForgeTrigger.OutputNotFull, ForgeState.Warm)
                 .Permit(ForgeTrigger.NoCoal, ForgeState.Cold)
-                .OnEntry(() => Logger.Yanik($"Forge: {Forge}").Information("Entered Paused State"));
-
+                .OnEntry(() => Logger.Samuel($"Forge: {Forge}").Information("Entered Paused State"));
         }
 
+        // Pause menu methods
         public void Pause()
         {
             Fire(ForgeTrigger.Pause);
@@ -129,93 +146,115 @@ namespace Rift.Components.FiniteStateMachines
             Fire(ForgeTrigger.NoCoal);
         }
 
+        // Main FSM state transition method
         public void UpdateState(GameTime gameTime, bool IsCoalBufferEmpty, bool IsItemBufferFull, bool IsOutputBufferFull)
         {
             switch (CurrentState)
             {
                 case ForgeState.Cold:
-                    if (!IsCoalBufferEmpty)
-                    {
-                        _coalTimer = 0;
-                        _tookCoal = true;
-                        Fire(ForgeTrigger.TakeCoal);
-                    }
+                    UpdateStateCold(IsCoalBufferEmpty);
                     break;
-
                 case ForgeState.Warm:
-                    _coalTimer += gameTime.ElapsedGameTime.TotalSeconds;
-
-                    // if (Math.Floor(_coalTimer) != Math.Floor(_coalTimer - gameTime.ElapsedGameTime.TotalSeconds))
-                    // {
-                    //     Logger.Yanik($"Forge: {Forge}").Information($"Coal: Timer {_coalTimer}");
-                    // }
-
-                    if (_coalTimer >= GameConfig.Forge.heatDuration)
-                    {
-                        if (IsCoalBufferEmpty)
-                        {
-                            Fire(ForgeTrigger.NoCoal);
-                        }
-                        else
-                        {
-                            _coalTimer = 0;
-                            _tookCoal = true;
-                        }
-                    }
-                    else
-                    {
-                        if (IsItemBufferFull)
-                        {
-                            _craftingTimer = 0;
-                            Fire(ForgeTrigger.TakeItems);
-                        }
-                    }
+                    UpdateStateWarm(gameTime, IsCoalBufferEmpty, IsItemBufferFull);
                     break;
-
                 case ForgeState.Crafting:
-                    _craftingTimer += gameTime.ElapsedGameTime.TotalSeconds;
-
-                    // if (Math.Floor(_craftingTimer) != Math.Floor(_craftingTimer - gameTime.ElapsedGameTime.TotalSeconds))
-                    // {
-                    //     Logger.Yanik($"Forge: {Forge}").Information($"Crafting: Timer {_craftingTimer}");
-                    // }
-
-                    if (_craftingTimer >= GameConfig.Forge.craftingDuration)
-                    {
-                        Fire(ForgeTrigger.PutItem);
-                    }
+                    UpdateStateCrafting(gameTime);
                     break;
-
                 case ForgeState.Finished:
-                    if (IsOutputBufferFull)
-                    {
-                        Fire(ForgeTrigger.OutputFull);
-                    }
-                    else
-                    {
-                        Fire(ForgeTrigger.OutputNotFull);
-                    }
+                    UpdateStateFinished(IsOutputBufferFull);
                     break;
-
                 case ForgeState.Full:
-                    if (!IsOutputBufferFull)
-                    {
-                        Fire(ForgeTrigger.OutputNotFull);
-                    }
+                    UpdateStateFull(IsOutputBufferFull);
                     break;
                 case ForgeState.Paused:
+                    // Remain paused until unpause event occurs
                     break;
                 default:
                     throw new Exception("Unknown forge state");
             }
         }
 
+        private void UpdateStateCold(bool isCoalBufferEmpty)
+        {
+            // If coal in buffer, transition to warm state and start timer
+            if (!isCoalBufferEmpty)
+            {
+                _coalTimer = 0;
+                _tookCoal = true;
+                Fire(ForgeTrigger.TakeCoal);
+            }
+        }
+
+        private void UpdateStateWarm(GameTime gameTime, bool isCoalBufferEmpty, bool isItemBufferFull)
+        {
+            _coalTimer += gameTime.ElapsedGameTime.TotalSeconds;
+
+            // If timer runs out and no coal in buffer, transition to cold state
+            // Else if coal in buffer, restart timer
+            // Timer persists even after changing states, no reset at entry
+            if (_coalTimer >= GameConfig.Forge.heatDuration)
+            {
+                if (isCoalBufferEmpty)
+                {
+                    Fire(ForgeTrigger.NoCoal);
+                }
+                else
+                {
+                    _coalTimer = 0;
+                    _tookCoal = true;
+                }
+            }
+            else
+            {
+                // If item buffer full and forge warm, change to crafting state
+                if (isItemBufferFull)
+                {
+                    Fire(ForgeTrigger.TakeItems);
+                }
+            }
+        }
+
+        private void UpdateStateCrafting(GameTime gameTime)
+        {
+            _craftingTimer += gameTime.ElapsedGameTime.TotalSeconds;
+
+            // If crafting done, change to finished state
+            if (_craftingTimer >= GameConfig.Forge.craftingDuration)
+            {
+                Fire(ForgeTrigger.PutItem);
+            }
+        }
+
+        private void UpdateStateFinished(bool isOutputBufferFull)
+        {
+            // If output full, wait until space is available, else change back to warm state
+            if (isOutputBufferFull)
+            {
+                Fire(ForgeTrigger.OutputFull);
+            }
+            else
+            {
+                Fire(ForgeTrigger.OutputNotFull);
+            }
+        }
+
+        private void UpdateStateFull(bool isOutputBufferFull)
+        {
+            // Change back to warm state if output has available space
+            if (!isOutputBufferFull)
+            {
+                Fire(ForgeTrigger.OutputNotFull);
+            }
+        }
+
         public void updateForgeOutputInteraction(Entity characterEntity, Entity forgeEntity, ForgeComponent forge,
         PlayerStateMachineComponent stateMachine)
         {
+            // Remove orb or bomb from output buffer and update its state
             if (forge.ForgeType == Enums.ForgeTypes.BasicForge)
             {
                 Logger.Yanik($"Player {characterEntity}").Information($"trying to get item from output of basic forge {forgeEntity}");
+                Logger.Samuel($"Player {characterEntity}").Information($"trying to get item from output of basic forge {forgeEntity}");
 
                 Entity? craftedItem = forge.RemoveFromOutputBuffer();
                 if (!craftedItem.HasValue) {
@@ -230,6 +269,7 @@ namespace Rift.Components.FiniteStateMachines
             else
             {
                 Logger.Yanik($"Player {characterEntity}").Information($"trying to get item from output of bomb forge {forgeEntity}");
+                Logger.Samuel($"Player {characterEntity}").Information($"trying to get item from output of bomb forge {forgeEntity}");
 
                 Entity? craftedBomb = forge.RemoveFromOutputBuffer();
                 if (!craftedBomb.HasValue) {
@@ -241,148 +281,172 @@ namespace Rift.Components.FiniteStateMachines
                 craftedBombState.lockedForge = false;
                 craftedBombState.Update(stateMachine, craftedBomb.Value);
             }
-
-
         }
 
-        public void updateForgeInputInteraction(in Entity character, CharacterComponent characterComponent, PlayerStateMachineComponent stateMachine, in Entity forgeEntity, ForgeComponent forgeComponent)
+        public void updateForgeInputInteraction(in Entity characterEntity, CharacterComponent characterComponent, PlayerStateMachineComponent stateMachine, in Entity forgeEntity, ForgeComponent forgeComponent)
         {
-            Logger.Yanik($"Player {character}").Information($"trying to put item in forge {forgeEntity}");
+            Logger.Yanik($"Player {characterEntity}").Information($"trying to put item in forge {forgeEntity}");
 
             if (!characterComponent.Item.HasValue){
                 Logger.Bruce("Items").Information("character doesn't have a compoment");
             }
+            Logger.Samuel($"Player {characterEntity}").Information($"trying to put item in forge {forgeEntity}");
 
             Entity itemEntity = characterComponent.Item.Value;
             ItemComponent itemComponent = itemEntity.Get<ItemComponent>();
 
-            // add to coal buffer
+            // Add to coal buffer of either basic or bomb forge
             if (itemComponent.ItemType == Enums.ItemTypes.Coal)
             {
-                if (forgeComponent.IsCoalBufferFull())
-                {
-                    Logger.Yanik($"Forge {forgeEntity}").Information($"coal buffer is full");
-                }
-                else
-                {
-                    //Logger.Yanik($"Check: ").Information($"entered coal else block");
-
-                    TransformComponent itemTransform = itemEntity.Get<TransformComponent>();
-                    TransformComponent forgeTransform = forgeEntity.Get<TransformComponent>();
-
-
-
-                    if (alternateCoalForge)
-                    {
-                        itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, -0.1f);
-                        alternateCoalForge = false;
-                    }
-                    else
-                    {
-                        itemTransform.Position = forgeTransform.Position + new Vector3(0f, 1.0f, -0.1f);
-                        alternateCoalForge = true;
-                    }
-
-                    forgeComponent.AddToCoalBuffer(itemComponent);
-                    ItemStateMachineComponent itemState = itemEntity.Get<ItemStateMachineComponent>();
-                    forgeComponent.AddToCoalBufferStates(itemState);
-                    itemState.lockedForge = true;
-
-                    itemState.Update(stateMachine, itemEntity);
-                    Logger.Yanik($"Player {character}").Information($"added coal to forge {forgeEntity}");
-                }
+                ProcessCoalInput(characterEntity, forgeEntity, forgeComponent, characterComponent, stateMachine, itemComponent);
                 return;
             }
 
-            // interact with basic forge
+            // Interact with basic forge input buffer
             if (forgeComponent.ForgeType == Enums.ForgeTypes.BasicForge)
             {
-                if (itemComponent.ItemType == Enums.ItemTypes.Iron || itemComponent.ItemType == Enums.ItemTypes.CrystalWeak || itemComponent.ItemType == Enums.ItemTypes.CrystalStrong)
-                {
-                    if (forgeComponent.IsItemBufferFull())
-                    {
-                        Logger.Yanik($"Basic Forge {forgeEntity}").Information($"item input buffer is full");
-                    }
-                    else
-                    {
-                        // very ugly way to prevent duplicate items in input buffer
-                        if (forgeComponent.IsItemBufferEmpty() || (!forgeComponent.IsItemBufferEmpty() && itemComponent.ItemType == Enums.ItemTypes.Iron && (forgeComponent.HasItem(Enums.ItemTypes.CrystalWeak) || forgeComponent.HasItem(Enums.ItemTypes.CrystalStrong)))
-                            || (!forgeComponent.IsItemBufferEmpty() && itemComponent.ItemType == Enums.ItemTypes.CrystalWeak && forgeComponent.HasItem(Enums.ItemTypes.Iron))
-                            || (!forgeComponent.IsItemBufferEmpty() && itemComponent.ItemType == Enums.ItemTypes.CrystalStrong && forgeComponent.HasItem(Enums.ItemTypes.Iron)))
-                        {
-
-                            TransformComponent itemTransform = itemEntity.Get<TransformComponent>();
-                            TransformComponent forgeTransform = forgeEntity.Get<TransformComponent>();
-
-
-
-                            if (alternateOreForge)
-                            {
-                                itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, 0.4f);
-                                alternateOreForge = false;
-                            }
-                            else
-                            {
-                                itemTransform.Position = forgeTransform.Position + new Vector3(0f, 1.0f, 0.4f);
-                                alternateOreForge = true;
-                            }
-
-                            forgeComponent.AddToItemBuffer(itemComponent);
-                            ItemStateMachineComponent itemState = itemEntity.Get<ItemStateMachineComponent>();
-                            forgeComponent.AddToItemBufferStates(itemState);
-                            itemState.lockedForge = true;
-
-                            itemState.Update(stateMachine, itemEntity);
-                            Logger.Yanik($"Player {character}").Information($"added {itemComponent.ItemType} to basic forge {forgeEntity}");
-                        }
-                    }
-                }
+                ProcessBasicOreInput(characterEntity, forgeEntity, forgeComponent, characterComponent, stateMachine, itemComponent);
             }
 
-            // interact with bomb forge
+            // Interact with bomb forge input buffer
             if (forgeComponent.ForgeType == Enums.ForgeTypes.BombForge)
             {
-                if (itemComponent.ItemType == Enums.ItemTypes.Iron || itemComponent.ItemType == Enums.ItemTypes.CrystalWeak || itemComponent.ItemType == Enums.ItemTypes.Diamond)
+                ProcessBombOreInput(characterEntity, forgeEntity, forgeComponent, characterComponent, stateMachine, itemComponent);
+            }
+        }
+
+        // Helper method for processing coal input
+        private void ProcessCoalInput(in Entity characterId, in Entity forgeId, ForgeComponent forge, CharacterComponent character,PlayerStateMachineComponent stateMachine,ItemComponent item)
+        {
+            if (forge.IsCoalBufferFull())
+            {
+                Logger.Samuel($"Forge {forgeId}").Information($"coal buffer is full");
+            }
+            else
+            {
+                // Define placement of item on top of forge
+                TransformComponent itemTransform = character.Item.Value.Get<TransformComponent>();
+                TransformComponent forgeTransform = forgeId.Get<TransformComponent>();
+
+                if (alternateCoalForge)
                 {
-                    if (forgeComponent.IsItemBufferFull())
+                    itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, -0.1f);
+                    alternateCoalForge = false;
+                }
+                else
+                {
+                    itemTransform.Position = forgeTransform.Position + new Vector3(0f, 1.0f, -0.1f);
+                    alternateCoalForge = true;
+                }
+
+                // Add item to coal buffer and update its state, locking it in (no pick up)
+                forge.AddToCoalBuffer(item);
+                ItemStateMachineComponent itemState = character.Item.Value.Get<ItemStateMachineComponent>();
+                forge.AddToCoalBufferStates(itemState);
+                itemState.lockedForge = true;
+
+                itemState.Update(stateMachine, character.Item.Value);
+                Logger.Samuel($"Player {characterId}").Information($"added coal to forge {forgeId}");
+            }
+        }
+
+        // Helper method for processing ore input for basic forge
+        private void ProcessBasicOreInput(in Entity characterId, in Entity forgeId, ForgeComponent forge, CharacterComponent character,
+            PlayerStateMachineComponent stateMachine, ItemComponent item)
+        {
+            // Allowed items to be combined with iron
+            var allowedRecipe = new[] { Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.CrystalStrong };
+
+            // Check if correct item
+            if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.CrystalStrong)
+            {
+                if (forge.IsItemBufferFull())
+                {
+                    Logger.Samuel($"Basic Forge {forgeId}").Information($"item input buffer is full");
+                }
+                else
+                {
+                    // Prevent duplicate items in item buffer
+                    if (IsValidOreCombination(forge, item.ItemType, allowedRecipe))
                     {
-                        Logger.Yanik($"Bomb Forge {forgeEntity}").Information($"item input buffer is full");
-                    }
-                    else
-                    {
-                        // very ugly way to prevent duplicate items in input buffer
-                        if (forgeComponent.IsItemBufferEmpty() || (!forgeComponent.IsItemBufferEmpty() && itemComponent.ItemType == Enums.ItemTypes.Iron && (forgeComponent.HasItem(Enums.ItemTypes.CrystalWeak) || forgeComponent.HasItem(Enums.ItemTypes.Diamond)))
-                            || (!forgeComponent.IsItemBufferEmpty() && itemComponent.ItemType == Enums.ItemTypes.CrystalWeak && forgeComponent.HasItem(Enums.ItemTypes.Iron))
-                            || (!forgeComponent.IsItemBufferEmpty() && itemComponent.ItemType == Enums.ItemTypes.Diamond && forgeComponent.HasItem(Enums.ItemTypes.Iron)))
-                        {
-
-                            TransformComponent itemTransform = itemEntity.Get<TransformComponent>();
-                            TransformComponent forgeTransform = forgeEntity.Get<TransformComponent>();
-
-
-
-                            if (alternateOreForge)
-                            {
-                                itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, 0.4f);
-                                alternateOreForge = false;
-                            }
-                            else
-                            {
-                                itemTransform.Position = forgeTransform.Position + new Vector3(0f, 1.0f, 0.4f);
-                                alternateOreForge = true;
-                            }
-
-                            forgeComponent.AddToItemBuffer(itemComponent);
-                            ItemStateMachineComponent itemState = itemEntity.Get<ItemStateMachineComponent>();
-                            forgeComponent.AddToItemBufferStates(itemState);
-                            itemState.lockedForge = true;
-
-                            itemState.Update(stateMachine, itemEntity);
-                            Logger.Yanik($"Player {character}").Information($"added {itemComponent.ItemType} to bomb forge {forgeEntity}");
-                        }
+                        PlaceOreItem(character, forgeId, forge, stateMachine, item);
+                        Logger.Samuel($"Player {characterId}").Information($"added {item.ItemType} to basic forge {forgeId}");
                     }
                 }
             }
+        }
+
+        // Helper method for processing ore input for bomb forge
+        private void ProcessBombOreInput(in Entity characterId, in Entity forgeId, ForgeComponent forge, CharacterComponent character,
+            PlayerStateMachineComponent stateMachine, ItemComponent item)
+        {
+            // Allowed items to be combined with iron
+            var allowedRecipe = new[] { Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.Diamond };
+
+            // Check if correct item
+            if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.Diamond)
+            {
+                if (forge.IsItemBufferFull())
+                {
+                    Logger.Samuel($"Bomb Forge {forgeId}").Information($"item input buffer is full");
+                }
+                else
+                {
+                    // Prevent duplicate items in item buffer
+                    if (IsValidOreCombination(forge, item.ItemType, allowedRecipe))
+                    {
+                        PlaceOreItem(character, forgeId, forge, stateMachine, item);
+                        Logger.Samuel($"Player {characterId}").Information($"added {item.ItemType} to bomb forge {forgeId}");
+                    }
+                }
+            }
+        }
+
+        // Helper method to position the ore item and update its state for both basic and bomb forges
+        private void PlaceOreItem(CharacterComponent character, Entity forgeId, ForgeComponent forge, PlayerStateMachineComponent stateMachine,ItemComponent item)
+        {
+            // Define placement of item on top of forge
+            TransformComponent itemTransform = character.Item.Value.Get<TransformComponent>();
+            TransformComponent forgeTransform = forgeId.Get<TransformComponent>();
+
+            if (alternateOreForge)
+            {
+                itemTransform.Position = forgeTransform.Position + new Vector3(0.5f, 1.0f, 0.4f);
+                alternateOreForge = false;
+            }
+            else
+            {
+                itemTransform.Position = forgeTransform.Position + new Vector3(0f, 1.0f, 0.4f);
+                alternateOreForge = true;
+            }
+
+            // Add item to input buffer and update its state, locking it in (no pick up)
+            forge.AddToItemBuffer(item);
+            ItemStateMachineComponent itemState = character.Item.Value.Get<ItemStateMachineComponent>();
+            forge.AddToItemBufferStates(itemState);
+            itemState.lockedForge = true;
+            itemState.Update(stateMachine, character.Item.Value);
+        }
+
+        // Check if item is allowed to enter forge
+        private bool IsValidOreCombination(ForgeComponent forge, Enums.ItemTypes newItemType, Enums.ItemTypes[] allowedCombos)
+        {
+            if (forge.IsItemBufferEmpty())
+                return true;
+
+            if (!forge.HasItem(Enums.ItemTypes.Iron) && newItemType == Enums.ItemTypes.Iron)
+                return true;
+
+            foreach (var comboItem in allowedCombos)
+            {
+                if (forge.HasItem(comboItem) && newItemType == Enums.ItemTypes.Iron)
+                    return true;
+
+                if (comboItem == newItemType && forge.HasItem(Enums.ItemTypes.Iron))
+                    return true;
+            }
+
+            return false;
         }
     }
 }

@@ -56,17 +56,20 @@ public class ForgeServices
         }
     }
 
-    public void Reset()
-    {
+    // TODO: Not working yet, reset isnt called
+    public void Reset() {
         foreach (ref readonly Entity entity in _itemSet.GetEntities())
         {
-            if (entity.Has<ForgeComponent>()){
+            if (entity.Has<ForgeComponent>()) {
                 ref var forgeFSM = ref entity.Get<ForgeStateMachineComponent>();
                 ref var forgeComponent = ref entity.Get<ForgeComponent>();
-                forgeComponent.emptyBuffers();
+                forgeComponent.EmptyBuffers();
+                forgeFSM.Unpause();
                 forgeFSM.Reset();
+                Logger.Samuel($"Forge: ").Information("reset was applied");
             }
         }
     }
+
    
 }

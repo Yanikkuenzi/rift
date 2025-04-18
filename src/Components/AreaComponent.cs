@@ -1,5 +1,6 @@
 using Rift.DataStructures;
 using Vector3 = System.Numerics.Vector3;
+using Vector2 = System.Numerics.Vector2;
 using Matrix = System.Numerics.Matrix4x4;
 using Rift.Components.Render;
 using Rift.Config;
@@ -11,6 +12,7 @@ using Rift.Enums;
 using BepuPhysics;
 using Assimp;
 using DefaultEcs;
+using System.Collections.Generic;
 
 
 
@@ -196,7 +198,7 @@ namespace Rift.Components
                                                 characterRenderComponent, team, true);
             EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity,
                                                 playerTransformComponent2.Scale, name2, player_2, material,
-                                                characterRenderComponent, team, true);
+                                                characterRenderComponent, team, false);
         }
         private void CreateForges()
         {
@@ -241,18 +243,32 @@ namespace Rift.Components
             renderKey.renderComponent = OrbForgesRenderComponent;
             entityForge1.Set(renderKey);
             entityForge2.Set(renderKey);
+            var statusBarsForge1 = new List<StatusBar> {
+                new StatusBar(new Vector3(0, 7.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0)),
+                new StatusBar(new Vector3(0, 8.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0))
+            };
+
+            var statusBarComponentForge1 = new StatusBarComponent(statusBarsForge1);
+
+            var statusBarsForge2 = new List<StatusBar> {
+                new StatusBar(new Vector3(0, 7.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0)),
+                new StatusBar(new Vector3(0, 8.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0))
+            };
+
+            var statusBarComponentForge2 = new StatusBarComponent(statusBarsForge2);
 
 
             entityForge1.Set(transformComponentForge1);
             entityForge1.Set(renderForgeInstanceComponent1);
             entityForge1.Set(forgeComponent1);
             entityForge1.Set(forgeFSM1);
+            entityForge2.Set(statusBarsForge2);
 
             entityForge2.Set(transformComponentForge2);
             entityForge2.Set(renderForgeInstanceComponent2);
             entityForge2.Set(forgeComponent2);
             entityForge2.Set(forgeFSM2);
-
+            entityForge2.Set(statusBarsForge2);
             if (!_physicsSimulation.hasShape("forgeBox"))
             {
                 Box forgeBox = new Box(transformComponentForge1.Scale.X, transformComponentForge1.Scale.Y, transformComponentForge1.Scale.Z);
@@ -260,8 +276,8 @@ namespace Rift.Components
 
             }
 
-            _physicsSimulation.AddStaticEntity(entityForge1, "forgeBox", new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y, transformComponentForge1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
-            _physicsSimulation.AddStaticEntity(entityForge2, "forgeBox", new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y, transformComponentForge2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+            _physicsSimulation.AddStaticEntity(entityForge1, "forgeBox", new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y, transformComponentForge1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
+            _physicsSimulation.AddStaticEntity(entityForge2, "forgeBox", new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y, transformComponentForge2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
 
 
             // Create orb above second forge

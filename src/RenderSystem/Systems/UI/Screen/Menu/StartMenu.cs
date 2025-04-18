@@ -3,6 +3,11 @@ using Microsoft.Xna.Framework;
 using Rift.Config;
 using Rift.Components.FiniteStateMachines;
 using Rift.RenderSystem.Utils;
+using Microsoft.Xna.Framework.Audio;
+using Rift.AudioSystem;
+using Vector2 = System.Numerics.Vector2;
+using Rift.Loaders;
+using Vector4 = System.Numerics.Vector4;
 public class StartMenu : IScreenBase{
     public StartMenu() {
 
@@ -17,80 +22,80 @@ public class StartMenu : IScreenBase{
     ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar | 
                                   ImGuiWindowFlags.NoResize | 
                                   ImGuiWindowFlags.NoMove | 
+                                  ImGuiWindowFlags.NoBackground |
                                   ImGuiWindowFlags.NoScrollbar;
     
     // Center the window on screen
     
-    float screenWidth = DX11Params.Singleton.Width;
-    float screenHeight = DX11Params.Singleton.Height;
-    float windowWidth = 300;
-    float windowHeight = 200;
-    
-    // Using System.Numerics.Vector2 instead of Microsoft.Xna.Framework.Vector2
-    ImGui.SetNextWindowPos(
-        new System.Numerics.Vector2(
-            (screenWidth - windowWidth) * 0.5f,
-            (screenHeight - windowHeight) * 0.5f
-        ),
-        ImGuiCond.Always
-    );
+    float screenWidth = DX11Params.Singleton.Width; // 1500
+    float screenHeight = DX11Params.Singleton.Height; //2800
 
-    ImGui.SetNextWindowSize(new System.Numerics.Vector2(windowWidth, windowHeight),         ImGuiCond.Always
-);
+    float windowWidth = GameConfig.UI.scalingWidth * screenWidth / 7.0f; // 400
+    float windowHeight = GameConfig.UI.scalingHeight * screenHeight / 1.5f; // 1000
+    Vector2 buttonSize = new Vector2(windowWidth * 0.88f, windowHeight * 0.175f);
+
+    // Load textures for buttons
+    var startGameTex = AssetLoader.Singleton.GetImGuiPointer("UIStartGame");
+    var tutorialTex = AssetLoader.Singleton.GetImGuiPointer("UITutorial");
+    var optionsTex = AssetLoader.Singleton.GetImGuiPointer("UISettings");
+    var quitTex = AssetLoader.Singleton.GetImGuiPointer("UIQuitGame");
     
+    // Set the position and size of the window
+    ImGui.SetNextWindowPos(new Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
+    ImGui.SetNextWindowSize(new Vector2(windowWidth, windowHeight));
+          
+    // Set the background color to transparent
+    ImGui.PushStyleColor(ImGuiCol.Button, new Vector4(0, 0, 0, 0));  
+    ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4(0f, 0f, 0f, 0f));  
+    ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4(0f, 0f, 0f, 0f));   
+
+
     if (ImGui.Begin("StartMenu", windowFlags))
     {
-        
-        float buttonWidth = 200;
-        float buttonHeight = 40;
-        
-    
-        float cursorPosX = (ImGui.GetWindowWidth() - buttonWidth) * 0.5f;
-        ImGui.GetIO().NavActive = true;
-        
-        
-      
+        float cursorPosX = (ImGui.GetWindowWidth() - buttonSize.X) * 0.5f;
+
         ImGui.SetCursorPosX(cursorPosX);
-        if (ImGui.Button("Start Game", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
+        if (ImGui.ImageButton("StartGame", startGameTex, buttonSize))
         {
             GameState.GetGameStateFSM().Fire(EGameTrigger.LoadGame);
+            SoundEffectsSystem.Instance.PlaySound("StandardClick");
             Logger.Leroy("UI").Information("clicked start game button");
         }
 
-       
-
-        ImGui.SetItemDefaultFocus();
-
-        
-
-        ImGui.Spacing(); 
-        ImGui.SetCursorPosX(cursorPosX); //set horizontal position for next button
-        if (ImGui.Button("Tutorial", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
-        {
-            Logger.Leroy("UI").Information("clicked Tutorial button");
-          
-        }
-        
-        
-        
-        ImGui.Spacing(); 
-        ImGui.SetCursorPosX(cursorPosX); //set horizontal position for next button
-        if (ImGui.Button("Options", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
-        {
-            Logger.Leroy("UI").Information("clicked options button");
-          
-        }
-        
-        
-        ImGui.Spacing(); 
+        ImGui.Spacing();
         ImGui.SetCursorPosX(cursorPosX);
-        if (ImGui.Button("Quit Game", new System.Numerics.Vector2(buttonWidth, buttonHeight)))
+        if (ImGui.ImageButton("Tutorial", tutorialTex, buttonSize))
+        {
+            GameState.GetGameStateFSM().Fire(EGameTrigger.StartTutorial);
+            GameState.GetTutorialStateFSM().Fire(TutorialTrigger.Next);
+            Logger.Leroy("UI").Information("clicked Tutorial button");
+            SoundEffectsSystem.Instance.PlaySound("StandardClick");
+          
+        }
+
+        ImGui.Spacing();
+        ImGui.SetCursorPosX(cursorPosX);
+        if (ImGui.ImageButton("Settings", optionsTex, buttonSize))
+        {   
+            GameState.GetGameStateFSM().Fire(EGameTrigger.LoadSettings);
+            Logger.Leroy("UI").Information("clicked options button");
+            SoundEffectsSystem.Instance.PlaySound("StandardClick");
+          
+        }
+
+        ImGui.Spacing();
+        ImGui.SetCursorPosX(cursorPosX);
+        if (ImGui.ImageButton("QuitGame", quitTex, buttonSize))
         {
             Logger.Leroy("UI").Information("clicked quit game button");
             GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
+            
         }
+
+        ImGui.End();
     }
-    ImGui.End();
+
+    ImGui.PopStyleColor(3);
 }
 
     public override void Update(GameTime gameTime)

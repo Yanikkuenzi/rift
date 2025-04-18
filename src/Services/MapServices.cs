@@ -62,25 +62,25 @@ public class MapServices
         TransformComponent lowerWallTransformComponent = new TransformComponent(
                           new Vector3(GameConfig.Map.MapDepth / 2 + GameConfig.Map.WallWidth / 2, 0f, 0f),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.WallWidth, 3f, GameConfig.Map.MapWidth)
+                          new Vector3(GameConfig.Map.WallWidth, 30f, GameConfig.Map.MapWidth)
         );
 
         TransformComponent upperWallTransformComponent = new TransformComponent(
                           new Vector3(-GameConfig.Map.MapDepth / 2 - GameConfig.Map.WallWidth / 2, 0f, 0f),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.WallWidth, 3f, GameConfig.Map.MapWidth)
+                          new Vector3(GameConfig.Map.WallWidth, 30f, GameConfig.Map.MapWidth)
         );
 
         TransformComponent rightWallTransformComponent = new TransformComponent(
                           new Vector3(0f, 0f, -GameConfig.Map.MapWidth / 2 - GameConfig.Map.WallWidth / 2),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.MapDepth, 3f, GameConfig.Map.WallWidth)
+                          new Vector3(GameConfig.Map.MapDepth, 30f, GameConfig.Map.WallWidth)
         );
 
         TransformComponent leftWallTransformComponent = new TransformComponent(
                           new Vector3(0f, 0f, GameConfig.Map.MapWidth / 2 + GameConfig.Map.WallWidth / 2),
                           Matrix.Identity,
-                          new Vector3(GameConfig.Map.MapDepth, 3f, GameConfig.Map.WallWidth)
+                          new Vector3(GameConfig.Map.MapDepth, 30f, GameConfig.Map.WallWidth)
         );
 
         var upperWall = _world.CreateEntity();

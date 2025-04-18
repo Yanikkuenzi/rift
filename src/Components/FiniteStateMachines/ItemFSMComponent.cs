@@ -20,7 +20,7 @@ namespace Rift.Components.FiniteStateMachines
     // either no coal, i.e, the forge is not running, or that the second 
     // item has not been put into the forge yet.
     public enum ItemState { TimerRunning, TimerStopped, Destroyed, InForge, Paused };
-    public enum ItemTrigger { StartTimer, StopTimer, DestroyItem, UseItem, Pause, Unpause };
+    public enum ItemTrigger { StartTimer, StopTimer, DestroyItem, ForgeDestroy, UseItem, Pause, Unpause };
     public class ItemStateMachineComponent : StateMachineComponent<ItemState, ItemTrigger>
     {
         private double _itemTimer;
@@ -54,7 +54,7 @@ namespace Rift.Components.FiniteStateMachines
                 // .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Destroyed State"));
                
             _stateMachine.Configure(ItemState.InForge)
-                .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed)
+                .Permit(ItemTrigger.ForgeDestroy, ItemState.Destroyed)
                 .Permit(ItemTrigger.Pause, ItemState.Paused);
                 // .OnEntry(() => Logger.Yanik("Item").Information("Entered InForge State"));
             _stateMachine.Configure(ItemState.Paused)

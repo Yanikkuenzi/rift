@@ -28,6 +28,12 @@ namespace Rift.RenderSystem.Systems.UI
 
         private RestartScreen _restartScreen;
 
+        private SettingsScreen _settingsScreen;
+
+        private TutorialScreen _tutorialScreen;
+
+        private CharacterScreen _characterScreen;
+
 
         public UIRenderSystem()
         {
@@ -38,6 +44,9 @@ namespace Rift.RenderSystem.Systems.UI
             _pauseScreen = new PauseScreen();
             _victoryScreen = new VictoryScreen();
             _restartScreen = new RestartScreen();
+            _settingsScreen = new SettingsScreen();
+            _tutorialScreen = new TutorialScreen();
+            _characterScreen = new CharacterScreen();
 
             
         }
@@ -51,7 +60,10 @@ namespace Rift.RenderSystem.Systems.UI
             _gameHUD.Update(gameTime);
             _pauseScreen.Update(gameTime);
             _victoryScreen.Update(gameTime);
-            _restartScreen.Update(gameTime);    
+            _restartScreen.Update(gameTime);  
+            _settingsScreen.Update(gameTime);
+            _tutorialScreen.Update(gameTime);
+            _characterScreen.Update(gameTime);
 
             ImGuiManager.Singleton.AfterUpdate(gameTime);
         }
@@ -84,6 +96,19 @@ namespace Rift.RenderSystem.Systems.UI
                 _restartScreen.Draw(gameTime);
             }
 
+            if(_settingsScreen.IsActive){
+                _settingsScreen.Draw(gameTime);
+            }
+
+            if(_tutorialScreen.IsActive){
+                _tutorialScreen.Draw(gameTime);
+            }
+
+            if(_characterScreen.IsActive){
+                _characterScreen.Draw(gameTime);
+            }
+
+            //DebugScreen.Singleton.Draw(gameTime);
             DebugScreen.Singleton.Draw(gameTime);
 
             ImGuiManager.Singleton.AfterDraw(gameTime);

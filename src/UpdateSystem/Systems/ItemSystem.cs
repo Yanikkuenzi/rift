@@ -32,7 +32,8 @@ namespace Rift.UpdateSystem.Systems;
             {
 
                 var stateMachine = entity.Get<ItemStateMachineComponent>();
-
+                var itemComponent = entity.Get<ItemComponent>();
+                var transform = entity.Get<TransformComponent>();
                 stateMachine.UpdateState(gameTime);
 
                 if (stateMachine.CurrentState == ItemState.Destroyed)

@@ -73,6 +73,8 @@ public class Rift : Game
 
         GameState.GetGameStateFSM().UpdateState(gameTime);
 
+        GameState.GetTutorialStateFSM().UpdateState(gameTime);
+
         if (GameState.GetGameStateFSM().CurrentState == EGameState.Playing)
         {
             _movementSystem.MovementUpdateSystem.Update(gameTime);
@@ -161,35 +163,33 @@ public class Rift : Game
     // private void InitializeMaddie()
     // {
     //     Logger.SetActiveUser("Maddie");
-
+    //
     //     _graphics.IsFullScreen = false;
-    //     _graphics.PreferredBackBufferWidth = 2320;
-    //     _graphics.PreferredBackBufferHeight = 1300;
-
+    //     _graphics.PreferredBackBufferWidth = 2500;
+    //     _graphics.PreferredBackBufferHeight = 1000;
+    //
     //     _graphics.ApplyChanges();
-
+    //
     //     WorldBuilder worldBuilder = new WorldBuilder();
     //     InitializeSingletons(worldBuilder);
-
+    //
     //     _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
     //     _renderSystem = new FullPassRenderer(worldBuilder, _camera);
-
-
+    //
+    //
     //     _movementSystem = new MovementSystemManager(worldBuilder);
     //     _world = worldBuilder.Build();
     //     _musicSystem = new MusicSystem(_world);
-    //     //MediaPlayer.Play(AudioLoader.Singleton.GetSong("MainTheme"));
-    //     //MediaPlayer.IsRepeating = true;
-
+    //     SoundEffectsSystem.Initialize(_world);
     //     EntityFactory.Initialize(_world);
     //     MapServices.InitializeWorld(_world);
-
+    //     FMODExample.InitializeFMOD();
     //     // Create shared render component
-
+    //
     //     var map = MapServices.Singleton;
-
-    //     map.BuildMap();
-    //     //map.AddLightening();
+    //
+    // //     map.BuildMap();
+    // //     //map.AddLightening();
     // }
 
     private void InitializeBruceSphereGrid()

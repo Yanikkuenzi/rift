@@ -9,6 +9,51 @@
             "Key": "StartTheme",
             "Path": "Tracks/StartAmbiance.wav",
             "Type": "Song"
+        },
+        {
+            "Key": "Bomb1",
+            "Path": "Effects/Bomb1(F#minor).wav",
+            "Type": "SoundEffect"
+        },
+        {
+            "Key": "Bomb2",
+            "Path": "Effects/Bomb2(A#minor).wav",
+            "Type": "SoundEffect"
+        },
+        {
+            "Key": "StandardClick",
+            "Path": "Effects/ClickStandard.wav",
+            "Type": "SoundEffect"
+        },
+        {
+            "Key": "BombForgeDone",
+            "Path": "Effects/BombForgeDone.wav",
+            "Type": "SoundEffect"
+        },
+        {
+            "Key": "OrbForgeDone",
+            "Path": "Effects/OrbForgeDone.wav",
+            "Type": "SoundEffect"
+        },
+        {
+            "Key": "PointsInAltar",
+            "Path": "Effects/PointsInAltar.wav",
+            "Type": "SoundEffect"
+        },
+        {
+            "Key": "PointsInAltarLargeOrb",
+            "Path": "Effects/PointsInAltarLargeOrb.wav",
+            "Type": "SoundEffect"
+        },
+        {
+            "Key": "PlaceInForge",
+            "Path": "Effects/PlaceInForge.wav",
+            "Type": "SoundEffect"
+        },
+        {
+            "Key": "PickUp",
+            "Path": "Effects/PickUp.wav",
+            "Type": "SoundEffect"
         }
     ]
 }
