@@ -26,7 +26,7 @@ namespace Rift.Config
             public static float DashDuration = 0.5f;
             public static float StunDuration = 5f;
 
-            public static float BaseMovementSpeed = 15.0f;
+            public static float BaseMovementSpeed = 10.0f;
             public static float DashSpeed = 20.0f;
 
             public static double DashCoolDown = 1.5;

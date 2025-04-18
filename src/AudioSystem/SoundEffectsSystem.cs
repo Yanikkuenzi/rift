@@ -1,5 +1,6 @@
+using DefaultEcs;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
+
 using Rift.Components.Audio;
 using Rift.Config;
 using Matrix = System.Numerics.Matrix4x4;
@@ -29,7 +30,7 @@ namespace Rift.AudioSystem
             
             _soundEffectsEntity = _world.CreateEntity();
             _soundEffectsComponent = new SoundEffectsComponent();
-            _soundEffectsEntity.Attach(_soundEffectsComponent);
+            _soundEffectsEntity.Set(_soundEffectsComponent);
             
             Logger.Maddie("Audio").Information("SoundEffectsSystem initialized");
         }

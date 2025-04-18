@@ -117,7 +117,7 @@ public class Rift : Game
         ForgeServices.Initialize(_world);
         MapServices.Initialize(_world);
         DecorationComponent.Initialize();
-
+SoundEffectsSystem.Initialize(_world);
 
         _dx11Params = DX11Params.Singleton;
         _physicsSimulation = PhysicsSimulation.Singleton;

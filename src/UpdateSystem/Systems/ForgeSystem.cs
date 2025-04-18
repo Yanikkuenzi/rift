@@ -74,10 +74,11 @@ namespace Rift.UpdateSystem.Systems
                     ProcessCraftedItems(forge, stateMachine, transform, ref alternateOutput);
                 }
 
-                var statusBarComponent = entity.Get<StatusBarComponent>();
 
-                if (statusBarComponent != null) 
+                if  (entity.Has<StatusBarComponent>()) 
                 {
+                    var statusBarComponent = entity.Get<StatusBarComponent>();
+
                     UpdateStatusBar(statusBarComponent, stateMachine);
                 }
             }
