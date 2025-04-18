@@ -20,9 +20,12 @@ public class PhysicsSimulation
 
     private static PhysicsSimulation _instance;
 
-    public static PhysicsSimulation Singleton{
-        get{
-            if (_instance == null){
+    public static PhysicsSimulation Singleton
+    {
+        get
+        {
+            if (_instance == null)
+            {
                 throw new System.Exception("PhysicsSimulation not Initialized");
             }
             return _instance;
@@ -30,15 +33,18 @@ public class PhysicsSimulation
     }
 
 
-    public static void Initialize(){
-        if (_instance != null){
+    public static void Initialize()
+    {
+        if (_instance != null)
+        {
             throw new InvalidOperationException("AssetLoader Is already Initialized");
         }
         _instance = new PhysicsSimulation();
         _instance.InitalizeInternal();
     }
 
-    private void InitalizeInternal(){
+    private void InitalizeInternal()
+    {
     }
     public Simulation PhysicsSim;
     private BufferPool _bufferPool;
@@ -59,7 +65,8 @@ public class PhysicsSimulation
 
 
     // private World _world;
-    private PhysicsSimulation(){
+    private PhysicsSimulation()
+    {
 
 
         PhysicsObjectTypes = new CollidableProperty<PhysicsObjectType>();
@@ -164,18 +171,20 @@ public class PhysicsSimulation
 
     }
 
-    public void RemoveCollisionLayer(StaticHandle reference, CollisionLayerMask toRemove){
+    public void RemoveCollisionLayer(StaticHandle reference, CollisionLayerMask toRemove)
+    {
         CollisionLayerMask original = LayerMask[reference];
         CollisionLayerMask newMask = original & ~toRemove;
         LayerMask[reference] = newMask;
     }
-    public void AddCollisionLayer(StaticHandle reference, CollisionLayerMask toAdd){
-        
+    public void AddCollisionLayer(StaticHandle reference, CollisionLayerMask toAdd)
+    {
+
         CollisionLayerMask original = LayerMask[reference];
         CollisionLayerMask newMask = original | toAdd;
         LayerMask[reference] = newMask;
     }
-    
+
 
     public bool RemoveKinematicPhysicsEntity(BodyHandle handle)
     {
@@ -223,8 +232,6 @@ public class PhysicsSimulation
         return result;
     }
 
-
-
     public List<(Entity entity, Vector3 position)> GetAllNearbyEntitiesBBox(Vector3 position, float radius, PhysicsObjectType targetType = PhysicsObjectType.All)
     {
         List<(Entity entity, Vector3 position)> result = new();
@@ -252,6 +259,6 @@ public class PhysicsSimulation
         return _shapeIndexCache.ContainsKey(key);
     }
 
-    
+
 
 }

@@ -123,6 +123,12 @@ public class MapServices
         RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
         RenderComponent riverComponent = new RenderComponent("river", "MatBlinn");
 
+        var mapRenderKey = new RenderKeyComponent();
+        mapRenderKey.renderComponent = renderComponent;
+
+        var riverRenderKey = new RenderKeyComponent();
+        riverRenderKey.renderComponent = riverComponent;
+
         TransformComponent mapTransformComponent = new TransformComponent(
                        new Vector3(0f, 0f, 0f),
                        Matrix.Identity,
@@ -132,26 +138,26 @@ public class MapServices
         TransformComponent waterRiverTransformComponent = new TransformComponent(
                           new Vector3(-5f, -1f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Map.RiverWidth / 2),
                           Matrix.Identity,
-                          new Vector3(0.4f, 0.4f,0.4f)
+                          new Vector3(0.4f, 0.4f, 0.4f)
         );
 
         TransformComponent lavaRiverTranformComponent = new TransformComponent(
                           new Vector3(-5f, -1f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Map.RiverWidth / 2),
                           Matrix.Identity,
-                          new Vector3(0.4f, 0.4f,0.4f)
+                          new Vector3(0.4f, 0.4f, 0.4f)
         );
 
         TransformComponent waterRiverBoxTransformComponent = new TransformComponent(
-				new Vector3(0f, 0f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Map.RiverWidth / 2),
-				Matrix.Identity,
-				new Vector3(GameConfig.Map.MapDepth, 0.8f, GameConfig.Map.RiverWidth)
-				);
+                new Vector3(0f, 0f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Map.RiverWidth / 2),
+                Matrix.Identity,
+                new Vector3(GameConfig.Map.MapDepth, 0.8f, GameConfig.Map.RiverWidth)
+                );
 
-		TransformComponent lavaRiverBoxTranformComponent = new TransformComponent(
-				new Vector3(0f, 0f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Map.RiverWidth / 2),
-				Matrix.Identity,
-				new Vector3(GameConfig.Map.MapDepth, 0.8f, GameConfig.Map.RiverWidth)
-				);
+        TransformComponent lavaRiverBoxTranformComponent = new TransformComponent(
+                new Vector3(0f, 0f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Map.RiverWidth / 2),
+                Matrix.Identity,
+                new Vector3(GameConfig.Map.MapDepth, 0.8f, GameConfig.Map.RiverWidth)
+                );
 
         RenderInstanceComponent waterRiverRenderInstanceComponent = new RenderInstanceComponent(riverComponent, "WaterRiver");
 
@@ -179,17 +185,17 @@ public class MapServices
         var waterRiver = _world.CreateEntity();
         var lavaRiver = _world.CreateEntity();
 
-        physicsSimulation.AddStaticEntity(map, "groundBox", 
+        physicsSimulation.AddStaticEntity(map, "groundBox",
                                             new Vector3(mapTransformComponent.Position.X,
                                                         mapTransformComponent.Position.Y,
                                                         mapTransformComponent.Position.Z),
-                                            Quaternion.Identity, CollisionLayerMask.Environment, 
+                                            Quaternion.Identity, CollisionLayerMask.Environment,
                                             PhysicsObjectType.Environment);
 
-        StaticHandle waterRiverHandle = physicsSimulation.AddStaticEntity(waterRiver, "waterRiverBox", 
+        StaticHandle waterRiverHandle = physicsSimulation.AddStaticEntity(waterRiver, "waterRiverBox",
                                                                 new Vector3(waterRiverBoxTransformComponent.Position.X, waterRiverBoxTransformComponent.Position.Y, waterRiverBoxTransformComponent.Position.Z),
                                                                 Quaternion.Identity, CollisionLayerMask.FireTeam, PhysicsObjectType.River);
-        StaticHandle lavaRiverHandle = physicsSimulation.AddStaticEntity(lavaRiver, "lavaRiverBox", 
+        StaticHandle lavaRiverHandle = physicsSimulation.AddStaticEntity(lavaRiver, "lavaRiverBox",
                                             new Vector3(lavaRiverBoxTranformComponent.Position.X, lavaRiverBoxTranformComponent.Position.Y, lavaRiverBoxTranformComponent.Position.Z),
                                             Quaternion.Identity, CollisionLayerMask.WaterTeam, PhysicsObjectType.River);
 
@@ -227,11 +233,13 @@ public class MapServices
         waterRiver.Set(waterRiverRenderInstanceComponent);
         waterRiver.Set(waterRiverStateMachine);
         waterRiver.Set(waterRiverComponent);
+        waterRiver.Set(riverRenderKey);
 
         lavaRiver.Set(lavaRiverTranformComponent);
         lavaRiver.Set(lavaRiverRenderInstanceComponent);
         lavaRiver.Set(lavaRiverStateMachine);
         lavaRiver.Set(lavaRiverComponent);
+        lavaRiver.Set(riverRenderKey);
 
 
         AreaComponent.Initialize(_world);
@@ -245,16 +253,19 @@ public class MapServices
         fire.Set(AreaComponent.FireAreaInstance);
         fire.Set(mapRenderInstanceComponent);
         fire.Set(fireAreaTransformComponent);
+        fire.Set(mapRenderKey);
 
         var water = _world.CreateEntity();
         water.Set(AreaComponent.WaterAreaInstance);
         water.Set(mapRenderInstanceComponent);
         water.Set(waterAreaTransformComponent);
+        water.Set(mapRenderKey);
 
         var middle = _world.CreateEntity();
         middle.Set(AreaComponent.MiddleAreaInstance);
         middle.Set(mapRenderInstanceComponent);
         middle.Set(mixedAreaTransformComponent);
+        middle.Set(mapRenderKey);
 
         AddBoundary();
     }
@@ -304,7 +315,7 @@ public class MapServices
                 1f                             // Range/radius
                 );
 
-        
+
         var pl1 = _world.CreateEntity();
         var pl2 = _world.CreateEntity();
         var pl3 = _world.CreateEntity();
@@ -318,7 +329,7 @@ public class MapServices
         pl4.Set(pl4_c);
         pl5.Set(pl5_c);
         pl6.Set(pl6_c);
-        
+
         var redPointLight = _world.CreateEntity();
         redPointLight.Set(redPointLight_c);
     }

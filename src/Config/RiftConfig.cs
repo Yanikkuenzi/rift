@@ -136,7 +136,8 @@ namespace Rift.Config
             public static float scalingHeight = 1.0f;
         }
 
-        public static class Graphics{
+        public static class Graphics
+        {
             public static uint cubeMapResolution = 1024;
             public static uint irradianceMapResolution = 32;
             public static uint prefilteredEnvMapResolution = 1024;
@@ -148,12 +149,12 @@ namespace Rift.Config
             public static string skyBoxName = "Sky";
             public static bool skyBoxEnabled = false;
             public static uint shadowMapResolution = 512;
-            public static uint screenWidthDefault = 1920;
-            public static uint screenHeightDefault = 1080;
+            public static uint screenWidthDefault = 1900;
+            public static uint screenHeightDefault = 1000;
             public static uint materialTextureHeight = 512;
-            public static uint materialTextureWidth= 512;
+            public static uint materialTextureWidth = 512;
             public static uint materialTextureMipLevels = 1;
-            public static int materialTextureFormat = (int) Format.BC7_UNorm;
+            public static int materialTextureFormat = (int)Format.BC7_UNorm;
         }
     }
 }
