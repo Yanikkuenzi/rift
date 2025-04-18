@@ -1,10 +1,10 @@
 using System;
+using System.CodeDom;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Windows.Forms;
-using Assimp;
 using Hexa.NET.DirectXTex;
 using Newtonsoft.Json;
 using Rift.Config;
@@ -47,6 +47,12 @@ public class MaterialLoaderNew{
 
         private MaterialLoaderNew(){
             _rootDirectory = GameConfig.AssetDirectory;
+            ScratchImage image = DirectXTex.CreateScratchImage();
+            TexMetadata metadata = default;
+            string imagePath = Path.Combine(_rootDirectory, "Assets", "Textures",  Path.ChangeExtension("StatusBar", $".png"));
+            DirectXTex.LoadFromPNGFile(imagePath, ref metadata, ref image);
+            NormalizeTexture(ref image);
+
         }
 
         public static void Initialize(){
@@ -56,6 +62,7 @@ public class MaterialLoaderNew{
             _instance = new MaterialLoaderNew();
             _instance.InitalizeInternal();
 
+            
         }
 
         private void InitalizeInternal(){
@@ -144,8 +151,8 @@ public class MaterialLoaderNew{
         }
 
 
-    public static unsafe ScratchImage NormalizeTexture(
-        ScratchImage source,
+    public unsafe ScratchImage NormalizeTexture(
+        ref readonly ScratchImage source,
         TexFilterFlags filter = TexFilterFlags.Cubic)
     {
         uint targetWidth = GameConfig.Graphics.materialTextureWidth;
@@ -156,7 +163,8 @@ public class MaterialLoaderNew{
 
         ScratchImage resized = DirectXTex.CreateScratchImage();
         ScratchImage final = DirectXTex.CreateScratchImage();
-         DirectXTex.Resize(
+        ScratchImage compressed = DirectXTex.CreateScratchImage();
+        DirectXTex.Resize(
             baseImage,
             (ulong) targetWidth,
             (ulong) targetHeight,
@@ -164,17 +172,46 @@ public class MaterialLoaderNew{
             ref resized
         );
 
-        // 4. Generate mipmaps
-        DirectXTex.GenerateMipMaps(
-            resized.GetImage(0, 0, 0),
-            filter,
-            (ulong) desiredMipLevels,
-            ref final,
-            false
-        );
-        resized.Release(); // Free resized/converted version
+        var metadataResized = resized.GetMetadata();
+        var imagesResized = resized.GetImages();
 
-        return final;
+        DirectXTex.GenerateMipMaps2(
+            imagesResized,
+            metadataResized.ArraySize,
+            ref metadataResized,
+            filter,
+            desiredMipLevels,
+            ref final
+                );
+
+        var metadataMip = final.GetMetadata();
+        var imagesMip = final.GetImages();
+        DirectXTex.Compress2(
+            imagesMip,
+            desiredMipLevels * metadataMip.ArraySize * metadataMip.Depth,
+            ref metadataMip,
+            (int) Format.BC7_UNorm_SRgb, 
+            TexCompressFlags.Bc7Use3Subsets | TexCompressFlags.Parallel,
+            1.0f, 
+            ref compressed
+            );
+
+
+
+        string savePath = Path.Combine(_rootDirectory, "Assets", "Textures", "Hello.dds");
+        var metadata = compressed.GetMetadata();
+        var images = compressed.GetImages();
+
+        DirectXTex.SaveToDDSFile2(
+            images,
+            metadata.ArraySize * metadata.MipLevels * metadata.Depth,
+            ref metadata,
+            DDSFlags.None,
+            savePath
+        );
+        // var result =  DirectXTex.SaveToDDSFile(final.GetImages(), DDSFlags.None, savePath );
+
+        return compressed;
     }
 
 

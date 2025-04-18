@@ -4,6 +4,7 @@ using System;
 using System.Numerics;
 using MonoGame.Extended.Particles.Modifiers;
 using Rift.Components;
+using Vortice.DXGI;
 
 namespace Rift.Config
 {
@@ -145,15 +146,14 @@ namespace Rift.Config
             public static int skyboxCubeScale = 42;
             public static float skyboxRotXRad = 0;
             public static string skyBoxName = "Sky";
-            public static bool skyBoxEnabled = true;
+            public static bool skyBoxEnabled = false;
             public static uint shadowMapResolution = 512;
             public static uint screenWidthDefault = 1920;
             public static uint screenHeightDefault = 1080;
-            public static uint materialTextureHeight = 1024;
-            public static uint materialTextureWidth= 1024;
-            public static uint materialTextureMipLevels = 1024;
-
-
+            public static uint materialTextureHeight = 512;
+            public static uint materialTextureWidth= 512;
+            public static uint materialTextureMipLevels = 1;
+            public static int materialTextureFormat = (int) Format.BC7_UNorm;
         }
     }
 }

@@ -18,18 +18,6 @@ namespace Rift.UpdateSystem.Systems
 {
     public class PlayerFSMUpdateSystem : AEntitySetSystem<GameTime>
     {
-        // private ComponentMapper<KeyboardControllerComponent> _keyboardControllerMapper;
-        // private ComponentMapper<GamepadControllerComponent> _gamepadControllerMapper;
-        // private ComponentMapper<MovementComponent> _movementMapper;
-        // private ComponentMapper<TransformComponent> _transformMapper;
-        // private ComponentMapper<PlayerStateMachineComponent> _stateMachineMapper;
-        // private ComponentMapper<CharacterComponent> _characterMapper;
-        // private ComponentMapper<ItemComponent> _itemMapper;
-        // private ComponentMapper<ItemStateMachineComponent> _itemFSMMapper;
-        // private ComponentMapper<BombComponent> _bombMapper;
-        // private ComponentMapper<BombStateMachineComponent> _bombFSMMapper;
-        // private ComponentMapper<ForgeComponent> _forgeMapper;
-        // private ComponentMapper<ForgeStateMachineComponent> _forgeFSMMapper;
 
 
     public PlayerFSMUpdateSystem(World world): base(
