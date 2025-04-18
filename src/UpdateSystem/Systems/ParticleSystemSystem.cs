@@ -1,6 +1,8 @@
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
+// using MonoGame.Extended.ECS;
+// using MonoGame.Extended.ECS.Systems;
+using DefaultEcs;
+using DefaultEcs.System;
 using Rift.Components;
 using Vector3 = System.Numerics.Vector3;
 using Matrix = System.Numerics.Matrix4x4;
@@ -8,34 +10,24 @@ using System;
 using Rift.Components.FiniteStateMachines;
 namespace Rift.UpdateSystem.Systems
 {
-    public class ParticleSystemSystem : EntityUpdateSystem
+    public class ParticleSystemSystem : AEntitySetSystem<GameTime>
     {
 
-        private ComponentMapper<ParticleSystemStateMachineComponent> _stateMachineMapper;
-        private ComponentMapper<ParticleSystemComponent> _particleSystemMapper;
-        private ComponentMapper<TransformComponent> _transformMapper;
         private GameTime _lastSpawned;
         private Random _random = new Random();
         private const float _minScale = 0.01f; // Minimum particle size
-        public ParticleSystemSystem()
-                    : base(Aspect.All(typeof(ParticleSystemComponent),
-                        typeof(TransformComponent), typeof(ParticleSystemStateMachineComponent)))
-        {
+        public ParticleSystemSystem(World world)
+            : base(world.GetEntities().With<ParticleSystemComponent>()
+                                    .With<TransformComponent>()
+                                    .With<ParticleSystemStateMachineComponent>().AsSet()) {
+
         }
 
-        public override void Initialize(IComponentMapperService mapperService)
-        {
-            _stateMachineMapper = mapperService.GetMapper<ParticleSystemStateMachineComponent>();
-            _particleSystemMapper = mapperService.GetMapper<ParticleSystemComponent>();
-            _transformMapper = mapperService.GetMapper<TransformComponent>();
-        }
-
-        public override void Update(GameTime gameTime)
-        {
-            foreach (var entity in ActiveEntities) {
-                var ps = _particleSystemMapper.Get(entity);
-                var stateMachine = _stateMachineMapper.Get(entity);
-                var transform = _transformMapper.Get(entity);
+        protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities) {
+            foreach (Entity entity in entities) {
+                var ps = entity.Get<ParticleSystemComponent>();
+                var stateMachine = entity.Get<ParticleSystemStateMachineComponent>();
+                var transform = entity.Get<TransformComponent>();
                 // Don't spawn new particles if the system is inactive
                 if (stateMachine.CurrentState == ParticleSystemState.Idle) continue;
                 // System just became active again, set last spawn time to current game time
