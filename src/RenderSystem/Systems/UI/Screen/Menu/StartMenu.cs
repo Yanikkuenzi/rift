@@ -27,11 +27,12 @@ public class StartMenu : IScreenBase{
     
     // Center the window on screen
     
-    float screenWidth = DX11Params.Singleton.Width;
-    float screenHeight = DX11Params.Singleton.Height;
-    float windowWidth = 300;
-    float windowHeight = 500;
-    Vector2 buttonSize = new Vector2(205, 91);
+    float screenWidth = DX11Params.Singleton.Width; // 1500
+    float screenHeight = DX11Params.Singleton.Height; //2800
+
+    float windowWidth = GameConfig.UI.scalingWidth * screenWidth / 7.0f; // 400
+    float windowHeight = GameConfig.UI.scalingHeight * screenHeight / 1.5f; // 1000
+    Vector2 buttonSize = new Vector2(windowWidth * 0.88f, windowHeight * 0.175f);
 
     // Load textures for buttons
     var startGameTex = AssetLoader.Singleton.GetImGuiPointer("UIStartGame");
@@ -39,7 +40,7 @@ public class StartMenu : IScreenBase{
     var optionsTex = AssetLoader.Singleton.GetImGuiPointer("UISettings");
     var quitTex = AssetLoader.Singleton.GetImGuiPointer("UIQuitGame");
     
-    // Using System.Numerics.Vector2 instead of Microsoft.Xna.Framework.Vector2
+    // Set the position and size of the window
     ImGui.SetNextWindowPos(new Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
     ImGui.SetNextWindowSize(new Vector2(windowWidth, windowHeight));
           
@@ -65,6 +66,8 @@ public class StartMenu : IScreenBase{
         ImGui.SetCursorPosX(cursorPosX);
         if (ImGui.ImageButton("Tutorial", tutorialTex, buttonSize))
         {
+            GameState.GetGameStateFSM().Fire(EGameTrigger.StartTutorial);
+            GameState.GetTutorialStateFSM().Fire(TutorialTrigger.Next);
             Logger.Leroy("UI").Information("clicked Tutorial button");
             SoundEffectsSystem.Instance.PlaySound("StandardClick");
           

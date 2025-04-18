@@ -7,8 +7,8 @@ using System.Collections.Generic;
 
 namespace Rift.Components.FiniteStateMachines
 {
-     public enum EGameState { Menu, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Final, ExitGame}
-     public enum EGameTrigger { StartTutorial, LoadGame, StartGame, FireWins, WaterWins, LoadMenu, QuitGame, LoadFinal, Pause, Unpause, LoadSettings, QuitSettings}
+     public enum EGameState { Menu, CharacterChoice, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Final, ExitGame}
+     public enum EGameTrigger { StartTutorial, LoadGame, StartGame, FireWins, WaterWins, LoadMenu, QuitGame, LoadFinal, Pause, Unpause, LoadSettings, QuitSettings, UnpauseTutorial}
 
      public class GameStateMachineComponent : StateMachineComponent<EGameState, EGameTrigger>
      {
@@ -16,7 +16,7 @@ namespace Rift.Components.FiniteStateMachines
 
           private KeyboardState previousKeyboardState;
 
-          private EGameState previousStateBeforeSettings;
+          public EGameState previousState;
           public GameStateMachineComponent() : base(EGameState.Menu)
           {
 
@@ -30,8 +30,14 @@ namespace Rift.Components.FiniteStateMachines
                          GameState.Singleton.ResetGame();
                     })
                     .OnExit(() => {
-                         previousStateBeforeSettings = CurrentState;
+                         previousState = CurrentState;
                     });
+
+               _stateMachine.Configure(EGameState.CharacterChoice)
+                    .Permit(EGameTrigger.StartGame, EGameState.Loading)
+                    .OnEntry(() => {
+                         Logger.Leroy("Game").Information("Entered Loading State");
+                         Fire(EGameTrigger.StartGame);});
 
                _stateMachine.Configure(EGameState.Loading)
                     .Permit(EGameTrigger.StartGame, EGameState.Playing)
@@ -41,21 +47,28 @@ namespace Rift.Components.FiniteStateMachines
 
                _stateMachine.Configure(EGameState.Tutorial)
                     .Permit(EGameTrigger.LoadGame, EGameState.Loading)
-                    .OnEntry(() => Logger.Leroy("Game").Information("Entered Tutorial State"));
+                    .Permit(EGameTrigger.Pause, EGameState.Pausing)
+                    .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
+                    .OnEntry(() => Logger.Leroy("Game").Information("Entered Tutorial State"))
+                    .OnExit(() => {
+                         previousState = CurrentState;
+                    });
 
                _stateMachine.Configure(EGameState.Playing)
                     .Permit(EGameTrigger.WaterWins, EGameState.VictoryWater)
                     .Permit(EGameTrigger.FireWins, EGameState.VictoryFire)
                     .Permit(EGameTrigger.Pause, EGameState.Pausing)
-                    .OnEntry(() => Logger.Leroy("Game").Information("Entered Playing State"));
+                    .OnEntry(() => Logger.Leroy("Game").Information("Entered Playing State"))
+                    .OnExit(() => {
+                         previousState = CurrentState;
+                    });
 
                _stateMachine.Configure(EGameState.VictoryWater)
                     .Permit(EGameTrigger.LoadFinal, EGameState.Final)
                     .OnEntry(() => {
                          ItemServices.Singleton.DestroyAll();
                          Logger.Leroy("Game").Information("Entered VictoryWater State");
-                    }
-                         );
+                    });
 
                _stateMachine.Configure(EGameState.VictoryFire)
                     .Permit(EGameTrigger.LoadFinal, EGameState.Final)
@@ -67,12 +80,13 @@ namespace Rift.Components.FiniteStateMachines
 
                _stateMachine.Configure(EGameState.Pausing)
                     .Permit(EGameTrigger.Unpause, EGameState.Playing)
+                    .Permit(EGameTrigger.UnpauseTutorial, EGameState.Tutorial)
                     .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
                     .Permit(EGameTrigger.LoadSettings, EGameState.Settings)
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
                     .OnEntry(() => Logger.Leroy($"Game").Information("Entered Game Pausing State"))
                     .OnExit(() => {
-                         previousStateBeforeSettings = CurrentState;
+                         previousState = CurrentState;
                     });
                
                _stateMachine.Configure(EGameState.Final)
@@ -105,6 +119,13 @@ namespace Rift.Components.FiniteStateMachines
                     break;
 
                     case EGameState.Tutorial:
+
+                    if(CheckInputPressed(Keys.P, Buttons.Start))
+                    {
+                         Fire(EGameTrigger.Pause);
+                         GameState.Singleton.Pause();
+                         Logger.Leroy("Game").Information("Paused Game");
+                    }
                     break;
 
                     case EGameState.Playing:
@@ -133,9 +154,11 @@ namespace Rift.Components.FiniteStateMachines
 
                     if(CheckInputPressed(Keys.P, Buttons.Start))
                     {
-                         Fire(EGameTrigger.Unpause);
+                         if(previousState == EGameState.Playing)
+                              Fire(EGameTrigger.Unpause);
+                         else
+                              Fire(EGameTrigger.UnpauseTutorial);
                          GameState.Singleton.Unpause();
-                         Logger.Leroy("Game").Information("Unpaused Game");
                     }                   
                     break;
 
@@ -143,7 +166,7 @@ namespace Rift.Components.FiniteStateMachines
 
                      if(CheckInputPressed(Keys.Escape, Buttons.B))
                     {
-                         if (previousStateBeforeSettings == EGameState.Menu)
+                         if (previousState == EGameState.Menu)
                               Fire(EGameTrigger.LoadMenu);
                          else
                               Fire(EGameTrigger.QuitSettings);

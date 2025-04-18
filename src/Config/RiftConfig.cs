@@ -2,6 +2,7 @@
 
 using System;
 using System.Numerics;
+using MonoGame.Extended.Particles.Modifiers;
 using Rift.Components;
 
 namespace Rift.Config
@@ -14,6 +15,8 @@ namespace Rift.Config
         public static string AssetDirectory = AppDomain.CurrentDomain.BaseDirectory;
         // For Yanik
         // public static string AssetDirectory = "C:\\Users\\b_bal\\Code\\Gamelab2025-Mountain-Team3\\src\\";
+
+        public static float Gravity = 9.81f;
 
         public static class Camera
         {
@@ -125,6 +128,12 @@ namespace Rift.Config
         public static class Audio
         {
             public static string songPath = "IgnisWrath";
+        }
+
+        public static class UI
+        {
+            public static float scalingWidth = 1.0f;
+            public static float scalingHeight = 1.0f;
         }
     }
 }

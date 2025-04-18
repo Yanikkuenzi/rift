@@ -7,7 +7,10 @@ public class GameState {
 
     private GameStateMachineComponent GameStateFSM;
 
+    private TutorialStateMachineComponent TutorialFSM;
+
     private static GameState _instance;
+
 
 
     public static void Initialize(){
@@ -41,10 +44,16 @@ public class GameState {
 
     private GameState(){
         GameStateFSM = new GameStateMachineComponent();
+        TutorialFSM = new TutorialStateMachineComponent();
     }
 
     public static GameStateMachineComponent GetGameStateFSM(){
         return _instance.GameStateFSM;
+    }
+
+
+    public static TutorialStateMachineComponent GetTutorialStateFSM(){
+        return _instance.TutorialFSM;
     }
 
     public void Pause(){
