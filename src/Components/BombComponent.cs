@@ -1,7 +1,8 @@
 // Maddie
 using System.Numerics;
+using DefaultEcs;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
+
 using Rift.Config;
 
 namespace Rift.Components

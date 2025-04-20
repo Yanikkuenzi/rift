@@ -158,6 +158,7 @@ namespace Rift.Components.FiniteStateMachines
                               Fire(EGameTrigger.Unpause);
                          else
                               Fire(EGameTrigger.UnpauseTutorial);
+                         GameState.Singleton.Unpause();
                     }                   
                     break;
 

@@ -6,6 +6,12 @@ using System.Numerics;
 
 namespace Rift.Components.Render
 {
+    /// <summary>
+    /// Used to group renderinstance components by Rendercomponent in DefaultECS
+    /// </summary>
+    public struct RenderKeyComponent{
+        public RenderComponent renderComponent;
+    }
     public class RenderComponent
     {
         public ID3D11Buffer VertexBuffer;
@@ -36,10 +42,10 @@ namespace Rift.Components.Render
             VertexShader = shaderName;
             InputLayout = shaderName;
             MeshOffset = Matrix4x4.CreateScale(1f);
-            if (modelName.Equals("cube"))
-            {
-                MeshOffset = Matrix4x4.CreateScale(0.5f);
-            }
+            // if (modelName.Equals("cube"))
+            // {
+            //     MeshOffset = Matrix4x4.CreateScale(0.5f);
+            // }
         }
 
         public RenderComponent(string modelName, string vertexShaderName, string PixelShaderName, string InputLayoutName)

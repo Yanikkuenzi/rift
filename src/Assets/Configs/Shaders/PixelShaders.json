@@ -51,10 +51,10 @@
         {
             "Key": "CubeMap",
             "Path": "Texture",
-            "FileName": "DebugCubeMapPixel",
+            "FileName": "CubeMapPixel",
             "Entry": "PS",
             "Type": "ps_5_0",
-            "Compiled": true
+            "Compiled": false
         },
         {
             "Key": "ambient",
@@ -70,7 +70,7 @@
             "FileName": "BlinnPhongMatPixelShader",
             "Entry": "PS",
             "Type": "ps_5_0",
-            "Compiled": true
+            "Compiled": false
         },
         {
             "Key": "LightBlinn",
@@ -78,7 +78,7 @@
             "FileName": "BlinnPhongLightPixelShader",
             "Entry": "PS",
             "Type": "ps_5_0",
-            "Compiled": true
+            "Compiled": false
         },
         {
             "Key": "animTest",
@@ -95,6 +95,136 @@
             "Entry": "PS",
             "Type": "ps_5_0",
             "Compiled": false
+        },
+        {
+            "Key": "SingleSRV",
+            "Path": "Base",
+            "FileName": "SingleShaderResourceViewPixelShader",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "LinearDepthStencil",
+            "Path": "Base",
+            "FileName": "LinearizeDepthStencilPixelShader",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "equiRectToCube",
+            "Path": "Base",
+            "FileName": "EquiRectToCubePixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "cubeToIrradiance",
+            "Path": "Base",
+            "FileName": "CubeToIrradiancePixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "pbrIBLLight",
+            "Path": "Test",
+            "FileName": "PBRIBLPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "prefilterSpecular",
+            "Path": "Base",
+            "FileName": "PreFilterCubeMapPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "ShowEnvMip",
+            "Path": "Texture",
+            "FileName": "ShowEnvMapMip",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "brdfLUT",
+            "Path": "Base",
+            "FileName": "BRDFLUTPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "pbrIBLSpecularLight",
+            "Path": "Test",
+            "FileName": "PBRIBLPixelSpecular",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "HDRGamma",
+            "Path": "LightingPass",
+            "FileName": "HDRGammaPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "IBL",
+            "Path": "LightingPass",
+            "FileName": "IBLPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "PointLightPBR",
+            "Path": "LightingPass",
+            "FileName": "PointLightPBRPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "ShadowMapBasic",
+            "Path": "Shadows",
+            "FileName": "ShadowMapBasicDepthPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },        {
+            "Key": "ShadowMapOrthoDebug",
+            "Path": "Shadows",
+            "FileName": "ShadowMapOrthoDebugPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "HDRGammaShadow",
+            "Path": "LightingPass",
+            "FileName": "HDRGammaShadowPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "ShadowLightSpaceDebug",
+            "Path": "Shadows",
+            "FileName": "ShadowMapLightSpaceDebug",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
         }
+
+
+    
     ]
 }

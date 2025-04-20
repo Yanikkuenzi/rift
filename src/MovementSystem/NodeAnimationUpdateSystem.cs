@@ -1,35 +1,30 @@
+using System;
 using System.Numerics;
+using DefaultEcs;
+using DefaultEcs.System;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
+
 using Rift.Components;
 using Rift.Components.Render;
 
-public class NodeAnimationUpdateSystem : EntityUpdateSystem
+public class NodeAnimationUpdateSystem : AEntitySetSystem<GameTime>
 {
-
-    private ComponentMapper<TransformComponent> _transformMapper;
-    private ComponentMapper<AnimationRuntimeComponent> _animationMapper;
-
-    public NodeAnimationUpdateSystem() : base(Aspect.All(typeof(TransformComponent), typeof(AnimationRuntimeComponent)))
-    {
+    public NodeAnimationUpdateSystem(World world): base(
+        world.GetEntities()
+        .With<AnimationRuntimeComponent>()
+        .With<TransformComponent>()
+        .AsSet()
+        ){
+        
     }
 
-    public override void Initialize(IComponentMapperService mapperService)
-    {
-        _transformMapper = mapperService.GetMapper<TransformComponent>();
-        _animationMapper = mapperService.GetMapper<AnimationRuntimeComponent>();
-
-    }
-
-    public override void Update(GameTime gameTime)
+    protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
     {
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-        foreach (var entity in ActiveEntities){
-           
-            AnimationRuntimeComponent animationComponent = _animationMapper.Get(entity);
-            TransformComponent transform = _transformMapper.Get(entity);
+        foreach (Entity entity in entities){
+            TransformComponent transform = entity.Get<TransformComponent>();
+            AnimationRuntimeComponent animationComponent = entity.Get<AnimationRuntimeComponent>();
 
             animationComponent.UpdateCurrentAnimationInstance(deltaTime, transform.WorldMatrix);
         }

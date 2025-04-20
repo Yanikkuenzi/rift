@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using MonoGame.Extended.ECS;
+using DefaultEcs;
 using Rift.Components.FiniteStateMachines;
 
 namespace Rift.Components
@@ -75,7 +75,7 @@ namespace Rift.Components
         public ItemStateMachineComponent RemoveFromCoalBufferStates() => _coalBufferStates.Remove();
         public ItemComponent RemoveFromItemBuffer() => _itemBuffer.Remove();
         public ItemStateMachineComponent RemoveFromItemBufferStates() => _itemBufferStates.Remove();
-        public Entity RemoveFromOutputBuffer() => _outputBuffer.Remove();
+        public Entity? RemoveFromOutputBuffer() => _outputBuffer.Remove();
 
         public bool IsCoalBufferEmpty() => _coalBuffer.IsEmpty();
         public bool IsItemBufferEmpty() => _itemBuffer.IsEmpty();
@@ -84,6 +84,68 @@ namespace Rift.Components
         public bool IsCoalBufferFull() => _coalBuffer.IsFull();
         public bool IsItemBufferFull() => _itemBuffer.IsFull();
         public bool IsOutputBufferFull() => _outputBuffer.IsFull();
+
+        private bool AddToBufferStates(List<ItemStateMachineComponent> bufferStates, ItemStateMachineComponent itemState)
+        {
+            if (bufferStates.Count < bufferSize) {
+                bufferStates.Add(itemState);
+                return true;
+            }
+            
+            return false;
+        }
+
+        // remove item, return null if list empty
+        private ItemComponent RemoveFromBuffer(List<ItemComponent> buffer)
+        {
+            if (buffer.Count > 0) {
+                var item = buffer[0];
+                buffer.RemoveAt(0);
+                return item;
+            }
+            return null;
+        }
+
+        private Entity? RemoveFromBufferEntity(List<Entity> buffer)
+        {
+            if (buffer.Count > 0) {
+                var item = buffer[0];
+                buffer.RemoveAt(0);
+                return item;
+            }
+            return null;
+        }
+
+        private ItemStateMachineComponent RemoveFromBufferStates(List<ItemStateMachineComponent> bufferStates)
+        {
+            if (bufferStates.Count > 0) {
+                var itemState = bufferStates[0];
+                bufferStates.RemoveAt(0);
+                return itemState;
+            }
+            return null;
+        }
+
+        private bool IsBufferEmpty(List<ItemComponent> buffer) 
+        {
+            return buffer.Count == 0;
+        }
+
+        private bool IsBufferEntityEmpty(List<Entity> buffer) 
+        {
+            return buffer.Count == 0;
+        }
+
+        // Not sure to use >= or ==
+        private bool IsBufferFull(List<ItemComponent> buffer)
+        {
+            return buffer.Count >= bufferSize;
+        }
+
+        private bool IsBufferEntityFull(List<Entity> buffer)
+        {
+            return buffer.Count >= bufferSize;
+        }
 
         public void EmptyBuffers()
         {

@@ -1,7 +1,6 @@
 using BepuPhysics;
-using MonoGame.Extended.ECS;
+
 using Rift.Components;
-using MonoGame.Extended.ECS.Systems;
 using Microsoft.Xna.Framework;
 using Vector3 = System.Numerics.Vector3;
 using System.Numerics;
@@ -10,41 +9,33 @@ using System;
 using Quaternion = System.Numerics.Quaternion;
 using Rift.Config;
 using Rift.Components.FiniteStateMachines;
+using DefaultEcs.System;
+using DefaultEcs;
 
 namespace Rift
 {
-    public class DynamicBodyPhysicsUpdateSystem : EntityUpdateSystem
+    public class DynamicBodyPhysicsUpdateSystem  : AEntitySetSystem<GameTime>
     {
-        private ComponentMapper<TransformComponent> _transformMapper;
-        private ComponentMapper<MovementComponent> _movementMapper;
-        private ComponentMapper<DynamicPhysicsComponent> _physicsMapper;
-        private ComponentMapper<BombComponent> _bombMapper;
-        private ComponentMapper<BombStateMachineComponent> _bombFsmMapper;
 
-        public DynamicBodyPhysicsUpdateSystem()
-            : base(Aspect.All(typeof(TransformComponent), typeof(MovementComponent), typeof(DynamicPhysicsComponent)))
-        {
+        public DynamicBodyPhysicsUpdateSystem(World world): base(
+            world.GetEntities()
+            .With<MovementComponent>()
+            .With<TransformComponent>()
+            .With<DynamicPhysicsComponent>()
+            .AsSet()
+            ){
         }
 
-        public override void Initialize(IComponentMapperService mapperService)
-        {
-            _transformMapper = mapperService.GetMapper<TransformComponent>();
-            _movementMapper = mapperService.GetMapper<MovementComponent>();
-            _physicsMapper = mapperService.GetMapper<DynamicPhysicsComponent>();
-            _bombMapper = mapperService.GetMapper<BombComponent>();
-            _bombFsmMapper = mapperService.GetMapper<BombStateMachineComponent>();
-        }
-
-        public override void Update(GameTime gameTime)
+        protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
         {
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
             var physicsSimulation = PhysicsSimulation.Singleton;
             
-            foreach (var entity in ActiveEntities)
+            foreach (var entity in entities)
             {
-                var movement = _movementMapper.Get(entity);
-                var transform = _transformMapper.Get(entity);
-                var physics = _physicsMapper.Get(entity);
+                MovementComponent movement = entity.Get<MovementComponent>();
+                TransformComponent transform = entity.Get<TransformComponent>();
+                DynamicPhysicsComponent physics =  entity.Get<DynamicPhysicsComponent>();
                 var bodyHandle = physics.Body.Handle;
                 var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
                 
@@ -52,12 +43,11 @@ namespace Rift
                 
                 // TODO: rewrite
                 bool isThrownBomb = false;
-                if (_bombMapper != null && _bombFsmMapper != null)
-                {
-                    isThrownBomb = _bombMapper.Has(entity) && 
-                                   _bombFsmMapper.Has(entity) && 
-                                   _bombFsmMapper.Get(entity).CurrentState == BombState.Thrown;
-                }
+              
+                isThrownBomb =  entity.Has<BombComponent>() && 
+                                entity.Has<BombStateMachineComponent>() && 
+                                entity.Get<BombStateMachineComponent>().CurrentState == BombState.Thrown;
+            
                 
                 if (isThrownBomb) {
                     Logger.Yanik("Bomb").Information("Updating bomb");

@@ -1,0 +1,17 @@
+{
+    "CubeMaps":[
+        {
+            "Key": "debugCube",
+            "Path": "CubeMaps",
+            "FileName": "debugTextureCube",
+            "ImgType": "dds"
+        },
+        {
+            "Key": "Sky",
+            "Path": "CubeMaps",
+            "FileName": "Sky",
+            "ImgType": "hdr"
+        }
+    ]
+
+}

@@ -349,7 +349,27 @@
         "Animation": false,
         "Skeletal": false
 
+      },
+      { 
+        "Key": "Sphere",
+        "Path": "Sphere.obj",
+        "Animation": false,
+        "Skeletal": false
+
+      },
+      { 
+        "Key": "FullScreenQuad",
+        "Path": "FullScreenQuad.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "PlaneGeometry",
+        "Path": "PlaneGeometry.obj",
+        "Animation": false,
+        "Skeletal": false
       }
+      
       
       
     ]

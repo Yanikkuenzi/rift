@@ -2,9 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Numerics;
+using System.Security.Cryptography.Xml;
+using DefaultEcs;
+using DefaultEcs.System;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
 using Rift.AudioSystem;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
@@ -15,148 +16,125 @@ using Vector3 = System.Numerics.Vector3;
 
 namespace Rift.UpdateSystem.Systems
 {
-    public class BombSystem : EntityUpdateSystem
+    public class BombSystem : AEntitySetSystem<GameTime>
     {
-        private ComponentMapper<BombComponent> _bombMapper;
-        private ComponentMapper<BombStateMachineComponent> _bombFsmMapper;
-        private ComponentMapper<PlayerStateMachineComponent> _playerFSMMapper;
-        private ComponentMapper<TransformComponent> _transformMapper;
-        private ComponentMapper<KinematicPhysicsComponent> _kinematicPhysicsMapper;
-        private ComponentMapper<DynamicPhysicsComponent> _dynamicPhysicsMapper;
-        private ComponentMapper<RiverComponent> _riverMapper;
-        private ComponentMapper<RiverStateMachineComponent> _riverFSMMapper;
-        private ComponentMapper<RenderInstanceComponent> _renderInstanceMapper;
-        private ComponentMapper<ItemStateMachineComponent> _itemFsmMapper;
 
-        public BombSystem() : base(Aspect.All(typeof(BombComponent), typeof(BombStateMachineComponent))) {
-            Logger.Maddie("Bomb").Information("BombSystem created");
+         public BombSystem(World world)
+        : base(world.GetEntities().With<BombComponent>().With<BombStateMachineComponent>().AsSet(), false)
+        {
+            Logger.Maddie("Bomb").Information("Bomb System Created");
         }
         
-        public override void Initialize(IComponentMapperService mapperService) {
-            Logger.Maddie("Bomb").Information("BombSystem initialized");
-            _bombMapper = mapperService.GetMapper<BombComponent>();
-            _bombFsmMapper = mapperService.GetMapper<BombStateMachineComponent>();
-            _playerFSMMapper = mapperService.GetMapper<PlayerStateMachineComponent>();
-            _transformMapper = mapperService.GetMapper<TransformComponent>();
-            _kinematicPhysicsMapper = mapperService.GetMapper<KinematicPhysicsComponent>();
-            _dynamicPhysicsMapper = mapperService.GetMapper<DynamicPhysicsComponent>();
-            _riverMapper = mapperService.GetMapper<RiverComponent>();
-            _riverFSMMapper = mapperService.GetMapper<RiverStateMachineComponent>();
-            _renderInstanceMapper = mapperService.GetMapper<RenderInstanceComponent>();
-            _itemFsmMapper = mapperService.GetMapper<ItemStateMachineComponent>();
-        }
 
-        public override void Update(GameTime gameTime) {
+        protected override void Update(GameTime gameTime, in Entity entity) { 
 
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
             var physicsSimulation = PhysicsSimulation.Singleton;
             
-            if (ActiveEntities == null)
-            {
-                Logger.Maddie("Bomb").Information("No active Entities in Bomb System");
 
-                return;
+           
+
+         
+            var bomb = entity.Get<BombComponent>();
+            var bombFsm = entity.Get<BombStateMachineComponent>();
+            var renderInstance = entity.Get<RenderInstanceComponent>();;
+
+            bombFsm.UpdateState(gameTime);
+
+            if (bomb.BombType == Enums.BombTypes.StandardBomb) {
+                if (bombFsm.IsCountdownActive) {
+                    renderInstance.changeMaterial("BombForgeEmission");
+                } else {
+                    renderInstance.changeMaterial("BombMaterial");
+                }
+            }
+            
+            if (bomb.BombType == Enums.BombTypes.StandardBomb) {
+                if (bombFsm.IsCountdownActive) {
+                    renderInstance.changeMaterial("BombForgeEmission");
+                } else {
+                    renderInstance.changeMaterial("BombMaterial");
+                }
             }
 
-            foreach (var entity in ActiveEntities) {
-                var bomb = _bombMapper.Get(entity);
-                var bombFsm = _bombFsmMapper.Get(entity);
-                var renderInstance = _renderInstanceMapper.Get(entity);
-
-                bombFsm.UpdateState(gameTime);
-
-                if (bomb.BombType == Enums.BombTypes.StandardBomb) {
-                    if (bombFsm.IsCountdownActive) {
-                        renderInstance.changeMaterial("BombForgeEmission");
-                    } else {
-                        renderInstance.changeMaterial("BombMaterial");
-                    }
-                }
-                var entityOb = GetEntity(entity);
-                
-                if (bomb.BombType == Enums.BombTypes.StandardBomb) {
-                    if (bombFsm.IsCountdownActive) {
-                        renderInstance.changeMaterial("BombForgeEmission");
-                    } else {
-                        renderInstance.changeMaterial("BombMaterial");
-                    }
-                }
-
-                // Hide the target, only show it when aiming
-                _renderInstanceMapper.Get(bomb.TargetEntity.Id).IsVisible = false;
-
+            // Hide the target, only show it when aiming
+            bomb.TargetEntity.Get<RenderInstanceComponent>().IsVisible = false;
                 switch (bombFsm.CurrentState) {
-                    case BombState.Thrown:
-                        if (bombFsm.StartThrow) {
-                            if (_kinematicPhysicsMapper.Has(entity))
-                            {
-                                physicsSimulation.RemoveKinematicPhysicsEntity(entity);
-                                entityOb.Detach<KinematicPhysicsComponent>();
-                            }
-                            physicsSimulation.AddDynamicEntity(entityOb, "bomb", _transformMapper.Get(entity).Position, CollisionLayerMask.Environment, PhysicsObjectType.Bomb);
-                            bombFsm.StartThrow = false;
-                            
-                            Logger.Yanik("Bomb").Information($"Removed kinematic component from bomb and added dynamic");
-                            Throw(entity, bombFsm, physicsSimulation);
-                        }
-                        break;
+                case BombState.Thrown:
 
-                    case BombState.Exploding:
-                        if (bombFsm.Explode) {
-                            if (bomb.BombType == Enums.BombTypes.StandardBomb) 
-                            {
-                                triggerStandardExplodingEffects(entity, bomb, physicsSimulation);
-                            } else if (bomb.BombType == Enums.BombTypes.RiverBomb) {
-                                triggerRiverBlockingEffects(entity, bomb, physicsSimulation);
-                            }
-                            bombFsm.Explode = false;
-                            bombFsm.Fire(BombTrigger.Expire);
-                            Logger.Yanik("Bomb").Information($"Bomb exploded!");
-                        }
-                    
-                        break;
-
-                    case BombState.Expired:
-                        
-                        if (_kinematicPhysicsMapper.Has(entity))
+                    if (bombFsm.StartThrow) {
+                        if (entity.Has<KinematicPhysicsComponent>())
                         {
                             physicsSimulation.RemoveKinematicPhysicsEntity(entity);
-                            entityOb.Detach<KinematicPhysicsComponent>();
+                            entity.Remove<KinematicPhysicsComponent>();
                         }
-                            
-                        if (_dynamicPhysicsMapper.Has(entity))
+                        physicsSimulation.AddDynamicEntity(entity, "bomb", entity.Get<TransformComponent>().Position, CollisionLayerMask.Environment, PhysicsObjectType.Bomb);
+                        bombFsm.StartThrow = false;
+                        
+                        Logger.Yanik("Bomb").Information($"Removed kinematic component from bomb and added dynamic");
+                        Throw(entity, bombFsm, physicsSimulation);
+                    }
+                    Logger.Maddie("Bomb").Information($"Being thrown : { entity.Get<TransformComponent>().Position}");
+                    break;
+
+                case BombState.Exploding:
+                    if (bombFsm.Explode) {
+                        if (bomb.BombType == Enums.BombTypes.StandardBomb) 
                         {
-                            var dynamicComponent = _dynamicPhysicsMapper.Get(entity);
-                            physicsSimulation.PhysicsSim.Bodies.Remove(dynamicComponent.Body.Handle);
-                            entityOb.Detach<DynamicPhysicsComponent>();
+                            triggerStandardExplodingEffects(entity, bomb, physicsSimulation);
+                        } else if (bomb.BombType == Enums.BombTypes.RiverBomb) {
+                            triggerRiverBlockingEffects(entity, bomb, physicsSimulation);
                         }
+                        bombFsm.Explode = false;
+                        bombFsm.Fire(BombTrigger.Expire);
+                        Logger.Yanik("Bomb").Information($"Bomb exploded!");
+                    }
+                
+                    break;
 
-                        entityOb.Detach<ItemComponent>();
-                        entityOb.Detach<ItemStateMachineComponent>();
-                        entityOb.Detach<TransformComponent>();
+                case BombState.Expired:
+                    
+                    if (entity.Has<KinematicPhysicsComponent>())
+                    {
+                        physicsSimulation.RemoveKinematicPhysicsEntity(entity);
+                        entity.Remove<KinematicPhysicsComponent>();
+                    }
+                        
+                    if (entity.Has<DynamicPhysicsComponent>())
+                    {
+                        var dynamicComponent = entity.Get<DynamicPhysicsComponent>();
+                        physicsSimulation.PhysicsSim.Bodies.Remove(dynamicComponent.Body.Handle);
+                        entity.Remove<DynamicPhysicsComponent>();
+                    }
 
-                        DestroyEntity(bomb.TargetEntity.Id);
-                        DestroyEntity(entity);
-                        break;
-                    case BombState.Aiming:
-                        // Show the target while aiming
-                        _renderInstanceMapper.Get(bomb.TargetEntity.Id).IsVisible = true;
-                        break;
-                    default:
-                        break;
-                }
-
-                _bombFsmMapper.Put(entity, bombFsm); // this is not a thing to use -- need to change this 
+                    entity.Remove<ItemComponent>();
+                    entity.Remove<ItemStateMachineComponent>();
+                    entity.Remove<TransformComponent>();
+                    bomb.TargetEntity.Dispose();
+                    entity.Dispose();
+                    break;
+                case BombState.Aiming:
+                    // Show the target while aiming
+                    bomb.TargetEntity.Get<RenderInstanceComponent>().IsVisible = true;
+                    break;
+                default:
+                    break;
             }
+
+        
         }
 
-        public void triggerStandardExplodingEffects(int entityId, BombComponent bomb, PhysicsSimulation physicsSimulation) 
+        public void triggerStandardExplodingEffects(Entity entity, BombComponent bomb, PhysicsSimulation physicsSimulation) 
         {
-            var transform = _transformMapper.Get(entityId);
-            if (transform == null)
-            {
+            Logger.Maddie("Bomb").Information("Bomb effectes are triggering");
+
+
+            if (!entity.Has<TransformComponent>()){
+                Logger.Maddie("Bomb").Warning($"No transform found for entity {entity}!");
                 return;
             }
+
+            var transform = entity.Get<TransformComponent>();
             
             var bombPosition = transform.Position;
             var entities = physicsSimulation.GetAllNearbyEntitiesSphere(bombPosition, bomb.ExplosionRadius);
@@ -164,31 +142,33 @@ namespace Rift.UpdateSystem.Systems
             FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.BombEvent, bombPosition);
 
             foreach (var nearbyEntity in entities)
-            {
-                if (_playerFSMMapper.Has(nearbyEntity.entityId))
-                {
-                    var playerFsm = _playerFSMMapper.Get(nearbyEntity.entityId);
-                    playerFsm.Stun();
+            {   
+                if (nearbyEntity.entity.Has<PlayerStateMachineComponent>()){
+                    var playerFSM = nearbyEntity.entity.Get<PlayerStateMachineComponent>();
+                    playerFSM.Stun();
+                    Logger.Maddie("Bomb").Information($"Player stunned!");
                 }
-                // destroy all objects in radius
-                if (_itemFsmMapper.Has(nearbyEntity.entityId)) {
-                    var itemFsm = _itemFsmMapper.Get(nearbyEntity.entityId);
-                    itemFsm.Fire(ItemTrigger.DestroyItem);
-
+                
+                if (nearbyEntity.entity.Has<ItemStateMachineComponent>()){
+                    var itemFSM = nearbyEntity.entity.Get<ItemStateMachineComponent>();
+                    itemFSM.Fire(ItemTrigger.DestroyItem);
+                    Logger.Maddie("Bomb").Information($"Item Destroyed!");
                 }
 
             }
     
         }
 
-        public void triggerRiverBlockingEffects(int entityId, BombComponent bomb, PhysicsSimulation physicsSimulation) {
+        public void triggerRiverBlockingEffects(Entity entity, BombComponent bomb, PhysicsSimulation physicsSimulation) {
             Logger.Yanik("Bomb").Information("River bomb effectes are triggering");
-
-            var transform = _transformMapper.Get(entityId);
-            if (transform == null) {
-                Logger.Yanik("Bomb").Error($"No transform found for entity {entityId}!");
+            
+            
+            if (!entity.Has<TransformComponent>()){
+                Logger.Maddie("Bomb").Warning($"No transform found for entity {entity}!");
                 return;
             }
+
+            var transform = entity.Get<TransformComponent>();
             
             var bombPosition = transform.Position;
             var entities = physicsSimulation.GetAllNearbyEntitiesBBox(bombPosition, bomb.ExplosionRadius, PhysicsObjectType.River);
@@ -196,29 +176,29 @@ namespace Rift.UpdateSystem.Systems
 
             // TODO: work on collision detection
             foreach (var nearbyEntity in entities) {
-                // Logger.Yanik("Bomb").Information($"Entity in explosion radius: {nearbyEntity.entityId}");
-                if (_riverMapper.Has(nearbyEntity.entityId)) {
-                    Logger.Yanik("Bomb").Information($"Found river in explosion radius: {nearbyEntity.entityId}");
-                    var river = _riverMapper.Get(nearbyEntity.entityId);
-                    var riverFsm = _riverFSMMapper.Get(nearbyEntity.entityId);
-                    riverFsm.Fire(RiverTrigger.Block);
+
+                if (nearbyEntity.entity.Has<RiverComponent>() && nearbyEntity.entity.Has<RiverStateMachineComponent>()){
+                    Logger.Yanik("Bomb").Information($"Found river in explosion radius: {nearbyEntity.entity}");
+
+                    var river = nearbyEntity.entity.Get<RiverComponent>();
+                    var riverFSM = nearbyEntity.entity.Get<RiverStateMachineComponent>();
+                    riverFSM.Fire(RiverTrigger.Block);
                     Logger.Yanik("Bomb").Information($"Blocked river!");
-                    // Only block the closest river
                     break;
                 }
             }
 
         }
 
-        private void Throw(int entityId, BombStateMachineComponent bombFsm, PhysicsSimulation physicsSimulation) 
+        private void Throw(Entity entityId, BombStateMachineComponent bombFsm, PhysicsSimulation physicsSimulation) 
         {
-            var physics = _dynamicPhysicsMapper.Get(entityId);
+            var physics = entityId.Get<DynamicPhysicsComponent>();
             var bodyHandle = physics.Body.Handle;
             var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
-            var bomb = _bombMapper.Get(entityId);
-            var transformStart = _transformMapper.Get(entityId);
-            var transformEnd = _transformMapper.Get(bomb.TargetEntity.Id);
             physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
+            var bomb = entityId.Get<BombComponent>();
+            var transformStart = entityId.Get<TransformComponent>();
+            var transformEnd = bomb.TargetEntity.Get<TransformComponent>();
 
             // Vector from the curent position of the bomb to the target position
             Vector3 diff = (transformEnd.Position - transformStart.Position);

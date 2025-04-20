@@ -1,8 +1,9 @@
 using System;
 using Microsoft.Xna.Framework;
 using Rift.Config;
-using MonoGame.Extended.ECS;
+using System.Runtime.InteropServices;
 using Vector3 = System.Numerics.Vector3;
+using DefaultEcs;
 
 namespace Rift.Components.FiniteStateMachines
 {
@@ -78,7 +79,6 @@ namespace Rift.Components.FiniteStateMachines
                 .OnEntry(() =>
                 {
                     changeColorCrafting = true;
-                    _craftingTimer = 0;
                     Logger.Samuel($"Forge: {Forge}").Information("Entered Crafting State");
                 });
 
@@ -247,66 +247,76 @@ namespace Rift.Components.FiniteStateMachines
             }
         }
 
-        // PLayer interaction with output buffer
-        public void updateForgeOutputInteraction(int characterId, int forgeId, ForgeComponent forge,
-            ComponentMapper<ItemStateMachineComponent> itemStateMapper, PlayerStateMachineComponent stateMachine,
-            ComponentMapper<BombStateMachineComponent> bombStateMapper)
+        public void updateForgeOutputInteraction(Entity characterEntity, Entity forgeEntity, ForgeComponent forge,
+        PlayerStateMachineComponent stateMachine)
         {
             // Remove orb or bomb from output buffer and update its state
             if (forge.ForgeType == Enums.ForgeTypes.BasicForge)
             {
-                Logger.Samuel($"Player {characterId}").Information($"trying to get item from output of basic forge {forgeId}");
+                Logger.Yanik($"Player {characterEntity}").Information($"trying to get item from output of basic forge {forgeEntity}");
+                Logger.Samuel($"Player {characterEntity}").Information($"trying to get item from output of basic forge {forgeEntity}");
 
-                Entity craftedItem = forge.RemoveFromOutputBuffer();
-                ItemStateMachineComponent craftedItemState = itemStateMapper.Get(craftedItem.Id);
+                Entity? craftedItem = forge.RemoveFromOutputBuffer();
+                if (!craftedItem.HasValue) {
+                    Logger.Bruce("Forge").Error("The forge output Null");
+                    return;
+                }
+
+                ItemStateMachineComponent craftedItemState = craftedItem.Value.Get<ItemStateMachineComponent>();
                 craftedItemState.lockedForge = false;
-                craftedItemState.Update(stateMachine, craftedItem.Id);
+                craftedItemState.Update(stateMachine, craftedItem.Value);
             }
             else
             {
-                Logger.Samuel($"Player {characterId}").Information($"trying to get item from output of bomb forge {forgeId}");
+                Logger.Yanik($"Player {characterEntity}").Information($"trying to get item from output of bomb forge {forgeEntity}");
+                Logger.Samuel($"Player {characterEntity}").Information($"trying to get item from output of bomb forge {forgeEntity}");
 
-                Entity craftedBomb = forge.RemoveFromOutputBuffer();
-                BombStateMachineComponent craftedBombState = bombStateMapper.Get(craftedBomb.Id);
+                Entity? craftedBomb = forge.RemoveFromOutputBuffer();
+                if (!craftedBomb.HasValue) {
+                    Logger.Bruce("Forge").Error("The forge output Null");
+                    return;
+                }
+
+                BombStateMachineComponent craftedBombState = craftedBomb.Value.Get<BombStateMachineComponent>();
                 craftedBombState.lockedForge = false;
-                craftedBombState.Update(stateMachine, craftedBomb.Id);
+                craftedBombState.Update(stateMachine, craftedBomb.Value);
             }
         }
 
-        // Player interaction with input buffer
-        public void updateForgeInputInteraction(int characterId, CharacterComponent character, PlayerStateMachineComponent stateMachine,
-            int forgeId, ForgeComponent forge, ComponentMapper<ItemComponent> itemMapper,
-            ComponentMapper<ItemStateMachineComponent> itemStateMapper, ComponentMapper<TransformComponent> transformMapper)
+        public void updateForgeInputInteraction(in Entity characterEntity, CharacterComponent characterComponent, PlayerStateMachineComponent stateMachine, in Entity forgeEntity, ForgeComponent forgeComponent)
         {
-            Logger.Samuel($"Player {characterId}").Information($"trying to put item in forge {forgeId}");
+            Logger.Yanik($"Player {characterEntity}").Information($"trying to put item in forge {forgeEntity}");
 
-            // Get carried item
-            ItemComponent item = itemMapper.Get(character.Item);
+            if (!characterComponent.Item.HasValue){
+                Logger.Bruce("Items").Information("character doesn't have a compoment");
+            }
+            Logger.Samuel($"Player {characterEntity}").Information($"trying to put item in forge {forgeEntity}");
+
+            Entity itemEntity = characterComponent.Item.Value;
+            ItemComponent itemComponent = itemEntity.Get<ItemComponent>();
 
             // Add to coal buffer of either basic or bomb forge
-            if (item.ItemType == Enums.ItemTypes.Coal)
+            if (itemComponent.ItemType == Enums.ItemTypes.Coal)
             {
-                ProcessCoalInput(characterId, forgeId, forge, character, stateMachine, itemStateMapper, transformMapper, item);
+                ProcessCoalInput(characterEntity, forgeEntity, forgeComponent, characterComponent, stateMachine, itemComponent);
                 return;
             }
 
             // Interact with basic forge input buffer
-            if (forge.ForgeType == Enums.ForgeTypes.BasicForge)
+            if (forgeComponent.ForgeType == Enums.ForgeTypes.BasicForge)
             {
-                ProcessBasicOreInput(characterId, forgeId, forge, character, stateMachine, item, itemStateMapper, transformMapper);
+                ProcessBasicOreInput(characterEntity, forgeEntity, forgeComponent, characterComponent, stateMachine, itemComponent);
             }
 
             // Interact with bomb forge input buffer
-            if (forge.ForgeType == Enums.ForgeTypes.BombForge)
+            if (forgeComponent.ForgeType == Enums.ForgeTypes.BombForge)
             {
-                ProcessBombOreInput(characterId, forgeId, forge, character, stateMachine, item, itemStateMapper, transformMapper);
+                ProcessBombOreInput(characterEntity, forgeEntity, forgeComponent, characterComponent, stateMachine, itemComponent);
             }
         }
 
         // Helper method for processing coal input
-        private void ProcessCoalInput(int characterId, int forgeId, ForgeComponent forge, CharacterComponent character,
-            PlayerStateMachineComponent stateMachine, ComponentMapper<ItemStateMachineComponent> itemStateMapper,
-            ComponentMapper<TransformComponent> transformMapper, ItemComponent item)
+        private void ProcessCoalInput(in Entity characterId, in Entity forgeId, ForgeComponent forge, CharacterComponent character,PlayerStateMachineComponent stateMachine,ItemComponent item)
         {
             if (forge.IsCoalBufferFull())
             {
@@ -315,8 +325,8 @@ namespace Rift.Components.FiniteStateMachines
             else
             {
                 // Define placement of item on top of forge
-                TransformComponent itemTransform = transformMapper.Get(character.Item);
-                TransformComponent forgeTransform = transformMapper.Get(forgeId);
+                TransformComponent itemTransform = character.Item.Value.Get<TransformComponent>();
+                TransformComponent forgeTransform = forgeId.Get<TransformComponent>();
 
                 if (alternateCoalForge)
                 {
@@ -331,19 +341,18 @@ namespace Rift.Components.FiniteStateMachines
 
                 // Add item to coal buffer and update its state, locking it in (no pick up)
                 forge.AddToCoalBuffer(item);
-                ItemStateMachineComponent itemState = itemStateMapper.Get(character.Item);
+                ItemStateMachineComponent itemState = character.Item.Value.Get<ItemStateMachineComponent>();
                 forge.AddToCoalBufferStates(itemState);
                 itemState.lockedForge = true;
 
-                itemState.Update(stateMachine, character.Item);
+                itemState.Update(stateMachine, character.Item.Value);
                 Logger.Samuel($"Player {characterId}").Information($"added coal to forge {forgeId}");
             }
         }
 
         // Helper method for processing ore input for basic forge
-        private void ProcessBasicOreInput(int characterId, int forgeId, ForgeComponent forge, CharacterComponent character,
-            PlayerStateMachineComponent stateMachine, ItemComponent item, ComponentMapper<ItemStateMachineComponent> itemStateMapper,
-            ComponentMapper<TransformComponent> transformMapper)
+        private void ProcessBasicOreInput(in Entity characterId, in Entity forgeId, ForgeComponent forge, CharacterComponent character,
+            PlayerStateMachineComponent stateMachine, ItemComponent item)
         {
             // Allowed items to be combined with iron
             var allowedRecipe = new[] { Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.CrystalStrong };
@@ -360,7 +369,7 @@ namespace Rift.Components.FiniteStateMachines
                     // Prevent duplicate items in item buffer
                     if (IsValidOreCombination(forge, item.ItemType, allowedRecipe))
                     {
-                        PlaceOreItem(character, forgeId, forge, stateMachine, itemStateMapper, transformMapper, item);
+                        PlaceOreItem(character, forgeId, forge, stateMachine, item);
                         Logger.Samuel($"Player {characterId}").Information($"added {item.ItemType} to basic forge {forgeId}");
                     }
                 }
@@ -368,9 +377,8 @@ namespace Rift.Components.FiniteStateMachines
         }
 
         // Helper method for processing ore input for bomb forge
-        private void ProcessBombOreInput(int characterId, int forgeId, ForgeComponent forge, CharacterComponent character,
-            PlayerStateMachineComponent stateMachine, ItemComponent item, ComponentMapper<ItemStateMachineComponent> itemStateMapper,
-            ComponentMapper<TransformComponent> transformMapper)
+        private void ProcessBombOreInput(in Entity characterId, in Entity forgeId, ForgeComponent forge, CharacterComponent character,
+            PlayerStateMachineComponent stateMachine, ItemComponent item)
         {
             // Allowed items to be combined with iron
             var allowedRecipe = new[] { Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.Diamond };
@@ -387,7 +395,7 @@ namespace Rift.Components.FiniteStateMachines
                     // Prevent duplicate items in item buffer
                     if (IsValidOreCombination(forge, item.ItemType, allowedRecipe))
                     {
-                        PlaceOreItem(character, forgeId, forge, stateMachine, itemStateMapper, transformMapper, item);
+                        PlaceOreItem(character, forgeId, forge, stateMachine, item);
                         Logger.Samuel($"Player {characterId}").Information($"added {item.ItemType} to bomb forge {forgeId}");
                     }
                 }
@@ -395,12 +403,11 @@ namespace Rift.Components.FiniteStateMachines
         }
 
         // Helper method to position the ore item and update its state for both basic and bomb forges
-        private void PlaceOreItem(CharacterComponent character, int forgeId, ForgeComponent forge, PlayerStateMachineComponent stateMachine,
-            ComponentMapper<ItemStateMachineComponent> itemStateMapper, ComponentMapper<TransformComponent> transformMapper, ItemComponent item)
+        private void PlaceOreItem(CharacterComponent character, Entity forgeId, ForgeComponent forge, PlayerStateMachineComponent stateMachine,ItemComponent item)
         {
             // Define placement of item on top of forge
-            TransformComponent itemTransform = transformMapper.Get(character.Item);
-            TransformComponent forgeTransform = transformMapper.Get(forgeId);
+            TransformComponent itemTransform = character.Item.Value.Get<TransformComponent>();
+            TransformComponent forgeTransform = forgeId.Get<TransformComponent>();
 
             if (alternateOreForge)
             {
@@ -415,10 +422,10 @@ namespace Rift.Components.FiniteStateMachines
 
             // Add item to input buffer and update its state, locking it in (no pick up)
             forge.AddToItemBuffer(item);
-            ItemStateMachineComponent itemState = itemStateMapper.Get(character.Item);
+            ItemStateMachineComponent itemState = character.Item.Value.Get<ItemStateMachineComponent>();
             forge.AddToItemBufferStates(itemState);
             itemState.lockedForge = true;
-            itemState.Update(stateMachine, character.Item);
+            itemState.Update(stateMachine, character.Item.Value);
         }
 
         // Check if item is allowed to enter forge

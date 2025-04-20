@@ -17,8 +17,11 @@ using ImGuiNET;
 using System.Drawing.Printing;
 using Vortice.Mathematics;
 using System.Numerics;
-using SharpDX.MediaFoundation;
+using Microsoft.Xna.Framework.Graphics;
+using Rift.Loaders;
 
+using Viewport = Vortice.Mathematics.Viewport;
+using SharpDX.Win32;
 
 namespace Rift.RenderSystem.Utils;
 public class TextureLoader
@@ -50,33 +53,39 @@ public class TextureLoader
     private void InitalizeInternal(){
         string TextureConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Textures", "Textures.json");
         string SpriteSheetConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Textures", "SpriteSheets.json");
+        string CubeMapConfigFile = Path.Combine(_projectDirectory, "Assets", "Configs", "Textures", "CubeMaps.json");
+
 
         LoadTexturesFromConfig(TextureConfigFile);
         _textureArraySRV = CreateTextureArray(_textureArraySources);
         LoadSpriteSheetsFromConfig(SpriteSheetConfigFile);
         _spriteSheetArraySRV = CreateTextureArray( _spriteSheetArraySources);
         CreateSpriteSheetDataBuffer();
-        InitImGuiFontsTexture();   
+
+        LoadImGuiFontsTexture();   
     }
 
-    Dictionary<string, ID3D11ShaderResourceView> _textures = new Dictionary<string, ID3D11ShaderResourceView>();
 
-    private readonly Dictionary<IntPtr, ID3D11ShaderResourceView> _imGuiTextureResources = new Dictionary<IntPtr, ID3D11ShaderResourceView>();
-    private readonly Dictionary<string, IntPtr> _imGuiTexturePointers = new Dictionary<string, IntPtr>();
-
-    private readonly ID3D11Device _device;
     private string _projectDirectory;
 
-    private ID3D11ShaderResourceView _textureArraySRV;
-    private readonly Dictionary<string, int> _textureArrayIndex = new();
-    private List<(int slot, ScratchImage image, TexMetadata metadata)> _textureArraySources = new();
-    private const int MaxArraySize = 64; // or however many you're supporting
+    private readonly ID3D11Device _device;
 
+    private ID3D11ShaderResourceView _textureArraySRV;
     private ID3D11ShaderResourceView _spriteSheetArraySRV;
+
+    private readonly Dictionary<string, ID3D11ShaderResourceView> _textures = new Dictionary<string, ID3D11ShaderResourceView>();
+    private  Dictionary<IntPtr, ID3D11ShaderResourceView> _imGuiTextureResources = new Dictionary<IntPtr, ID3D11ShaderResourceView>();
+
+
+    private readonly Dictionary<string, int> _textureArrayIndex = new();
     private readonly Dictionary<string, int> _spriteSheetArrayIndex = new();
+    private  Dictionary<string, IntPtr> _imGuiTexturePointers = new Dictionary<string, IntPtr>();
+
+    private List<(int slot, ScratchImage image, TexMetadata metadata)> _textureArraySources = new();
     private List<(int slot, ScratchImage image, TexMetadata metadata)> _spriteSheetArraySources = new();
 
     private List<SpriteSheetData> _spriteSheetData = new();
+
 
     private void LoadTexturesFromConfig(
         string configFile
@@ -133,9 +142,9 @@ public class TextureLoader
             ID3D11ShaderResourceView srv;
 
             if (metadata.IsCubemap())
-                srv = LoadDDSCubeMap(_device, image, metadata);
+                srv = LoadCubeMap(_device, image, metadata);
             else
-                srv = LoadDDSTexture2D(_device, image, metadata);
+                srv = LoadTexture2D(_device, image, metadata);
 
             if (texture.UI){
                 var ptr = RegisterImGuiTexture(srv);
@@ -180,6 +189,7 @@ public class TextureLoader
                         break;
                     default:
                         throw new ArgumentException($"{spriteSheetPath} is not supported.");
+
                 }
                 
             }
@@ -200,7 +210,10 @@ public class TextureLoader
         }
     }
 
-private unsafe ID3D11ShaderResourceView CreateTextureArray(
+
+
+
+    private unsafe ID3D11ShaderResourceView CreateTextureArray(
         List<(int slot, ScratchImage image, TexMetadata metadata)> textureArraySources
     )
     {
@@ -257,7 +270,7 @@ private unsafe ID3D11ShaderResourceView CreateTextureArray(
 
         return _device.CreateShaderResourceView(arrayTexture, srvDesc);
     }
-    private ID3D11ShaderResourceView LoadDDSTexture2D(ID3D11Device device, ScratchImage image, TexMetadata metadata)
+    private ID3D11ShaderResourceView LoadTexture2D(ID3D11Device device, ScratchImage image, TexMetadata metadata)
     {
         var texDesc = new Texture2DDescription
         {
@@ -291,7 +304,7 @@ private unsafe ID3D11ShaderResourceView CreateTextureArray(
         return device.CreateShaderResourceView(texture, srvDesc);
     }
 
-    private ID3D11ShaderResourceView LoadDDSCubeMap(ID3D11Device device, ScratchImage image, TexMetadata metadata)
+    private ID3D11ShaderResourceView LoadCubeMap(ID3D11Device device, ScratchImage image, TexMetadata metadata)
     {
         var texDesc = new Texture2DDescription
         {
@@ -326,6 +339,7 @@ private unsafe ID3D11ShaderResourceView CreateTextureArray(
     }
 
 
+
    private unsafe void UploadTextureData(ID3D11Device device, ID3D11Texture2D texture, ScratchImage image, TexMetadata metadata)
     {
         for (ulong arraySlice = 0; arraySlice < metadata.ArraySize; arraySlice++)
@@ -344,12 +358,20 @@ private unsafe ID3D11ShaderResourceView CreateTextureArray(
 
         image.Release();
     }
-
         
+    public unsafe void ReloadImGuiFontsTexture(){
+        _imGuiTexturePointers.TryGetValue("ImGuiFont", out var pointer);
+        _imGuiTextureResources.TryGetValue(pointer, out var srv);
+        srv.Release();
 
-    unsafe void InitImGuiFontsTexture(){
+        _imGuiTexturePointers.Remove("ImGuiFont");
+        _imGuiTextureResources.Remove(pointer);
+        LoadImGuiFontsTexture();
+    }
+    public unsafe void LoadImGuiFontsTexture(){
 
             string key = "ImGuiFont";
+
             var io = ImGui.GetIO();
             io.Fonts.GetTexDataAsRGBA32(out byte* pixels, out var width, out var height);
             var texDesc = new Texture2DDescription(Format.R8G8B8A8_UNorm, (uint)width, (uint)height, 1, 1);
@@ -492,6 +514,17 @@ private unsafe ID3D11ShaderResourceView CreateTextureArray(
 
         public Vector2 ImgSize {get; set;}
         public Vector2 SpriteSize {get; set;}
+    }
+
+    private class CubeMapConfig {
+        public List<CubeMapEntry> CubeMaps {get; set;}
+    }
+
+    private class CubeMapEntry{
+        public string Key{ get; set;}
+        public string Path{ get; set; }
+        public string FileName { get; set; }
+        public string ImgType { get; set; }
     }
 }
     

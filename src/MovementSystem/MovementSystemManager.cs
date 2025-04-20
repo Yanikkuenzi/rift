@@ -1,7 +1,8 @@
 
 using BepuPhysics;
+using DefaultEcs;
+using DefaultEcs.System;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
 using Rift;
 using Rift.UpdateSystem.Systems;
 
@@ -15,79 +16,58 @@ public class MovementSystemManager
     private DynamicBodyTransformUpdateSystem _dynamicBodyTransformUpdateSystem;
     private DynamicBodyPhysicsUpdateSystem _dynamicBodyPhysicsUpdateSystem;
     private PlayerFSMUpdateSystem _playerFSMUpdateSystem;
-    private ColorUpdateSystem _colorUpdateSystem;
     private ForgeSystem _forgeSystem;
     private ItemSystem _itemSystem;
     private AltarSystem _altarSystem;
     private AreaSystem _areaSystem;
-    private MapSystem _mapSystem;
 
     private NodeAnimationUpdateSystem _nodeAnimationUpdateSystem;
     private BombSystem _bombSystem;
     private RiverSystem _riverSystem;
-    
-    public MovementSystemManager(WorldBuilder worldBuilder){
-        _movementUpdateSystem = new MovementUpdateSystem();
-        _transformUpdateSystem = new TransformUpdateSystem();
-        _dynamicBodyPhysicsUpdateSystem = new DynamicBodyPhysicsUpdateSystem();
-        _dynamicBodyTransformUpdateSystem = new DynamicBodyTransformUpdateSystem();
-        _colorUpdateSystem = new ColorUpdateSystem();
-        _playerFSMUpdateSystem = new PlayerFSMUpdateSystem();
-        _kinematicBodyPhysicsUpdateSystem = new KinematicBodyPhysicsUpdateSystem();
-        _forgeSystem = new ForgeSystem();
-        _itemSystem = new ItemSystem();
-        _altarSystem = new AltarSystem();
-        _areaSystem = new AreaSystem();
-        _mapSystem = new MapSystem();
-        _bombSystem = new BombSystem();
-        _riverSystem = new RiverSystem();
-        _nodeAnimationUpdateSystem = new NodeAnimationUpdateSystem();
 
-        worldBuilder.AddSystem(_movementUpdateSystem);
-        worldBuilder.AddSystem(_transformUpdateSystem);
-        worldBuilder.AddSystem(_dynamicBodyPhysicsUpdateSystem);
-        worldBuilder.AddSystem(_dynamicBodyTransformUpdateSystem);
-        worldBuilder.AddSystem(_colorUpdateSystem);
-        worldBuilder.AddSystem(_playerFSMUpdateSystem);
-        worldBuilder.AddSystem(_kinematicBodyPhysicsUpdateSystem);
-        worldBuilder.AddSystem(_forgeSystem);
-        worldBuilder.AddSystem(_itemSystem);
-        worldBuilder.AddSystem(_altarSystem);
-        worldBuilder.AddSystem(_areaSystem);
-        worldBuilder.AddSystem(_mapSystem);
-        worldBuilder.AddSystem(_bombSystem);
-        worldBuilder.AddSystem(_riverSystem);
-        worldBuilder.AddSystem(_nodeAnimationUpdateSystem);
+
+    public  ISystem<GameTime> MovementUpdateSystem;
+    
+    public MovementSystemManager(World world){
+        _movementUpdateSystem = new MovementUpdateSystem(world);
+        _transformUpdateSystem = new TransformUpdateSystem(world);
+        _dynamicBodyPhysicsUpdateSystem = new DynamicBodyPhysicsUpdateSystem(world);
+        _dynamicBodyTransformUpdateSystem = new DynamicBodyTransformUpdateSystem(world);
+        _playerFSMUpdateSystem = new PlayerFSMUpdateSystem(world);
+        _kinematicBodyPhysicsUpdateSystem = new KinematicBodyPhysicsUpdateSystem(world);
+        _forgeSystem = new ForgeSystem(world);
+        _itemSystem = new ItemSystem(world);
+        _altarSystem = new AltarSystem(world);
+        _areaSystem = new AreaSystem(world);
+        _bombSystem = new BombSystem(world);
+        _riverSystem = new RiverSystem(world);
+        _nodeAnimationUpdateSystem = new NodeAnimationUpdateSystem(world);
+
+        MovementUpdateSystem = new SequentialSystem<GameTime>(
+            _playerFSMUpdateSystem,
+            _movementUpdateSystem,
+            _kinematicBodyPhysicsUpdateSystem,
+            _dynamicBodyPhysicsUpdateSystem,
+            new ActionSystem<GameTime>(stepPhysics),
+            _dynamicBodyTransformUpdateSystem,
+            _transformUpdateSystem,
+            _itemSystem,
+            _forgeSystem,
+            _altarSystem,
+            _areaSystem,
+            _bombSystem,
+            _riverSystem,
+            _nodeAnimationUpdateSystem
+        );
+
     }
 
-        public void Update(GameTime gameTime) {
-            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
-            // takes user input and gives base velocity
-            _playerFSMUpdateSystem.Update(gameTime);
-            _movementUpdateSystem.Update(gameTime);
-            // add logic to further change the velocity of the character here: 
-            // - physics (knockback from bomb)
-            // - input dampening
-            // - acceleration etc
-            _kinematicBodyPhysicsUpdateSystem.Update(gameTime);
-            _dynamicBodyPhysicsUpdateSystem.Update(gameTime);
+    private void stepPhysics(GameTime gameTime){
+        float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-            if (deltaTime > 0) {
-                PhysicsSimulation.Singleton.PhysicsSim.Timestep(deltaTime);
-            }
-
-            _dynamicBodyTransformUpdateSystem.Update(gameTime);
-            _transformUpdateSystem.Update(gameTime);
-
-            // _colorUpdateSystem.Update(gameTime);
-            _itemSystem.Update(gameTime);
-            _forgeSystem.Update(gameTime);
-            _mapSystem.Update(gameTime);
-            _altarSystem.Update(gameTime);
-            _areaSystem.Update(gameTime);
-            _bombSystem.Update(gameTime);
-            _riverSystem.Update(gameTime);
-            _nodeAnimationUpdateSystem.Update(gameTime);
+        if (deltaTime > 0) {
+            PhysicsSimulation.Singleton.PhysicsSim.Timestep(deltaTime);
+        }
 
     }
 }

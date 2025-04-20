@@ -100,17 +100,17 @@ public static class SamplerStates
             float.MaxValue
         ));
 
-        ShadowMap = device.CreateSamplerState(CreateDesc(
-            Filter.ComparisonMinMagMipPoint,
-            TextureAddressMode.Clamp,
-            TextureAddressMode.Clamp,
-            TextureAddressMode.Clamp,
-            ComparisonFunction.LessEqual,
-            1,
-            0.0f,
-            0,
-            float.MaxValue
-        ));
+        // ShadowMap = device.CreateSamplerState(CreateDesc(
+        //     Filter.ComparisonMinMagMipPoint,
+        //     TextureAddressMode.Clamp,
+        //     TextureAddressMode.Clamp,
+        //     TextureAddressMode.Clamp,
+        //     ComparisonFunction.LessEqual,
+        //     1,
+        //     0.0f,
+        //     0,
+        //     float.MaxValue
+        // ));
 
         ShadowMapPCF = device.CreateSamplerState(CreateDesc(
             Filter.ComparisonMinMagMipLinear,
@@ -123,6 +123,21 @@ public static class SamplerStates
             0,
             float.MaxValue
         ));
+
+        var shadowSamplerDesc = new SamplerDescription
+        {
+            Filter = Filter.ComparisonMinMagLinearMipPoint,
+            AddressU = TextureAddressMode.Clamp,
+            AddressV = TextureAddressMode.Clamp,
+            AddressW = TextureAddressMode.Clamp,
+            ComparisonFunc = ComparisonFunction.LessEqual, // Standard shadow map test
+            BorderColor = new Vortice.Mathematics.Color4(1, 1, 1, 1),
+            MinLOD = 0,
+            MaxLOD = float.MaxValue
+        };
+
+     ShadowMap = device.CreateSamplerState(shadowSamplerDesc);
+
     }
 
     private static SamplerDescription CreateDesc(
@@ -134,7 +149,8 @@ public static class SamplerStates
         uint maxAniso,
         float mipLodBias,
         float minLod,
-        float maxLod)
+        float maxLod,
+        bool shadow = false)
     {
         return new SamplerDescription
         {
@@ -145,7 +161,7 @@ public static class SamplerStates
             MipLODBias = mipLodBias,
             MaxAnisotropy = maxAniso,
             ComparisonFunc = comparison,
-            BorderColor = new Vortice.Mathematics.Color4(0, 0, 0, 0),
+            BorderColor = new Vortice.Mathematics.Color4(0, 0, 0, 1),
             MinLOD = minLod,
             MaxLOD = maxLod
         };

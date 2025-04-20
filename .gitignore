@@ -69,3 +69,4 @@ artifacts/
 
 #imgui generated file
 *.ini
+.idea/

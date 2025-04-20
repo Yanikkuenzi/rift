@@ -6,6 +6,8 @@ using System;
 using Vortice.DXGI;
 using System.Security.Cryptography;
 using Rift.RenderSystem.Buffers;
+using Vortice.Direct3D;
+using Rift.Config;
 
 
 class RenderTargetManager{
@@ -29,9 +31,16 @@ class RenderTargetManager{
         }
         private void InitalizeInternal(){
             InitializeGBuffer();
+            InializeLightPassRTV();
+            InitializeShadowMap();
         }
   
     public GBuffer gBuffer;
+
+
+    public Dictionary<string, ID3D11RenderTargetView> renderTargets = new();
+    public Dictionary<string, ID3D11ShaderResourceView> shaderResources = new();
+    public Dictionary<string, ID3D11DepthStencilView> depthStencils = new();
 
     public void InitializeGBuffer(){
         uint size = 6;
@@ -54,8 +63,8 @@ class RenderTargetManager{
         }
 
         textureDescriptions[1].Format = Format.R16G16B16A16_Float;
-        textureDescriptions[5].Format = Format.D32_Float;
-        textureDescriptions[5].BindFlags = BindFlags.DepthStencil;
+        textureDescriptions[5].Format = Format.R24G8_Typeless;
+        textureDescriptions[5].BindFlags = BindFlags.DepthStencil | BindFlags.ShaderResource;
 
         Dictionary<string, int> rtvNames = new Dictionary<string, int>{
             { "Albedo", 0 },
@@ -68,6 +77,245 @@ class RenderTargetManager{
         gBuffer = new GBuffer(textureDescriptions, rtvNames, 6);
     }
 
+    private void InializeLightPassRTV(){
+
+        ID3D11Device device = DX11Params.Singleton.Device;
+
+        var lightPassTextureDesc = new Texture2DDescription
+        {
+            Width = DX11Params.Singleton.Width,
+            Height = DX11Params.Singleton.Height,
+            MipLevels = 1,
+            ArraySize = 1,
+            Format = Format.R16G16B16A16_Float,
+            SampleDescription = new SampleDescription(1, 0),
+            Usage = ResourceUsage.Default,
+            BindFlags = BindFlags.RenderTarget | BindFlags.ShaderResource,
+            CPUAccessFlags = CpuAccessFlags.None,
+            MiscFlags = ResourceOptionFlags.None
+        };
+
+
+
+        var rtvDesc = new RenderTargetViewDescription
+        {
+            Format = Format.R16G16B16A16_Float,
+            ViewDimension = RenderTargetViewDimension.Texture2D,
+            Texture2D = new Texture2DRenderTargetView
+            {
+                MipSlice = 0
+            }
+        };
+
+        var srvDesc = new ShaderResourceViewDescription
+        {
+            Format = Format.R16G16B16A16_Float,
+            ViewDimension = ShaderResourceViewDimension.Texture2D,
+            Texture2D = new Texture2DShaderResourceView
+            {
+                MipLevels = 1,
+                MostDetailedMip = 0
+            }
+        };
+
+        var lightIndirectTexture = device.CreateTexture2D(lightPassTextureDesc);
+        var lightDirectTexture = device.CreateTexture2D(lightPassTextureDesc);
+
+        var LightIndirectRTV = device.CreateRenderTargetView(lightIndirectTexture, rtvDesc);
+        var LightDirectRTV = device.CreateRenderTargetView(lightDirectTexture, rtvDesc);
+
+        var LightIndirectSRV = device.CreateShaderResourceView(lightIndirectTexture, srvDesc);
+        var LightDirectSRV = device.CreateShaderResourceView(lightDirectTexture, srvDesc);
+
+
+        shaderResources.Add("lightIndirect", LightIndirectSRV);
+        shaderResources.Add("lightDirect", LightDirectSRV);
+        renderTargets.Add("lightIndirect", LightIndirectRTV);
+        renderTargets.Add("lightDirect", LightDirectRTV);
+
+        lightIndirectTexture?.Release();
+        lightDirectTexture?.Release();
+
+    }
+
+    private void InitializeShadowMap(){
+        ID3D11Device device = DX11Params.Singleton.Device;
+
+        Texture2DDescription depthTextureDesc = new()
+        {
+            // Width = GameConfig.Graphics.shadowMapResolution,
+            // Height = GameConfig.Graphics.shadowMapResolution,
+            Width = DX11Params.Singleton.Width,
+            Height = DX11Params.Singleton.Height,
+            MipLevels = 1,
+            ArraySize = 1,
+            Format = Format.R32_Typeless, 
+            SampleDescription = new SampleDescription(1, 0),
+            Usage = ResourceUsage.Default,
+            BindFlags = BindFlags.DepthStencil | BindFlags.ShaderResource,
+            CPUAccessFlags = CpuAccessFlags.None,
+            MiscFlags = ResourceOptionFlags.None,
+        };
+        var depthTexture = device.CreateTexture2D(depthTextureDesc);
+
+    var dummyRTDesc = new Texture2DDescription
+    {
+        // Width = GameConfig.Graphics.shadowMapResolution,
+        // Height = GameConfig.Graphics.shadowMapResolution,
+        Width = DX11Params.Singleton.Width,
+        Height = DX11Params.Singleton.Height,
+        MipLevels = 1,
+        ArraySize = 1,
+        Format = Format.R8G8B8A8_UNorm,
+        SampleDescription = new SampleDescription(1, 0),
+        Usage = ResourceUsage.Default,
+        BindFlags = BindFlags.RenderTarget | BindFlags.ShaderResource,
+        CPUAccessFlags = CpuAccessFlags.None,
+        MiscFlags = ResourceOptionFlags.None,
+    };
+
+  
+        var dsvDesc = new DepthStencilViewDescription
+        {
+            Format = Format.D32_Float, // Compatible with R24G8_Typeless
+            ViewDimension = DepthStencilViewDimension.Texture2D,
+            Texture2D = new Texture2DDepthStencilView { MipSlice = 0 }
+        };
+
+
+        var srvDesc = new ShaderResourceViewDescription
+        {
+            Format = Format.R32_Float, // Compatible SRV format
+            ViewDimension = Vortice.Direct3D.ShaderResourceViewDimension.Texture2D,
+            Texture2D = new Texture2DShaderResourceView
+            {
+                MipLevels = 1,
+                MostDetailedMip = 0
+            }
+        };
+        var dummyTexture = device.CreateTexture2D(dummyRTDesc);
+
+        var ShadowMapDSV = device.CreateDepthStencilView(depthTexture, dsvDesc);
+        var ShadowDebugRTV = device.CreateRenderTargetView(dummyTexture); // store this
+        var ShadowMapSRV = device.CreateShaderResourceView(depthTexture, srvDesc);
+        var ShadowDebugSRV = device.CreateShaderResourceView(dummyTexture);
+
+        shaderResources.Add("shadowMap", ShadowMapSRV);
+        shaderResources.Add("shadowMapDebug", ShadowDebugSRV);
+
+        renderTargets.Add("shadowMapDebug", ShadowDebugRTV);
+        depthStencils.Add("shadowMap", ShadowMapDSV);
+        dummyTexture?.Release();
+    }
+
+
+    public void ClearRenderTargets(ID3D11DeviceContext context, string key, Color4 color, bool inGBuffer = false){
+
+        if (!inGBuffer){
+            if(!renderTargets.TryGetValue(key, out ID3D11RenderTargetView value)){
+                throw new Exception($"RenderTarget with key '{key}' not found.");
+            }
+            context.ClearRenderTargetView(value, color);
+        }else{
+            gBuffer.ClearRenderTarget(context, key, color);
+        }
+    }
+
+    public void ClearRenderTargets(ID3D11DeviceContext context, string [] keys, Color4 color, bool inGBuffer = false){
+        foreach(var key in keys){
+            ClearRenderTargets(context, key, color, inGBuffer);
+        }
+    }
+
+    public void ClearDepthStencil(ID3D11DeviceContext context, string key, DepthStencilClearFlags flags = DepthStencilClearFlags.Depth, bool inGBuffer = false){
+        if (!inGBuffer){
+            if(!depthStencils.TryGetValue(key, out ID3D11DepthStencilView value)){
+                throw new Exception($"Depth stencil with key '{key}' not found.");
+            }
+            context.ClearDepthStencilView(value, flags , 1.0f, 0);
+        }else{
+            gBuffer.ClearDepthStencil(context, flags);
+        }
+    }
+
+    public void PSSetShaderResource(ID3D11DeviceContext context, string key, uint slot){
+        if(!shaderResources.TryGetValue(key, out ID3D11ShaderResourceView value)){
+            throw new Exception($"ShaderResource with key '{key}' not found.");
+        }
+        context.PSSetShaderResource(slot, value);
+    }
+    
+    public ID3D11RenderTargetView GetRenderTargetView(string key){
+        if(!renderTargets.TryGetValue(key, out ID3D11RenderTargetView value)){
+                throw new Exception($"RenderTarget with key '{key}' not found.");
+        }
+        return value;
+    }
+
+    public ID3D11DepthStencilView GetDepthStencil(string key){
+        if(!depthStencils.TryGetValue(key, out ID3D11DepthStencilView value)){
+            throw new Exception($"Depth stencil with key '{key}' not found.");
+        }
+        return value;
+    }
+
+    public void RemoveRenderTarget(string key){
+        if(!renderTargets.TryGetValue(key, out ID3D11RenderTargetView value)){
+            Logger.Bruce("RenderTargets").Warning($"RenderTarget with key '{key}' not found.");
+            return;
+        }
+        value.Release();
+        renderTargets.Remove(key);
+    }
+
+    public void RemoveShaderResource(string key){
+        if(!shaderResources.TryGetValue(key, out ID3D11ShaderResourceView value)){
+            Logger.Bruce("RenderTargets").Warning($"Shader Resource with key '{key}' not found.");
+            return;
+        }
+        value.Release();
+        shaderResources.Remove(key);
+    }
+
+    public void RemoveDepthStencil(string key){
+        if(!depthStencils.TryGetValue(key, out ID3D11DepthStencilView value)){
+            Logger.Bruce("RenderTargets").Warning($"Depth Stencil  with key '{key}' not found.");
+            return;
+        }
+        value.Release();
+        depthStencils.Remove(key);
+    }
+
+    public void RemoveDepthStencil(string [] keys){
+        foreach(string key in keys){
+            RemoveDepthStencil(key);
+        }
+    }
+
+    public void RemoveRenderTarget(string [] keys){
+        foreach (string key in keys){
+            RemoveRenderTarget(key);
+        }
+    }
+
+    public void RemoveShaderResource(string[] keys){
+        foreach (string key in keys){
+            RemoveShaderResource(key);
+        }
+    }
+
+    public void Reset(){
+        string [] srvKeys = new [] { "lightIndirect", "lightDirect", "shadowMap", "shadowMapDebug",};
+        string [] rtvKeys = new [] { "lightIndirect", "lightDirect", "shadowMapDebug",};
+        string [] dsvKeys = new [] { "shadowMap",};
+
+        RemoveDepthStencil(dsvKeys);
+        RemoveRenderTarget(rtvKeys);
+        RemoveShaderResource(srvKeys);
+        gBuffer.ResetBuffer();
+        InializeLightPassRTV();
+        InitializeShadowMap();
+    }
 
     /// Dictionaries 
 

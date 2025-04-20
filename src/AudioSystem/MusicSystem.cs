@@ -1,5 +1,5 @@
+using DefaultEcs;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
 using Rift.Components.Audio;
 using Rift.Components.FiniteStateMachines;
 
@@ -33,8 +33,8 @@ namespace Rift.AudioSystem
             _musicStateMachine = new MusicStateMachineComponent();
             _musicComponent = new MusicComponent(_musicStateMachine);
            
-            _musicEntity.Attach(_musicStateMachine);
-            _musicEntity.Attach(_musicComponent);
+            _musicEntity.Set(_musicStateMachine);
+            _musicEntity.Set(_musicComponent);
         }
        
         public void Update(GameTime gameTime)

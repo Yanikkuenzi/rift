@@ -34,8 +34,8 @@ namespace Rift.Loaders
         private ShaderLoader(){
             _rootDirectory = GameConfig.AssetDirectory;
             _device = DX11Params.Singleton.Device;
-            _projectDirectory = GameConfig.AssetDirectory;
-            // _projectDirectory = FindProjectSrcRoot();
+            // _projectDirectory = GameConfig.AssetDirectory;
+            _projectDirectory = FindProjectSrcRoot();
         }
         public static void Initialize(){
               if (_instance != null){
@@ -82,14 +82,16 @@ namespace Rift.Loaders
                 throw new FileNotFoundException($"Shader file not found: {filename}");
 
             var result = Compiler.CompileFromFile(filename, entryPoint, profile, out Blob bytecode, out Blob errorBlob);
-   
+
             if (result.Failure)
             {
-                throw new Exception($"Shader compilation failed ({result.ToString()}):");
+                string errorMessage = errorBlob != null ? errorBlob.AsString() : "Unknown error.";
+                throw new Exception($"Shader compilation failed: {errorMessage}");
             }
 
             return bytecode.AsBytes();
         }
+
 
         private byte[] CompileShader(ShaderCompileData compileData){
             return CompileShader(compileData.FullPath, compileData.Entry, compileData.Type);
@@ -287,63 +289,76 @@ namespace Rift.Loaders
 
         public void CompileAndReloadPixelShader(string key, bool fromProject = true){
 
-            if (!_pixelShaderSourceData.TryGetValue(key, out ShaderCompileData data)){
-                throw new KeyNotFoundException($"Pixel shader '{key}' not found.");
+            if (!_pixelShaderSourceData.TryGetValue(key, out ShaderCompileData data))
+            {
+                Logger.Bruce("AssetLoader").Error($"Pixel Shader key '{key}' not found in source data.");
+                return;
             }
 
-            if (!_pixelShaders.TryGetValue(key, out ID3D11PixelShader oldShader)){
-                throw new KeyNotFoundException($"Pixel shader '{key}' not found.");
+            if (!_pixelShaders.TryGetValue(key, out ID3D11PixelShader oldShader))
+            {
+                Logger.Bruce("AssetLoader").Error($"Pixel Shader key '{key}' not found in shader dictionary.");
+                return;
             }
-            try {
 
-                string filePath;
-                if (fromProject){
-                    filePath = Path.Combine(_projectDirectory, data.FullPath);
-                }else{
-                    filePath = Path.Combine(_rootDirectory, data.FullPath);
-                }
-                byte [] newCompiledShader = CompileShader(filePath, data.Entry, data.Type);
+            try
+            {
+                string filePath = fromProject 
+                    ? Path.Combine(_projectDirectory, data.FullPath) 
+                    : Path.Combine(_rootDirectory, data.FullPath);
+
+                byte[] newCompiledShader = CompileShader(filePath, data.Entry, data.Type);
                 ID3D11PixelShader newShader = DX11Params.Singleton.Device.CreatePixelShader(newCompiledShader);
 
-                _pixelShaders.Remove(key);
-                _pixelShaders.Add(key, newShader);
-            }catch(Exception ex){
-                Logger.Bruce("AssetLoader").Error($"Pixel shader reload {key} failed with exception {ex}");
-                _pixelShaders.Add(key, oldShader);
+                // Only replace after successful compilation
+                _pixelShaders[key]?.Dispose();
+                _pixelShaders[key] = newShader;
 
+                Logger.Bruce("AssetLoader").Information($"Pixel shader '{key}' reloaded successfully.");
+            }
+            catch (Exception ex)
+            {
+                Logger.Bruce("AssetLoader").Error($"Pixel shader reload for '{key}' failed:\n{ex.Message}");
+                // Keep the old shader – nothing needs to be added, we never removed it
             }
            
         }
 
+        public void CompileAndReloadVertexShader(string key, bool fromProject = true){
 
-
-
-
-        public void CompileAndReloadVertexShader(string key, bool fromProject=true){
-              Logger.Bruce("AssetLoader").Error($"Vertex reload and compiel");
-            if (!_vertexShaderSourceData.TryGetValue(key, out ShaderCompileData data)){
-                throw new KeyNotFoundException($"Vertex shader '{key}' not found.");
+            if (!_vertexShaderSourceData.TryGetValue(key, out ShaderCompileData data))
+            {
+                Logger.Bruce("AssetLoader").Error($"Pixel Shader key '{key}' not found in source data.");
+                return;
             }
 
-            if (!_vertexShaders.TryGetValue(key, out ID3D11VertexShader oldShader)){
-                throw new KeyNotFoundException($"Vertex shader '{key}' not found.");
+            if (!_vertexShaders.TryGetValue(key, out ID3D11VertexShader oldShader))
+            {
+                Logger.Bruce("AssetLoader").Error($"Pixel Shader key '{key}' not found in shader dictionary.");
+                return;
             }
 
-            try {
-                  string filePath;
-                if (fromProject){
-                    filePath = Path.Combine(_projectDirectory, data.FullPath);
-                }else{
-                    filePath = Path.Combine(_rootDirectory, data.FullPath);
-                }
-                byte [] newCompiledShader = CompileShader(filePath, data.Entry, data.Type);
+            try
+            {
+                string filePath = fromProject 
+                    ? Path.Combine(_projectDirectory, data.FullPath) 
+                    : Path.Combine(_rootDirectory, data.FullPath);
+
+                byte[] newCompiledShader = CompileShader(filePath, data.Entry, data.Type);
                 ID3D11VertexShader newShader = DX11Params.Singleton.Device.CreateVertexShader(newCompiledShader);
-                _vertexShaders.Remove(key);
-                _vertexShaders.Add(key, newShader);
-            }catch(Exception ex){
-                Logger.Bruce("AssetLoader").Error($"Vertex shader reload {key} failed with exception {ex}");
-                _vertexShaders.Add(key, oldShader);
+
+                // Only replace after successful compilation
+                _vertexShaders[key]?.Dispose();
+                _vertexShaders[key] = newShader;
+
+                Logger.Bruce("AssetLoader").Information($"Vertex shader '{key}' reloaded successfully.");
             }
+            catch (Exception ex)
+            {
+                Logger.Bruce("AssetLoader").Error($"Vertex shader reload for '{key}' failed:\n{ex.Message}");
+                // Keep the old shader – nothing needs to be added, we never removed it
+            }
+           
         }
 
         public void CompileAndReloadComputeShader(string key){
@@ -430,7 +445,7 @@ namespace Rift.Loaders
             }
 
             if (dir == null)
-                throw new Exception("Could not locate 'src' directory from execution path.");
+                return GameConfig.AssetDirectory;
 
             return dir;
         }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BepuPhysics;
 
 namespace Rift;
 public class BiDictionary<TKey, TValue>
@@ -18,7 +19,7 @@ public class BiDictionary<TKey, TValue>
         _reverse[value] = key;
     }
 
-    public bool TryGetByKey(TKey key, out TValue value) => _forward.TryGetValue(key, out value);
+    public bool TryGetByKey(TKey key, out TValue value) => _forward.TryGetValue(key, out  value);
     public bool TryGetByValue(TValue value, out TKey key) => _reverse.TryGetValue(value, out key);
 
     public bool RemoveByKey(TKey key)
@@ -47,5 +48,10 @@ public class BiDictionary<TKey, TValue>
     {
         _forward.Clear();
         _reverse.Clear();
+    }
+
+    internal bool TryGetByKey(BodyHandle bodyHandle, out int entityId)
+    {
+        throw new NotImplementedException();
     }
 }

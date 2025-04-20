@@ -4,6 +4,7 @@ using System;
 using System.Numerics;
 using MonoGame.Extended.Particles.Modifiers;
 using Rift.Components;
+using Vortice.DXGI;
 
 namespace Rift.Config
 {
@@ -26,7 +27,7 @@ namespace Rift.Config
             public static float DashDuration = 0.5f;
             public static float StunDuration = 5f;
 
-            public static float BaseMovementSpeed = 15.0f;
+            public static float BaseMovementSpeed = 10.0f;
             public static float DashSpeed = 20.0f;
 
             public static double DashCoolDown = 1.5;
@@ -151,6 +152,26 @@ namespace Rift.Config
         {
             public static float scalingWidth = 1.0f;
             public static float scalingHeight = 1.0f;
+        }
+
+        public static class Graphics{
+            public static uint cubeMapResolution = 1024;
+            public static uint irradianceMapResolution = 32;
+            public static uint prefilteredEnvMapResolution = 1024;
+            public static uint prefiltedEnvMapSamples = 4096;
+            public static uint envMapLutResolution = 2048;
+            public static uint envMapLutSamples = 1024;
+            public static int skyboxCubeScale = 42;
+            public static float skyboxRotXRad = 0;
+            public static string skyBoxName = "Sky";
+            public static bool skyBoxEnabled = false;
+            public static uint shadowMapResolution = 512;
+            public static uint screenWidthDefault = 1920;
+            public static uint screenHeightDefault = 1080;
+            public static uint materialTextureHeight = 512;
+            public static uint materialTextureWidth= 512;
+            public static uint materialTextureMipLevels = 1;
+            public static int materialTextureFormat = (int) Format.BC7_UNorm;
         }
     }
 }

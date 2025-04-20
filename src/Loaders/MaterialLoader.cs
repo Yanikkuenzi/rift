@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Windows.Forms;
+using Assimp;
 using Newtonsoft.Json;
 using Rift.Config;
 using Rift.RenderSystem.Buffers;
@@ -50,6 +51,9 @@ public class MaterialLoader{
     private Dictionary<string, int> keyValuePairs= new Dictionary<string, int>();
     private readonly DX11Params _dx11Params;
     private readonly string _projectDirectory;
+    List<MaterialData> _materialData;
+    int counter = 0;
+
 
     private void InitBuffer()
     {
@@ -78,6 +82,14 @@ public class MaterialLoader{
             srvDesc, maxInstances);
     }
 
+    public void AddMaterial(string key, MaterialData material){
+        _materialData.Add(material);
+        keyValuePairs.Add(key, counter);
+        counter ++;
+        _materialBuffer.Update(_dx11Params.Context, _materialData.ToArray());
+
+    }
+
     private void LoadMaterialsFromConfig(string configFile){
         if (!File.Exists(configFile))
                 throw new FileNotFoundException($"Material config file not found: {configFile}");
@@ -89,13 +101,12 @@ public class MaterialLoader{
         var config = JsonConvert.DeserializeObject<MaterialConfig>(json);
 
         if (config == null) return;
-        int counter = 0;
         foreach (var material in config.Materials){
             keyValuePairs[material.Key] = counter;
             counter ++;
         }
-        MaterialData[] data = [.. config.Materials.Select(e => e.Data)];
-        _materialBuffer.Update(_dx11Params.Context, data);
+        _materialData = [.. config.Materials.Select(e => e.Data)];
+        _materialBuffer.Update(_dx11Params.Context, _materialData.ToArray());
     }
 
     private class MaterialConfig{

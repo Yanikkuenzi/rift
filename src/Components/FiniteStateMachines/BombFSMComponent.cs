@@ -2,6 +2,7 @@ using System;
 using Microsoft.Xna.Framework;
 using Stateless;
 using Rift.Config;
+using DefaultEcs;
 using Rift.AudioSystem;
 
 namespace Rift.Components.FiniteStateMachines
@@ -129,7 +130,7 @@ namespace Rift.Components.FiniteStateMachines
             }
         }
 
-        public void Update(PlayerStateMachineComponent playerStateMachineComponent, int bombId){
+        public void Update(PlayerStateMachineComponent playerStateMachineComponent, in Entity bomb){
             bool isCarrying = playerStateMachineComponent.IsCarrying;
             if (lockedForge) {
             } else if (isCarrying){
@@ -137,7 +138,7 @@ namespace Rift.Components.FiniteStateMachines
                 playerStateMachineComponent.DropItem();
             }else {
                 Fire(BombTrigger.Arm);
-                playerStateMachineComponent.PickupItem(bombId, true);
+                playerStateMachineComponent.PickupItem(bomb, true);
             }
         }
 

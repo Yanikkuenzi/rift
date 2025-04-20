@@ -1,69 +1,45 @@
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
+
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Input;
 using Rift.Enums;
 using Rift.Config;
 using System;
+using DefaultEcs.System;
+using DefaultEcs;
+using SharpDX.XInput;
 using Rift.AudioSystem;
 
 //Leroy
 namespace Rift.UpdateSystem.Systems
 {
 
-    public class AltarSystem : EntityUpdateSystem
+    public class AltarSystem : AEntitySetSystem<GameTime>
     {
-        private ComponentMapper<ItemComponent> _itemMapper;
-        private ComponentMapper<TransformComponent> _transformMapper;
+        public AltarSystem(World world) : base(world.GetEntities()
+                                                    .With<AltarStateMachineComponent>()
+                                                    .With<AltarComponent>()
+                                                    .With<TransformComponent>()
+                                                    .AsSet()
+                                                    ){}
 
-        private ComponentMapper<ItemStateMachineComponent> _itemFSMMapper;
 
-        private ComponentMapper<PlayerStateMachineComponent> _playerFSMMapper;
-
-        private ComponentMapper<CharacterComponent> _characterMapper;
-
-        private ComponentMapper<AltarComponent> _altarMapper;
-
-        private ComponentMapper<GamepadControllerComponent> _gamePadMapper;
-
-        private ComponentMapper<KeyboardControllerComponent> _keyboardMapper;
-
-        private ComponentMapper<AltarStateMachineComponent> _altarStateMachine;
-        public AltarSystem() : base(Aspect.All(typeof(AltarStateMachineComponent), typeof(AltarComponent), typeof(TransformComponent)))
+        protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
         {
-        }
-
-        public override void Initialize(IComponentMapperService mapperService)
-        {
-
-            _transformMapper = mapperService.GetMapper<TransformComponent>();
-            _itemMapper = mapperService.GetMapper<ItemComponent>();
-            _characterMapper = mapperService.GetMapper<CharacterComponent>();
-            _altarMapper = mapperService.GetMapper<AltarComponent>();
-            _gamePadMapper = mapperService.GetMapper<GamepadControllerComponent>();
-            _itemFSMMapper = mapperService.GetMapper<ItemStateMachineComponent>();
-            _playerFSMMapper = mapperService.GetMapper<PlayerStateMachineComponent>();
-            _keyboardMapper = mapperService.GetMapper<KeyboardControllerComponent>();
-            _altarStateMachine = mapperService.GetMapper<AltarStateMachineComponent>();
-        }
-
-        public override void Update(GameTime gameTime)
-        {
-            foreach (var altarEntityId in ActiveEntities)
+            foreach (var altarEntity in entities)
             {
-                var altarComponent = _altarMapper.Get(altarEntityId);
-                var transformComponent = _transformMapper.Get(altarEntityId);
+                var altarComponent = altarEntity.Get<AltarComponent>();
+                var transformComponent = altarEntity.Get<TransformComponent>();
 
-                ProcessNearbyCharacters(altarEntityId, altarComponent, transformComponent);
-                var altarStateMachine = _altarStateMachine.Get(altarEntityId);
+                ProcessNearbyCharacters(altarEntity, altarComponent, transformComponent);
+                var altarStateMachine = altarEntity.Get<AltarStateMachineComponent>();
                 altarStateMachine.UpdateState(altarComponent);
             }
 
         }
 
-        private void ProcessNearbyCharacters(int altarEntityId, AltarComponent altarComponent, TransformComponent transformComponent)
+        private void ProcessNearbyCharacters(Entity altarEntity, AltarComponent altarComponent, TransformComponent transformComponent)
         {
             var physicsSimulation = PhysicsSimulation.Singleton;
 
@@ -72,56 +48,55 @@ namespace Rift.UpdateSystem.Systems
 
             foreach (var nearbyEntity in nearbyEntities)
             {
-                int characterEntityId = nearbyEntity.entityId;
+                Entity characterEntity = nearbyEntity.entity;
                 // Skip the altar itself and non character 
-                if (characterEntityId == altarEntityId) continue;
-                if (!_characterMapper.Has(characterEntityId)) continue;
+                if (characterEntity == altarEntity) continue;
+                if (!characterEntity.Has<CharacterComponent>()) continue;
 
-                var characterComponent = _characterMapper.Get(characterEntityId);
+                var characterComponent = characterEntity.Get<CharacterComponent>();
                 if (characterComponent == null) continue;
 
                 // Skip characters not carrying items
-                int itemId = characterComponent.Item;
-                if (itemId == -1) continue;
+                Entity? itemId = characterComponent.Item;
+                if (itemId == null) continue;
 
 
                 // Process character interaction with altar
-                ProcessCharacterInteraction(characterEntityId, characterComponent, itemId, altarComponent);
+                ProcessCharacterInteraction(ref characterEntity, characterComponent, itemId.Value, altarComponent);
             }
         }
 
-        private void ProcessCharacterInteraction(int characterEntityId, CharacterComponent characterComponent, int itemId, AltarComponent altarComponent)
+        private void ProcessCharacterInteraction(ref Entity character, CharacterComponent characterComponent, Entity item, AltarComponent altarComponent)
         {
-            if (!_itemMapper.Has(itemId)) return;
 
-            var itemComponent = _itemMapper.Get(itemId);
-            var playerFSMComponent = _playerFSMMapper.Get(characterEntityId);
+
+            if (!item.Has<ItemComponent>()) return;
+            var itemComponent = item.Get<ItemComponent>();
+            var playerFSMComponent = character.Get<PlayerStateMachineComponent>();
 
             // Check if player is trying to interact
 
-            if (!CharacterIsInteracting(characterEntityId)) return;
-            ProcessCrystalDeposit(characterComponent, itemComponent, itemId, playerFSMComponent, altarComponent);
+            if (!CharacterIsInteracting(ref character)) return;
+            ProcessCrystalDeposit(characterComponent, itemComponent, item, playerFSMComponent, altarComponent);
         }
 
-        private bool CharacterIsInteracting(int characterEntityId)
+        private bool CharacterIsInteracting(ref Entity character)
         {
-            if (_gamePadMapper.Has(characterEntityId))
-            {
-                var gamePadComponent = _gamePadMapper.Get(characterEntityId);
-                return (gamePadComponent.IsForgeInteractPressed);
+            if (character.Has<GamepadControllerComponent>()){
+                var gamepadControllerComponent = character.Get<GamepadControllerComponent>();
+                return gamepadControllerComponent.IsForgeInteractPressed;
             }
 
-            if (_keyboardMapper.Has(characterEntityId))
-            {
-                var keyboardComponent = _keyboardMapper.Get(characterEntityId);
-                return (keyboardComponent.IsForgeInteractPressed);
+            if (character.Has<KeyboardControllerComponent>()){
+                var keyboardControllerComponent = character.Get<KeyboardControllerComponent>();
+                return keyboardControllerComponent.IsForgeInteractPressed;
             }
 
             return false;
         }
 
         private void ProcessCrystalDeposit(CharacterComponent characterComponent, ItemComponent itemComponent,
-                                         int itemId, PlayerStateMachineComponent playerFSMComponent,
+                                         Entity item, PlayerStateMachineComponent playerFSMComponent,
                                          AltarComponent altarComponent)
         {
             Teams team = characterComponent.Team;
@@ -163,7 +138,9 @@ namespace Rift.UpdateSystem.Systems
                 Console.WriteLine($"Water team  crystal deposited. Water progress is now: {altarComponent.WaterProgress}");
             }
             playerFSMComponent.DropItem();
-            var itemState = _itemFSMMapper.Get(itemId);
+
+            var itemState = item.Get<ItemStateMachineComponent>();
+        
             itemState.Fire(ItemTrigger.DestroyItem);
         }
 

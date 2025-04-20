@@ -1,73 +1,64 @@
 using System;
-using System.CodeDom;
-using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
+using DefaultEcs;
+using DefaultEcs.System;
 using Rift.Components.FiniteStateMachines;
 using Stateless;
-public class ItemServices : EntitySystem
-{   
 
+public sealed class ItemServices
+{
     private static ItemServices _instance;
 
-    public static ItemServices Singleton{
-        get{
-            if (_instance == null){
-                throw new System.Exception("PhysicsSimulation not Initialized");
-            }
+    public static ItemServices Singleton
+    {
+        get
+        {
+            if (_instance == null)
+                throw new Exception("ItemServices not initialized.");
             return _instance;
         }
     }
 
+    private readonly EntitySet _itemSet;
 
-    private ItemServices() 
-    : base(Aspect.All(typeof(ItemStateMachineComponent))){
-
-    }
-
-    public static void Initialize(WorldBuilder worldBuilder){
-        if (_instance != null){
-            throw new InvalidOperationException("GameState Is already Initialized");
-        }
-        _instance = new ItemServices();
-        worldBuilder.AddSystem(_instance);
-    }
-
-    private ComponentMapper<ItemStateMachineComponent> _itemStateMachineMapper;
-
-    public override void Initialize(IComponentMapperService mapperService)
+    private ItemServices(World world)
     {
-        _itemStateMachineMapper = mapperService.GetMapper<ItemStateMachineComponent>();
+        _itemSet = world.GetEntities()
+                        .With<ItemStateMachineComponent>()
+                        .AsSet();
     }
 
+    public static void Initialize(World world)
+    {
+        if (_instance != null)
+            throw new InvalidOperationException("ItemServices already initialized");
 
-    public void Pause(){
-        foreach (var entity in ActiveEntities){
-            if (_itemStateMachineMapper.Has(entity)){
-                var itemStateMachine = _itemStateMachineMapper.Get(entity);
-                itemStateMachine.Pause();
-            }
-            
+        _instance = new ItemServices(world);
+    }
+
+    public void Pause()
+    {
+        foreach (ref readonly Entity entity in _itemSet.GetEntities())
+        {
+            ref var item = ref entity.Get<ItemStateMachineComponent>();
+            item.Pause();
         }
     }
 
-    public void UnPause(){
-        foreach (var entity in ActiveEntities){
-            if (_itemStateMachineMapper.Has(entity)){
-                var itemStateMachine = _itemStateMachineMapper.Get(entity);
-                itemStateMachine.UnPause();
-            }
+    public void UnPause()
+    {
+        foreach (ref readonly Entity entity in _itemSet.GetEntities())
+        {
+            ref var item = ref entity.Get<ItemStateMachineComponent>();
+            item.UnPause();
         }
     }
 
-    public void DestroyAll(){
-        foreach (var entity in ActiveEntities){
-             if (_itemStateMachineMapper.Has(entity)){
-                var itemStateMachine = _itemStateMachineMapper.Get(entity);
-                itemStateMachine.Fire(ItemTrigger.DestroyItem);
-            }
+    public void DestroyAll()
+    {
+        foreach (ref readonly Entity entity in _itemSet.GetEntities())
+        {
+            ref var item = ref entity.Get<ItemStateMachineComponent>();
+            item.Fire(ItemTrigger.DestroyItem);
         }
     }
-
-   
 }

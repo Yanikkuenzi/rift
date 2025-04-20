@@ -1,12 +1,12 @@
 using System;
 using System.CodeDom;
+using DefaultEcs;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
+
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Stateless;
-public class ForgeServices : EntitySystem
+public class ForgeServices
 {   
 
     private static ForgeServices _instance;
@@ -20,60 +20,56 @@ public class ForgeServices : EntitySystem
         }
     }
 
+    private readonly EntitySet _itemSet;
 
-    private ForgeServices() 
-    : base(Aspect.All(typeof(ForgeStateMachineComponent))){
-
+   private ForgeServices(World world)
+    {
+        _itemSet = world.GetEntities()
+                        .With<ItemStateMachineComponent>()
+                        .AsSet();
     }
 
-    public static void Initialize(WorldBuilder worldBuilder){
+
+    public static void Initialize(World world){
         if (_instance != null){
             throw new InvalidOperationException("GameState Is already Initialized");
         }
-        _instance = new ForgeServices();
-        worldBuilder.AddSystem(_instance);
+        _instance = new ForgeServices(world);
     }
 
-    private ComponentMapper<ForgeStateMachineComponent> _forgeStateMachineMapper;
-    private ComponentMapper<ForgeComponent> _forgeMapper;
 
-    public override void Initialize(IComponentMapperService mapperService)
+    public void Pause()
     {
-        _forgeStateMachineMapper = mapperService.GetMapper<ForgeStateMachineComponent>();
-        _forgeMapper = mapperService.GetMapper<ForgeComponent>();
-    }
-
-
-    public void Pause(){
-        foreach (var entity in ActiveEntities){
-            if (_forgeStateMachineMapper.Has(entity)){
-                var forgeStateMachine = _forgeStateMachineMapper.Get(entity);
-                forgeStateMachine.Pause();
-            }
-            
+        foreach (ref readonly Entity entity in _itemSet.GetEntities())
+        {
+            ref var forge = ref entity.Get<ForgeStateMachineComponent>();
+            forge.Pause();
         }
     }
 
-    public void UnPause(){
-        foreach (var entity in ActiveEntities){
-            if (_forgeStateMachineMapper.Has(entity)){
-                var forgeStateMachine = _forgeStateMachineMapper.Get(entity);
-                forgeStateMachine.Unpause();
-            }
+    public void UnPause()
+    {
+        foreach (ref readonly Entity entity in _itemSet.GetEntities())
+        {
+            ref var forge = ref entity.Get<ForgeStateMachineComponent>();
+            forge.Unpause();
         }
     }
 
     // TODO: Not working yet, reset isnt called
     public void Reset() {
-        foreach (var entity in ActiveEntities) {
-            if (_forgeStateMachineMapper.Has(entity)) {
-                var forgeComponent = _forgeMapper.Get(entity);
+        foreach (ref readonly Entity entity in _itemSet.GetEntities())
+        {
+            if (entity.Has<ForgeComponent>()) {
+                ref var forgeFSM = ref entity.Get<ForgeStateMachineComponent>();
+                ref var forgeComponent = ref entity.Get<ForgeComponent>();
                 forgeComponent.EmptyBuffers();
-                var forgeStateMachine = _forgeStateMachineMapper.Get(entity);
-                forgeStateMachine.Unpause();
-                forgeStateMachine.Reset();
+                forgeFSM.Unpause();
+                forgeFSM.Reset();
                 Logger.Samuel($"Forge: ").Information("reset was applied");
             }
         }
     }
+
+   
 }

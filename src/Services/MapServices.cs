@@ -1,8 +1,6 @@
 using System;
 using System.CodeDom;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
 using Rift.Components.FiniteStateMachines;
 using Rift.Loaders;
 using Vector3 = System.Numerics.Vector3;
@@ -15,10 +13,10 @@ using Quaternion = System.Numerics.Quaternion;
 using Rift.Config;
 using SharpGen.Runtime;
 using BepuPhysics;
+using DefaultEcs;
 
-public class MapServices : EntitySystem
+public class MapServices
 {
-
     private static MapServices _instance;
 
     public static MapServices Singleton
@@ -33,17 +31,10 @@ public class MapServices : EntitySystem
         }
     }
 
-
-    private MapServices()
-    : base(Aspect.One())
-    { }
-
-
     private static World _world;
 
-    public override void Initialize(IComponentMapperService mapperService)
-    {
-    }
+    private MapServices()
+    { }
 
     public static void InitializeWorld(World world)
     {
@@ -53,16 +44,14 @@ public class MapServices : EntitySystem
         DecorationComponent.Singleton.AddCaveDecorations();
     }
 
-    public static void Initialize(WorldBuilder worldBuilder)
+    public static void Initialize(World world)
     {
         if (_instance != null)
         {
-            throw new InvalidOperationException("GameState Is already Initialized");
+            throw new InvalidOperationException("MapServices already initialized");
         }
         _instance = new MapServices();
-        worldBuilder.AddSystem(_instance);
     }
-
     public void AddBoundary()
     {
         var physicsSimulation = PhysicsSimulation.Singleton;
@@ -95,20 +84,20 @@ public class MapServices : EntitySystem
         );
 
         var upperWall = _world.CreateEntity();
-        upperWall.Attach(upperWallTransformComponent);
-        //upperWall.Attach(renderInstanceComponent);
+        upperWall.Set(upperWallTransformComponent);
+        //upperWall.Set(renderInstanceComponent);
 
         var lowerWall = _world.CreateEntity();
-        lowerWall.Attach(lowerWallTransformComponent);
-        //lowerWall.Attach(renderInstanceComponent);
+        lowerWall.Set(lowerWallTransformComponent);
+        //lowerWall.Set(renderInstanceComponent);
 
         var leftWall = _world.CreateEntity();
-        leftWall.Attach(leftWallTransformComponent);
-        //leftWall.Attach(renderInstanceComponent);
+        leftWall.Set(leftWallTransformComponent);
+        //leftWall.Set(renderInstanceComponent);
 
         var rightWall = _world.CreateEntity();
-        rightWall.Attach(rightWallTransformComponent);
-        //rightWall.Attach(renderInstanceComponent);
+        rightWall.Set(rightWallTransformComponent);
+        //rightWall.Set(renderInstanceComponent);
 
 
         Box horizontalWallBox = new Box(upperWallTransformComponent.Scale.X, upperWallTransformComponent.Scale.Y, upperWallTransformComponent.Scale.Z);
@@ -171,9 +160,11 @@ public class MapServices : EntitySystem
         RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
 
         var map = _world.CreateEntity();
-        map.Attach(mapComponent);
-        map.Attach(mapStateMachine);
-        map.Attach(mapTransformComponent);
+        map.Set(mapComponent);
+        map.Set(mapStateMachine);
+        map.Set(mapTransformComponent);
+
+
 
         // Create transform components for instances
         Box groundBox = new Box(mapTransformComponent.Scale.X, mapTransformComponent.Scale.Y, mapTransformComponent.Scale.Z);
@@ -232,15 +223,15 @@ public class MapServices : EntitySystem
         RiverComponent waterRiverComponent = new RiverComponent(waterRiverHandle, CollisionLayerMask.WaterTeam);
         RiverComponent lavaRiverComponent = new RiverComponent(lavaRiverHandle, CollisionLayerMask.FireTeam);
 
-        waterRiver.Attach(waterRiverTransformComponent);
-        waterRiver.Attach(waterRiverRenderInstanceComponent);
-        waterRiver.Attach(waterRiverStateMachine);
-        waterRiver.Attach(waterRiverComponent);
+        waterRiver.Set(waterRiverTransformComponent);
+        waterRiver.Set(waterRiverRenderInstanceComponent);
+        waterRiver.Set(waterRiverStateMachine);
+        waterRiver.Set(waterRiverComponent);
 
-        lavaRiver.Attach(lavaRiverTranformComponent);
-        lavaRiver.Attach(lavaRiverRenderInstanceComponent);
-        lavaRiver.Attach(lavaRiverStateMachine);
-        lavaRiver.Attach(lavaRiverComponent);
+        lavaRiver.Set(lavaRiverTranformComponent);
+        lavaRiver.Set(lavaRiverRenderInstanceComponent);
+        lavaRiver.Set(lavaRiverStateMachine);
+        lavaRiver.Set(lavaRiverComponent);
 
 
         AreaComponent.Initialize(_world);
@@ -251,19 +242,19 @@ public class MapServices : EntitySystem
         AreaComponent.MiddleAreaInstance.InitializeArea();
 
         var fire = _world.CreateEntity();
-        fire.Attach(AreaComponent.FireAreaInstance);
-        fire.Attach(mapRenderInstanceComponent);
-        fire.Attach(fireAreaTransformComponent);
+        fire.Set(AreaComponent.FireAreaInstance);
+        fire.Set(mapRenderInstanceComponent);
+        fire.Set(fireAreaTransformComponent);
 
         var water = _world.CreateEntity();
-        water.Attach(AreaComponent.WaterAreaInstance);
-        water.Attach(mapRenderInstanceComponent);
-        water.Attach(waterAreaTransformComponent);
+        water.Set(AreaComponent.WaterAreaInstance);
+        water.Set(mapRenderInstanceComponent);
+        water.Set(waterAreaTransformComponent);
 
         var middle = _world.CreateEntity();
-        middle.Attach(AreaComponent.MiddleAreaInstance);
-        middle.Attach(mapRenderInstanceComponent);
-        middle.Attach(mixedAreaTransformComponent);
+        middle.Set(AreaComponent.MiddleAreaInstance);
+        middle.Set(mapRenderInstanceComponent);
+        middle.Set(mixedAreaTransformComponent);
 
         AddBoundary();
     }
@@ -321,15 +312,15 @@ public class MapServices : EntitySystem
         var pl5 = _world.CreateEntity();
         var pl6 = _world.CreateEntity();
 
-        pl1.Attach(pl1_c);
-        pl2.Attach(pl2_c);
-        pl3.Attach(pl3_c);
-        pl4.Attach(pl4_c);
-        pl5.Attach(pl5_c);
-        pl6.Attach(pl6_c);
+        pl1.Set(pl1_c);
+        pl2.Set(pl2_c);
+        pl3.Set(pl3_c);
+        pl4.Set(pl4_c);
+        pl5.Set(pl5_c);
+        pl6.Set(pl6_c);
         
         var redPointLight = _world.CreateEntity();
-        redPointLight.Attach(redPointLight_c);
+        redPointLight.Set(redPointLight_c);
     }
 
     public void Pause()

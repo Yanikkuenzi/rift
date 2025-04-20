@@ -1,6 +1,5 @@
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
+
 using Rift.Config;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
@@ -10,54 +9,50 @@ using Vector3 = System.Numerics.Vector3;
 using Vector2 = System.Numerics.Vector2;
 using Matrix = System.Numerics.Matrix4x4;
 using BepuPhysics.Collidables;
+using DefaultEcs;
+using DefaultEcs.System;
 using Rift.AudioSystem;
 
 namespace Rift.UpdateSystem.Systems
 {
-    public class ForgeSystem : EntityUpdateSystem
+    public class ForgeSystem :  AEntitySetSystem<GameTime>
     {
-        private ComponentMapper<TransformComponent> _transformMapper;
-        private ComponentMapper<ForgeComponent> _forgeMapper;
-        private ComponentMapper<ForgeStateMachineComponent> _stateMachineMapper;
-        private ComponentMapper<ItemStateMachineComponent> _itemStateMachineMapper;
-        private ComponentMapper<BombStateMachineComponent> _bombStateMachineMapper;
-        private ComponentMapper<RenderInstanceComponent> _renderInstanceMapper;
-        private ComponentMapper<StatusBarComponent> _statusBarMapper;
+        // private ComponentMapper<TransformComponent> _transformMapper;
+        // private ComponentMapper<ForgeComponent> _forgeMapper;
+        // private ComponentMapper<ForgeStateMachineComponent> _stateMachineMapper;
+        // private ComponentMapper<ItemStateMachineComponent> _itemStateMachineMapper;
+        // private ComponentMapper<BombStateMachineComponent> _bombStateMachineMapper;
+        // private ComponentMapper<RenderInstanceComponent> _renderInstanceMapper;
 
         // Alternate item position on top of forge
         // May be removed in the future if items aren't displayed physically
         bool alternateOutput = false;
 
-        public ForgeSystem()
-            : base(Aspect.One(typeof(ForgeComponent)))
-        { }
+        //Box wall = new Box(0.5f, 0.5f, 0.5f);
 
-        public override void Initialize(IComponentMapperService mapperService)
-        {
-            _transformMapper = mapperService.GetMapper<TransformComponent>();
-            _forgeMapper = mapperService.GetMapper<ForgeComponent>();
-            _stateMachineMapper = mapperService.GetMapper<ForgeStateMachineComponent>();
-            _itemStateMachineMapper = mapperService.GetMapper<ItemStateMachineComponent>();
-            _bombStateMachineMapper = mapperService.GetMapper<BombStateMachineComponent>();
-            _renderInstanceMapper = mapperService.GetMapper<RenderInstanceComponent>();
-            _statusBarMapper = mapperService.GetMapper<StatusBarComponent>();
-        }
+        public ForgeSystem(World world)
+            : base(world.GetEntities().With<ForgeComponent>().AsSet()){}
 
-        // Main forge update loop
-        public override void Update(GameTime gameTime)
+       
+
+        protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
         {
-            foreach (var entity in ActiveEntities)
+
+            foreach (var entity in entities)
             {
-                // If entity not forge, continue
-                var transform = _transformMapper.Get(entity);
-                var forge = _forgeMapper.Get(entity);
+
+                var transform = entity.Get<TransformComponent>();
+                var forge = entity.Get<ForgeComponent>();
+
                 if (forge == null)
                 {
                     continue;
                 }
 
-                var stateMachine = _stateMachineMapper.Get(entity);
-                var renderInstance = _renderInstanceMapper.Get(entity);
+                
+
+                var stateMachine = entity.Get<ForgeStateMachineComponent>();
+                var renderInstance = entity.Get<RenderInstanceComponent>();
 
                 bool coalBufferEmpty = forge.IsCoalBufferEmpty();
                 bool itemBufferFull = forge.IsItemBufferFull();
@@ -79,10 +74,11 @@ namespace Rift.UpdateSystem.Systems
                     ProcessCraftedItems(forge, stateMachine, transform, ref alternateOutput);
                 }
 
-                var statusBarComponent = _statusBarMapper.Get(entity);
 
-                if (statusBarComponent != null) 
+                if  (entity.Has<StatusBarComponent>()) 
                 {
+                    var statusBarComponent = entity.Get<StatusBarComponent>();
+
                     UpdateStatusBar(statusBarComponent, stateMachine);
                 }
             }
@@ -158,7 +154,8 @@ namespace Rift.UpdateSystem.Systems
                     );
 
                     // Prevent item from being picked up without interacting with forge
-                    ItemStateMachineComponent craftedItemFSM = _itemStateMachineMapper.Get(craftedItem.Id);
+
+                    ItemStateMachineComponent craftedItemFSM = craftedItem.Get<ItemStateMachineComponent>();
                     craftedItemFSM.lockedForge = true;
                     craftedItemFSM.Fire(ItemTrigger.UseItem);
 
@@ -189,9 +186,10 @@ namespace Rift.UpdateSystem.Systems
                     );
 
                     // Prevent item from being picked up without interacting with forge
-                    ItemStateMachineComponent craftedItemFSM = _itemStateMachineMapper.Get(craftedItem.Id);
-                    craftedItemFSM.lockedForge = true;
-                    craftedItemFSM.Fire(ItemTrigger.UseItem);
+
+                            ItemStateMachineComponent craftedItemFSM = craftedItem.Get<ItemStateMachineComponent>();
+                            craftedItemFSM.lockedForge = true;
+                            craftedItemFSM.Fire(ItemTrigger.UseItem);
 
                     forge.AddToOutputBuffer(craftedItem);
                     Logger.Samuel($"Forge: {forge}").Information($"crafted large orb");
@@ -223,10 +221,9 @@ namespace Rift.UpdateSystem.Systems
                         Enums.BombTypes.StandardBomb,
                         renderComponent
                     );
-
                     // Prevent item from being picked up without interacting with forge
-                    BombStateMachineComponent craftedBombFSM = _bombStateMachineMapper.Get(craftedBomb.Id);
-                    craftedBombFSM.lockedForge = true;
+                            BombStateMachineComponent craftedBombFSM = craftedBomb.Get<BombStateMachineComponent>();
+                            craftedBombFSM.lockedForge = true;
 
                     forge.AddToOutputBuffer(craftedBomb);
                     Logger.Samuel($"Forge: {forge}").Information($"crafted standard bomb");
@@ -254,8 +251,9 @@ namespace Rift.UpdateSystem.Systems
                     );
 
                     // Prevent item from being picked up without interacting with forge
-                    BombStateMachineComponent craftedBombFSM = _bombStateMachineMapper.Get(craftedBomb.Id);
-                    craftedBombFSM.lockedForge = true;
+
+                            BombStateMachineComponent craftedBombFSM = craftedBomb.Get<BombStateMachineComponent>();
+                            craftedBombFSM.lockedForge = true;
 
                     forge.AddToOutputBuffer(craftedBomb);
                     Logger.Samuel($"Forge: {forge}").Information($"crafted river bomb");

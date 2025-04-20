@@ -2,8 +2,8 @@ using System.Numerics;
 using Rift.RenderSystem.Utils;
 using Rift.Config;
 using Matrix = System.Numerics.Matrix4x4;
-using MonoGame.Extended.ECS;
 using System;
+using DefaultEcs;
 
 namespace Rift.Components.Render
 {
@@ -59,8 +59,12 @@ namespace Rift.Components.Render
             RenderInstanceComponent torchInstance = new RenderInstanceComponent(torchRender, "Silver");
         
             var torch = _world.CreateEntity();
-            torch.Attach(torchTransform);
-            torch.Attach(torchInstance);
+            torch.Set(torchTransform);
+            torch.Set(torchInstance);
+
+            var renderKey = new RenderKeyComponent();
+            renderKey.renderComponent = torchRender;
+            torch.Set(renderKey);
 
             RenderComponent fireComp = new RenderComponent("fire", "MatBlinn");
             RenderInstanceComponent fireInstance = new RenderInstanceComponent(fireComp, materialColor);
@@ -69,9 +73,12 @@ namespace Rift.Components.Render
                 Matrix.Identity,
                 new Vector3(0.7f));
             var fire = _world.CreateEntity();
-            fire.Attach(fireTransform);
-            fire.Attach(fireInstance);
+            fire.Set(fireTransform);
+            fire.Set(fireInstance);
 
+            var renderKey2 = new RenderKeyComponent();
+            renderKey2.renderComponent = fireComp;
+            fire.Set(renderKey2);
             
             }
         }
@@ -125,8 +132,12 @@ namespace Rift.Components.Render
                     );
             
                     var stalagmite = _world.CreateEntity();
-                    stalagmite.Attach(stalagmiteTransform);
-                    stalagmite.Attach(stalagmiteInstance);
+                    stalagmite.Set(stalagmiteTransform);
+                    stalagmite.Set(stalagmiteInstance);
+                    var renderKey = new RenderKeyComponent();
+                    renderKey.renderComponent = stalagmiteRender;
+                    stalagmite.Set(renderKey);
+                    
                 }
             }
         }

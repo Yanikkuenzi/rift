@@ -1,44 +1,36 @@
+using System;
+using DefaultEcs;
+using DefaultEcs.System;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
+
 using Rift.Components;
 
-public class InputMovementUpdateSystem : EntityUpdateSystem
+public class InputMovementUpdateSystem : AEntitySetSystem<GameTime>
 {
 
-    private ComponentMapper<KeyboardControllerComponent> _keyboardControllerMapper;
-    private ComponentMapper<GamepadControllerComponent> _gamepadControllerMapper;
-
-    private ComponentMapper<MovementComponent> _movementMapper;
-
-
-
-    public InputMovementUpdateSystem() : base(Aspect.All(typeof(MovementComponent))
-                     .One(typeof(KeyboardControllerComponent), typeof(GamepadControllerComponent)))
-    {
+    public InputMovementUpdateSystem(World world): base(
+        world.GetEntities()
+        .With<MovementComponent>()
+        .WithEither<KeyboardControllerComponent>()
+        .Or<GamepadControllerComponent>()
+        .AsSet()
+        ){
+        
     }
 
-    public override void Initialize(IComponentMapperService mapperService)
-    {
-        _keyboardControllerMapper = mapperService.GetMapper<KeyboardControllerComponent>();
-        _gamepadControllerMapper = mapperService.GetMapper<GamepadControllerComponent>();
+        protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
+        {
+        foreach (Entity entity in entities){
 
-        _movementMapper = mapperService.GetMapper<MovementComponent>();
-    }
-
-    public override void Update(GameTime gameTime)
-    {
-        foreach (var entity in ActiveEntities){
-
-            MovementComponent movementComponent = _movementMapper.Get(entity);
-
-            if (_keyboardControllerMapper.Has(entity)){
-                KeyboardControllerComponent keyboard = _keyboardControllerMapper.Get(entity);
+            MovementComponent movementComponent = entity.Get<MovementComponent>();
+            
+            if (entity.Has<KeyboardControllerComponent>()){
+                KeyboardControllerComponent keyboard = entity.Get<KeyboardControllerComponent>();
                 keyboard.UpdateDirection(movementComponent);
             }
 
-            if (_gamepadControllerMapper.Has(entity)){
-                GamepadControllerComponent gamepad = _gamepadControllerMapper.Get(entity);
+            if (entity.Has<GamepadControllerComponent>()){
+                GamepadControllerComponent gamepad = entity.Get<GamepadControllerComponent>();
                 gamepad.UpdateDirection(movementComponent);
             }
          

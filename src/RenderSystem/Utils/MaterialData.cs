@@ -17,14 +17,21 @@ public struct MaterialData{
     public float Shininess = 0.0f;
 
     public float AmbientOcclusion = 0.0f;
-    private Vector3 _padding2 = Vector3.Zero;
+
+    public float Metallic = 0.0f;
+
+    public float Roughness = 0.0f;
+
+    private float _padding2  = 0.0f;
 
     public Vector3 Emission = Vector3.Zero;
     private float _padding3 = 0.0f;
 
     public MaterialData(){}
 
-     public MaterialData(Vector3 albedo, float opacity, Vector3 normal, Vector3 specularAlbedo, float shininess, float ambientOcclusion, Vector3 emission)
+
+
+        public MaterialData(Vector3 albedo, float opacity, Vector3 normal, Vector3 specularAlbedo, float shininess, float ambientOcclusion, Vector3 emission, float metallic = 0.5f, float roughness = 0.5f)
     {
         Albedo = albedo;
         Opacity = opacity;
@@ -35,7 +42,9 @@ public struct MaterialData{
         Shininess = shininess;
 
         AmbientOcclusion = ambientOcclusion;
-        _padding2 = Vector3.Zero;
+        Metallic = metallic;
+        Roughness = roughness;
+        _padding2 = 0.0f;
 
         Emission = emission;
         _padding3 = 0;
@@ -55,7 +64,9 @@ public class MaterialDataConverter : JsonConverter<MaterialData>
         SpecularAlbedo = jsonObject["SpecularAlbedo"]?.ToObject<Vector3>() ?? new Vector3(0.5f),
         Shininess = jsonObject["Shininess"]?.Value<float>() ?? 32.0f,
         AmbientOcclusion = jsonObject["AmbientOcclusion"]?.Value<float>() ?? 1.0f,
-        Emission = jsonObject["Emission"]?.ToObject<Vector3>() ?? Vector3.Zero
+        Emission = jsonObject["Emission"]?.ToObject<Vector3>() ?? Vector3.Zero,
+        Metallic = jsonObject["Metallic"]?.Value<float>() ?? 0.0f,
+        Roughness = jsonObject["Roughness"]?.Value<float>() ?? 0.0f
     };
     }
 

@@ -3,8 +3,9 @@ using Microsoft.Xna.Framework;
 using Stateless;
 using Rift.Config;
 using Rift.Enums;
-using MonoGame.Extended.ECS;
+
 using Rift.Components.Render;
+using DefaultEcs;
 
 
 // There are many bugs here, I will fix them once merged probabily 
@@ -39,13 +40,13 @@ namespace Rift.Components.FiniteStateMachines
         // public Enums.Players Player { get; private set; }
         public CharacterComponent Player { get; private set; }
 
-        public int ItemToDelete { get; set; } = -1;
-        public int BombToDelete { get; set; } = -1;
+        public Entity? ItemToDelete { get; set; } = null;
+        public Entity? BombToDelete { get; set; } = null;
         
-        public int Item => Player.Item;
-        public int Bomb => Player.Bomb;
+        public Entity? Item => Player.Item;
+        public Entity? Bomb => Player.Bomb;
         
-        public bool IsCarrying => Item != -1 || Bomb != -1;
+        public bool IsCarrying => Item.HasValue || Bomb.HasValue;
 
         public PlayerStateMachineComponent(CharacterComponent player) : base(PlayerState.Idle)
         {
@@ -110,18 +111,19 @@ namespace Rift.Components.FiniteStateMachines
         }
         
         // toggle carrying state
-        public void PickupItem(int id, bool isBomb)
+        public void PickupItem(in Entity entity, bool isBomb)
         {
             if (CanPickupItem())
             {
                 if (!isBomb) {
                     _isBomb = false;
-                    Player.Item = id;
+                    Player.Item = entity;
+                    // Take item away from other player
                     Logger.Bruce($"Player {Player.Name}").Information("Now Carrying an Item");
                     Logger.Maddie($"Player {Player.Name}").Information("Now Carrying an Item");
                 } else {
                     _isBomb = true;
-                    Player.Bomb = id;
+                    Player.Bomb = entity;
                     Logger.Maddie($"Player {Player.Name}").Information("Now Carrying a Bomb"); 
                 }
                 if (CurrentState == PlayerState.Walking || CurrentState == PlayerState.Dashing){
@@ -140,8 +142,8 @@ namespace Rift.Components.FiniteStateMachines
         {
             if (IsCarrying)
             {
-                Player.Item = -1;
-                Player.Bomb = -1;
+                Player.Item = null;
+                Player.Bomb = null;
                 _isBomb = false;
                 _onCarryingChanged?.Invoke(false);
                 Logger.Bruce($"Player {Player.Name}").Information("Now Dropped an Item");

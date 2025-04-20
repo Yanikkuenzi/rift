@@ -43,10 +43,10 @@
         {
             "Key": "CubeMap",
             "Path": "Texture",
-            "FileName": "DebugCubeMapVertex",
+            "FileName": "CubeMapVertex",
             "Entry": "VS",
             "Type": "vs_5_0",
-            "Compiled": true
+            "Compiled": false
         },
         {
             "Key": "ambient",
@@ -70,7 +70,7 @@
             "FileName": "BlinnPhongLightVertexShader",
             "Entry": "VS",
             "Type": "vs_5_0",
-            "Compiled": true
+            "Compiled": false
         },
         {
             "Key": "animTest",
@@ -92,6 +92,54 @@
             "Key": "statusBar",
             "Path": "Texture",
             "FileName": "StatusBarVertex",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "fullScreenTriangle",
+            "Path": "Base",
+            "FileName": "FullScreenTriangleVertex",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "equiRectToCube",
+            "Path": "Base",
+            "FileName": "EquiRectToCubeVertex",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "brdfLUT",
+            "Path": "Base",
+            "FileName": "BRDFLUTVertex",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "FullScreenQuad",
+            "Path": "Base",
+            "FileName": "FullScreenQuadVertex",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "ShadowMapBasic",
+            "Path": "Shadows",
+            "FileName": "ShadowMapBasicDepthVertex",
+            "Entry": "VS",
+            "Type": "vs_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "MatBlinnRandom",
+            "Path": "Test",
+            "FileName": "MatRandomOffset",
             "Entry": "VS",
             "Type": "vs_5_0",
             "Compiled": false

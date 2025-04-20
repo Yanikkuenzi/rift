@@ -1,5 +1,8 @@
-﻿using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
+﻿using DefaultEcs;
+using DefaultEcs.System;
+using Microsoft.Xna.Framework;
+
+using Rift.Config;
 using Rift.Loaders;
 using Rift.RenderSystem.Buffers;
 using Rift.RenderSystem.Utils;
@@ -7,95 +10,108 @@ using Vortice.Direct3D11;
 using Vortice.DXGI;
 using Vortice.Mathematics;
 
+
+
 namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 {
-    public class LightPassRenderSystem
+    public class LightPassRenderSystem 
     {
 
 
-        private ID3D11Texture2D _accumulationTexture;
+        public ISystem<GameTime> LightPassSystem;
+        private ISystem<GameTime> _beginComputeDrawSystem;
+        private ISystem<GameTime> _endComputeDrawSystem;
+        private ISystem<GameTime> _beginDrawIndirectLight;
+        private ISystem<GameTime> _beginDrawDirectLight;
+        private ISystem<GameTime> _beginDrawAccumulateLight;
 
-        private SpotLightComputeRenderSystem _spotLightComputeRenderSystem;
-        private PointLightComputeRenderSystem _pointLightComputeRenderSystem;
-
-        private AmbientLightRenderSystem _ambientLightRenderSystem;
-        private TestLightRenderSystem _testLightRenderSystem;
-
-        private ID3D11BlendState _blendState;
-        private ID3D11RasterizerState _rasterState;
-        private ID3D11DepthStencilState _depthStencilState;
-        private ID3D11SamplerState _samplerState;
-
-        public LightPassRenderSystem( WorldBuilder worldBuilder)
+        public LightPassRenderSystem(World world)
         {
 
+            _beginDrawDirectLight = new ActionSystem<GameTime>(BeginDrawDirectLight);
+            _beginDrawIndirectLight = new ActionSystem<GameTime>(BeginDrawIndirectLight);
+            _beginDrawAccumulateLight = new ActionSystem<GameTime>(BeginDrawAccumulate);
+            _beginComputeDrawSystem = new ActionSystem<GameTime> (BeginCompute);
+            _endComputeDrawSystem = new ActionSystem<GameTime> (EndCompute);
 
-            InitializeAccumulationBuffer();
-            InitRenderStates();
-
-            _pointLightComputeRenderSystem = new PointLightComputeRenderSystem();
-            _spotLightComputeRenderSystem = new SpotLightComputeRenderSystem();
-            _ambientLightRenderSystem = new AmbientLightRenderSystem();
-            _testLightRenderSystem = new TestLightRenderSystem();
-
-            worldBuilder.AddSystem(_pointLightComputeRenderSystem);
-            worldBuilder.AddSystem(_spotLightComputeRenderSystem);
-            worldBuilder.AddSystem(_testLightRenderSystem);
-
+            LightPassSystem = new SequentialSystem<GameTime>(
+                _beginComputeDrawSystem,
+                _endComputeDrawSystem,
+                _beginDrawDirectLight,
+                new PointLightRenderSystem(world),
+                _beginDrawIndirectLight,
+                new IBLEnvMapRenderSystem(),
+                _beginDrawAccumulateLight,
+                new HDRGammaRenderSystem()
+            );
 
         }
 
-        public void Draw(GameTime gameTime)
-        {
+
+        private void BeginDrawDirectLight(GameTime gameTime){
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
-
-            // BeginCompute();
-
-            // _pointLightComputeRenderSystem.Draw(gameTime);
-            // _spotLightComputeRenderSystem.Draw(gameTime);
-
-            // EndCompute();
-
-            ID3D11DepthStencilView depthStencilView = RenderTargetManager.Singleton.gBuffer.getDepthStencil();
-
+            RenderTargetManager.Singleton.ClearRenderTargets(context, new [] {"lightIndirect", "lightDirect"},  new Color4(0,0,0,0));
+            ID3D11DepthStencilView depthStencilView = RenderTargetManager.Singleton.gBuffer.GetDepthStencil();
+            ID3D11RenderTargetView directLightRTV = RenderTargetManager.Singleton.GetRenderTargetView("lightDirect");
+            context.ClearRenderTargetView(directLightRTV, new Color4(0,0,0,0));
             context.OMSetRenderTargets(new ID3D11RenderTargetView[]
             {
-                DX11Params.Singleton.BackBufferRTV
+                directLightRTV
             }, depthStencilView);
+            context.RSSetViewport(new Viewport(
+                0,
+                0,
+                (int)DX11Params.Singleton.Width,
+                (int)DX11Params.Singleton.Height,
+                0,
+                1
+            ));
 
-            BeginDraw();
 
-
-            // _ambientLightRenderSystem.Draw();
-
-
+            context.OMSetBlendState(BlendStates.AdditiveBlend);
+            context.OMSetDepthStencilState(DepthStencilStates.DepthDisabled);
+            context.RSSetState(RasterizerStates.NoCullNoMS);
+            context.PSSetSamplers(0, new[] { SamplerStates.LinearClamp });
 
             RenderTargetManager.Singleton.gBuffer.PSSetShaderResources(context, 0);
 
 
-            _testLightRenderSystem.Draw(gameTime);
+        }
 
-            // BeginDraw();
+        private void BeginDrawIndirectLight(GameTime gameTime){
+            ID3D11DeviceContext context = DX11Params.Singleton.Context;
+            ID3D11DepthStencilView depthStencilView = RenderTargetManager.Singleton.gBuffer.GetDepthStencil();
+            ID3D11RenderTargetView indirectLightRTV = RenderTargetManager.Singleton.GetRenderTargetView("lightIndirect");
+            context.ClearRenderTargetView(indirectLightRTV, new Color4(0,0,0,0));
+            context.OMSetRenderTargets(new ID3D11RenderTargetView[]
+            {
+                indirectLightRTV
+            }, depthStencilView);
 
-            // context.VSSetShader(_fullscreenQuadVertexShader);
-            // context.PSSetShader(_combinePixelShader);
-
-            // context.Draw(3, 0);
 
         }
 
-          private void BeginDraw(){
+        private void BeginDrawAccumulate(GameTime gameTime){
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
 
-            context.OMSetBlendState(_blendState);
-            context.OMSetDepthStencilState(_depthStencilState);
-            context.RSSetState(_rasterState);
-            context.PSSetSamplers(0, new[] { _samplerState });
+            ID3D11DepthStencilView depthStencilView = RenderTargetManager.Singleton.gBuffer.GetDepthStencil();
+            ID3D11RenderTargetView backBuffer = DX11Params.Singleton.BackBufferRTV;
+            context.OMSetRenderTargets(new ID3D11RenderTargetView[]
+            {
+                backBuffer
+            }, depthStencilView);
+
+
+            context.OMSetBlendState(BlendStates.OpacityBlend);
+            context.OMSetDepthStencilState(DepthStencilStates.DepthDisabled);
+            context.RSSetState(RasterizerStates.NoCullNoMS);
+            context.PSSetSampler(0, SamplerStates.LinearClamp);
+            context.PSSetSampler(1, SamplerStates.ShadowMap);
 
         }
 
 
-        private void BeginCompute()
+        private void BeginCompute(GameTime gameTime)
         {
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
 
@@ -107,7 +123,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             // context.CSSetShaderResource(2, GBuffer.Singleton.PositionSRV);
         }
 
-        private void EndCompute()
+        private void EndCompute(GameTime gameTime)
         {
 
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
@@ -119,30 +135,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             context.CSUnsetUnorderedAccessView(0);
         }
 
-        private void InitializeAccumulationBuffer()
-        {
-            var texDesc = new Texture2DDescription
-            {
-                Width = DX11Params.Singleton.Width,
-                Height = DX11Params.Singleton.Height,
-                MipLevels = 1,
-                ArraySize = 1,
-                Format = Format.R16G16B16A16_Float,  // High precision for lighting accumulation
-                SampleDescription = new SampleDescription(1, 0),
-                Usage = ResourceUsage.Default,
-                BindFlags = BindFlags.UnorderedAccess | BindFlags.ShaderResource,
-                CPUAccessFlags = CpuAccessFlags.None
-            };
-
-            _accumulationTexture = DX11Params.Singleton.Device.CreateTexture2D(texDesc);
-        }
 
 
-        private void InitRenderStates(){
-            _blendState = BlendStates.AdditiveBlend;
-            _rasterState = RasterizerStates.NoCullNoMS;
-            _depthStencilState = DepthStencilStates.DepthDisabled;
-            _samplerState = SamplerStates.LinearClamp;
-        }
     }
 }

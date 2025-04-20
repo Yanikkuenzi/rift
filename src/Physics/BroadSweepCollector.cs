@@ -4,12 +4,13 @@ using BepuPhysics.Collidables;
 using BepuUtilities;
 using Rift;
 using System.Numerics;
+using DefaultEcs;
 public struct BroadSweepCollector : IBreakableForEach<CollidableReference>
 {
-    private List<(int entityId, Vector3 distance)> _result;
-    private BiDictionary<BodyHandle, int> _kinematicToEntityMap;
-    private BiDictionary<BodyHandle, int> _dynamicToEntityMap;
-    private BiDictionary<StaticHandle, int> _staticToEntityMap;
+    private List<(Entity entityId, Vector3 distance)> _result;
+    private BiDictionary<BodyHandle, Entity> _kinematicToEntityMap;
+    private BiDictionary<BodyHandle, Entity> _dynamicToEntityMap;
+    private BiDictionary<StaticHandle, Entity> _staticToEntityMap;
 
     private PhysicsObjectType _targetObjectType;
     private Simulation _simulation;
@@ -18,10 +19,10 @@ public struct BroadSweepCollector : IBreakableForEach<CollidableReference>
 
 
     public BroadSweepCollector(
-        BiDictionary<BodyHandle, int> kinematicToEntityMap,
-        BiDictionary<BodyHandle, int> dynamicToEntityMap,
-        BiDictionary<StaticHandle, int> staticToEntityMap,
-        List<(int entityId, Vector3 distance)> result,
+        BiDictionary<BodyHandle, Entity> kinematicToEntityMap,
+        BiDictionary<BodyHandle, Entity> dynamicToEntityMap,
+        BiDictionary<StaticHandle, Entity> staticToEntityMap,
+        List<(Entity entityId, Vector3 distance)> result,
         Simulation simulation,
         CollidableProperty<PhysicsObjectType> physicsObjectTypes,
         PhysicsObjectType targetObjectType = PhysicsObjectType.All)
@@ -37,7 +38,7 @@ public struct BroadSweepCollector : IBreakableForEach<CollidableReference>
 
     public bool LoopBody(CollidableReference collidable)
     {
-        int entityId;
+        Entity entityId;
         Vector3 entityPos;
         bool isAll = _targetObjectType == PhysicsObjectType.All;
 

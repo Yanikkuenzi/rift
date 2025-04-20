@@ -8,12 +8,14 @@ using Vortice.DXGI;
 using Rift.RenderSystem.Buffers;
 
 
-class GBuffer{
+class GBuffer : IDisposable{
     
     private  ID3D11RenderTargetView[] _renderTargetViews;
     private  ID3D11ShaderResourceView[] _shaderResourceViews;
     private  Texture2DDescription[] _texture2DDescriptions;
     private ID3D11DepthStencilView _depthStencil;
+
+    private ID3D11ShaderResourceView _depthStencilSRV;
     private  Dictionary<string, int> _indices; 
     private int _size;
     public GBuffer(Texture2DDescription [] texture2DDescriptions, Dictionary<string, int> indices, int size){
@@ -44,7 +46,25 @@ class GBuffer{
 
         ID3D11Texture2D depthStencilTexture = device.CreateTexture2D(depthDescription);
 
-        _depthStencil = device.CreateDepthStencilView(depthStencilTexture);
+        var dsvDesc = new DepthStencilViewDescription
+        {
+            Format = Format.D24_UNorm_S8_UInt, // Compatible with R24G8_Typeless
+            ViewDimension = DepthStencilViewDimension.Texture2D,
+            Texture2D = new Texture2DDepthStencilView { MipSlice = 0 }
+        };
+        _depthStencil = device.CreateDepthStencilView(depthStencilTexture, dsvDesc);
+        var srvDesc = new ShaderResourceViewDescription
+        {
+            Format = Format.R24_UNorm_X8_Typeless, // Compatible SRV format
+            ViewDimension = Vortice.Direct3D.ShaderResourceViewDimension.Texture2D,
+            Texture2D = new Texture2DShaderResourceView
+            {
+                MipLevels = 1,
+                MostDetailedMip = 0
+            }
+        };
+        
+        _depthStencilSRV = device.CreateShaderResourceView(depthStencilTexture, srvDesc);
         depthStencilTexture.Release();
 
     }
@@ -84,12 +104,25 @@ class GBuffer{
         
     }
 
-    public ID3D11DepthStencilView getDepthStencil(){
+    public ID3D11DepthStencilView GetDepthStencil(){
         return _depthStencil;
+    }
+
+    public ID3D11ShaderResourceView GetDepthStencilSRV(){
+        return _depthStencilSRV;
     }
 
     public void PSSetShaderResources(ID3D11DeviceContext context, uint startSlot){
         context.PSSetShaderResources(startSlot, _shaderResourceViews);
+    }
+
+    public void PSSetShaderResource(ID3D11DeviceContext context, string key, uint slot){
+        if (!_indices.TryGetValue(key, out var index)){
+            throw new KeyNotFoundException($"No ShaderResource with key '{key}' found in GBuffer");
+        }
+        var resource = _shaderResourceViews[index]; 
+
+        context.PSSetShaderResource(slot, resource);
     }
 
     public void SetRenderTargets(ID3D11DeviceContext context, string[] keys, bool useDepthStencil)
@@ -126,4 +159,17 @@ class GBuffer{
         CreateBuffer(device, Height, Width);
     }
 
+    public void Dispose()
+    
+    {
+        for (int i = 0; i < _size - 1; i ++){
+            _renderTargetViews[i]?.Release();
+            _renderTargetViews[i] = null;
+
+            _shaderResourceViews[i]?.Release();
+            _shaderResourceViews[i] = null;
+        }
+        _depthStencil?.Release();
+        _depthStencil = null;
+    }
 }

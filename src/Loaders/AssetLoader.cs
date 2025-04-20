@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Security.Cryptography.X509Certificates;
 using Microsoft.Xna.Framework.Graphics;
 using Rift.Components.Render;
 using Rift.Config;
 using Rift.Loaders;
 using Rift.RenderSystem.Utils;
+using SharpDX.MediaFoundation;
+using SharpDX.XAudio2;
 using Vortice.Direct3D11;
 
 namespace Rift.Loaders;
@@ -89,6 +92,23 @@ public class AssetLoader{
 
     public ID3D11ShaderResourceView GetMaterialBuffer() => MaterialLoader.Singleton.GetMaterialBuffer();
     public int GetMaterialIndex(string key) => MaterialLoader.Singleton.GetMaterialIndex(key);
+    public void AddMaterial(string key, MaterialData data) => MaterialLoader.Singleton.AddMaterial(key,data);
 
+
+    public void VSSetCubeMap(ID3D11DeviceContext context, string key, uint slot) => CubeMapLoader.Singleton.VSSetCubeMap(context, key, slot);
+    public void PSSetCubeMap(ID3D11DeviceContext context, string key, uint slot) => CubeMapLoader.Singleton.PSSetCubeMap(context, key, slot);
+    public void CSSetCubeMap(ID3D11DeviceContext context, string key, uint slot) => CubeMapLoader.Singleton.CSSetCubeMap(context, key, slot);
+
+    public void VSSetIrradianceMap(ID3D11DeviceContext context, string key, uint slot) => CubeMapLoader.Singleton.VSSetIrradianceMap(context, key, slot);
+    public void PSSetIrradianceMap(ID3D11DeviceContext context, string key, uint slot) => CubeMapLoader.Singleton.PSSetIrradianceMap(context, key, slot);
+    public void CSSetIrradianceMap(ID3D11DeviceContext context, string key, uint slot) => CubeMapLoader.Singleton.CSSetIrradianceMap(context, key, slot);
+
+    public void VSSetPreFilteredEnvMap(ID3D11DeviceContext context, string key,  uint slot) => CubeMapLoader.Singleton.VSSetPreFilteredEnvMap(context, key, slot);
+    public void PSSetPreFilteredEnvMap(ID3D11DeviceContext context, string key,  uint slot) => CubeMapLoader.Singleton.PSSetPreFilteredEnvMap(context, key, slot);
+    public void CSSetPreFilteredEnvMap(ID3D11DeviceContext context, string key,  uint slot) => CubeMapLoader.Singleton.CSSetPreFilteredEnvMap(context, key, slot);
+
+    public void VSSetBRDFLUT(ID3D11DeviceContext context, uint slot) => CubeMapLoader.Singleton.VSSetBRDFLUT(context, slot);
+    public void PSSetBRDFLUT(ID3D11DeviceContext context, uint slot) => CubeMapLoader.Singleton.PSSetBRDFLUT(context, slot);
+    public void CSSetBRDFLUT(ID3D11DeviceContext context, uint slot) => CubeMapLoader.Singleton.CSSetBRDFLUT(context, slot);
 
 }

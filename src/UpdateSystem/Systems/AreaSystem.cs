@@ -1,6 +1,5 @@
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
-using MonoGame.Extended.ECS.Systems;
+
 using Rift.Components;
 using Vector3 = System.Numerics.Vector3;
 using Matrix = System.Numerics.Matrix4x4;
@@ -11,27 +10,21 @@ using SharpDX;
 using Rift.Config;
 using BepuPhysics.Collidables;
 using Rift.Components.FiniteStateMachines;
+using DefaultEcs.System;
+using DefaultEcs;
 //Aimen
 namespace Rift.UpdateSystem.Systems
 {
-    public class AreaSystem : EntityUpdateSystem
+    public class AreaSystem :  AEntitySetSystem<GameTime>
     {
-
-        private ComponentMapper<AreaComponent> _areaMapper;
-
         private double lastSpawnTime = 0;
 
-        public AreaSystem()
-                    : base(Aspect.All(typeof(AreaComponent)))
+        public AreaSystem(World world)
+                    : base(world.GetEntities().With<AreaComponent>().AsSet())
         {
         }
 
-        public override void Initialize(IComponentMapperService mapperService)
-        {
-            _areaMapper = mapperService.GetMapper<AreaComponent>();
-        }
-
-        public override void Update(GameTime gameTime)
+        protected override void Update(GameTime gameTime,  ReadOnlySpan<Entity> entities)
         {
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
@@ -41,18 +34,17 @@ namespace Rift.UpdateSystem.Systems
 
             if (currentTime - lastSpawnTime >= GameConfig.Area.SpawnInterval)
             {
-                SpawnItems(random);
+                SpawnItems(random, ref entities);
                 lastSpawnTime = currentTime;
             }
         }
 
-        private void SpawnItems(Random random)
+        private void SpawnItems(Random random, ref readonly ReadOnlySpan<Entity> entities)
         {
 
-            for (int i = 0; i < ActiveEntities.Count; i++)
+        foreach(var enitity in entities)
             {
-                var entity = ActiveEntities[i];
-                var area = _areaMapper.Get(entity);
+                var area = enitity.Get<AreaComponent>();
 
                 if ((area == null) || (!area.SpawnTriggered))
                 {
