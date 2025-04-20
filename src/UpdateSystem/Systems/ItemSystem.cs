@@ -36,8 +36,7 @@ namespace Rift.UpdateSystem.Systems;
                 var transform = entity.Get<TransformComponent>();
                 stateMachine.UpdateState(gameTime);
 
-                if (stateMachine.CurrentState == ItemState.Destroyed)
-                {
+                if (stateMachine.CurrentState == ItemState.Destroyed) {
                     Logger.Aimen("Item").Information("REMOVING ITEM");
                     Logger.Maddie("Item").Information("REMOVING ITEM");
                     

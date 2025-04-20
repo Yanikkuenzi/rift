@@ -269,4 +269,46 @@ public static class EntityFactory
 
         return entity;
     }
+
+    public static Entity CreateParticleSystem(Vector3 position, Vector3 direction, float speed, float spawnRate,
+                                                float lifetime, float scale, float speedSpread = 0, float directionSpread = 0,
+                                                float lifetimeSpread = 0, float scaleSpread = 0)
+    {
+        Entity entity = CreateEmptyEntity();
+        ParticleSystemComponent particleSystemComponent = new ParticleSystemComponent(direction, speed, lifetime,
+                                                                        scale, spawnRate, speedSpread, directionSpread,
+                                                                        lifetimeSpread, scaleSpread);
+        TransformComponent transformComponent = new TransformComponent(position, Matrix4x4.Identity, Vector3.One);
+        ParticleSystemStateMachineComponent stateMachineComponent = new ParticleSystemStateMachineComponent();
+
+        entity.Attach(particleSystemComponent);
+        entity.Attach(stateMachineComponent);
+        entity.Attach(transformComponent);
+
+        return entity;
+    }
+
+    public static Entity CreateParticle(Vector3 position, Vector3 scale,
+                                        Vector3 velocity, float lifetime)
+    {
+        string physicsShapeKey = "cube";
+        string material = "RedMetal";
+        var physicsSimulation = PhysicsSimulation.Singleton;
+
+        Entity entity = CreateEmptyEntity();
+        ParticleComponent particleComponent = new ParticleComponent();
+        TransformComponent transformComponent = new TransformComponent(position, Matrix4x4.Identity, scale);
+        ParticleStateMachineComponent stateMachineComponent = new ParticleStateMachineComponent(lifetime);
+        RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
+        RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
+
+        entity.Attach(particleComponent);
+        entity.Attach(transformComponent);
+        entity.Attach(stateMachineComponent);
+        entity.Attach(renderInstanceComponent);
+        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.Environment, PhysicsObjectType.Particle);
+
+
+        return entity;
+    }
 }
