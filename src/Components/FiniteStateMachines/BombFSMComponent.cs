@@ -7,7 +7,7 @@ using Rift.AudioSystem;
 
 namespace Rift.Components.FiniteStateMachines
 {
-    public enum BombState { Inactive, Armed, Dropped, Thrown, Exploding, Expired, Aiming } //Do these states also correspond to animated states or will we need an extra FSM 
+    public enum BombState { Inactive, Armed, Dropped, Thrown, Exploding, Expired, Aiming } 
     public enum BombTrigger { Arm, Drop, Throw, Explode, Expire, Aim }
    
     public class BombStateMachineComponent : StateMachineComponent<BombState, BombTrigger>
