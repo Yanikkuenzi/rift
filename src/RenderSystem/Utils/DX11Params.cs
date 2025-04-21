@@ -92,211 +92,307 @@ namespace Rift.RenderSystem.Utils
         }
 
         private void InitializeDirectX()
-    {
-        Logger.Bruce("DirectX").Information("Initializing DirectX");
-
-        factory = DXGI.CreateDXGIFactory2<IDXGIFactory6>(debug: true);
-
-        var swapChainDesc = new SwapChainDescription1
         {
-            Width = Width,
-            Height = Height,
-            Format = Format.R8G8B8A8_UNorm,
-            Stereo = false,
-            SampleDescription = new SampleDescription(1, 0), // No MSAA
-            BufferUsage = Usage.RenderTargetOutput,
-            BufferCount =3, 
-            Scaling = Scaling.None,
-            SwapEffect = SwapEffect.FlipDiscard,
-            AlphaMode = AlphaMode.Ignore,
-            Flags = SwapChainFlags.AllowModeSwitch,
-        };
+            Logger.Bruce("DirectX").Information("Initializing DirectX");
 
-
- try{
-        
-            currentAdapter = null;
-
-            Logger.Bruce("DirectX").Information("Enumerating Adapters:");
-          
-            
-            for (uint i = 0; factory.EnumAdapterByGpuPreference<IDXGIAdapter4>(i, GpuPreference.HighPerformance, out var tempAdapter) != ResultCode.NotFound; i++)
+            // **1. SwapChain Description (1:1 with SharpDX)**
+            var swapChainDesc = new SwapChainDescription1
             {
-                var desc = tempAdapter.Description1;
-
-                    if ((desc.Flags & AdapterFlags.Software) == 0) // ignore software adapters
-                    {
-                        Logger.Bruce("DirectX").Information($"Selected adapter: {desc.Description}");
-                        currentAdapter = tempAdapter;
-                        break;
-                    }
-                }
-
-            if (currentAdapter == null)
-            {
-                Logger.Bruce("DirectX").Warning("No adapter found, falling back to default.");
-
-            }
-
-            FeatureLevel[] featureLevels = new[] 
-            {
-                FeatureLevel.Level_11_1,
-                FeatureLevel.Level_11_0,
-                FeatureLevel.Level_10_1,
-                FeatureLevel.Level_10_0
+                Width = Width,
+                Height = Height,
+                Format = Format.R8G8B8A8_UNorm,
+                Stereo = false,
+                SampleDescription = new SampleDescription(1, 0), // No MSAA
+                BufferUsage = Usage.RenderTargetOutput,
+                BufferCount = 3,
+                Scaling = Scaling.Stretch,
+                SwapEffect = SwapEffect.FlipDiscard,
+                AlphaMode = AlphaMode.Ignore,
+                Flags = SwapChainFlags.None
             };
 
-            ID3D11Device device = null;
 
-            var result = D3D11.D3D11CreateDevice(
-                currentAdapter,
-                currentAdapter == null ? DriverType.Hardware : DriverType.Unknown,
-                DeviceCreationFlags.BgraSupport | DeviceCreationFlags.Debug, 
-                featureLevels,
-                out device
-            );
-
-
-            Device = device;
-
-            if (result.Failure || Device == null)
+            try
             {
-                throw new InvalidOperationException("Could not create Direct3D11 device");
+                using (IDXGIFactory2 factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false))
+                {
+                    IDXGIAdapter1 adapter = null;
+
+                    Logger.Bruce("DirectX").Information("Enumerating Adapters:");
+
+
+                    for (uint i = 0; factory.EnumAdapters1(i, out var tempAdapter) != Vortice.DXGI.ResultCode.NotFound; i++)
+                    {
+                        var desc = tempAdapter.Description1;
+                        Logger.Bruce("DirectX").Information($"Adapter {i}: {desc.Description}");
+                        adapter = tempAdapter;
+                        break;
+                    }
+
+                    if (adapter == null)
+                    {
+                        Logger.Bruce("DirectX").Warning("No adapter found, falling back to default.");
+
+                    }
+
+                    FeatureLevel[] featureLevels = new[]
+                    {
+                        FeatureLevel.Level_11_1,
+                        FeatureLevel.Level_11_0,
+                        FeatureLevel.Level_10_1,
+                        FeatureLevel.Level_10_0
+                    };
+
+                    ID3D11Device device = null;
+
+                    var result = D3D11.D3D11CreateDevice(
+                        adapter,
+                        adapter == null ? DriverType.Hardware : DriverType.Unknown,
+                        DeviceCreationFlags.BgraSupport,
+                        featureLevels,
+                        out device
+                    );
+
+                    Device = device;
+
+                    if (result.Failure || Device == null)
+                    {
+                        throw new InvalidOperationException("Could not create Direct3D11 device");
+                    }
+
+                    Logger.Bruce("DirectX").Information($"Device created successfully with feature level: {device.FeatureLevel}");
+
+
+                    SwapChain = factory.CreateSwapChainForHwnd(Device, windowHandle, swapChainDesc);
+
+                    Context = device.ImmediateContext;
+                }
+            }
+            catch (Exception ex)
+            {
+
+                Logger.Bruce("DirectX").Error($"Ignored external exception: {ex.Message}");
             }
 
-            Logger.Bruce("DirectX").Information($"Device created successfully with feature level: {device.FeatureLevel}");
-
-                
-            SwapChain = factory.CreateSwapChainForHwnd(Device, windowHandle, swapChainDesc);
-
-            Context = device.ImmediateContext;
-        
-          }catch (Exception ex)
-        {
-
-            Logger.Bruce("DirectX").Error($"Ignored external exception: {ex.Message}");
+            BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
+            BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
         }
 
-        BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
-        BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
-        UpdateCurrentAdapterResolutions();
+        // private void InitializeDirectX()
+        // {
+        //     Logger.Bruce("DirectX").Information("Initializing DirectX");
 
-    }
+        //     factory = DXGI.CreateDXGIFactory2<IDXGIFactory6>(debug: true);
 
-private void UpdateCurrentAdapterResolutions()
-{
-    var result = new List<(int Width, int Height)>();
-    result.Add(((int) GameConfig.Graphics.screenWidthDefault, (int) GameConfig.Graphics.screenHeightDefault));
+        //     var swapChainDesc = new SwapChainDescription1
+        //     {
+        //         Width = Width,
+        //         Height = Height,
+        //         Format = Format.R8G8B8A8_UNorm,
+        //         Stereo = false,
+        //         SampleDescription = new SampleDescription(1, 0), // No MSAA
+        //         BufferUsage = Usage.RenderTargetOutput,
+        //         BufferCount = 3,
+        //         Scaling = Scaling.None,
+        //         SwapEffect = SwapEffect.FlipDiscard,
+        //         AlphaMode = AlphaMode.Ignore,
+        //         Flags = SwapChainFlags.AllowModeSwitch,
+        //     };
 
-    result.Add((3440, 1440));
-    result.Add((2560, 1440));
-    result.Add((3840, 2160));
-    result.Add((3840, 2400));
+
+        //     try
+        //     {
+
+        //         currentAdapter = null;
+
+        //         Logger.Bruce("DirectX").Information("Enumerating Adapters:");
 
 
-    CurrentResolutions = result.ToList();
+        //         for (uint i = 0; factory.EnumAdapterByGpuPreference<IDXGIAdapter4>(i, GpuPreference.HighPerformance, out var tempAdapter) != ResultCode.NotFound; i++)
+        //         {
+        //             var desc = tempAdapter.Description1;
 
-}   
+        //             if ((desc.Flags & AdapterFlags.Software) == 0) // ignore software adapters
+        //             {
+        //                 Logger.Bruce("DirectX").Information($"Selected adapter: {desc.Description}");
+        //                 currentAdapter = tempAdapter;
+        //                 break;
+        //             }
+        //         }
 
-    public void ToggleFullScreen(){
-        if (!isFullScreen){
-            lastPosition = _window.Position;
-            _window.IsBorderless = true;
-            _window.Position = Point.Zero;
+        //         if (currentAdapter == null)
+        //         {
+        //             Logger.Bruce("DirectX").Warning("No adapter found, falling back to default.");
+
+        //         }
+
+        //         FeatureLevel[] featureLevels = new[]
+        //         {
+        //         FeatureLevel.Level_11_1,
+        //         FeatureLevel.Level_11_0,
+        //         FeatureLevel.Level_10_1,
+        //         FeatureLevel.Level_10_0
+        //     };
+
+        //         ID3D11Device device = null;
+
+        //         var result = D3D11.D3D11CreateDevice(
+        //             currentAdapter,
+        //             currentAdapter == null ? DriverType.Hardware : DriverType.Unknown,
+        //             DeviceCreationFlags.BgraSupport | DeviceCreationFlags.Debug, 
+        //             // DeviceCreationFlags.None,
+        //             featureLevels,
+        //             out device
+        //         );
+
+
+        //         Device = device;
+
+        //         if (result.Failure || Device == null)
+        //         {
+        //             throw new InvalidOperationException("Could not create Direct3D11 device");
+        //         }
+
+        //         Logger.Bruce("DirectX").Information($"Device created successfully with feature level: {device.FeatureLevel}");
+
+
+        //         SwapChain = factory.CreateSwapChainForHwnd(Device, windowHandle, swapChainDesc);
+
+        //         Context = device.ImmediateContext;
+
+        //     }
+        //     catch (Exception ex)
+        //     {
+
+        //         Logger.Bruce("DirectX").Error($"Ignored external exception: {ex.Message}");
+        //     }
+
+        //     BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
+        //     BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
+        //     UpdateCurrentAdapterResolutions();
+
+        // }
+
+        private void UpdateCurrentAdapterResolutions()
+        {
+            var result = new List<(int Width, int Height)>();
+            result.Add(((int)GameConfig.Graphics.screenWidthDefault, (int)GameConfig.Graphics.screenHeightDefault));
+
+            result.Add((3440, 1440));
+            result.Add((2560, 1440));
+            result.Add((3840, 2160));
+            result.Add((3840, 2400));
+
+
+            CurrentResolutions = result.ToList();
+
+        }
+
+        public void ToggleFullScreen()
+        {
+            if (!isFullScreen)
+            {
+                lastPosition = _window.Position;
+                _window.IsBorderless = true;
+                _window.Position = Point.Zero;
+                MonogameDeviceManager.ApplyChanges();
+                ResetResolution(3840, 2400);
+                SwapChain.SetFullscreenState(true);
+                isFullScreen = true;
+            }
+            else
+            {
+                _window.Position = lastPosition;
+                _window.IsBorderless = false;
+                MonogameDeviceManager.ApplyChanges();
+                SwapChain.SetFullscreenState(false);
+                ResetResolution(1920, 1080);
+                isFullScreen = false;
+            }
+
+        }
+
+
+        public void ResetResolution(int newWidth, int NewHeigt)
+        {
+            MonogameDeviceManager.PreferredBackBufferWidth = newWidth;
+            MonogameDeviceManager.PreferredBackBufferHeight = NewHeigt;
+
+            // Apply the changes
             MonogameDeviceManager.ApplyChanges();
-            ResetResolution(3840, 2400);
-            SwapChain.SetFullscreenState(true);
-            isFullScreen = true;
-        }else{
-            _window.Position = lastPosition;
-            _window.IsBorderless = false;
-            MonogameDeviceManager.ApplyChanges();
-            SwapChain.SetFullscreenState(false);
-            ResetResolution(1920, 1080);
-            isFullScreen = false;
-        }
-      
-    }
+
+            Width = (uint)MonogameDeviceManager.PreferredBackBufferWidth;
+            Height = (uint)MonogameDeviceManager.PreferredBackBufferHeight;
+            AspectRatio = (float)Width / (float)Height;
 
 
-    public void ResetResolution(int newWidth, int NewHeigt){
-        MonogameDeviceManager.PreferredBackBufferWidth = newWidth;
-        MonogameDeviceManager.PreferredBackBufferHeight = NewHeigt;
-        
-        // Apply the changes
-        MonogameDeviceManager.ApplyChanges();
+            // IMPORTANT WHEN RESIZING SWAPCHAIN
+            BackBufferTexture?.Dispose();
+            BackBufferRTV?.Dispose();
 
-        Width =  (uint) MonogameDeviceManager.PreferredBackBufferWidth;
-        Height =  (uint) MonogameDeviceManager.PreferredBackBufferHeight;
-        AspectRatio = (float) Width /(float) Height;
-        
+            var Result = SwapChain.ResizeBuffers(3, 0, 0, Format.Unknown, SwapChainFlags.AllowModeSwitch);
 
-        // IMPORTANT WHEN RESIZING SWAPCHAIN
-        BackBufferTexture?.Dispose();
-        BackBufferRTV?.Dispose();
+            if (Result.Failure)
+            {
+                Logger.Bruce("Viewport").Information($"{Result.ToString()}");
+            }
 
-        var Result = SwapChain.ResizeBuffers(3, 0, 0, Format.Unknown, SwapChainFlags.AllowModeSwitch);
+            BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
+            BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
 
-        if (Result.Failure){
-            Logger.Bruce("Viewport").Information($"{Result.ToString()}");
+
+            RenderTargetManager.Singleton.Reset();
+
+            var viewport = new Viewport(0, 0, (int)Width, (int)Height, 0.0f, 1.0f);
+            Context.RSSetViewport(viewport);
+
+            var io = ImGui.GetIO();
+            io.DisplaySize = new System.Numerics.Vector2(Width, Height);
+            // io.FontGlobalScale *= 2.5f;
+            // ImGui.GetStyle().ScaleAllSizes(5);
+            Context.RSSetViewport(0, 0, Width, Height, 0.0f, 1.0f);
         }
 
-        BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
-        BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetActiveWindow();
+
+        [DllImport("user32.dll")]
+        private static extern uint GetDpiForWindow(IntPtr hwnd);
 
 
-        RenderTargetManager.Singleton.Reset();
-
-        var viewport = new Viewport(0, 0, (int)Width, (int)Height, 0.0f, 1.0f);
-        Context.RSSetViewport(viewport);
-
-        var io = ImGui.GetIO();
-        io.DisplaySize = new System.Numerics.Vector2(Width, Height);
-        // io.FontGlobalScale *= 2.5f;
-        // ImGui.GetStyle().ScaleAllSizes(5);
-        Context.RSSetViewport(0, 0, Width,Height, 0.0f, 1.0f);
-    }
-    
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetActiveWindow();
-
-    [DllImport("user32.dll")]
-    private static extern uint GetDpiForWindow(IntPtr hwnd);
-
-
-[StructLayout(LayoutKind.Sequential)]
-public struct RECT
-{
-    public int Left;
-    public int Top;
-    public int Right;
-    public int Bottom;
-}
-
-[DllImport("user32.dll", SetLastError = true)]
-static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
-
-
-
-    public Vector2 GetCurrentDpiScale()
-    {
-        IntPtr hwnd = GetActiveWindow();
-        if (hwnd == IntPtr.Zero)
-            return Vector2.One;
-
-        try
+        [StructLayout(LayoutKind.Sequential)]
+        public struct RECT
         {
-            uint dpi = GetDpiForWindow(hwnd);
-            float scale = dpi / 96.0f;
-            return new Vector2(scale, scale);
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
         }
-        catch
+
+        [DllImport("user32.dll", SetLastError = true)]
+        static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
+
+
+
+        public Vector2 GetCurrentDpiScale()
         {
-            return Vector2.One;
+            IntPtr hwnd = GetActiveWindow();
+            if (hwnd == IntPtr.Zero)
+                return Vector2.One;
+
+            try
+            {
+                uint dpi = GetDpiForWindow(hwnd);
+                float scale = dpi / 96.0f;
+                return new Vector2(scale, scale);
+            }
+            catch
+            {
+                return Vector2.One;
+            }
         }
-    }
-    
+
     }
 
 

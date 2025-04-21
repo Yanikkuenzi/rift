@@ -76,7 +76,7 @@ public static class EntityFactory
         entity.Set(transformComponent);
         entity.Set(movementComponent);
         entity.Set(characterComponent);
-        // entity.Attach(renderInstanceComponent);
+        // entity.Set(renderInstanceComponent);
         entity.Set(stateMachineComponent);
         entity.Set(animationComponent);
 
@@ -239,9 +239,9 @@ public static class EntityFactory
         TransformComponent transformComponent = new TransformComponent(position, Matrix4x4.Identity, Vector3.One);
         ParticleSystemStateMachineComponent stateMachineComponent = new ParticleSystemStateMachineComponent();
 
-        entity.Attach(particleSystemComponent);
-        entity.Attach(stateMachineComponent);
-        entity.Attach(transformComponent);
+        entity.Set(particleSystemComponent);
+        entity.Set(stateMachineComponent);
+        entity.Set(transformComponent);
 
         return entity;
     }
@@ -260,10 +260,10 @@ public static class EntityFactory
         RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
         RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
 
-        entity.Attach(particleComponent);
-        entity.Attach(transformComponent);
-        entity.Attach(stateMachineComponent);
-        entity.Attach(renderInstanceComponent);
+        entity.Set(particleComponent);
+        entity.Set(transformComponent);
+        entity.Set(stateMachineComponent);
+        entity.Set(renderInstanceComponent);
         physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.Environment, PhysicsObjectType.Particle);
 
 
