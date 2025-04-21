@@ -149,7 +149,7 @@ namespace Rift.Config
             public static string skyBoxName = "Sky";
             public static bool skyBoxEnabled = false;
             public static uint shadowMapResolution = 512;
-            public static uint screenWidthDefault = 1900;
+            public static uint screenWidthDefault = 1920;
             public static uint screenHeightDefault = 1000;
             public static uint materialTextureHeight = 512;
             public static uint materialTextureWidth = 512;

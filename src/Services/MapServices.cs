@@ -120,11 +120,7 @@ public class MapServices
 
         MapStateMachineComponent mapStateMachine = new MapStateMachineComponent();
         MapComponent mapComponent = new MapComponent();
-        RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
         RenderComponent riverComponent = new RenderComponent("river", "MatBlinn");
-
-        var mapRenderKey = new RenderKeyComponent();
-        mapRenderKey.renderComponent = renderComponent;
 
         var riverRenderKey = new RenderKeyComponent();
         riverRenderKey.renderComponent = riverComponent;
@@ -138,14 +134,15 @@ public class MapServices
         TransformComponent waterRiverTransformComponent = new TransformComponent(
                           new Vector3(-5f, -1f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Map.RiverWidth / 2),
                           Matrix.Identity,
-                          new Vector3(0.4f, 0.4f, 0.4f)
+                          new Vector3(0.5f, 0.4f, 0.4f)
         );
 
         TransformComponent lavaRiverTranformComponent = new TransformComponent(
                           new Vector3(-5f, -1f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Map.RiverWidth / 2),
                           Matrix.Identity,
-                          new Vector3(0.4f, 0.4f, 0.4f)
+                          new Vector3(0.5f, 0.4f, 0.4f)
         );
+
 
         TransformComponent waterRiverBoxTransformComponent = new TransformComponent(
                 new Vector3(0f, 0f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Map.RiverWidth / 2),
@@ -160,17 +157,12 @@ public class MapServices
                 );
 
         RenderInstanceComponent waterRiverRenderInstanceComponent = new RenderInstanceComponent(riverComponent, "WaterRiver");
-
         RenderInstanceComponent lavaRiverRenderInstanceComponent = new RenderInstanceComponent(riverComponent, "LavaRiver");
-
-        RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
 
         var map = _world.CreateEntity();
         map.Set(mapComponent);
         map.Set(mapStateMachine);
         map.Set(mapTransformComponent);
-
-
 
         // Create transform components for instances
         Box groundBox = new Box(mapTransformComponent.Scale.X, mapTransformComponent.Scale.Y, mapTransformComponent.Scale.Z);
@@ -182,15 +174,15 @@ public class MapServices
         physicsSimulation.AddShape("waterRiverBox", waterRiverBox);
         physicsSimulation.AddShape("lavaRiverBox", lavaRiverBox);
 
-        var waterRiver = _world.CreateEntity();
-        var lavaRiver = _world.CreateEntity();
-
         physicsSimulation.AddStaticEntity(map, "groundBox",
                                             new Vector3(mapTransformComponent.Position.X,
                                                         mapTransformComponent.Position.Y,
                                                         mapTransformComponent.Position.Z),
                                             Quaternion.Identity, CollisionLayerMask.Environment,
                                             PhysicsObjectType.Environment);
+
+        var waterRiver = _world.CreateEntity();
+        var lavaRiver = _world.CreateEntity();
 
         StaticHandle waterRiverHandle = physicsSimulation.AddStaticEntity(waterRiver, "waterRiverBox",
                                                                 new Vector3(waterRiverBoxTransformComponent.Position.X, waterRiverBoxTransformComponent.Position.Y, waterRiverBoxTransformComponent.Position.Z),
@@ -199,30 +191,7 @@ public class MapServices
                                             new Vector3(lavaRiverBoxTranformComponent.Position.X, lavaRiverBoxTranformComponent.Position.Y, lavaRiverBoxTranformComponent.Position.Z),
                                             Quaternion.Identity, CollisionLayerMask.WaterTeam, PhysicsObjectType.River);
 
-        Vector3 fireAreaPositionOffset = new Vector3(0f, 1f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Area.TeamAreaWidth / 2 - GameConfig.Map.RiverWidth);
-        Vector3 waterAreaPositionOffset = new Vector3(0f, 1f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Area.TeamAreaWidth / 2 + GameConfig.Map.RiverWidth);
-        Vector3 mixedAreaPositionOffset = new Vector3(0f, 1f, 0f);
 
-        TransformComponent fireAreaTransformComponent = new TransformComponent(
-                          new Vector3(fireAreaPositionOffset.X, fireAreaPositionOffset.Y - 1, fireAreaPositionOffset.Z),
-                          Matrix.Identity,
-                          new Vector3(GameConfig.Area.TeamAreaDepth, 1f, GameConfig.Area.TeamAreaWidth)
-        );
-
-        TransformComponent waterAreaTransformComponent = new TransformComponent(
-                          new Vector3(waterAreaPositionOffset.X, waterAreaPositionOffset.Y - 1, waterAreaPositionOffset.Z),
-                          Matrix.Identity,
-                          new Vector3(GameConfig.Area.TeamAreaDepth, 1f, GameConfig.Area.TeamAreaWidth)
-        );
-
-        TransformComponent mixedAreaTransformComponent = new TransformComponent(
-                          new Vector3(mixedAreaPositionOffset.X, mixedAreaPositionOffset.Y - 1, mixedAreaPositionOffset.Z),
-                          Matrix.Identity,
-                          new Vector3(GameConfig.Area.MiddleAreaDepth, 1f, GameConfig.Area.MiddleAreaWidth)
-        );
-
-
-        // Add the rivers
         RiverStateMachineComponent lavaRiverStateMachine = new RiverStateMachineComponent();
         RiverStateMachineComponent waterRiverStateMachine = new RiverStateMachineComponent();
 
@@ -241,33 +210,15 @@ public class MapServices
         lavaRiver.Set(lavaRiverComponent);
         lavaRiver.Set(riverRenderKey);
 
-
-        AreaComponent.Initialize(_world);
-
+        AreaComponent.Initialize(_world); // Entry point to initialize each area and all entities in it like forge, altar, etc.
         TerrainGenerator.Initialize();
+
         AreaComponent.FireAreaInstance.InitializeArea();
         AreaComponent.WaterAreaInstance.InitializeArea();
         AreaComponent.MiddleAreaInstance.InitializeArea();
 
-        var fire = _world.CreateEntity();
-        fire.Set(AreaComponent.FireAreaInstance);
-        fire.Set(mapRenderInstanceComponent);
-        fire.Set(fireAreaTransformComponent);
-        fire.Set(mapRenderKey);
-
-        var water = _world.CreateEntity();
-        water.Set(AreaComponent.WaterAreaInstance);
-        water.Set(mapRenderInstanceComponent);
-        water.Set(waterAreaTransformComponent);
-        water.Set(mapRenderKey);
-
-        var middle = _world.CreateEntity();
-        middle.Set(AreaComponent.MiddleAreaInstance);
-        middle.Set(mapRenderInstanceComponent);
-        middle.Set(mixedAreaTransformComponent);
-        middle.Set(mapRenderKey);
-
         AddBoundary();
+        AddLightening();
     }
 
     public void AddLightening()
