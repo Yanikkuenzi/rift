@@ -1,9 +1,33 @@
 {
-    "Albedo" :[
+    "Textures" :[
         {
-            "Key": "Basic",
-            "Path": "dunno",
-            "FileName": "",
+            "Key": "gold",
+            "Path": "Gold",
+            "FileName": "albedo",
+            "Type": "png"
+        },
+        {
+            "Key": "grass",
+            "Path": "Grass",
+            "FileName": "albedo",
+            "Type": "png"
+        },
+        {
+            "Key": "plastic",
+            "Path": "Plastic",
+            "FileName": "albedo",
+            "Type": "png"
+        },
+        {
+            "Key": "rusted_iron",
+            "Path": "Rusted_Iron",
+            "FileName": "albedo",
+            "Type": "png"
+        },
+        {
+            "Key": "wall",
+            "Path": "Wall",
+            "FileName": "albedo",
             "Type": "png"
         }
     ]

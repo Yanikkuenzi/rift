@@ -1,9 +1,33 @@
 {
-    "Normal" :[
+    "Textures" :[
         {
-            "Key": "Basic",
-            "Path": "dunno",
-            "FileName": "",
+            "Key": "gold",
+            "Path": "Gold",
+            "FileName": "ao",
+            "Type": "png"
+        },
+        {
+            "Key": "grass",
+            "Path": "Grass",
+            "FileName": "ao",
+            "Type": "png"
+        },
+        {
+            "Key": "plastic",
+            "Path": "Plastic",
+            "FileName": "ao",
+            "Type": "png"
+        },
+        {
+            "Key": "rusted_iron",
+            "Path": "Rusted_Iron",
+            "FileName": "ao",
+            "Type": "png"
+        },
+        {
+            "Key": "wall",
+            "Path": "Wall",
+            "FileName": "ao",
             "Type": "png"
         }
     ]

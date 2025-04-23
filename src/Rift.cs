@@ -63,7 +63,7 @@ public class Rift : Game
     protected override void Initialize()
     {
         Logger.Initialize();
-        InitializeAimen();
+        InitializeBruceSphereGrid();
     }
 
 
@@ -211,8 +211,9 @@ SoundEffectsSystem.Initialize(_world);
 
             _renderSystem = new FullPassRenderer(_world, _camera);
             _movementSystem = new MovementSystemManager(_world);
+        // _musicSystem = new MusicSystem(_world);
 
-            // _musicSystem = new MusicSystem(_world);
+            _musicSystem = new MusicSystem(_world);
 
 
             EntityFactory.Initialize(_world);
@@ -226,23 +227,6 @@ SoundEffectsSystem.Initialize(_world);
             RenderKeyComponent renderKey = new RenderKeyComponent();
             renderKey.renderComponent = renderComponent;
 
-            RenderComponent planeRenderComponent = new RenderComponent(
-                    "plane",
-                    "MatBlinn"
-            );
-
-
-            TransformComponent planeTransformComponent = new TransformComponent(
-                           new Vector3(0f, .0f, 0.0f),
-                           Matrix4x4.Identity,
-                           new Vector3(7f)
-            );
-
-            RenderInstanceComponent planeRenderInstanceComponent = new RenderInstanceComponent
-            (
-                planeRenderComponent,
-                "Blue"
-            );
 
             PointLightComponent pl1 = new PointLightComponent(
                 new Vector3(-10f, 10, 10f),
