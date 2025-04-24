@@ -1,7 +1,7 @@
 using FMOD.Studio;
 using FMOD;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
+using DefaultEcs;
 using Rift.Config;
 using System;
 using System.Collections.Generic;

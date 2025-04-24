@@ -1,7 +1,7 @@
 using FMOD.Studio;
 using FMOD;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS;
+using DefaultEcs;
 using Rift.Config;
 using System;
 using System.IO;
@@ -17,9 +17,10 @@ namespace Rift.AudioSystem
         private FMOD.System _coreSystem;
         private Bank _masterBank;
         private Bank _stringsBank;
+        private Bank _sfxBank;
+        private Bank _musicBank;
         
         private World _world;
-        private MusicSystem _musicSystem;
         
         public static void Initialize(World world)
         {
@@ -35,22 +36,18 @@ namespace Rift.AudioSystem
             
             Logger.Maddie("Audio").Information("Initializing FMOD audio system...");
             
-            // Initialize FMOD Studio system
             FMOD.Studio.System.create(out _studioSystem);
             
-            // Get the core system
             _studioSystem.getCoreSystem(out _coreSystem);
             
-            // Initialize FMOD with appropriate settings
             RESULT result = _studioSystem.initialize(128, FMOD.Studio.INITFLAGS.NORMAL, FMOD.INITFLAGS.NORMAL, IntPtr.Zero);
             if (result != RESULT.OK)
             {
                 Logger.Maddie("Audio").Error($"Failed to initialize FMOD: {result}");
             }
-
+            
             string bankDirectory = Path.Combine(GameConfig.AssetDirectory, "Assets", "Audio", "Banks", "Desktop");
             
-            // Load master banks (these should always be loaded)
             result = _studioSystem.loadBankFile(Path.Combine(bankDirectory, "Master.bank"), LOAD_BANK_FLAGS.NORMAL, out _masterBank);
             if (result != RESULT.OK)
             {
@@ -62,30 +59,32 @@ namespace Rift.AudioSystem
             {
                 Logger.Maddie("Audio").Error($"Failed to load Master.strings.bank: {result}");
             }
-
-            result = _studioSystem.loadBankFile(Path.Combine(bankDirectory, "SFX.bank"), LOAD_BANK_FLAGS.NORMAL, out _stringsBank);
+            
+            result = _studioSystem.loadBankFile(Path.Combine(bankDirectory, "SFX.bank"), LOAD_BANK_FLAGS.NORMAL, out _sfxBank);
             if (result != RESULT.OK)
             {
-                Logger.Maddie("Audio").Error($"Failed to load SFX vank: {result}");
+                Logger.Maddie("Audio").Error($"Failed to load SFX bank: {result}");
             }
-
-            result = _studioSystem.loadBankFile(Path.Combine(bankDirectory, "Music.bank"), LOAD_BANK_FLAGS.NORMAL, out _stringsBank);
+            
+            result = _studioSystem.loadBankFile(Path.Combine(bankDirectory, "Music.bank"), LOAD_BANK_FLAGS.NORMAL, out _musicBank);
             if (result != RESULT.OK)
             {
                 Logger.Maddie("Audio").Error($"Failed to load Music bank: {result}");
             }
-
-            //Subsystems
+            
+            // Initialize subsystems
             FMODSoundEffectsSystem.Initialize(_world, _studioSystem);
+            FMODMusicSystem.Initialize(_world, _studioSystem);
             
             Logger.Maddie("Audio").Information("FMOD audio system initialized successfully");
         }
         
-        public void Update()
+        public void Update(GameTime gameTime)
         {
             _studioSystem.update();
             
             FMODSoundEffectsSystem.Instance.Update();
+            FMODMusicSystem.Instance.Update(gameTime);
         }
         
         public void Release()
@@ -93,8 +92,11 @@ namespace Rift.AudioSystem
             Logger.Maddie("Audio").Information("Releasing FMOD audio resources...");
             
             FMODSoundEffectsSystem.Instance.Release();
+            FMODMusicSystem.Instance.Release();
             
             // Release banks
+            _musicBank.unload();
+            _sfxBank.unload();
             _stringsBank.unload();
             _masterBank.unload();
             

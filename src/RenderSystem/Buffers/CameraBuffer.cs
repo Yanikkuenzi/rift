@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework.Input;
+﻿﻿using Microsoft.Xna.Framework.Input;
 using Rift.RenderSystem.Utils;
 using System;
 using System.Numerics;
