@@ -21,10 +21,8 @@ namespace Rift.AudioSystem
         private Dictionary<string, EventDescription> _eventDescriptions;
         private EventInstance _currentMusicInstance;
         
-        // Mapping from game states to FMOD event paths
         private Dictionary<EGameState, string> _musicEventPaths;
         
-        // Keep track of the current playing music state
         private EGameState _currentGameState;
         
         public static void Initialize(World world, FMOD.Studio.System studioSystem)
@@ -44,7 +42,6 @@ namespace Rift.AudioSystem
             
             _eventDescriptions = new Dictionary<string, EventDescription>();
             
-            // Initialize the mapping from game states to FMOD event paths
             _musicEventPaths = new Dictionary<EGameState, string>
             {
                 { EGameState.Menu, "event:/Music/UI Screens" },
@@ -52,8 +49,8 @@ namespace Rift.AudioSystem
                 { EGameState.Tutorial, "event:/Music/Tutorial Music" },
                 { EGameState.Playing, "event:/Music/Gameplay Music" },
                 { EGameState.Pausing, "event:/Music/UI Screens" },
-                //{ EGameState.VictoryFire, "event:/Music/VictoryMusic" },
-                //{ EGameState.VictoryWater, "event:/Music/VictoryMusic" },
+                { EGameState.VictoryFire, "event:/Music/Fire Victory Loop" }, // Added victory music events
+                { EGameState.VictoryWater, "event:/Music/Water Victory Loop" }, // Added victory music events
                 { EGameState.Final, "event:/Music/UI Screens" }
             };
             
@@ -68,10 +65,8 @@ namespace Rift.AudioSystem
         
         public void Update(GameTime gameTime)
         {
-            // Get the current game state
             EGameState gameState = GameState.GetGameStateFSM().CurrentState;
             
-            // If the game state has changed, change the music
             if (gameState != _currentGameState)
             {
                 ChangeMusic(gameState);
@@ -98,15 +93,12 @@ namespace Rift.AudioSystem
         {
             try
             {
-                // Stop current music if any is playing
                 if (_currentMusicInstance.handle != IntPtr.Zero)
                 {
-                    // You might want to implement crossfading here instead of stopping immediately
                     _currentMusicInstance.stop(STOP_MODE.ALLOWFADEOUT);
                     _currentMusicInstance.release();
                 }
                 
-                // Get or create the event description
                 if (!_eventDescriptions.TryGetValue(eventPath, out EventDescription eventDesc))
                 {
                     RESULT result = _studioSystem.getEvent(eventPath, out eventDesc);
@@ -134,14 +126,35 @@ namespace Rift.AudioSystem
             }
         }
         
-        public void SetParameter(string parameterName, float value)
+        public void SetParameter(string parameterName, int value)
         {
             if (_currentMusicInstance.handle != IntPtr.Zero)
             {
-                RESULT result = _currentMusicInstance.setParameterByName(parameterName, value);
+                RESULT result = _studioSystem.setParameterByName(parameterName, value);
                 if (result != RESULT.OK)
                     Logger.Maddie("Audio").Warning($"Failed to set music parameter '{parameterName}': {result}");
+                else
+                    Logger.Maddie("Audio").Information($"Set FMOD parameter '{parameterName}' to {value}");
             }
+        }
+        
+        public void UpdateGameplayParameters(string phase, bool fireLeading)
+        {
+            int phaseValue;
+            switch (phase)
+            {
+                case "Start": phaseValue = 0; break;
+                case "Phase1": phaseValue = 1; break;
+                case "Phase2": phaseValue = 2; break;
+                case "Phase3": phaseValue = 3; break;
+                case "Phase4": phaseValue = 4; break;
+                default: phaseValue = 0; break;
+            }
+            
+            SetParameter("GamePhase", phaseValue);
+            SetParameter("Lead", fireLeading ? 1 : 0);
+            
+            Logger.Maddie("Audio").Information($"Updated gameplay parameters - Phase: {phase}, Lead: {(fireLeading ? "Fire" : "Water")}");
         }
         
         public void Release()
