@@ -41,8 +41,6 @@ public class Rift : Game
 
     private PhysicsSimulation _physicsSimulation;
 
-    private MusicSystem _musicSystem;
-
 
     public Rift()
     {
@@ -79,7 +77,8 @@ public class Rift : Game
         }
 
         _renderSystem.Update(gameTime);
-        _musicSystem.Update(gameTime);
+        //_musicSystem.Update(gameTime);
+        FMODManager.Instance.Update(gameTime);
         base.Update(gameTime);
     }
 
@@ -101,21 +100,24 @@ public class Rift : Game
 
         ShaderLoader.Initialize(); // Must be before Texture Loader & CubeMapLoader
         ModelLoader.Initialize();// Must be before Texture Loader & CubeMapLoader
-        CubeMapLoader.Initialize();
+        if (GameConfig.Graphics.skyBoxEnabled)
+        {
+            CubeMapLoader.Initialize();
+        }
+            
 
         TextureLoader.Initialize();
         MaterialLoaderNew.Initialize();
 
         MaterialLoader.Initialize();
         AssetLoader.Initialize();
-        AudioLoader.Initialize();
         GameState.Initialize();
-        DebugScreen.Initialize(_world); // must be done before all other render systems
+        //DebugScreen.Initialize(_world); // must be done before all other render systems
         ItemServices.Initialize(_world);
         ForgeServices.Initialize(_world);
         MapServices.Initialize(_world);
         DecorationComponent.Initialize();
-        SoundEffectsSystem.Initialize(_world);
+        FMODManager.Initialize(_world);
 
         _dx11Params = DX11Params.Singleton;
         _physicsSimulation = PhysicsSimulation.Singleton;
@@ -123,8 +125,8 @@ public class Rift : Game
 
     private void InitializeAimen()
     {
-        Logger.SetActiveUser("Aimen");
 
+        Logger.SetActiveUser("Maddie");
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = (int)GameConfig.Graphics.screenWidthDefault;
         _graphics.PreferredBackBufferHeight = (int)GameConfig.Graphics.screenHeightDefault;
@@ -138,10 +140,11 @@ public class Rift : Game
 
         _renderSystem = new FullPassRenderer(_world, _camera);
         _movementSystem = new MovementSystemManager(_world);
-        _musicSystem = new MusicSystem(_world);
+
 
         EntityFactory.Initialize(_world);
         MapServices.InitializeWorld(_world);
+        
         // Create shared render component
 
         var map = MapServices.Singleton;
@@ -168,8 +171,6 @@ public class Rift : Game
 
         _renderSystem = new FullPassRenderer(_world, _camera);
         _movementSystem = new MovementSystemManager(_world);
-
-        // _musicSystem = new MusicSystem(_world);
 
 
         EntityFactory.Initialize(_world);

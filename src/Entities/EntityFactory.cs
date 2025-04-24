@@ -223,7 +223,7 @@ public static class EntityFactory
         if (!removed)
         {
             Logger.Aimen("Item").Error($"Failed to remove item {entity} from area {area._area_type}");
-            throw new Exception($"Failed to remove item {entity} from area {area._area_type}");
+            //throw new Exception($"Failed to remove item {entity} from area {area._area_type}");
         }
 
         // var renderInstanceComponent = entity.Get<RenderInstanceComponent>();

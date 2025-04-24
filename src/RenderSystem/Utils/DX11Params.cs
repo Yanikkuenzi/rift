@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -93,7 +93,7 @@ namespace Rift.RenderSystem.Utils
 
         private void InitializeDirectX()
     {
-        Logger.Bruce("DirectX").Information("Initializing DirectX");
+        Logger.Maddie("DirectX").Information("Initializing DirectX");
 
         factory = DXGI.CreateDXGIFactory2<IDXGIFactory6>(debug: true);
 
@@ -117,7 +117,7 @@ namespace Rift.RenderSystem.Utils
         
             currentAdapter = null;
 
-            Logger.Bruce("DirectX").Information("Enumerating Adapters:");
+            Logger.Maddie("DirectX").Information("Enumerating Adapters:");
           
             
             for (uint i = 0; factory.EnumAdapterByGpuPreference<IDXGIAdapter4>(i, GpuPreference.HighPerformance, out var tempAdapter) != ResultCode.NotFound; i++)
@@ -126,7 +126,7 @@ namespace Rift.RenderSystem.Utils
 
                     if ((desc.Flags & AdapterFlags.Software) == 0) // ignore software adapters
                     {
-                        Logger.Bruce("DirectX").Information($"Selected adapter: {desc.Description}");
+                        Logger.Maddie("DirectX").Information($"Selected adapter: {desc.Description}");
                         currentAdapter = tempAdapter;
                         break;
                     }
@@ -134,7 +134,7 @@ namespace Rift.RenderSystem.Utils
 
             if (currentAdapter == null)
             {
-                Logger.Bruce("DirectX").Warning("No adapter found, falling back to default.");
+                Logger.Maddie("DirectX").Warning("No adapter found, falling back to default.");
 
             }
 
@@ -164,7 +164,7 @@ namespace Rift.RenderSystem.Utils
                 throw new InvalidOperationException("Could not create Direct3D11 device");
             }
 
-            Logger.Bruce("DirectX").Information($"Device created successfully with feature level: {device.FeatureLevel}");
+            Logger.Maddie("DirectX").Information($"Device created successfully with feature level: {device.FeatureLevel}");
 
                 
             SwapChain = factory.CreateSwapChainForHwnd(Device, windowHandle, swapChainDesc);
@@ -174,12 +174,21 @@ namespace Rift.RenderSystem.Utils
           }catch (Exception ex)
         {
 
-            Logger.Bruce("DirectX").Error($"Ignored external exception: {ex.Message}");
+            Logger.Maddie("DirectX").Error($"Ignored external exception: {ex.Message}");
         }
 
         BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
         BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
         UpdateCurrentAdapterResolutions();
+        
+        bool supported = Device.CheckFormatSupport(Format.R16G16B16A16_Float).HasFlag(FormatSupport.Texture2D);
+        bool supported3 = Device.CheckFormatSupport(Format.R16G16_Float).HasFlag(FormatSupport.Texture2D);
+        bool supported2 = Device.CheckFormatSupport(Format.D24_UNorm_S8_UInt).HasFlag(FormatSupport.DepthStencil);
+        bool supporte4 = Device.CheckFormatSupport(Format.D32_Float_S8X24_UInt).HasFlag(FormatSupport.DepthStencil);
+        bool supporte5 = Device.CheckFormatSupport(Format.D32_Float).HasFlag(FormatSupport.DepthStencil);
+        bool supporte6 = Device.CheckFormatSupport(Format.D16_UNorm).HasFlag(FormatSupport.DepthStencil);
+
+        
 
     }
 
@@ -238,7 +247,7 @@ private void UpdateCurrentAdapterResolutions()
         var Result = SwapChain.ResizeBuffers(3, 0, 0, Format.Unknown, SwapChainFlags.AllowModeSwitch);
 
         if (Result.Failure){
-            Logger.Bruce("Viewport").Information($"{Result.ToString()}");
+            Logger.Maddie("Viewport").Information($"{Result.ToString()}");
         }
 
         BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);

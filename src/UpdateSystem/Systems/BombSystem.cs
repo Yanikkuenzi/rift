@@ -139,7 +139,7 @@ namespace Rift.UpdateSystem.Systems
             var bombPosition = transform.Position;
             var entities = physicsSimulation.GetAllNearbyEntitiesSphere(bombPosition, bomb.ExplosionRadius);
 
-            SoundEffectsSystem.Instance.PlayRandomSpatialSound("Bomb", bombPosition);
+            FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.BombEvent, bombPosition);
 
             foreach (var nearbyEntity in entities)
             {   
@@ -214,6 +214,7 @@ namespace Rift.UpdateSystem.Systems
             impulse.Z = diff.Z / t;
 
             bodyReference.ApplyLinearImpulse(impulse); 
+            FMODSoundEffectsSystem.Instance.PlayProjectileSound(GameConfig.Audio.BombThrow, transformStart.Position, transformEnd.Position);
             Logger.Yanik("Bomb").Information($"Bomb Thrown in direction : {impulse}");
 
         }

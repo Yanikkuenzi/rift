@@ -12,11 +12,11 @@ namespace Rift.Config
     {
 
         public const float Epsilon = 1e-5f;
+
+        public const float Gravity = 9.81f;
         public static string AssetDirectory = AppDomain.CurrentDomain.BaseDirectory;
         // For Yanik
         // public static string AssetDirectory = "C:\\Users\\b_bal\\Code\\Gamelab2025-Mountain-Team3\\src\\";
-
-        public static float Gravity = 9.81f;
 
         public static class Camera
         {
@@ -46,32 +46,32 @@ namespace Rift.Config
         public static class Item
         {
             // Number of seconds an item stays on the map before it disappears
-            public static float DefaultItemDuration = 60.0f;
+            public static float DefaultItemDuration = 30.0f;
 
             public static class Coal
             {
                 public static float SpawnChance = 1f;
-                public static float ItemDuration = 5.0f;
+                public static float ItemDuration = 30.0f;
             }
             public static class Iron
             {
                 public static float SpawnChance = 1f;
-                public static float ItemDuration = 5.0f;
+                public static float ItemDuration = 30.0f;
             }
             public static class CrystalWeak
             {
                 public static float SpawnChance = 0.7f;
-                public static float ItemDuration = 5.0f;
+                public static float ItemDuration = 30.0f;
             }
             public static class CrystalStrong
             {
                 public static float SpawnChance = 0.3f;
-                public static float ItemDuration = 5.0f;
+                public static float ItemDuration = 30.0f;
             }
             public static class Diamond
             {
                 public static float SpawnChance = 0.1f;
-                public static float ItemDuration = 5.0f;
+                public static float ItemDuration = 30.0f;
             }
         }
 
@@ -103,8 +103,8 @@ namespace Rift.Config
             public const float MiddleAreaGridRows = 40;
             public const float MiddleAreaGridCols = 10;
 
-            public const float TerrainFillFactor = 0.4f;
-            public static float SpawnInterval = 0.5f;
+            public const float TerrainFillFactor = 0.6f;
+            public static float SpawnInterval = 10f;
             //public static float SpawnChance = 0.8f;
         }
 
@@ -119,9 +119,10 @@ namespace Rift.Config
         public static class Altar
         {
 
-            public const int ThresholdPhase1 = 25;
-            public const int ThresholdPhase2 = 50;
-            public const int ThresholdPhase3 = 75;
+            public const int ThresholdPhase1 = 0;
+            public const int ThresholdPhase2 = 25;
+            public const int ThresholdPhase3 = 50;
+            public const int ThresholdPhase4 = 75;
             public const int ThresholdFull = 100;
         }
 
@@ -145,7 +146,25 @@ namespace Rift.Config
 
         public static class Audio
         {
-            public static string songPath = "IgnisWrath";
+            // Bomb sounds
+            public static string BombEvent = "event:/SFX/Bomb/Bomb Explode";
+            public static string BombThrow = "event:/SFX/Bomb/Throw";
+
+            // UI sounds
+            public static string StandardClick = "event:/SFX/UI/StandardClick";
+
+
+            // Altar sounds
+            public static string StandardOrb = "event:/SFX/Altar/StandardOrb";
+            public static string LargeOrb = "event:/SFX/Altar/LargeOrb";
+
+            // Forge sounds
+            public static string BombForgeDone = "event:/SFX/Forge/BombForgeDone";
+            public static string OrbForgeDone = "event:/SFX/Forge/OrbForgeDone";
+            public static string PlaceInForge = "event:/SFX/Forge/PlaceInForge";
+
+            // Player sounds
+            public static string PickUp = "event:/SFX/Player/PickUp";
         }
 
         public static class UI

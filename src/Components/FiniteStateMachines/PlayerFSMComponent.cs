@@ -13,7 +13,7 @@ namespace Rift.Components.FiniteStateMachines
 {
     public enum PlayerState { Idle, Walking, Dashing, Stunned }
     public enum PlayerTrigger { StartWalk, StopWalk, StartDash, StopDash, StopDashIdle, StartStunn, StopStunn }
-    
+
     public class PlayerStateMachineComponent : StateMachineComponent<PlayerState, PlayerTrigger>
     {
         // is player carrying flag
@@ -22,64 +22,72 @@ namespace Rift.Components.FiniteStateMachines
         public AnimationRuntimeComponent animationRuntime;
         private bool _canDash = true;
         private double dashCoolDownTimer;
-        
+
         // getter
         public bool IsBomb => _isBomb;
-        
+
         private event Action<bool> _onCarryingChanged;
         public event Action<bool> OnCarryingChanged
         {
-            add { _onCarryingChanged += value; } 
+            add { _onCarryingChanged += value; }
             remove { _onCarryingChanged -= value; }
         }
-        
+
         private double _dashTimer;
         private double _stunTimer;
-        
+
         // player reference
         // public Enums.Players Player { get; private set; }
         public CharacterComponent Player { get; private set; }
 
         public Entity? ItemToDelete { get; set; } = null;
         public Entity? BombToDelete { get; set; } = null;
-        
+
         public Entity? Item => Player.Item;
         public Entity? Bomb => Player.Bomb;
-        
+
         public bool IsCarrying => Item.HasValue || Bomb.HasValue;
 
         public PlayerStateMachineComponent(CharacterComponent player) : base(PlayerState.Idle)
         {
             Player = player;
-            
+
             // all state transitions
             _stateMachine.Configure(PlayerState.Idle)
                 .Permit(PlayerTrigger.StartWalk, PlayerState.Walking)
                 .Permit(PlayerTrigger.StartDash, PlayerState.Dashing)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
-                .OnEntry(() =>  {
+                .OnEntry(() =>
+                {
                     Logger.Bruce($"Player {Player.Name}").Information("Entered Idle State");
-                    
-                    if (IsCarrying){
+
+                    if (IsCarrying)
+                    {
                         animationRuntime.SetAnimation("IdleCarry", true);
-                    }else{
+                    }
+                    else
+                    {
                         animationRuntime.SetAnimation("IdleNoCarry", true);
                     }
                     animationRuntime.SetSpeed(1.0f);
 
                 }
                     );
-               
+
             _stateMachine.Configure(PlayerState.Walking)
                 .Permit(PlayerTrigger.StopWalk, PlayerState.Idle)
                 .Permit(PlayerTrigger.StartDash, PlayerState.Dashing)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
-                .OnEntry(() =>  {
+                .OnEntry(() =>
+                {
                     Logger.Bruce($"Player {Player.Name}").Information("Entered Walking State");
-                    
-                    if (IsCarrying){
+
+                    if (IsCarrying)
+                    {
                         animationRuntime.SetAnimation("TorsoWalkCarry", true);
-                    }else{
+                    }
+                    else
+                    {
                         animationRuntime.SetAnimation("TorsoWalkNoCarry", true);
                     }
                     animationRuntime.SetSpeed(2.0f);
@@ -89,19 +97,24 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(PlayerTrigger.StopDashIdle, PlayerState.Idle)
                 .Permit(PlayerTrigger.StopDash, PlayerState.Walking)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
-                .OnEntry(() =>  {
+                .OnEntry(() =>
+                {
                     Logger.Bruce($"Player {Player.Name}").Information("Entered Dashing State");
-                    
-                    if (IsCarrying){
+
+                    if (IsCarrying)
+                    {
                         animationRuntime.SetAnimation("TorsoWalkCarry", true);
-                    }else{
+                    }
+                    else
+                    {
                         animationRuntime.SetAnimation("TorsoWalkNoCarry", true);
                     }
                     animationRuntime.SetSpeed(2.0f);
                 });
             _stateMachine.Configure(PlayerState.Stunned)
                 .Permit(PlayerTrigger.StopStunn, PlayerState.Idle)
-                .OnEntry(() =>  {
+                .OnEntry(() =>
+                {
                     Logger.Bruce($"Player {Player.Name}").Information("Entered Stunned State");
                     DropItem();
                     animationRuntime.SetAnimation("IdleNoCarry", true);
@@ -109,35 +122,47 @@ namespace Rift.Components.FiniteStateMachines
 
                 });
         }
-        
+
         // toggle carrying state
         public void PickupItem(in Entity entity, bool isBomb)
         {
             if (CanPickupItem())
             {
-                if (!isBomb) {
+                if (!isBomb)
+                {
                     _isBomb = false;
                     Player.Item = entity;
+
+                    // Take away from Grid to allow future items to spawn
+                    TransformComponent transformComponent = entity.Get<TransformComponent>();
+                    AreaComponent area = AreaComponent.GetAreaetAreaOfGlobalPosition(transformComponent.Position);
+                    area._itemGrid.RemoveEntity(transformComponent.Position);
+
                     // Take item away from other player
                     Logger.Bruce($"Player {Player.Name}").Information("Now Carrying an Item");
                     Logger.Maddie($"Player {Player.Name}").Information("Now Carrying an Item");
-                } else {
+                }
+                else
+                {
                     _isBomb = true;
                     Player.Bomb = entity;
-                    Logger.Maddie($"Player {Player.Name}").Information("Now Carrying a Bomb"); 
+                    Logger.Maddie($"Player {Player.Name}").Information("Now Carrying a Bomb");
                 }
-                if (CurrentState == PlayerState.Walking || CurrentState == PlayerState.Dashing){
+                if (CurrentState == PlayerState.Walking || CurrentState == PlayerState.Dashing)
+                {
                     animationRuntime.SetAnimation("TorsoWalkCarry", true);
                     animationRuntime.SetSpeed(2.0f);
 
-                }else{
+                }
+                else
+                {
                     animationRuntime.SetAnimation("IdleCarry", true);
                     animationRuntime.SetSpeed(1.0f);
                 }
-                
+
             }
         }
-        
+
         public void DropItem()
         {
             if (IsCarrying)
@@ -149,31 +174,34 @@ namespace Rift.Components.FiniteStateMachines
                 Logger.Bruce($"Player {Player.Name}").Information("Now Dropped an Item");
                 Logger.Maddie($"Player {Player.Name}").Information("Now Dropped an Item or Bomb");
 
-                if (CurrentState == PlayerState.Walking || CurrentState == PlayerState.Dashing){
+                if (CurrentState == PlayerState.Walking || CurrentState == PlayerState.Dashing)
+                {
                     animationRuntime.SetAnimation("TorsoWalkNoCarry", true);
                     animationRuntime.SetSpeed(2.0f);
 
-                }else{
+                }
+                else
+                {
                     animationRuntime.SetAnimation("IdleNoCarry", true);
                     animationRuntime.SetSpeed(1.0f);
                 }
 
             }
         }
-        
+
         private bool CanPickupItem()
         {
             // already carrying or stunned
             if (IsCarrying || CurrentState == PlayerState.Stunned)
                 return false;
-                
+
             return true;
         }
-        
+
         public float GetMovementSpeed()
         {
             float baseSpeed = GameConfig.Player.BaseMovementSpeed;
-            
+
             // modify speed based on state
             switch (CurrentState)
             {
@@ -187,34 +215,39 @@ namespace Rift.Components.FiniteStateMachines
                     baseSpeed = 0.0f;
                     break;
             }
-            
+
             if (IsCarrying) //penalty : player slightly slower when carrying item
             {
                 baseSpeed *= GameConfig.Player.CarryingSpeedMultiplier;
             }
-            
+
             return baseSpeed;
         }
 
-        public void Stun() {
-            
-            if (IsCarrying) {
-                if (!IsBomb)  ItemToDelete = Item;
+        public void Stun()
+        {
+
+            if (IsCarrying)
+            {
+                if (!IsBomb) ItemToDelete = Item;
                 else BombToDelete = Bomb;
             }
             Fire(PlayerTrigger.StartStunn);
             DropItem();
         }
-        
-        private void UpdateDashCoolDownState(GameTime gameTime){
-                if (!_canDash) dashCoolDownTimer += gameTime.ElapsedGameTime.TotalSeconds;
-                if (dashCoolDownTimer >= GameConfig.Player.DashCoolDown){
-                    dashCoolDownTimer = 0;
-                    _canDash = true;
-                }
+
+        private void UpdateDashCoolDownState(GameTime gameTime)
+        {
+            if (!_canDash) dashCoolDownTimer += gameTime.ElapsedGameTime.TotalSeconds;
+            if (dashCoolDownTimer >= GameConfig.Player.DashCoolDown)
+            {
+                dashCoolDownTimer = 0;
+                _canDash = true;
+            }
         }
 
-        public void UpdateState(BaseControllerComponent controllerComponent, GameTime gameTime){
+        public void UpdateState(BaseControllerComponent controllerComponent, GameTime gameTime)
+        {
             UpdateDashCoolDownState(gameTime);
 
             switch (CurrentState)
@@ -225,11 +258,12 @@ namespace Rift.Components.FiniteStateMachines
                         Fire(PlayerTrigger.StartWalk);
                     }
                     break;
-                   
+
                 case PlayerState.Walking:
                     if (controllerComponent.WasDashPressed && _canDash)
                     {
-                        if (_canDash){
+                        if (_canDash)
+                        {
                             Fire(PlayerTrigger.StartDash);
                         }
                     }
@@ -238,22 +272,25 @@ namespace Rift.Components.FiniteStateMachines
                         Fire(PlayerTrigger.StopWalk);
                     }
                     break;
-                    
+
                 case PlayerState.Dashing:
                     _dashTimer += gameTime.ElapsedGameTime.TotalSeconds;
                     if (_dashTimer >= GameConfig.Player.DashDuration)
                     {
                         _dashTimer = 0;
-                        if (controllerComponent.Direction.LengthSquared() >= GameConfig.Epsilon){
+                        if (controllerComponent.Direction.LengthSquared() >= GameConfig.Epsilon)
+                        {
                             _canDash = false;
                             Fire(PlayerTrigger.StopDash);
-                        }else{
+                        }
+                        else
+                        {
                             _canDash = false;
                             Fire(PlayerTrigger.StopDashIdle);
                         }
                     }
                     break;
-                    
+
                 case PlayerState.Stunned:
                     _stunTimer += gameTime.ElapsedGameTime.TotalSeconds;
                     if (_stunTimer >= GameConfig.Player.StunDuration)
@@ -265,15 +302,19 @@ namespace Rift.Components.FiniteStateMachines
             }
         }
 
-        public void Update(MovementComponent movementComponent){
+        public void Update(MovementComponent movementComponent)
+        {
             movementComponent.Speed = GetMovementSpeed();
-            if (CurrentState == PlayerState.Dashing){
+            if (CurrentState == PlayerState.Dashing)
+            {
                 movementComponent.isDashing = true;
-            }else{
+            }
+            else
+            {
                 movementComponent.isDashing = false;
             }
         }
-       
-        
+
+
     }
 }
