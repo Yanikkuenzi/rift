@@ -15,7 +15,7 @@ using DefaultEcs;
 //Aimen
 namespace Rift.UpdateSystem.Systems
 {
-    public class AreaSystem :  AEntitySetSystem<GameTime>
+    public class AreaSystem : AEntitySetSystem<GameTime>
     {
         private double lastSpawnTime = 0;
 
@@ -24,7 +24,7 @@ namespace Rift.UpdateSystem.Systems
         {
         }
 
-        protected override void Update(GameTime gameTime,  ReadOnlySpan<Entity> entities)
+        protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
         {
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
@@ -42,7 +42,7 @@ namespace Rift.UpdateSystem.Systems
         private void SpawnItems(Random random, ref readonly ReadOnlySpan<Entity> entities)
         {
 
-        foreach(var enitity in entities)
+            foreach (var enitity in entities)
             {
                 var area = enitity.Get<AreaComponent>();
 
@@ -51,14 +51,10 @@ namespace Rift.UpdateSystem.Systems
                     continue;
                 }
 
-
-                if (area._area_type == Enums.Areas.Fire || area._area_type == Enums.Areas.Water)
-                {
-                    SpawnItem(Enums.ItemTypes.Coal, area, random);
-                    SpawnItem(Enums.ItemTypes.Iron, area, random);
-                    SpawnItem(Enums.ItemTypes.CrystalWeak, area, random);
-                }
-                else if (area._area_type == Enums.Areas.Middle)
+                SpawnItem(Enums.ItemTypes.Coal, area, random);
+                SpawnItem(Enums.ItemTypes.Iron, area, random);
+                SpawnItem(Enums.ItemTypes.CrystalWeak, area, random);
+                if (area._area_type == Enums.Areas.Middle)
                 {
                     SpawnItem(Enums.ItemTypes.CrystalStrong, area, random);
                     SpawnItem(Enums.ItemTypes.Diamond, area, random);
@@ -69,45 +65,44 @@ namespace Rift.UpdateSystem.Systems
 
         private void SpawnItem(Enums.ItemTypes itemType, AreaComponent area, Random random)
         {
-
-            double spawnChance = random.NextDouble();
-            if (spawnChance > GameConfig.Area.SpawnChance)
-            {
-                return;
-            }
-
             Vector3 randomPosition = area._itemGrid.GetRandomFreePosition();
 
             var material = "Red";
             string meshKey = "cube";
             Vector3 scale = new Vector3(0.7f);
+            var itemSpawnChance = 0f;
 
             switch (itemType)
             {
                 case Enums.ItemTypes.Coal:
+                    itemSpawnChance = GameConfig.Item.Coal.SpawnChance;
                     material = "Coal";
                     int rockIndex = random.Next(1, 6);
 
                     meshKey = $"rock{rockIndex}";
                     break;
                 case Enums.ItemTypes.Iron:
+                    itemSpawnChance = GameConfig.Item.Iron.SpawnChance;
                     meshKey = "metal";
                     material = "Metal";
 
                     break;
                 case Enums.ItemTypes.CrystalWeak:
+                    itemSpawnChance = GameConfig.Item.CrystalWeak.SpawnChance;
                     material = "BlueCrystal";
                     int crystalIndex = random.Next(1, 7);
                     meshKey = $"crystal{crystalIndex}";
                     scale = new Vector3(scale.X * 2f, scale.Y * 2f, scale.Z * 2f);
                     break;
                 case Enums.ItemTypes.CrystalStrong:
+                    itemSpawnChance = GameConfig.Item.CrystalStrong.SpawnChance;
                     material = "RedCrystal";
                     int crystalIndex2 = random.Next(1, 7);
                     meshKey = $"crystal{crystalIndex2}";
                     scale = new Vector3(scale.X * 2.2f, scale.Y * 2.2f, scale.Z * 2.2f);
                     break;
                 case Enums.ItemTypes.Diamond:
+                    itemSpawnChance = GameConfig.Item.Diamond.SpawnChance;
                     material = "DiamondCrystal";
                     meshKey = "diamond";
                     break;
@@ -120,6 +115,12 @@ namespace Rift.UpdateSystem.Systems
                     break;
                 default:
                     break;
+            }
+
+            double spawnChance = random.NextDouble();
+            if (itemSpawnChance <= spawnChance)
+            {
+                return;
             }
 
             TransformComponent itemTransformComponent = new TransformComponent(

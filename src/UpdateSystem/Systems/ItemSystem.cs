@@ -34,7 +34,7 @@ public class ItemSystem : AEntitySetSystem<GameTime>
             var stateMachine = entity.Get<ItemStateMachineComponent>();
             var itemComponent = entity.Get<ItemComponent>();
             var transform = entity.Get<TransformComponent>();
-            stateMachine.UpdateState(gameTime);
+            stateMachine.UpdateState(gameTime, itemComponent.ItemType);
 
             if (stateMachine.CurrentState == ItemState.Destroyed)
             {

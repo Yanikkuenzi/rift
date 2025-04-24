@@ -46,12 +46,34 @@ namespace Rift.Config
         public static class Item
         {
             // Number of seconds an item stays on the map before it disappears
-            public static float ItemDuration = 60.0f;
+            public static float SpawnInterval = 10f;
+            public static float DefaultItemDuration = 60.0f;
 
-            // TODO: Add config to determine how many items of each type are spawned.
-            // Maybe different parameters of an exponential distribution for each 
-            // item type and area?
-
+            public static class Coal
+            {
+                public static float SpawnChance = 1f;
+                public static float ItemDuration = 60.0f;
+            }
+            public static class Iron
+            {
+                public static float SpawnChance = 1f;
+                public static float ItemDuration = 60.0f;
+            }
+            public static class CrystalWeak
+            {
+                public static float SpawnChance = 0.7f;
+                public static float ItemDuration = 60.0f;
+            }
+            public static class CrystalStrong
+            {
+                public static float SpawnChance = 0.3f;
+                public static float ItemDuration = 60.0f;
+            }
+            public static class Diamond
+            {
+                public static float SpawnChance = 0.1f;
+                public static float ItemDuration = 60.0f;
+            }
         }
 
         public static class Input
@@ -72,7 +94,6 @@ namespace Rift.Config
 
         public static class Area
         {
-
             public const float TeamAreaWidth = 30f;
             public const float TeamAreaDepth = Map.MapDepth;
             public const float TeamGridRows = 40;
@@ -85,17 +106,15 @@ namespace Rift.Config
 
             public const float TerrainFillFactor = 0.4f;
             public static float SpawnInterval = 10f;
-            public static float SpawnChance = 0.8f;
+            //public static float SpawnChance = 0.8f;
         }
+
         public static class Crystal
         {
             // Amount of Points that a Crystal adds to Altar
             public static int StrongPoints = 25;
 
             public static int WeakPoints = 10;
-
-
-
         }
 
         public static class Altar
