@@ -15,11 +15,11 @@ namespace Rift.RenderSystem.Buffers
         public Matrix4x4 ViewProjectionMatrix => ViewMatrix * ProjectionMatrix;
         public Matrix4x4 CameraWorldMatrix { get; private set; }
 
-        public Vector3 CameraPosition { get; private set; } = new Vector3(40, 40, 0); // Initial position
+        public Vector3 CameraPosition { get; private set; } = new Vector3(30, 50, 0); // Initial position
         private Vector3 _cameraTarget = new Vector3(0, 0, 0);
         private Vector3 _cameraUp = Vector3.UnitY;
         private float _cameraSpeed = 10.0f;
-        
+
         private float _aspectRatio;
         public CameraBuffer(ID3D11Device device, float aspectRatio)
         {
@@ -40,7 +40,7 @@ namespace Rift.RenderSystem.Buffers
 
             ProjectionMatrix = Matrix4x4.CreatePerspectiveFieldOfView(
                 (float)Math.PI / 4.0f,
-                DX11Params.Singleton.AspectRatio, 
+                DX11Params.Singleton.AspectRatio,
                                0.1f,
                 100f
             );

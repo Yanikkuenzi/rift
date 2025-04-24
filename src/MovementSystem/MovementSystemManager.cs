@@ -26,15 +26,17 @@ public class MovementSystemManager
     private RiverSystem _riverSystem;
 
 
-    public  ISystem<GameTime> MovementUpdateSystem;
-    
-    public MovementSystemManager(World world){
+    public ISystem<GameTime> MovementUpdateSystem;
+
+    public MovementSystemManager(World world)
+    {
         _movementUpdateSystem = new MovementUpdateSystem(world);
         _transformUpdateSystem = new TransformUpdateSystem(world);
         _dynamicBodyPhysicsUpdateSystem = new DynamicBodyPhysicsUpdateSystem(world);
         _dynamicBodyTransformUpdateSystem = new DynamicBodyTransformUpdateSystem(world);
-        _playerFSMUpdateSystem = new PlayerFSMUpdateSystem(world);
         _kinematicBodyPhysicsUpdateSystem = new KinematicBodyPhysicsUpdateSystem(world);
+
+        _playerFSMUpdateSystem = new PlayerFSMUpdateSystem(world);
         _forgeSystem = new ForgeSystem(world);
         _itemSystem = new ItemSystem(world);
         _altarSystem = new AltarSystem(world);
@@ -62,10 +64,12 @@ public class MovementSystemManager
 
     }
 
-    private void stepPhysics(GameTime gameTime){
+    private void stepPhysics(GameTime gameTime)
+    {
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-        if (deltaTime > 0) {
+        if (deltaTime > 0)
+        {
             PhysicsSimulation.Singleton.PhysicsSim.Timestep(deltaTime);
         }
 

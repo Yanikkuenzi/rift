@@ -101,9 +101,10 @@ namespace Rift.Config
         public static class Altar
         {
 
-            public const int ThresholdPhase1 = 25;
-            public const int ThresholdPhase2 = 50;
-            public const int ThresholdPhase3 = 75;
+            public const int ThresholdPhase1 = 0;
+            public const int ThresholdPhase2 = 25;
+            public const int ThresholdPhase3 = 50;
+            public const int ThresholdPhase4 = 75;
             public const int ThresholdFull = 100;
         }
 
@@ -154,7 +155,8 @@ namespace Rift.Config
             public static float scalingHeight = 1.0f;
         }
 
-        public static class Graphics{
+        public static class Graphics
+        {
             public static uint cubeMapResolution = 1024;
             public static uint irradianceMapResolution = 32;
             public static uint prefilteredEnvMapResolution = 1024;
@@ -167,11 +169,11 @@ namespace Rift.Config
             public static bool skyBoxEnabled = true;
             public static uint shadowMapResolution = 512;
             public static uint screenWidthDefault = 1920;
-            public static uint screenHeightDefault = 1080;
+            public static uint screenHeightDefault = 1000;
             public static uint materialTextureHeight = 512;
-            public static uint materialTextureWidth= 512;
+            public static uint materialTextureWidth = 512;
             public static uint materialTextureMipLevels = 1;
-            public static int materialTextureFormat = (int) Format.BC7_UNorm;
+            public static int materialTextureFormat = (int)Format.BC7_UNorm;
         }
     }
 }

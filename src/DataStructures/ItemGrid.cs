@@ -68,8 +68,8 @@ namespace Rift.DataStructures
                 y = random.Next(0, (int)COLS);
             }
 
-            Logger.Aimen("Grid").Information($"Found free position at {x}, {y}.");
-            Logger.Aimen("Grid").Information($"Found free position at {grid[x, y].x_pos}, {grid[x, y].y_pos}.");
+            //Logger.Aimen("Grid").Information($"Found free position at {x}, {y}.");
+            //Logger.Aimen("Grid").Information($"Found free position at {grid[x, y].x_pos}, {grid[x, y].y_pos}.");
             Cell cell = grid[x, y];
             return new Vector3(cell.x_pos, 0, cell.y_pos);
         }
@@ -204,8 +204,9 @@ namespace Rift.DataStructures
         public Entity PickUpItem()
         {
 
-            if (!entity.HasValue){
-                Logger.Bruce("Grid").Error("This should not happen");
+            if (!entity.HasValue)
+            {
+                //Logger.Bruce("Grid").Error("This should not happen");
             }
             Entity toBeReturned = entity.Value;
             entity = null;

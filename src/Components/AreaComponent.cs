@@ -73,6 +73,13 @@ namespace Rift.Components
 
         public static void Initialize(World world, bool spawnTriggered = true)
         {
+            RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
+
+            RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
+
+            var mapRenderKey = new RenderKeyComponent();
+            mapRenderKey.renderComponent = renderComponent;
+
             Vector3 waterAreaPositionOffset = new Vector3(0f, 1f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Area.TeamAreaWidth / 2 + GameConfig.Map.RiverWidth);
             Vector3 fireAreaPositionOffset = new Vector3(0f, 1f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Area.TeamAreaWidth / 2 - GameConfig.Map.RiverWidth);
             Vector3 mixedAreaPositionOffset = new Vector3(0f, 1f, 0f);
@@ -80,6 +87,43 @@ namespace Rift.Components
             _waterAreaInstance = new AreaComponent(Enums.Areas.Water, waterAreaPositionOffset, world, spawnTriggered);
             _fireAreaInstance = new AreaComponent(Enums.Areas.Fire, fireAreaPositionOffset, world, spawnTriggered);
             _middleAreaInstance = new AreaComponent(Enums.Areas.Middle, mixedAreaPositionOffset, world, spawnTriggered);
+
+            TransformComponent fireAreaTransformComponent = new TransformComponent(
+                          new Vector3(fireAreaPositionOffset.X, fireAreaPositionOffset.Y - 1, fireAreaPositionOffset.Z),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Area.TeamAreaDepth / 2, 1f, GameConfig.Area.TeamAreaWidth / 2)
+            );
+
+            TransformComponent waterAreaTransformComponent = new TransformComponent(
+                            new Vector3(waterAreaPositionOffset.X, waterAreaPositionOffset.Y - 1, waterAreaPositionOffset.Z),
+                            Matrix.Identity,
+                            new Vector3(GameConfig.Area.TeamAreaDepth / 2, 1f, GameConfig.Area.TeamAreaWidth / 2)
+            );
+
+            TransformComponent mixedAreaTransformComponent = new TransformComponent(
+                            new Vector3(mixedAreaPositionOffset.X, mixedAreaPositionOffset.Y - 1, mixedAreaPositionOffset.Z),
+                            Matrix.Identity,
+                            new Vector3(GameConfig.Area.MiddleAreaDepth / 2, 1f, GameConfig.Area.MiddleAreaWidth / 2)
+            );
+
+            var fire = world.CreateEntity();
+            fire.Set(FireAreaInstance);
+            fire.Set(mapRenderInstanceComponent);
+            fire.Set(fireAreaTransformComponent);
+            fire.Set(mapRenderKey);
+
+            var water = world.CreateEntity();
+            water.Set(WaterAreaInstance);
+            water.Set(mapRenderInstanceComponent);
+            water.Set(waterAreaTransformComponent);
+            water.Set(mapRenderKey);
+
+            var middle = world.CreateEntity();
+            middle.Set(MiddleAreaInstance);
+            middle.Set(mapRenderInstanceComponent);
+            middle.Set(mixedAreaTransformComponent);
+            middle.Set(mapRenderKey);
+
         }
 
         public AreaComponent(Enums.Areas area_type, Vector3 position_offest, World world, bool spawnTriggered = true)
@@ -262,13 +306,13 @@ namespace Rift.Components
             entityForge1.Set(renderForgeInstanceComponent1);
             entityForge1.Set(forgeComponent1);
             entityForge1.Set(forgeFSM1);
-            entityForge2.Set(statusBarsForge2);
+            entityForge1.Set(statusBarComponentForge1);
 
             entityForge2.Set(transformComponentForge2);
             entityForge2.Set(renderForgeInstanceComponent2);
             entityForge2.Set(forgeComponent2);
             entityForge2.Set(forgeFSM2);
-            entityForge2.Set(statusBarsForge2);
+            entityForge2.Set(statusBarComponentForge2);
             if (!_physicsSimulation.hasShape("forgeBox"))
             {
                 Box forgeBox = new Box(transformComponentForge1.Scale.X, transformComponentForge1.Scale.Y, transformComponentForge1.Scale.Z);
@@ -295,7 +339,7 @@ namespace Rift.Components
             entityOrb.Set(transformComponentOrb);
             entityOrb.Set(renderOrbInstanceComponent);
 
-             var renderKey2 = new RenderKeyComponent();
+            var renderKey2 = new RenderKeyComponent();
             renderKey2.renderComponent = orbRenderComponent;
             entityOrb.Set(renderKey2);
 
@@ -361,7 +405,7 @@ namespace Rift.Components
             entityAltar.Set(altarComponent);
             entityAltar.Set(altarFSM);
 
-            
+
             var renderKey = new RenderKeyComponent();
             renderKey.renderComponent = altarRenderComponent;
             entityAltar.Set(renderKey);
