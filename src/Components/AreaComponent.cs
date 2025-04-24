@@ -306,13 +306,13 @@ namespace Rift.Components
             entityForge1.Set(renderForgeInstanceComponent1);
             entityForge1.Set(forgeComponent1);
             entityForge1.Set(forgeFSM1);
-            entityForge2.Set(statusBarsForge2);
+            entityForge1.Set(statusBarComponentForge1);
 
             entityForge2.Set(transformComponentForge2);
             entityForge2.Set(renderForgeInstanceComponent2);
             entityForge2.Set(forgeComponent2);
             entityForge2.Set(forgeFSM2);
-            entityForge2.Set(statusBarsForge2);
+            entityForge2.Set(statusBarComponentForge2);
             if (!_physicsSimulation.hasShape("forgeBox"))
             {
                 Box forgeBox = new Box(transformComponentForge1.Scale.X, transformComponentForge1.Scale.Y, transformComponentForge1.Scale.Z);
