@@ -39,8 +39,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
                 _endComputeDrawSystem,
                 _beginDrawDirectLight,
                 new PointLightRenderSystem(world),
-                _beginDrawIndirectLight,
-                new IBLEnvMapRenderSystem(),
+                //_beginDrawIndirectLight,
+                //new IBLEnvMapRenderSystem(),
                 _beginDrawAccumulateLight,
                 new HDRGammaRenderSystem()
             );

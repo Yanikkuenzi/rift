@@ -100,7 +100,11 @@ public class Rift : Game
 
         ShaderLoader.Initialize(); // Must be before Texture Loader & CubeMapLoader
         ModelLoader.Initialize();// Must be before Texture Loader & CubeMapLoader
-        CubeMapLoader.Initialize();
+        if (GameConfig.Graphics.skyBoxEnabled)
+        {
+            CubeMapLoader.Initialize();
+        }
+            
 
         TextureLoader.Initialize();
         MaterialLoaderNew.Initialize();

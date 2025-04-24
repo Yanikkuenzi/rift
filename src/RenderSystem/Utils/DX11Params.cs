@@ -180,6 +180,15 @@ namespace Rift.RenderSystem.Utils
         BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
         BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
         UpdateCurrentAdapterResolutions();
+        
+        bool supported = Device.CheckFormatSupport(Format.R16G16B16A16_Float).HasFlag(FormatSupport.Texture2D);
+        bool supported3 = Device.CheckFormatSupport(Format.R16G16_Float).HasFlag(FormatSupport.Texture2D);
+        bool supported2 = Device.CheckFormatSupport(Format.D24_UNorm_S8_UInt).HasFlag(FormatSupport.DepthStencil);
+        bool supporte4 = Device.CheckFormatSupport(Format.D32_Float_S8X24_UInt).HasFlag(FormatSupport.DepthStencil);
+        bool supporte5 = Device.CheckFormatSupport(Format.D32_Float).HasFlag(FormatSupport.DepthStencil);
+        bool supporte6 = Device.CheckFormatSupport(Format.D16_UNorm).HasFlag(FormatSupport.DepthStencil);
+
+        
 
     }
 
