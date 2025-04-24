@@ -7,19 +7,20 @@ using Rift.Components;
 
 using Vector3 = System.Numerics.Vector3;
 
-public class MovementUpdateSystem :  AEntitySetSystem<GameTime>
+public class MovementUpdateSystem : AEntitySetSystem<GameTime>
 {
 
     private Vector3 _itemOffset = Vector3.UnitY;
     private Vector3 _bombOffset = Vector3.UnitY;
 
-    public MovementUpdateSystem(World world): base(
+    public MovementUpdateSystem(World world) : base(
         world.GetEntities()
         .With<MovementComponent>()
         .With<TransformComponent>()
         .AsSet()
-        ){
-        
+        )
+    {
+
 
     }
 
@@ -27,30 +28,33 @@ public class MovementUpdateSystem :  AEntitySetSystem<GameTime>
     {
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-        foreach (var entity in entities){
+        foreach (var entity in entities)
+        {
             TransformComponent transform = entity.Get<TransformComponent>();
-            MovementComponent movement = entity.Get<MovementComponent>();
 
+            //transform.Position += movement.Velocity * deltaTime; Is done in the physics system
 
-            transform.Position += movement.Velocity * deltaTime;
-            
-            if (entity.Has<CharacterComponent>()) {
+            if (entity.Has<CharacterComponent>())
+            {
                 // Updating character position
                 CharacterComponent characterComponent = entity.Get<CharacterComponent>();
                 Entity? itemMaybe = characterComponent.Item;
                 Entity? bombMaybe = characterComponent.Bomb;
                 // Player does not carry an item
-                if (itemMaybe.HasValue) {
+                if (itemMaybe.HasValue)
+                {
 
                     Entity itemEntity = itemMaybe.Value;
                     TransformComponent itemTransform = itemEntity.Get<TransformComponent>();
-                    itemTransform.Position =  transform.Position + _itemOffset;
+                    itemTransform.Position = transform.Position + _itemOffset; // change this to place the item in front of the player
 
-                } else if (bombMaybe.HasValue) {
+                }
+                else if (bombMaybe.HasValue)
+                {
 
                     Entity bombEntity = bombMaybe.Value;
                     TransformComponent bombTransform = bombEntity.Get<TransformComponent>();
-                    bombTransform.Position = transform.Position + _bombOffset;
+                    bombTransform.Position = transform.Position + _bombOffset; // change this to place the item in front of the player
 
                 }
             }

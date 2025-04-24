@@ -14,71 +14,78 @@ using DefaultEcs;
 
 namespace Rift
 {
-    public class DynamicBodyPhysicsUpdateSystem  : AEntitySetSystem<GameTime>
+    public class DynamicBodyPhysicsUpdateSystem : AEntitySetSystem<GameTime>
     {
 
-        public DynamicBodyPhysicsUpdateSystem(World world): base(
+        public DynamicBodyPhysicsUpdateSystem(World world) : base(
             world.GetEntities()
             .With<MovementComponent>()
             .With<TransformComponent>()
             .With<DynamicPhysicsComponent>()
             .AsSet()
-            ){
+            )
+        {
         }
 
         protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
         {
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
             var physicsSimulation = PhysicsSimulation.Singleton;
-            
+
             foreach (var entity in entities)
             {
                 MovementComponent movement = entity.Get<MovementComponent>();
                 TransformComponent transform = entity.Get<TransformComponent>();
-                DynamicPhysicsComponent physics =  entity.Get<DynamicPhysicsComponent>();
+                DynamicPhysicsComponent physics = entity.Get<DynamicPhysicsComponent>();
                 var bodyHandle = physics.Body.Handle;
                 var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
-                
+
                 physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
-                
+
                 // TODO: rewrite
                 bool isThrownBomb = false;
-              
-                isThrownBomb =  entity.Has<BombComponent>() && 
-                                entity.Has<BombStateMachineComponent>() && 
+
+                isThrownBomb = entity.Has<BombComponent>() &&
+                                entity.Has<BombStateMachineComponent>() &&
                                 entity.Get<BombStateMachineComponent>().CurrentState == BombState.Thrown;
-            
-                
-                if (isThrownBomb) {
+
+
+                if (isThrownBomb)
+                {
                     Logger.Yanik("Bomb").Information("Updating bomb");
                     transform.Position = bodyReference.Pose.Position;
-                } else {
+                }
+                else
+                {
                     Vector3 currentVelocity = bodyReference.Velocity.Linear;
                     Vector3 horizontalCurrent = new Vector3(currentVelocity.X, 0, currentVelocity.Z);
                     Vector3 horizontalTarget;
                     Vector3 desiredVelocity;
-                    
-                    if (!movement.isDashing){
+
+                    if (!movement.isDashing)
+                    {
                         desiredVelocity = movement.Velocity;
-                    }else{
+                    }
+                    else
+                    {
                         desiredVelocity = transform.Forward * movement.Speed;
                     }
-                    
+
                     horizontalTarget = new Vector3(desiredVelocity.X, 0, desiredVelocity.Z);
                     Vector3 correction = horizontalTarget - horizontalCurrent;
                     Vector3 impulse = correction * bodyReference.LocalInertia.InverseMass;
                     bodyReference.ApplyLinearImpulse(impulse);
-                    
-                    if (movement.Velocity.LengthSquared() > GameConfig.Epsilon && !movement.isDashing)
+
+                    /* if (movement.Velocity.LengthSquared() > GameConfig.Epsilon && !movement.isDashing)
                     {
                         Vector3 moveDirection = Vector3.Normalize(new Vector3(movement.Velocity.X, 0, movement.Velocity.Z));
-                        
+
                         Quaternion targetRotation = TransformComponent.LookRotation(moveDirection, Vector3.UnitY);
                         float rotationSpeed = 10f;
                         transform.Rotation = Quaternion.Slerp(transform.Rotation, targetRotation, rotationSpeed * deltaTime);
-                    }
-                    
-                    transform.Position = bodyReference.Pose.Position;
+                    } */
+
+                    //transform.Position = bodyReference.Pose.Position;
                 }
             }
         }

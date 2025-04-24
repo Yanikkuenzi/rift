@@ -72,7 +72,7 @@ public class PhysicsSimulation
         PhysicsObjectTypes = new CollidableProperty<PhysicsObjectType>();
         LayerMask = new CollidableProperty<CollisionLayerMask>();
 
-        _customNarrowPhaseCallbacks = new CustomNarrowPhaseCallbacks(LayerMask);
+        _customNarrowPhaseCallbacks = new CustomNarrowPhaseCallbacks(LayerMask, PhysicsObjectTypes);
         _customPoseIntegratorCallbacks = new CustomPoseIntegratorCallbacks(new Vector3(0.0f, -GameConfig.Gravity, 0.0f));
         _bufferPool = new BufferPool();
 
@@ -133,7 +133,6 @@ public class PhysicsSimulation
        );
 
         BodyHandle handle = PhysicsSim.Bodies.Add(bodyDescription);
-
         _kinematicBodyToEntityMap.Add(handle, entity);
 
         PhysicsObjectTypes[handle] = objectType;
