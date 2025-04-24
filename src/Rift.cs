@@ -94,7 +94,8 @@ public class Rift : Game
         uint width = (uint)GraphicsDevice.PresentationParameters.BackBufferWidth;
         uint height = (uint)GraphicsDevice.PresentationParameters.BackBufferHeight;
 
-        DX11Params.Initialize(Window.Handle, height, width, Window);
+        DX11Params.Initialize(Window.Handle, height, width, Window, _graphics);
+
         BufferManager.Initialize();
         RenderTargetManager.Initialize();
         ImGuiManager.Initialize();
