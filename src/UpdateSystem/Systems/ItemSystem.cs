@@ -38,11 +38,8 @@ public class ItemSystem : AEntitySetSystem<GameTime>
 
             if (stateMachine.CurrentState == ItemState.Destroyed)
             {
-                Logger.Maddie("Item").Information("REMOVING ITEM");
-
                 EntityFactory.DestoryItem(entity);
             }
-
         }
     }
 

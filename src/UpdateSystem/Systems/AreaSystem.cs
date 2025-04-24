@@ -59,7 +59,6 @@ namespace Rift.UpdateSystem.Systems
                     SpawnItem(Enums.ItemTypes.CrystalStrong, area, random);
                     SpawnItem(Enums.ItemTypes.Diamond, area, random);
                 }
-
             }
         }
 

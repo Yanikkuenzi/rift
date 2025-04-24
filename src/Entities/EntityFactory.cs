@@ -144,16 +144,26 @@ public static class EntityFactory
 
         physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
+        AreaComponent area = AreaComponent.GetAreaetAreaOfGlobalPosition(position);
+        (bool placed, _) = area._itemGrid.PlaceEntity(entity, position);
+
+        if (!placed)
+        {
+            Logger.Aimen("Item").Error($"Failed to place item {itemType} at {position} in area {area._area_type}");
+            throw new Exception($"Failed to place item {itemType} at {position} in area {area._area_type}");
+        }
+
         return entity;
 
     }
 
     public static Entity CreateBomb(Vector3 position, Matrix4x4 rotation, Vector3 scale, string physicsShapeKey, string material, Rift.Enums.BombTypes bombType, RenderComponent renderComponent)
     {
-        
+
         Logger.Yanik("Bomb").Information($"Create bomb entity at {position} with scale {scale}");
         var physicsSimulation = PhysicsSimulation.Singleton;
-        if (!physicsSimulation.hasShape(physicsShapeKey)) {
+        if (!physicsSimulation.hasShape(physicsShapeKey))
+        {
             Box bombBox = new Box(scale.X, scale.Y, scale.Z);
             // Box bombBox = new Box(position.X, position.Y, position.Z);
             physicsSimulation.AddShape(physicsShapeKey, bombBox);
@@ -200,11 +210,22 @@ public static class EntityFactory
         return bombEntity;
     }
 
-    public static void DestoryItem(Entity entity){
+    public static void DestoryItem(Entity entity)
+    {
         Logger.Bruce("Destroying Item").Information("destroyed");
 
 
-        // var transformComponent = entity.Get<TransformComponent>();
+        var transformComponent = entity.Get<TransformComponent>();
+
+        AreaComponent area = AreaComponent.GetAreaetAreaOfGlobalPosition(transformComponent.Position);
+        bool removed = area._itemGrid.RemoveEntity(transformComponent.Position);
+
+        if (!removed)
+        {
+            Logger.Aimen("Item").Error($"Failed to remove item {entity} from area {area._area_type}");
+            throw new Exception($"Failed to remove item {entity} from area {area._area_type}");
+        }
+
         // var renderInstanceComponent = entity.Get<RenderInstanceComponent>();
         // var stateMachineComponnet = entity.Get<ItemStateMachineComponent>();
         // var movementComponent = entity.Get<MovementComponent>();

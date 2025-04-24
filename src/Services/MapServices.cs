@@ -128,7 +128,7 @@ public class MapServices
         TransformComponent mapTransformComponent = new TransformComponent(
                        new Vector3(0f, 0f, 0f),
                        Matrix.Identity,
-                       new Vector3(GameConfig.Map.MapDepth, 1f, GameConfig.Map.MapWidth)
+                       new Vector3(GameConfig.Map.MapDepth / 2, 1f, GameConfig.Map.MapWidth / 2)
         );
 
         TransformComponent waterRiverTransformComponent = new TransformComponent(
@@ -159,13 +159,22 @@ public class MapServices
         RenderInstanceComponent waterRiverRenderInstanceComponent = new RenderInstanceComponent(riverComponent, "WaterRiver");
         RenderInstanceComponent lavaRiverRenderInstanceComponent = new RenderInstanceComponent(riverComponent, "LavaRiver");
 
+        //RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
+        //var mapRenderKey = new RenderKeyComponent();
+        //mapRenderKey.renderComponent = renderComponent;
+        //RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
+
         var map = _world.CreateEntity();
         map.Set(mapComponent);
         map.Set(mapStateMachine);
         map.Set(mapTransformComponent);
+        //map.Set(mapRenderInstanceComponent);
+        //map.Set(mapRenderKey);
+
+
 
         // Create transform components for instances
-        Box groundBox = new Box(mapTransformComponent.Scale.X, mapTransformComponent.Scale.Y, mapTransformComponent.Scale.Z);
+        Box groundBox = new Box(mapTransformComponent.Scale.X * 2, mapTransformComponent.Scale.Y, mapTransformComponent.Scale.Z * 2);
 
         Box waterRiverBox = new Box(waterRiverBoxTransformComponent.Scale.X, 5f, waterRiverBoxTransformComponent.Scale.Z);
         Box lavaRiverBox = new Box(lavaRiverBoxTranformComponent.Scale.X, 5f, lavaRiverBoxTranformComponent.Scale.Z);
@@ -297,8 +306,14 @@ public class MapServices
 
     public void DestroyAll()
     {
-        // TODO: Aimen
+        // To be destroyed: 
+        // 1. Map
+        // Boundaries
+        // 2. 3 Areas
+        // 3. All items (including items in the forge)
+        // 4. Forges
+        // 5. Altar
+        // 6. Characters
+        // 7. Decoration
     }
-
-
 }

@@ -46,33 +46,32 @@ namespace Rift.Config
         public static class Item
         {
             // Number of seconds an item stays on the map before it disappears
-            public static float SpawnInterval = 10f;
             public static float DefaultItemDuration = 60.0f;
 
             public static class Coal
             {
                 public static float SpawnChance = 1f;
-                public static float ItemDuration = 60.0f;
+                public static float ItemDuration = 5.0f;
             }
             public static class Iron
             {
                 public static float SpawnChance = 1f;
-                public static float ItemDuration = 60.0f;
+                public static float ItemDuration = 5.0f;
             }
             public static class CrystalWeak
             {
                 public static float SpawnChance = 0.7f;
-                public static float ItemDuration = 60.0f;
+                public static float ItemDuration = 5.0f;
             }
             public static class CrystalStrong
             {
                 public static float SpawnChance = 0.3f;
-                public static float ItemDuration = 60.0f;
+                public static float ItemDuration = 5.0f;
             }
             public static class Diamond
             {
                 public static float SpawnChance = 0.1f;
-                public static float ItemDuration = 60.0f;
+                public static float ItemDuration = 5.0f;
             }
         }
 
@@ -105,7 +104,7 @@ namespace Rift.Config
             public const float MiddleAreaGridCols = 10;
 
             public const float TerrainFillFactor = 0.4f;
-            public static float SpawnInterval = 10f;
+            public static float SpawnInterval = 0.5f;
             //public static float SpawnChance = 0.8f;
         }
 
