@@ -152,7 +152,7 @@ namespace Rift.AudioSystem
             }
             
             SetParameter("GamePhase", phaseValue);
-            SetParameter("Lead", fireLeading ? 1 : 0);
+            SetParameter("Lead", fireLeading ? 0 : 1);
             
             Logger.Maddie("Audio").Information($"Updated gameplay parameters - Phase: {phase}, Lead: {(fireLeading ? "Fire" : "Water")}");
         }

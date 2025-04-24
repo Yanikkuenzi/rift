@@ -155,19 +155,19 @@ public abstract class BaseControllerComponent
         }
     }
 
-    public void UpdateForge(CharacterComponent charachterComponent, PlayerStateMachineComponent stateMachine, in Entity character, ForgeComponent forgeComponent, ForgeStateMachineComponent forgeFSM, Entity? forge) {
+    public void UpdateForge(CharacterComponent characterComponent, PlayerStateMachineComponent stateMachine, in Entity character, ForgeComponent forgeComponent, ForgeStateMachineComponent forgeFSM, Entity? forge) {
         if (WasForgeInteractPressed) {
 
-            Entity? characterItem = charachterComponent.Item;
-            Entity? characterBomb = charachterComponent.Bomb;
+            Entity? characterItem = characterComponent.Item;
+            Entity? characterBomb = characterComponent.Bomb;
 
             if (forge.HasValue && !characterItem.HasValue && !characterBomb.HasValue){
                 if (!forgeComponent.IsOutputBufferEmpty()) {
                     forgeFSM.updateForgeOutputInteraction(character, forge.Value, forgeComponent, stateMachine);
                 }
             }else if (forge.HasValue && characterItem.HasValue && !characterBomb.HasValue){
-                forgeFSM.updateForgeInputInteraction(character, charachterComponent, stateMachine, forge.Value, forgeComponent);
-                if (!forgeComponent.IsItemBufferFull()) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PlaceInForge, forge.Value.Get<TransformComponent>().Position);
+                forgeFSM.updateForgeInputInteraction(character, characterComponent, stateMachine, forge.Value, forgeComponent);
+                if (characterItem.Value.Get<ItemStateMachineComponent>().lockedForge) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PlaceInForge, forge.Value.Get<TransformComponent>().Position);
             }
 
             /// What about bombs ? why are we checking the existence of forge again 
