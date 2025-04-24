@@ -101,9 +101,10 @@ namespace Rift.Config
         public static class Altar
         {
 
-            public const int ThresholdPhase1 = 25;
-            public const int ThresholdPhase2 = 50;
-            public const int ThresholdPhase3 = 75;
+            public const int ThresholdPhase1 = 0;
+            public const int ThresholdPhase2 = 25;
+            public const int ThresholdPhase3 = 50;
+            public const int ThresholdPhase4 = 75;
             public const int ThresholdFull = 100;
         }
 
@@ -146,7 +147,7 @@ namespace Rift.Config
             public static int skyboxCubeScale = 42;
             public static float skyboxRotXRad = 0;
             public static string skyBoxName = "Sky";
-            public static bool skyBoxEnabled = false;
+            public static bool skyBoxEnabled = true;
             public static uint shadowMapResolution = 512;
             public static uint screenWidthDefault = 1920;
             public static uint screenHeightDefault = 1080;
