@@ -169,16 +169,19 @@ public static class EntityFactory
         var targetEntity = CreateEmptyEntity();
         // Initialize target at the center of the map
         var targetComponent = new TargetComponent();
-        // var targetTransformComponent = new TransformComponent(Vector3.UnitY, Matrix4x4.Identity, new Vector3(1f, .1f, 1f));
         var targetTransformComponent = new TransformComponent(Vector3.UnitY, Matrix4x4.Identity, new Vector3(10f, .1f, 10f));
         var targetMovementComponent = new MovementComponent(GameConfig.Bomb.AimingSpeed);
-        var targetInstanceRenderComponent = new RenderInstanceComponent(new RenderComponent("cube", "MatBlinn"), "Red");
+        var targetRenderComponent = new RenderComponent("cube", "MatBlinn");
+        var targetInstanceRenderComponent = new RenderInstanceComponent(targetRenderComponent, "Red");
         targetInstanceRenderComponent.IsVisible = false;
+        var targetRenderKey = new RenderKeyComponent();
+        targetRenderKey.renderComponent = targetRenderComponent;
 
         targetEntity.Set(targetComponent);
         targetEntity.Set(targetTransformComponent);
         targetEntity.Set(targetInstanceRenderComponent);
         targetEntity.Set(targetMovementComponent);
+        targetEntity.Set(targetRenderKey);
 
 
         var bombEntity = CreateEmptyEntity();
@@ -187,9 +190,9 @@ public static class EntityFactory
         var itemComponent = new BombComponent(bombType, targetEntity);
         var stateMachineComponent = new BombStateMachineComponent(itemComponent.CountdownDuration, itemComponent.ExplosionDuration);
         var movementComponent = new MovementComponent();
-
         var renderKey = new RenderKeyComponent();
         renderKey.renderComponent = renderComponent;
+
         bombEntity.Set(renderKey);
         bombEntity.Set(transformComponent);
         bombEntity.Set(renderInstanceComponent);
@@ -219,13 +222,14 @@ public static class EntityFactory
     }
 
     public static Entity CreateParticleSystem(Vector3 position, Vector3 direction, float speed, float spawnRate,
-                                                float lifetime, float scale, float speedSpread = 0, float directionSpread = 0,
-                                                float lifetimeSpread = 0, float scaleSpread = 0)
+                                                float particleLifetime, float scale, float systemLifetime = Single.MaxValue,
+                                                float speedSpread = 0, float directionSpread = 0,
+                                                float particleLifetimeSpread = 0, float scaleSpread = 0)
     {
         Entity entity = CreateEmptyEntity();
-        ParticleSystemComponent particleSystemComponent = new ParticleSystemComponent(direction, speed, lifetime,
+        ParticleSystemComponent particleSystemComponent = new ParticleSystemComponent(direction, speed, particleLifetime,
                                                                         scale, spawnRate, speedSpread, directionSpread,
-                                                                        lifetimeSpread, scaleSpread);
+                                                                        particleLifetimeSpread, scaleSpread);
         TransformComponent transformComponent = new TransformComponent(position, Matrix4x4.Identity, Vector3.One);
         ParticleSystemStateMachineComponent stateMachineComponent = new ParticleSystemStateMachineComponent();
 
@@ -280,7 +284,7 @@ public static class EntityFactory
         BodyReference bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
         physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
         bodyReference.ApplyLinearImpulse(velocity); 
-        Logger.Yanik("ParticleSystemSystem").Information($"Particle Spawned with velocity {velocity}");
+        // Logger.Yanik("ParticleSystemSystem").Information($"Particle Spawned with velocity {velocity}");
 
         return entity;
     }
