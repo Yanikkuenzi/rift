@@ -31,13 +31,14 @@ namespace Rift.UpdateSystem.Systems
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
             var physicsSimulation = PhysicsSimulation.Singleton;
             
-
-           
-
-         
+            // Bomb already exploded, can't update it anymore
+            if (!entity.Has<BombComponent>()) {
+                Logger.Yanik("Bomb").Information($"Bomb already exploded, can't update it anymore");
+                return;
+            } 
             var bomb = entity.Get<BombComponent>();
             var bombFsm = entity.Get<BombStateMachineComponent>();
-            var renderInstance = entity.Get<RenderInstanceComponent>();;
+            var renderInstance = entity.Get<RenderInstanceComponent>();
 
             bombFsm.UpdateState(gameTime);
 
@@ -61,7 +62,6 @@ namespace Rift.UpdateSystem.Systems
             bomb.TargetEntity.Get<RenderInstanceComponent>().IsVisible = false;
                 switch (bombFsm.CurrentState) {
                 case BombState.Thrown:
-
                     if (bombFsm.StartThrow) {
                         if (entity.Has<KinematicPhysicsComponent>())
                         {
@@ -82,6 +82,17 @@ namespace Rift.UpdateSystem.Systems
                         if (bomb.BombType == Enums.BombTypes.StandardBomb) 
                         {
                             triggerStandardExplodingEffects(entity, bomb, physicsSimulation);
+                            EntityFactory.CreateParticleSystem(entity.Get<TransformComponent>().Position, 
+                                                                Vector3.UnitY,  // Particle direction
+                                                                15f,            // Particle speed
+                                                                100f,            // Particle spawn rate [particles/s]
+                                                                2f,             // Particle lifetime [s]
+                                                                .1f,            // Particle scale
+                                                                .5f,            // Particle system lifetime [s]
+                                                                5f,             // Particle speed spread
+                                                                (float)Math.PI / 2 - .01f, // Direction spread [radians]
+                                                                1f,             // Particle lifetime spread [s]
+                                                                .05f);          // Particle scale spread
                         } else if (bomb.BombType == Enums.BombTypes.RiverBomb) {
                             triggerRiverBlockingEffects(entity, bomb, physicsSimulation);
                         }
@@ -93,25 +104,23 @@ namespace Rift.UpdateSystem.Systems
                     break;
 
                 case BombState.Expired:
-                    
-                    if (entity.Has<KinematicPhysicsComponent>())
-                    {
+                    if (entity.Has<KinematicPhysicsComponent>()) {
+                        var kinematicComponent = entity.Get<KinematicPhysicsComponent>();
+                        physicsSimulation.PhysicsSim.Bodies.Remove(kinematicComponent.Body.Handle);
                         physicsSimulation.RemoveKinematicPhysicsEntity(entity);
                         entity.Remove<KinematicPhysicsComponent>();
                     }
                         
-                    if (entity.Has<DynamicPhysicsComponent>())
-                    {
+                    if (entity.Has<DynamicPhysicsComponent>()) {
                         var dynamicComponent = entity.Get<DynamicPhysicsComponent>();
-                        physicsSimulation.RemoveDynamicPhysicsEntity(entity);
                         physicsSimulation.PhysicsSim.Bodies.Remove(dynamicComponent.Body.Handle);
+                        physicsSimulation.RemoveDynamicPhysicsEntity(entity);
                         entity.Remove<DynamicPhysicsComponent>();
                     }
 
-                    entity.Remove<ItemComponent>();
-                    entity.Remove<ItemStateMachineComponent>();
-                    entity.Remove<TransformComponent>();
+                    bomb.TargetEntity.Disable();
                     bomb.TargetEntity.Dispose();
+                    entity.Disable();
                     entity.Dispose();
                     break;
                 case BombState.Aiming:

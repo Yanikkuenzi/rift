@@ -61,14 +61,12 @@ public abstract class BaseControllerComponent
         // Cheat bombs debugging. Remove later
         if (WasCheatBombsPressed)
         {
+            WasCheatBombsPressed = false;
             RenderComponent renderComponent = new RenderComponent(
                 "bomb",
                 "MatBlinn");
 
-            var physicsSimulation = PhysicsSimulation.Singleton;
-
             Vector3 pos = new Vector3(15f, 2f, 0f);
-            // Vector3 pos = new Vector3(1f, 5f, 1f);
 
             EntityFactory.CreateBomb(
                 pos,
