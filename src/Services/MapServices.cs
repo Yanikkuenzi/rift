@@ -220,7 +220,7 @@ public class MapServices
         AddBoundary();
         AddLightening();
 
-        var ps = EntityFactory.CreateParticleSystem(new Vector3(-13f, 5f, 0f), Vector3.UnitZ + 3*Vector3.UnitY, 10f, 1f, 4f, .2f, 5f, 0f, 1f, .1f);
+        var ps = EntityFactory.CreateParticleSystem(new Vector3(-13f, 5f, 0f), Vector3.UnitY, 15f, 10f, 4f, .2f, 5f, (float)Math.PI / 3, 1f, .1f);
         ps.Get<ParticleSystemStateMachineComponent>().Fire(ParticleSystemTrigger.Activate);
     }
 

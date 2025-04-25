@@ -49,7 +49,20 @@ namespace Rift.UpdateSystem.Systems
                     float scale = Math.Max(ps.Scale + (2*_random.NextSingle() - 1f) * ps.ScaleSpread, _minScale);
                     // Choose speed in [Speed - SpeedSpread, Speed + SpeedSpread], speed >= 0
                     float speed = Math.Max(ps.Speed + (2*_random.NextSingle() - 1f) * ps.SpeedSpread, 0f);
-                    Vector3 velocity = Vector3.Normalize(ps.Direction) * speed;
+                    
+                    // Choose a random vector `rand` and perturb the direction a bit using
+                    // the cross product of the direction and a `rand`
+                    Vector3 rand = Vector3.Normalize(
+                                    new Vector3(_random.NextSingle() - 0.5f,
+                                                _random.NextSingle() - 0.5f,
+                                                _random.NextSingle() - 0.5f));
+                    // Pick an angle in [0, directionSpread] uniformly, make sure its strictly less than pi/2 (90 degrees)
+                    float phi = MathF.Min(_random.NextSingle() * ps.DirectionSpread, (float)Math.PI / 2f - 0.01f);
+                    // Actually perturb the direction using the angle and the cross product
+                    Vector3 perturbationDirection = Vector3.Normalize(Vector3.Cross(ps.Direction, rand))
+                                                    * MathF.Tan(phi);
+
+                    Vector3 velocity = Vector3.Normalize(ps.Direction + perturbationDirection) * speed;
                     EntityFactory.CreateParticle(transform.Position, Vector3.One * scale, velocity, lifetime);
                 }
                 
