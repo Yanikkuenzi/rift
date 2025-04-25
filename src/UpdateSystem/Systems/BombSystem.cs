@@ -103,6 +103,7 @@ namespace Rift.UpdateSystem.Systems
                     if (entity.Has<DynamicPhysicsComponent>())
                     {
                         var dynamicComponent = entity.Get<DynamicPhysicsComponent>();
+                        physicsSimulation.RemoveDynamicPhysicsEntity(entity);
                         physicsSimulation.PhysicsSim.Bodies.Remove(dynamicComponent.Body.Handle);
                         entity.Remove<DynamicPhysicsComponent>();
                     }
@@ -190,14 +191,14 @@ namespace Rift.UpdateSystem.Systems
 
         }
 
-        private void Throw(Entity entityId, BombStateMachineComponent bombFsm, PhysicsSimulation physicsSimulation) 
+        private void Throw(Entity entity, BombStateMachineComponent bombFsm, PhysicsSimulation physicsSimulation) 
         {
-            var physics = entityId.Get<DynamicPhysicsComponent>();
+            var physics = entity.Get<DynamicPhysicsComponent>();
             var bodyHandle = physics.Body.Handle;
             var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
             physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
-            var bomb = entityId.Get<BombComponent>();
-            var transformStart = entityId.Get<TransformComponent>();
+            var bomb = entity.Get<BombComponent>();
+            var transformStart = entity.Get<TransformComponent>();
             var transformEnd = bomb.TargetEntity.Get<TransformComponent>();
 
             // Vector from the curent position of the bomb to the target position

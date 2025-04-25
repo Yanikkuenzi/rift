@@ -163,7 +163,6 @@ public class PhysicsSimulation
         PhysicsObjectTypes[handle] = objectType;
         LayerMask[handle] = layerMask;
 
-
         StaticPhysicsComponent component = new StaticPhysicsComponent(this, handle);
         entity.Set(component);
         return handle;
@@ -219,8 +218,12 @@ public class PhysicsSimulation
     public bool RemoveDynamicPhysicsEntity(Entity entity)
     {
         if (!_dynamicBodyToEntityMap.TryGetByValue(entity, out BodyHandle handle)) return false;
-        entity.Remove<DynamicPhysicsComponent>();
-        PhysicsSim.Bodies.Remove(handle);
+        if (PhysicsSim.Bodies.BodyExists(handle))
+        {
+            PhysicsSim.Bodies.Remove(handle);
+            entity.Remove<DynamicPhysicsComponent>();
+        }
+
         bool result = _dynamicBodyToEntityMap.RemoveByKey(handle);
         return result;
     }
