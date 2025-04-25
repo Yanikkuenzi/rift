@@ -1,11 +1,9 @@
 using Microsoft.Xna.Framework;
-// using MonoGame.Extended.ECS;
-// using MonoGame.Extended.ECS.Systems;
 using DefaultEcs;
 using DefaultEcs.System;
 using Rift.Components;
 using Vector3 = System.Numerics.Vector3;
-using Matrix = System.Numerics.Matrix4x4;
+using MathNet.Numerics.Distributions;
 using System;
 using Rift.Components.FiniteStateMachines;
 namespace Rift.UpdateSystem.Systems
@@ -42,13 +40,11 @@ namespace Rift.UpdateSystem.Systems
 
                         // Model the spawning process using an exponential distribution.
                         // The mean time between spawns is 1 / spawnRate.
-                        // We have a random varible T ~ Exp(spawnRate). For each call
-                        // compute the probability that a new particle is spawned.
-
-                        // Time since last spawned particle
-                        float prob_spawned = 1f - MathF.Exp(-ps.SpawnRate * _timeSinceLastSpawn);
-                        // Spawn a new particle with probability prob_spawned
-                        if (_random.NextSingle() <= prob_spawned) {
+                        // We have a random varible T ~ Exp(spawnRate) modelling the waiting time
+                        // between two consecutive spawns. As we want to know how many particles
+                        // we have to spawn in the time dt, we can use the Poisson distribution
+                        Poisson poisson = new Poisson(ps.SpawnRate * _timeSinceLastSpawn, _random);
+                        for (int i = 0; i < poisson.Sample(); i++) {
                             // Choose lifetime in [Lifetime - LifetimeSpread, Lifetime + LifetimeSpread], lifetime >= 0
                             float lifetime = Math.Max(ps.ParticleLifetime + (2*_random.NextSingle() - 1f) * ps.ParticleLifetimeSpread, 0f);
                             // Choose scale in [Scale - ScaleSpread, Scale + ScaleSpread], scale >= _minScale

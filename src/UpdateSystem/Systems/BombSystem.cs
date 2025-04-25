@@ -82,13 +82,14 @@ namespace Rift.UpdateSystem.Systems
                         if (bomb.BombType == Enums.BombTypes.StandardBomb) 
                         {
                             triggerStandardExplodingEffects(entity, bomb, physicsSimulation);
+                            // Show explosion animation using particles
                             EntityFactory.CreateParticleSystem(entity.Get<TransformComponent>().Position, 
                                                                 Vector3.UnitY,  // Particle direction
-                                                                15f,            // Particle speed
-                                                                100f,            // Particle spawn rate [particles/s]
+                                                                10f,            // Particle speed
+                                                                500f,           // Particle spawn rate [particles/s]
                                                                 2f,             // Particle lifetime [s]
                                                                 .1f,            // Particle scale
-                                                                .5f,            // Particle system lifetime [s]
+                                                                .3f,            // Particle system lifetime [s]
                                                                 5f,             // Particle speed spread
                                                                 (float)Math.PI / 2 - .01f, // Direction spread [radians]
                                                                 1f,             // Particle lifetime spread [s]
@@ -100,7 +101,6 @@ namespace Rift.UpdateSystem.Systems
                         bombFsm.Fire(BombTrigger.Expire);
                         Logger.Yanik("Bomb").Information($"Bomb exploded!");
                     }
-                
                     break;
 
                 case BombState.Expired:
