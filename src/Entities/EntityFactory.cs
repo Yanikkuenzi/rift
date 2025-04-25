@@ -231,7 +231,7 @@ public static class EntityFactory
                                                                         scale, spawnRate, speedSpread, directionSpread,
                                                                         particleLifetimeSpread, scaleSpread);
         TransformComponent transformComponent = new TransformComponent(position, Matrix4x4.Identity, Vector3.One);
-        ParticleSystemStateMachineComponent stateMachineComponent = new ParticleSystemStateMachineComponent();
+        ParticleSystemStateMachineComponent stateMachineComponent = new ParticleSystemStateMachineComponent(systemLifetime);
 
         entity.Set(particleSystemComponent);
         entity.Set(stateMachineComponent);
