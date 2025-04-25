@@ -12,10 +12,9 @@ namespace Rift.UpdateSystem.Systems
 {
     public class ParticleSystemSystem : AEntitySetSystem<GameTime>
     {
-
-        private GameTime _lastSpawned;
+        private float _timeSinceLastSpawn = 0f;
         private Random _random = new Random();
-        private const float _minScale = 0.01f; // Minimum particle size
+        private const float _minScale = 0.001f; // Minimum particle size
         public ParticleSystemSystem(World world)
             : base(world.GetEntities().With<ParticleSystemComponent>()
                                     .With<TransformComponent>()
@@ -30,8 +29,10 @@ namespace Rift.UpdateSystem.Systems
                 var transform = entity.Get<TransformComponent>();
                 // Don't spawn new particles if the system is inactive
                 if (stateMachine.CurrentState == ParticleSystemState.Idle) continue;
-                // System just became active again, set last spawn time to current game time
-                if (stateMachine.LastState == ParticleSystemState.Idle) _lastSpawned = gameTime;
+                // Reset the time since last spawn if after returning to active state
+                if (stateMachine.LastState == ParticleSystemState.Idle) _timeSinceLastSpawn = 0f;
+                // Update the time since last spawn
+                _timeSinceLastSpawn += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
                 // Model the spawning process using an exponential distribution.
                 // The mean time between spawns is 1 / spawnRate.
@@ -39,16 +40,17 @@ namespace Rift.UpdateSystem.Systems
                 // compute the probability that a new particle is spawned.
 
                 // Time since last spawned particle
-                float dt = (float)(gameTime.ElapsedGameTime.TotalSeconds - 
-                                    _lastSpawned.ElapsedGameTime.TotalSeconds);
-                float prob_spawned = 1 - MathF.Exp(-ps.SpawnRate * dt);
+                float prob_spawned = 1f - MathF.Exp(-ps.SpawnRate * _timeSinceLastSpawn);
                 // Spawn a new particle with probability prob_spawned
                 if (_random.NextSingle() <= prob_spawned) {
                     // Choose lifetime in [Lifetime - LifetimeSpread, Lifetime + LifetimeSpread], lifetime >= 0
-                    float lifetime = Math.Max(ps.Lifetime + (2*_random.NextSingle() - 1f) * ps.LifetimeSpread, 0);
-                    // Choose lifetime in [Lifetime - LifetimeSpread, Lifetime + LifetimeSpread], lifetime >= 0
-                    float scale = Math.Max(ps.Scale + (2*_random.NextSingle() - 1f) * ps.LifetimeSpread, _minScale);
-                    EntityFactory.CreateParticle(transform.Position, Vector3.One * scale, ps.Direction, lifetime);
+                    float lifetime = Math.Max(ps.Lifetime + (2*_random.NextSingle() - 1f) * ps.LifetimeSpread, 0f);
+                    // Choose scale in [Scale - ScaleSpread, Scale + ScaleSpread], scale >= _minScale
+                    float scale = Math.Max(ps.Scale + (2*_random.NextSingle() - 1f) * ps.ScaleSpread, _minScale);
+                    // Choose speed in [Speed - SpeedSpread, Speed + SpeedSpread], speed >= 0
+                    float speed = Math.Max(ps.Speed + (2*_random.NextSingle() - 1f) * ps.SpeedSpread, 0f);
+                    Vector3 velocity = Vector3.Normalize(ps.Direction) * speed;
+                    EntityFactory.CreateParticle(transform.Position, Vector3.One * scale, velocity, lifetime);
                 }
                 
             }

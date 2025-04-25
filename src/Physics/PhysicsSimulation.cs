@@ -217,7 +217,8 @@ public class PhysicsSimulation
     public bool RemoveDynamicPhysicsEntity(Entity entity)
     {
         if (!_dynamicBodyToEntityMap.TryGetByValue(entity, out BodyHandle handle)) return false;
-        PhysicsSim.Bodies.Remove(handle);
+        if (PhysicsSim.Bodies.BodyExists(handle))
+            PhysicsSim.Bodies.Remove(handle);
         bool result = _dynamicBodyToEntityMap.RemoveByKey(handle);
         return result;
     }

@@ -46,6 +46,8 @@ public class MovementSystemManager
         _bombSystem = new BombSystem(world);
         _riverSystem = new RiverSystem(world);
         _nodeAnimationUpdateSystem = new NodeAnimationUpdateSystem(world);
+        _particleSystem = new ParticleSystem(world);
+        _particleSystemSystem = new ParticleSystemSystem(world);
 
         MovementUpdateSystem = new SequentialSystem<GameTime>(
             _playerFSMUpdateSystem,
@@ -61,7 +63,9 @@ public class MovementSystemManager
             _areaSystem,
             _bombSystem,
             _riverSystem,
-            _nodeAnimationUpdateSystem
+            _nodeAnimationUpdateSystem,
+            _particleSystem,
+            _particleSystemSystem
         );
 
     }
