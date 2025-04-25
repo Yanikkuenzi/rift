@@ -306,14 +306,54 @@ public class MapServices
 
     public void DestroyAll()
     {
-        // To be destroyed: 
-        // 1. Map
-        // Boundaries
-        // 2. 3 Areas
-        // 3. All items (including items in the forge)
-        // 4. Forges
-        // 5. Altar
-        // 6. Characters
-        // 7. Decoration
+        // This function is called when the map is restarted or when the game is reset. So it should start on a clean slate.
+
+        foreach (var entity in _world.GetEntities().With<MapComponent>().AsEnumerable())
+        {
+            entity.Dispose();
+        }
+
+        foreach (var entity in _world.GetEntities().With<AreaComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<ItemComponent>().AsEnumerable())
+        {
+            EntityFactory.DestoryItem(entity);
+        }
+
+        foreach (var entity in _world.GetEntities().With<ForgeComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<AltarComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<CharacterComponent>().AsEnumerable())
+        {
+            EntityFactory.DestroyCharacter(entity);
+        }
+
+        foreach (var entity in _world.GetEntities().With<DecorationComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<TransformComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<RenderComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<RenderInstanceComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<RenderKeyComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<StaticPhysicsComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<DynamicPhysicsComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<KinematicPhysicsComponent>().AsEnumerable())
+            entity.Dispose();
     }
 }

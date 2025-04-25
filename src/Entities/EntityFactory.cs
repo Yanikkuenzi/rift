@@ -236,7 +236,6 @@ public static class EntityFactory
         entity.Remove<ItemStateMachineComponent>();
         entity.Remove<MovementComponent>();
         entity.Remove<ItemComponent>();
-        entity.Remove<KinematicPhysicsComponent>();
 
         var physicsSimulation = PhysicsSimulation.Singleton;
         physicsSimulation.RemoveKinematicPhysicsEntity(entity);
@@ -245,6 +244,28 @@ public static class EntityFactory
         // stateMachineComponnet?.Dispose();
         // movementComponent?.Dispose();
         // itemComponent?.Dispose();
+
+        entity.Dispose();
+    }
+
+    public static void DestroyCharacter(Entity entity)
+    {
+        Logger.Bruce("Destroying Character").Information("destroyed");
+
+        entity.Remove<TransformComponent>();
+        entity.Remove<RenderInstanceComponent>();
+        entity.Remove<PlayerStateMachineComponent>();
+        entity.Remove<MovementComponent>();
+        entity.Remove<CharacterComponent>();
+
+        var physicsSimulation = PhysicsSimulation.Singleton;
+        physicsSimulation.RemoveDynamicPhysicsEntity(entity);
+
+        // transformComponent?.Dispose();
+        // renderInstanceComponent?.Dispose();
+        // stateMachineComponnet?.Dispose();
+        // movementComponent?.Dispose();
+        // characterComponent?.Dispose();
 
         entity.Dispose();
     }

@@ -24,6 +24,7 @@ using System.Data;
 using SharpDX.DirectWrite;
 using Rift.Config;
 using DefaultEcs;
+using System.Threading;
 namespace Rift;
 
 public class Rift : Game
@@ -104,7 +105,6 @@ public class Rift : Game
         {
             CubeMapLoader.Initialize();
         }
-            
 
         TextureLoader.Initialize();
         MaterialLoaderNew.Initialize();
@@ -126,7 +126,7 @@ public class Rift : Game
     private void InitializeAimen()
     {
 
-        Logger.SetActiveUser("Maddie");
+        Logger.SetActiveUser("Aimen");
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = (int)GameConfig.Graphics.screenWidthDefault;
         _graphics.PreferredBackBufferHeight = (int)GameConfig.Graphics.screenHeightDefault;
@@ -144,7 +144,7 @@ public class Rift : Game
 
         EntityFactory.Initialize(_world);
         MapServices.InitializeWorld(_world);
-        
+
         // Create shared render component
 
         var map = MapServices.Singleton;
