@@ -111,7 +111,7 @@ public class KeyboardControllerComponent : BaseControllerComponent
         WasDashPressed = CurrentState.IsKeyDown(Dash) && !PreviousState.IsKeyDown(Dash);
         WasThrowPressed = CurrentState.IsKeyDown(Charging) && PreviousState.IsKeyUp(Charging);
         WasThrowReleased = CurrentState.IsKeyUp(Charging) && PreviousState.IsKeyDown(Charging);
-        WasCheatBombsPressed = CurrentState.IsKeyUp(BombCheat) && PreviousState.IsKeyDown(BombCheat);
+        WasCheatBombsPressed = CurrentState.IsKeyDown(BombCheat) && PreviousState.IsKeyUp(BombCheat);
         PreviousState = CurrentState;
     }
 }
