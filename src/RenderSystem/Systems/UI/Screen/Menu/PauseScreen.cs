@@ -11,7 +11,7 @@ using Rift.AudioSystem;
 public class PauseScreen : IScreenBase
 {
     public PauseScreen() { }
-    bool settingsFlag = false;
+    bool settingsFlag = true;
 
     public override void Draw(GameTime gameTime)
     {
