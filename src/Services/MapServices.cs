@@ -219,8 +219,9 @@ public class MapServices
         lavaRiver.Set(lavaRiverComponent);
         lavaRiver.Set(riverRenderKey);
 
+
         AreaComponent.Initialize(_world); // Entry point to initialize each area and all entities in it like forge, altar, etc.
-        TerrainGenerator.Initialize();
+        TerrainGenerator terrainGenerator = TerrainGenerator.Singleton;
 
         AreaComponent.FireAreaInstance.InitializeArea();
         AreaComponent.WaterAreaInstance.InitializeArea();

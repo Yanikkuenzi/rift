@@ -147,9 +147,9 @@ public class Rift : Game
 
         // Create shared render component
 
-        var map = MapServices.Singleton;
+        /* var map = MapServices.Singleton;
 
-        map.BuildMap();
+        map.BuildMap(); */
     }
 
     private void InitializeBruceSphereGrid()
