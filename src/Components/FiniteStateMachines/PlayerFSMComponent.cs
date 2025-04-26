@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Stateless;
 using Rift.Config;
 using Rift.Enums;
+using Vector3 = System.Numerics.Vector3;
 
 using Rift.Components.Render;
 using DefaultEcs;
@@ -246,7 +247,8 @@ namespace Rift.Components.FiniteStateMachines
             }
         }
 
-        public void UpdateState(BaseControllerComponent controllerComponent, GameTime gameTime)
+        public void UpdateState(BaseControllerComponent controllerComponent,
+                                GameTime gameTime, Entity playerEntity)
         {
             UpdateDashCoolDownState(gameTime);
 
@@ -262,10 +264,24 @@ namespace Rift.Components.FiniteStateMachines
                 case PlayerState.Walking:
                     if (controllerComponent.WasDashPressed && _canDash)
                     {
-                        if (_canDash)
-                        {
-                            Fire(PlayerTrigger.StartDash);
-                        }
+                        Fire(PlayerTrigger.StartDash);
+                        // Add particle system animation if player started dashing
+                        Vector3 direction = -Vector3.Normalize(
+                                                playerEntity.Get<MovementComponent>().Velocity);
+                        direction += Vector3.UnitY;
+                        Entity ps = EntityFactory.CreateParticleSystem(playerEntity.Get<TransformComponent>().Position,
+                                                direction,      // Particle direction
+                                                10f,            // Particle speed
+                                                150,            // Particle spawn rate [particles/s]
+                                                1f,             // Particle lifetime [s]
+                                                .1f,            // Particle scale
+                                                GameConfig.Player.DashDuration, // Particle system lifetime [s]
+                                                5f,             // Particle speed spread
+                                                (float)Math.PI / 4, // Direction spread [radians]
+                                                .4f,            // Particle lifetime spread [s]
+                                                .05f);          // Particle scale spread
+                                                                // Make sure the particle system always has the same position as the player
+                        ps.Set<TransformComponent>(playerEntity.Get<TransformComponent>());
                     }
                     else if (controllerComponent.Direction.LengthSquared() < GameConfig.Epsilon)
                     {
