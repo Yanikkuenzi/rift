@@ -32,7 +32,10 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
         {
             TransformComponent transform = entity.Get<TransformComponent>();
 
-            //transform.Position += movement.Velocity * deltaTime; Is done in the physics system
+            if (entity.Has<TargetComponent>())
+            {
+                transform.Position += entity.Get<MovementComponent>().Velocity * deltaTime;
+            }
 
             if (entity.Has<CharacterComponent>())
             {
