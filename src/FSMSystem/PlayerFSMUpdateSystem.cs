@@ -12,6 +12,7 @@ using Rift.AudioSystem;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Config;
+using Vector3 = System.Numerics.Vector3;
 
 // Yanik - Update
 namespace Rift.UpdateSystem.Systems
@@ -137,7 +138,7 @@ namespace Rift.UpdateSystem.Systems
             // Update Controller State
             controller.Update();
             // Update direction of movement component. Here the movement of player is updated
-            controller.UpdateDirection(movement);
+            controller.UpdateDirection(movement, transform);
 
             if (closeItem.HasValue)
             {
@@ -200,7 +201,7 @@ namespace Rift.UpdateSystem.Systems
             }
 
             // Update statemachine depending on controller
-            stateMachine.UpdateState(controller, gameTime);
+            stateMachine.UpdateState(controller, gameTime, entity);
             // Update statemachine depending on movementcomponent
             stateMachine.Update(movement);
 

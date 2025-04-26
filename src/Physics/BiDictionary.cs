@@ -12,8 +12,10 @@ public class BiDictionary<TKey, TValue>
 
     public void Add(TKey key, TValue value)
     {
-        if (_forward.ContainsKey(key) || _reverse.ContainsKey(value))
-            throw new ArgumentException($"Duplicate key or value not allowed.{key} {value}");
+        if (_forward.ContainsKey(key))
+            throw new ArgumentException($"Duplicate key.{key}");
+        if (_reverse.ContainsKey(value))
+            throw new ArgumentException($"Duplicate value not allowed. {value}");
 
         _forward[key] = value;
         _reverse[value] = key;

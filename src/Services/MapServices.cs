@@ -128,7 +128,7 @@ public class MapServices
         TransformComponent mapTransformComponent = new TransformComponent(
                        new Vector3(0f, 0f, 0f),
                        Matrix.Identity,
-                       new Vector3(GameConfig.Map.MapDepth, 1f, GameConfig.Map.MapWidth)
+                       new Vector3(GameConfig.Map.MapDepth / 2, 1f, GameConfig.Map.MapWidth / 2)
         );
 
         TransformComponent waterRiverTransformComponent = new TransformComponent(
@@ -159,13 +159,22 @@ public class MapServices
         RenderInstanceComponent waterRiverRenderInstanceComponent = new RenderInstanceComponent(riverComponent, "WaterRiver");
         RenderInstanceComponent lavaRiverRenderInstanceComponent = new RenderInstanceComponent(riverComponent, "LavaRiver");
 
+        //RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
+        //var mapRenderKey = new RenderKeyComponent();
+        //mapRenderKey.renderComponent = renderComponent;
+        //RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
+
         var map = _world.CreateEntity();
         map.Set(mapComponent);
         map.Set(mapStateMachine);
         map.Set(mapTransformComponent);
+        //map.Set(mapRenderInstanceComponent);
+        //map.Set(mapRenderKey);
+
+
 
         // Create transform components for instances
-        Box groundBox = new Box(mapTransformComponent.Scale.X, mapTransformComponent.Scale.Y, mapTransformComponent.Scale.Z);
+        Box groundBox = new Box(mapTransformComponent.Scale.X * 2, mapTransformComponent.Scale.Y, mapTransformComponent.Scale.Z * 2);
 
         Box waterRiverBox = new Box(waterRiverBoxTransformComponent.Scale.X, 5f, waterRiverBoxTransformComponent.Scale.Z);
         Box lavaRiverBox = new Box(lavaRiverBoxTranformComponent.Scale.X, 5f, lavaRiverBoxTranformComponent.Scale.Z);
@@ -219,6 +228,8 @@ public class MapServices
 
         AddBoundary();
         AddLightening();
+
+        // var ps = EntityFactory.CreateParticleSystem(new Vector3(-13f, 5f, 0f), Vector3.UnitY, 15f, 10f, 4f, .1f, Single.MaxValue, 5f, (float)Math.PI / 3, 1f, .05f);
     }
 
     public void AddLightening()
@@ -297,8 +308,54 @@ public class MapServices
 
     public void DestroyAll()
     {
-        // TODO: Aimen
+        // This function is called when the map is restarted or when the game is reset. So it should start on a clean slate.
+
+        foreach (var entity in _world.GetEntities().With<MapComponent>().AsEnumerable())
+        {
+            entity.Dispose();
+        }
+
+        foreach (var entity in _world.GetEntities().With<AreaComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<ItemComponent>().AsEnumerable())
+        {
+            EntityFactory.DestoryItem(entity);
+        }
+
+        foreach (var entity in _world.GetEntities().With<ForgeComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<AltarComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<CharacterComponent>().AsEnumerable())
+        {
+            EntityFactory.DestroyCharacter(entity);
+        }
+
+        foreach (var entity in _world.GetEntities().With<DecorationComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<TransformComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<RenderComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<RenderInstanceComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<RenderKeyComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<StaticPhysicsComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<DynamicPhysicsComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<KinematicPhysicsComponent>().AsEnumerable())
+            entity.Dispose();
     }
-
-
 }

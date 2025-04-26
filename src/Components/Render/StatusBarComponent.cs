@@ -26,7 +26,7 @@ public class StatusBar{
     public Vector2 SpriteIndex;
     private Vector2 _spriteUVScale;
 
-    public StatusBar(Vector3 position, float scale, string spriteSheetName, Vector2 spriteIndex, float spriteRotation = 0f){
+public StatusBar(Vector3 position, float scale, string spriteSheetName, Vector2 spriteIndex, float spriteRotation = 0f){
         IsActive = true;
         
         Scale = scale;
@@ -59,7 +59,6 @@ public class StatusBar{
         var rotation2 =  Matrix4x4.CreateRotationZ(SpriteRotation) ; 
         var fromCenter2 = Matrix4x4.CreateTranslation(newPivot);
         var rotateAroundPivot =  toCenter2  * rotation2  * fromCenter2 ;
-
 
         // Final transform: Scale -> Rotate around center -> Translate
         LocalTransform = Matrix4x4.Transpose(  rotateAroundCenter * aspectScale*  scaleMat * rotateAroundPivot * translation);

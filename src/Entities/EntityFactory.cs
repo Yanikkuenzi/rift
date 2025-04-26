@@ -11,7 +11,10 @@ using Rift.Components.Render;
 using Rift.Config;
 using Rift.Enums;
 using DefaultEcs;
+using BepuPhysics;
+using System.Collections.Generic;
 
+using Vector2 = System.Numerics.Vector2;
 
 public static class EntityFactory
 {
@@ -76,7 +79,7 @@ public static class EntityFactory
         entity.Set(transformComponent);
         entity.Set(movementComponent);
         entity.Set(characterComponent);
-        // entity.Attach(renderInstanceComponent);
+        // entity.Set(renderInstanceComponent);
         entity.Set(stateMachineComponent);
         entity.Set(animationComponent);
 
@@ -144,16 +147,27 @@ public static class EntityFactory
 
         physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
+        AreaComponent area = AreaComponent.GetAreaetAreaOfGlobalPosition(position);
+        (bool placed, _) = area._itemGrid.PlaceEntity(entity, position);
+
+        if (!placed)
+        {
+            Logger.Aimen("Item").Error($"Failed to place item {itemType} at {position} in area {area._area_type}");
+            throw new Exception($"Failed to place item {itemType} at {position} in area {area._area_type}");
+        }
+
         return entity;
 
     }
 
-    public static Entity CreateBomb(Vector3 position, Matrix4x4 rotation, Vector3 scale, string physicsShapeKey, string material, Rift.Enums.BombTypes bombType, RenderComponent renderComponent)
+    public static Entity CreateBomb(Vector3 position, Matrix4x4 rotation, Vector3 scale, Rift.Enums.BombTypes bombType, RenderComponent renderComponent)
     {
-        
+        string physicsShapeKey = "bomb";
+        string material = "BombMaterial";
         Logger.Yanik("Bomb").Information($"Create bomb entity at {position} with scale {scale}");
         var physicsSimulation = PhysicsSimulation.Singleton;
-        if (!physicsSimulation.hasShape(physicsShapeKey)) {
+        if (!physicsSimulation.hasShape(physicsShapeKey))
+        {
             Box bombBox = new Box(scale.X, scale.Y, scale.Z);
             // Box bombBox = new Box(position.X, position.Y, position.Z);
             physicsSimulation.AddShape(physicsShapeKey, bombBox);
@@ -164,16 +178,19 @@ public static class EntityFactory
         var targetEntity = CreateEmptyEntity();
         // Initialize target at the center of the map
         var targetComponent = new TargetComponent();
-        // var targetTransformComponent = new TransformComponent(Vector3.UnitY, Matrix4x4.Identity, new Vector3(1f, .1f, 1f));
         var targetTransformComponent = new TransformComponent(Vector3.UnitY, Matrix4x4.Identity, new Vector3(10f, .1f, 10f));
         var targetMovementComponent = new MovementComponent(GameConfig.Bomb.AimingSpeed);
-        var targetInstanceRenderComponent = new RenderInstanceComponent(new RenderComponent("cube", "MatBlinn"), "Red");
+        var targetRenderComponent = new RenderComponent("cube", "MatBlinn");
+        var targetInstanceRenderComponent = new RenderInstanceComponent(targetRenderComponent, "Red");
         targetInstanceRenderComponent.IsVisible = false;
+        var targetRenderKey = new RenderKeyComponent();
+        targetRenderKey.renderComponent = targetRenderComponent;
 
         targetEntity.Set(targetComponent);
         targetEntity.Set(targetTransformComponent);
         targetEntity.Set(targetInstanceRenderComponent);
         targetEntity.Set(targetMovementComponent);
+        targetEntity.Set(targetRenderKey);
 
 
         var bombEntity = CreateEmptyEntity();
@@ -182,10 +199,9 @@ public static class EntityFactory
         var itemComponent = new BombComponent(bombType, targetEntity);
         var stateMachineComponent = new BombStateMachineComponent(itemComponent.CountdownDuration, itemComponent.ExplosionDuration);
         var movementComponent = new MovementComponent();
-        // transformComponent.Debug = true;
-
         var renderKey = new RenderKeyComponent();
         renderKey.renderComponent = renderComponent;
+
         bombEntity.Set(renderKey);
         bombEntity.Set(transformComponent);
         bombEntity.Set(renderInstanceComponent);
@@ -194,17 +210,27 @@ public static class EntityFactory
         bombEntity.Set(itemComponent);
 
         physicsSimulation.AddKinematicEntity(bombEntity, physicsShapeKey, position, CollisionLayerMask.Sensor, PhysicsObjectType.Bomb);
-        // physicsSimulation.AddDynamicEntity(bombEntity, physicsShapeKey, position, CollisionLayerMask.Environment, PhysicsObjectType.Bomb);
 
         Logger.Yanik("Bomb").Information($"Creat bomb entity at {position}");
         return bombEntity;
     }
 
-    public static void DestoryItem(Entity entity){
+    public static void DestoryItem(Entity entity)
+    {
         Logger.Bruce("Destroying Item").Information("destroyed");
 
 
-        // var transformComponent = entity.Get<TransformComponent>();
+        var transformComponent = entity.Get<TransformComponent>();
+
+        AreaComponent area = AreaComponent.GetAreaetAreaOfGlobalPosition(transformComponent.Position);
+        bool removed = area._itemGrid.RemoveEntity(transformComponent.Position);
+
+        if (!removed)
+        {
+            Logger.Aimen("Item").Error($"Failed to remove item {entity} from area {area._area_type}");
+            //throw new Exception($"Failed to remove item {entity} from area {area._area_type}");
+        }
+
         // var renderInstanceComponent = entity.Get<RenderInstanceComponent>();
         // var stateMachineComponnet = entity.Get<ItemStateMachineComponent>();
         // var movementComponent = entity.Get<MovementComponent>();
@@ -215,15 +241,99 @@ public static class EntityFactory
         entity.Remove<ItemStateMachineComponent>();
         entity.Remove<MovementComponent>();
         entity.Remove<ItemComponent>();
-        entity.Remove<KinematicPhysicsComponent>();
 
         var physicsSimulation = PhysicsSimulation.Singleton;
         physicsSimulation.RemoveKinematicPhysicsEntity(entity);
+        entity.Dispose();
+    }
+
+    public static Entity CreateParticleSystem(Vector3 position, Vector3 direction, float speed, float spawnRate,
+                                                float particleLifetime, float scale, float systemLifetime = Single.MaxValue,
+                                                float speedSpread = 0, float directionSpread = 0,
+                                                float particleLifetimeSpread = 0, float scaleSpread = 0)
+    {
+        Entity entity = CreateEmptyEntity();
+        ParticleSystemComponent particleSystemComponent = new ParticleSystemComponent(direction, speed, particleLifetime,
+                                                                        scale, spawnRate, speedSpread, directionSpread,
+                                                                        particleLifetimeSpread, scaleSpread);
+        TransformComponent transformComponent = new TransformComponent(position, Matrix4x4.Identity, Vector3.One);
+        ParticleSystemStateMachineComponent stateMachineComponent = new ParticleSystemStateMachineComponent(systemLifetime);
+
+        entity.Set(particleSystemComponent);
+        entity.Set(stateMachineComponent);
+        entity.Set(transformComponent);
+
+        return entity;
+    }
+
+    public static Entity CreateParticle(Vector3 position, Vector3 scale,
+                                        Vector3 velocity, float lifetime)
+    {
+        string physicsShapeKey = "particle";
+        string material = "Red";
+        var physicsSimulation = PhysicsSimulation.Singleton;
+
+        // Create entity, components and add them to the entity
+        Entity entity = CreateEmptyEntity();
+        ParticleComponent particleComponent = new ParticleComponent();
+        TransformComponent transformComponent = new TransformComponent(position, Matrix4x4.Identity, scale);
+        ParticleStateMachineComponent stateMachineComponent = new ParticleStateMachineComponent(lifetime);
+        RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
+        RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
+        MovementComponent movementComponent = new MovementComponent();
+        movementComponent.Velocity = velocity;
+        RenderKeyComponent renderKey = new RenderKeyComponent();
+        renderKey.renderComponent = renderComponent;
+        // StatusBarComponent statusBarComponent = new StatusBarComponent(new List<StatusBar> { 
+        //     new StatusBar(position, 1f, "StatusBar", Vector2.Zero) });
+
+        entity.Set(renderKey);
+        entity.Set(particleComponent);
+        entity.Set(transformComponent);
+        entity.Set(stateMachineComponent);
+        entity.Set(renderInstanceComponent);
+        entity.Set(movementComponent);
+        // entity.Set(statusBarComponent);
+
+        // Add the particle to the physics simulation
+        if (!physicsSimulation.hasShape(physicsShapeKey))
+        {
+            Box particleBox = new Box(scale.X, scale.Y, scale.Z);
+            physicsSimulation.AddShape(physicsShapeKey, particleBox);
+        }
+        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.None, PhysicsObjectType.Particle);
+
+
+        // Give the particle some initial velocity
+        DynamicPhysicsComponent physicsComponent = entity.Get<DynamicPhysicsComponent>();
+        BodyHandle bodyHandle = physicsComponent.Body.Handle;
+        BodyReference bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
+        physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
+        bodyReference.ApplyLinearImpulse(velocity);
+        // Logger.Yanik("ParticleSystemSystem").Information($"Particle Spawned with velocity {velocity}");
+
+        return entity;
+    }
+
+
+    public static void DestroyCharacter(Entity entity)
+    {
+        Logger.Bruce("Destroying Character").Information("destroyed");
+
+        entity.Remove<TransformComponent>();
+        entity.Remove<RenderInstanceComponent>();
+        entity.Remove<PlayerStateMachineComponent>();
+        entity.Remove<MovementComponent>();
+        entity.Remove<CharacterComponent>();
+
+        var physicsSimulation = PhysicsSimulation.Singleton;
+        physicsSimulation.RemoveDynamicPhysicsEntity(entity);
+
         // transformComponent?.Dispose();
         // renderInstanceComponent?.Dispose();
         // stateMachineComponnet?.Dispose();
         // movementComponent?.Dispose();
-        // itemComponent?.Dispose();
+        // characterComponent?.Dispose();
 
         entity.Dispose();
     }

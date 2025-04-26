@@ -36,9 +36,10 @@ public abstract class BaseControllerComponent
     public float ThrowChargeAmount { get; protected set; } = 0f;
     public bool IsCharging { get; protected set; } = false;
     public abstract void Update();
-    public BaseControllerComponent(){}
+    public BaseControllerComponent() { }
 
-    public void UpdateAim(MovementComponent movementComponent) {
+    public void UpdateAim(MovementComponent movementComponent)
+    {
         if (movementComponent is null)
         {
             Logger.Yanik($"Movement").Warning("No movement component detected");
@@ -47,7 +48,7 @@ public abstract class BaseControllerComponent
         movementComponent.Velocity = Aim * movementComponent.Speed;
     }
 
-    public void UpdateDirection(MovementComponent movementComponent)
+    public void UpdateDirection(MovementComponent movementComponent, TransformComponent transform)
     {
 
         if (movementComponent == null)
@@ -55,25 +56,33 @@ public abstract class BaseControllerComponent
             Logger.Bruce($"Movement").Warning("No movement component detected");
             return;
         }
-        movementComponent.Velocity = Direction * movementComponent.Speed;
+
+        if (movementComponent.isDashing)
+        {
+            movementComponent.Velocity = transform.Forward * movementComponent.Speed;
+        }
+        else
+        {
+            //Default when character is walking
+            movementComponent.Velocity = Direction * movementComponent.Speed;
+        }
+
+
 
         // Cheat bombs debugging. Remove later
-        if (WasCheatBombsPressed) {
+        if (WasCheatBombsPressed)
+        {
+            WasCheatBombsPressed = false;
             RenderComponent renderComponent = new RenderComponent(
                 "bomb",
                 "MatBlinn");
 
-            var physicsSimulation = PhysicsSimulation.Singleton;
-            
             Vector3 pos = new Vector3(15f, 2f, 0f);
-            // Vector3 pos = new Vector3(1f, 5f, 1f);
 
             EntityFactory.CreateBomb(
                 pos,
                 Matrix.Identity,
                 new Vector3(0.5f),
-                "bomb",
-                "BombMaterial",
                 Enums.BombTypes.StandardBomb,
                 renderComponent
                 );
@@ -90,7 +99,7 @@ public abstract class BaseControllerComponent
             itemState.Update(stateMachine, itemId);
             if (stateMachine.IsCarrying) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PickUp, position);
         }
-        
+
     }
 
     public void Update(PlayerStateMachineComponent stateMachine, BombStateMachineComponent bombState, Entity bombId, Vector3 position)
@@ -104,10 +113,13 @@ public abstract class BaseControllerComponent
         }
 
         // Let the player aim/fire the bomb if they're carrying one
-        if (stateMachine.IsCarrying && stateMachine.IsBomb) {
-            if (WasThrowPressed) {
+        if (stateMachine.IsCarrying && stateMachine.IsBomb)
+        {
+            if (WasThrowPressed)
+            {
                 Logger.Yanik("Bomb").Information($"Throw pressed current state armed = {bombState.CurrentState == BombState.Armed}");
-                switch (bombState.CurrentState) {
+                switch (bombState.CurrentState)
+                {
                     case BombState.Armed:
                         bombState.Fire(BombTrigger.Aim);
                         break;
@@ -117,7 +129,7 @@ public abstract class BaseControllerComponent
                         stateMachine.DropItem();
                         break;
                 }
-        }
+            }
 
             // }
 
@@ -155,17 +167,23 @@ public abstract class BaseControllerComponent
         }
     }
 
-    public void UpdateForge(CharacterComponent characterComponent, PlayerStateMachineComponent stateMachine, in Entity character, ForgeComponent forgeComponent, ForgeStateMachineComponent forgeFSM, Entity? forge) {
-        if (WasForgeInteractPressed) {
+    public void UpdateForge(CharacterComponent characterComponent, PlayerStateMachineComponent stateMachine, in Entity character, ForgeComponent forgeComponent, ForgeStateMachineComponent forgeFSM, Entity? forge)
+    {
+        if (WasForgeInteractPressed)
+        {
 
             Entity? characterItem = characterComponent.Item;
             Entity? characterBomb = characterComponent.Bomb;
 
-            if (forge.HasValue && !characterItem.HasValue && !characterBomb.HasValue){
-                if (!forgeComponent.IsOutputBufferEmpty()) {
+            if (forge.HasValue && !characterItem.HasValue && !characterBomb.HasValue)
+            {
+                if (!forgeComponent.IsOutputBufferEmpty())
+                {
                     forgeFSM.updateForgeOutputInteraction(character, forge.Value, forgeComponent, stateMachine);
                 }
-            }else if (forge.HasValue && characterItem.HasValue && !characterBomb.HasValue){
+            }
+            else if (forge.HasValue && characterItem.HasValue && !characterBomb.HasValue)
+            {
                 forgeFSM.updateForgeInputInteraction(character, characterComponent, stateMachine, forge.Value, forgeComponent);
                 if (characterItem.Value.Get<ItemStateMachineComponent>().lockedForge) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PlaceInForge, forge.Value.Get<TransformComponent>().Position);
             }
@@ -174,7 +192,8 @@ public abstract class BaseControllerComponent
         }
     }
 
-    public void Reset(){
+    public void Reset()
+    {
         Direction = Vector3.Zero;
         Aim = Vector3.Zero;
         IsDashPressed = false;

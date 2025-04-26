@@ -123,7 +123,23 @@ namespace Rift.Components
             middle.Set(mapRenderInstanceComponent);
             middle.Set(mixedAreaTransformComponent);
             middle.Set(mapRenderKey);
+        }
 
+        public static AreaComponent GetAreaetAreaOfGlobalPosition(Vector3 position)
+        {
+
+            if (position.Z > GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Map.RiverWidth)
+            {
+                return WaterAreaInstance;
+            }
+            else if (position.Z < -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Map.RiverWidth)
+            {
+                return FireAreaInstance;
+            }
+            else
+            {
+                return MiddleAreaInstance;
+            }
         }
 
         public AreaComponent(Enums.Areas area_type, Vector3 position_offest, World world, bool spawnTriggered = true)
@@ -389,17 +405,23 @@ namespace Rift.Components
                                        "MatBlinn"
                        );
 
+
+            Vector3 position = new Vector3(_position_offest.X, _position_offest.Y, _position_offest.Z);
+
+            var entityAltar = _world.CreateEntity();
+
+            var altarPos = _itemGrid.PlaceEntity(entityAltar, position, 8, 8).Item2;
+
             TransformComponent transformComponentAltar = new TransformComponent(
-                        new Vector3(_position_offest.X, _position_offest.Y, _position_offest.Z),
+                        position,
                         Matrix.Identity,
                         new Vector3(3f, 3f, 3f)
-        );
+            );
 
             AltarComponent altarComponent = new AltarComponent();
             AltarStateMachineComponent altarFSM = new AltarStateMachineComponent();
             RenderInstanceComponent altarRenderInstanceComponent = new RenderInstanceComponent(altarRenderComponent, "White");
 
-            var entityAltar = _world.CreateEntity();
             entityAltar.Set(altarRenderInstanceComponent);
             entityAltar.Set(transformComponentAltar);
             entityAltar.Set(altarComponent);

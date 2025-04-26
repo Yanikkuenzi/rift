@@ -216,8 +216,6 @@ namespace Rift.UpdateSystem.Systems
                         pos,
                         Matrix.Identity,
                         new Vector3(0.7f),
-                        "bomb",
-                        "BombMaterial",
                         Enums.BombTypes.StandardBomb,
                         renderComponent
                     );
@@ -244,8 +242,6 @@ namespace Rift.UpdateSystem.Systems
                         pos,
                         Matrix.Identity,
                         new Vector3(0.5f),
-                        "bomb",
-                        "BombMaterial",
                         Enums.BombTypes.RiverBomb,
                         renderComponent
                     );
