@@ -1,7 +1,6 @@
 //Leroy
 using System;
 using Microsoft.Xna.Framework;
-using Rift.Input;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
 

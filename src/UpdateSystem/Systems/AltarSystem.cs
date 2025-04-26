@@ -2,7 +2,6 @@ using Microsoft.Xna.Framework;
 
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
-using Rift.Input;
 using Rift.Enums;
 using Rift.Config;
 using System;
