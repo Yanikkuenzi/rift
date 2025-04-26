@@ -275,7 +275,7 @@ public static class EntityFactory
             Box particleBox = new Box(scale.X, scale.Y, scale.Z);
             physicsSimulation.AddShape(physicsShapeKey, particleBox);
         }
-        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.Environment, PhysicsObjectType.Particle);
+        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.None, PhysicsObjectType.Particle);
 
 
         // Give the particle some initial velocity

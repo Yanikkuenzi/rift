@@ -227,11 +227,8 @@ namespace Rift.Components.FiniteStateMachines
                     break;
                    
                 case PlayerState.Walking:
-                    if (controllerComponent.WasDashPressed && _canDash)
-                    {
-                        if (_canDash){
-                            Fire(PlayerTrigger.StartDash);
-                        }
+                    if (controllerComponent.WasDashPressed && _canDash) {
+                        Fire(PlayerTrigger.StartDash);
                     }
                     else if (controllerComponent.Direction.LengthSquared() < GameConfig.Epsilon)
                     {
