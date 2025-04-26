@@ -17,7 +17,7 @@ public class TerrainGenerator
         {
             if (_instance == null)
             {
-                throw new System.Exception("PhysicsSimulation not Initialized");
+                TerrainGenerator.Initialize();
             }
             return _instance;
         }
@@ -27,7 +27,7 @@ public class TerrainGenerator
     {
         if (_instance != null)
         {
-            throw new InvalidOperationException("GameState Is already Initialized");
+            throw new InvalidOperationException("TerrainGenerator Is already Initialized");
         }
         _instance = new TerrainGenerator();
     }

@@ -217,7 +217,7 @@ public static class EntityFactory
 
     public static void DestoryItem(Entity entity)
     {
-        Logger.Bruce("Destroying Item").Information("destroyed");
+        Logger.Maddie("Destroying Item").Information("destroyed");
 
 
         var transformComponent = entity.Get<TransformComponent>();
@@ -227,7 +227,7 @@ public static class EntityFactory
 
         if (!removed)
         {
-            Logger.Aimen("Item").Error($"Failed to remove item {entity} from area {area._area_type}");
+            Logger.Maddie("Item").Error($"Failed to remove item {entity} from area {area._area_type}");
             //throw new Exception($"Failed to remove item {entity} from area {area._area_type}");
         }
 
@@ -284,8 +284,8 @@ public static class EntityFactory
         movementComponent.Velocity = velocity;
         RenderKeyComponent renderKey = new RenderKeyComponent();
         renderKey.renderComponent = renderComponent;
-        StatusBarComponent statusBarComponent = new StatusBarComponent(new List<StatusBar> {
-            new StatusBar(position, 1f, "StatusBar", Vector2.Zero) });
+        // StatusBarComponent statusBarComponent = new StatusBarComponent(new List<StatusBar> { 
+        //     new StatusBar(position, 1f, "StatusBar", Vector2.Zero) });
 
         entity.Set(renderKey);
         entity.Set(particleComponent);
@@ -293,7 +293,7 @@ public static class EntityFactory
         entity.Set(stateMachineComponent);
         entity.Set(renderInstanceComponent);
         entity.Set(movementComponent);
-        entity.Set(statusBarComponent);
+        // entity.Set(statusBarComponent);
 
         // Add the particle to the physics simulation
         if (!physicsSimulation.hasShape(physicsShapeKey))
@@ -301,7 +301,7 @@ public static class EntityFactory
             Box particleBox = new Box(scale.X, scale.Y, scale.Z);
             physicsSimulation.AddShape(physicsShapeKey, particleBox);
         }
-        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.Environment, PhysicsObjectType.Particle);
+        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.None, PhysicsObjectType.Particle);
 
 
         // Give the particle some initial velocity

@@ -1,7 +1,6 @@
 using System;
 using Microsoft.Xna.Framework;
 using Stateless;
-using Rift.Input;
 using Rift.Config;
 using Rift.UpdateSystem.Systems;
 using SharpDX.Win32;

@@ -69,6 +69,7 @@ public class GameState {
     public void ResetGame(){
         HUDDataCollector.Singleton.Reset();
         ItemServices.Singleton.DestroyAll();
+        MapServices.Singleton.DestroyAll();
     }
 
     // public Entity GetEntity(int entityId){

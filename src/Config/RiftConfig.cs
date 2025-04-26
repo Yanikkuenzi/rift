@@ -110,7 +110,7 @@ namespace Rift.Config
         public static class Crystal
         {
             // Amount of Points that a Crystal adds to Altar
-            public static int StrongPoints = 25;
+            public static int StrongPoints = 20;
 
             public static int WeakPoints = 10;
         }

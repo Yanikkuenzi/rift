@@ -202,6 +202,22 @@ namespace Rift.Components.FiniteStateMachines
                         Fire(debuffTrigger);
                     }
                     break;
+
+                case AltarState.Full:
+                    altarComponent.FireProgress = 0;
+                    altarComponent.WaterProgress = 0;
+
+                    Fire(AltarTrigger.Reset);
+
+                    if(fireProgress >= ThresholdFull && fireProgress > waterProgress)
+                    {
+                        GameState.GetGameStateFSM().Fire(EGameTrigger.FireWins);
+                    }
+                    else if(waterProgress >= ThresholdFull && waterProgress > fireProgress)
+                    {
+                        GameState.GetGameStateFSM().Fire(EGameTrigger.WaterWins);
+                    }
+                break;
             }
         }
 
