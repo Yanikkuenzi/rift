@@ -201,29 +201,9 @@ namespace Rift.UpdateSystem.Systems
             }
 
             // Update statemachine depending on controller
-            stateMachine.UpdateState(controller, gameTime);
+            stateMachine.UpdateState(controller, gameTime, entity);
             // Update statemachine depending on movementcomponent
             stateMachine.Update(movement);
-
-            // Add particle system animation if player started dashing
-            if (stateMachine.CurrentState == PlayerState.Dashing && stateMachine.LastState != PlayerState.Dashing)
-            {
-                Vector3 direction = -Vector3.Normalize(entity.Get<MovementComponent>().Velocity);
-                direction += Vector3.UnitY;
-                Entity ps = EntityFactory.CreateParticleSystem(entity.Get<TransformComponent>().Position, 
-                                        direction,  // Particle direction
-                                        10f,            // Particle speed
-                                        30,           // Particle spawn rate [particles/s]
-                                        1f,             // Particle lifetime [s]
-                                        .1f,            // Particle scale
-                                        0.9f*GameConfig.Player.DashDuration, // Particle system lifetime [s]
-                                        5f,             // Particle speed spread
-                                        (float)Math.PI / 2 - .01f, // Direction spread [radians]
-                                        .4f,             // Particle lifetime spread [s]
-                                        .05f);          // Particle scale spread
-                // Make sure the particle system always has the same position as the player
-                ps.Set<TransformComponent>(entity.Get<TransformComponent>());
-            }
 
             AimBomb(controller, character);
         }

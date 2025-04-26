@@ -258,8 +258,8 @@ public static class EntityFactory
         movementComponent.Velocity = velocity;
         RenderKeyComponent renderKey = new RenderKeyComponent();
         renderKey.renderComponent = renderComponent;
-        StatusBarComponent statusBarComponent = new StatusBarComponent(new List<StatusBar> { 
-            new StatusBar(position, 1f, "StatusBar", Vector2.Zero) });
+        // StatusBarComponent statusBarComponent = new StatusBarComponent(new List<StatusBar> { 
+        //     new StatusBar(position, 1f, "StatusBar", Vector2.Zero) });
 
         entity.Set(renderKey);
         entity.Set(particleComponent);
@@ -267,7 +267,7 @@ public static class EntityFactory
         entity.Set(stateMachineComponent);
         entity.Set(renderInstanceComponent);
         entity.Set(movementComponent);
-        entity.Set(statusBarComponent);
+        // entity.Set(statusBarComponent);
 
         // Add the particle to the physics simulation
         if (!physicsSimulation.hasShape(physicsShapeKey))
