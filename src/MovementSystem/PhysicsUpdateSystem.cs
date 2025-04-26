@@ -42,10 +42,8 @@ namespace Rift
 
                 physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
 
-                // TODO: rewrite
-                bool isThrownBomb = false;
 
-                isThrownBomb = entity.Has<BombComponent>() &&
+                bool isThrownBomb = entity.Has<BombComponent>() &&
                                 entity.Has<BombStateMachineComponent>() &&
                                 entity.Get<BombStateMachineComponent>().CurrentState == BombState.Thrown;
 
@@ -53,40 +51,29 @@ namespace Rift
                 if (isThrownBomb)
                 {
                     Logger.Yanik("Bomb").Information("Updating bomb");
-                    transform.Position = bodyReference.Pose.Position;
+                    return;
                 }
-                else
-                {
-                    Vector3 currentVelocity = bodyReference.Velocity.Linear;
-                    Vector3 horizontalCurrent = new Vector3(currentVelocity.X, 0, currentVelocity.Z);
-                    Vector3 horizontalTarget;
-                    Vector3 desiredVelocity;
 
-                    if (!movement.isDashing)
-                    {
-                        desiredVelocity = movement.Velocity;
-                    }
-                    else
-                    {
-                        desiredVelocity = transform.Forward * movement.Speed;
-                    }
+                Vector3 currentVelocity = bodyReference.Velocity.Linear;
 
-                    horizontalTarget = new Vector3(desiredVelocity.X, 0, desiredVelocity.Z);
-                    Vector3 correction = horizontalTarget - horizontalCurrent;
-                    Vector3 impulse = correction * bodyReference.LocalInertia.InverseMass;
-                    bodyReference.ApplyLinearImpulse(impulse);
+                Vector3 horizontalCurrent = new Vector3(currentVelocity.X, 0, currentVelocity.Z);
+                Vector3 horizontalTarget = new Vector3(movement.Velocity.X, 0, movement.Velocity.Z);
 
-                    /* if (movement.Velocity.LengthSquared() > GameConfig.Epsilon && !movement.isDashing)
-                    {
-                        Vector3 moveDirection = Vector3.Normalize(new Vector3(movement.Velocity.X, 0, movement.Velocity.Z));
+                // this factor is used to make the players slide and drift for a smoother movement, The lower the value, the more the player will slide. The higher the value, the more the player will stick to the ground.
+                float correctionFacotr = 6f;
 
-                        Quaternion targetRotation = TransformComponent.LookRotation(moveDirection, Vector3.UnitY);
-                        float rotationSpeed = 10f;
-                        transform.Rotation = Quaternion.Slerp(transform.Rotation, targetRotation, rotationSpeed * deltaTime);
-                    } */
+                // The following lines are used to simulate impulse
 
-                    //transform.Position = bodyReference.Pose.Position;
-                }
+                Vector3 deltaVelocity = horizontalTarget - horizontalCurrent; // Calculates delta_velocity
+                Vector3 acceleration = deltaVelocity / deltaTime; // Calculates acceleration: a
+                Vector3 force = acceleration / bodyReference.LocalInertia.InverseMass; // Calculates force: f = m*a
+
+                Vector3 impulse = force * deltaTime; // Calculates impulse: I = f*t
+                Vector3 impulseCorrected = impulse * correctionFacotr * deltaTime; // Adjusts the impulse to make it smoother
+
+                bodyReference.ApplyLinearImpulse(impulseCorrected);
+
+
             }
         }
     }

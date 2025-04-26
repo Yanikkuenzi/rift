@@ -48,7 +48,7 @@ public abstract class BaseControllerComponent
         movementComponent.Velocity = Aim * movementComponent.Speed;
     }
 
-    public void UpdateDirection(MovementComponent movementComponent)
+    public void UpdateDirection(MovementComponent movementComponent, TransformComponent transform)
     {
 
         if (movementComponent == null)
@@ -56,7 +56,18 @@ public abstract class BaseControllerComponent
             Logger.Bruce($"Movement").Warning("No movement component detected");
             return;
         }
-        movementComponent.Velocity = Direction * movementComponent.Speed;
+
+        if (movementComponent.isDashing)
+        {
+            movementComponent.Velocity = transform.Forward * movementComponent.Speed;
+        }
+        else
+        {
+            //Default when character is walking
+            movementComponent.Velocity = Direction * movementComponent.Speed;
+        }
+
+
 
         // Cheat bombs debugging. Remove later
         if (WasCheatBombsPressed)
