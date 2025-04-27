@@ -73,7 +73,7 @@ public class PhysicsSimulation
         LayerMask = new CollidableProperty<CollisionLayerMask>();
 
         _customNarrowPhaseCallbacks = new CustomNarrowPhaseCallbacks(LayerMask, PhysicsObjectTypes);
-        _customPoseIntegratorCallbacks = new CustomPoseIntegratorCallbacks(new Vector3(0.0f, -GameConfig.Gravity, 0.0f));
+        _customPoseIntegratorCallbacks = new CustomPoseIntegratorCallbacks(new Vector3(0.0f, -GameConfig.Gravity, 0.0f), PhysicsObjectTypes);
         _bufferPool = new BufferPool();
 
         PhysicsSim = Simulation.Create(
