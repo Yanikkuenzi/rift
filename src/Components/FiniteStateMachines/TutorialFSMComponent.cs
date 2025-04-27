@@ -14,6 +14,9 @@ namespace Rift.Components.FiniteStateMachines
 
         private KeyboardState previousKeyboardState;
 
+        private double inputCooldownTimer = 0;
+        private const double inputCooldownDuration = 5.0; // 2 seconds cooldown between state changes
+
         public TutorialStateMachineComponent(): base(TutorialState.Inactive){
 
             _stateMachine.Configure(TutorialState.Inactive)
@@ -99,89 +102,30 @@ namespace Rift.Components.FiniteStateMachines
         }
 
         public void UpdateState(GameTime gameTime)
-          {
+        {
+            inputCooldownTimer -= gameTime.ElapsedGameTime.TotalSeconds;
+            if (inputCooldownTimer > 0)
+                return;
+            
                switch(CurrentState)
                {
                     case TutorialState.Inactive:
-                    if (CheckInputPressed(Keys.N, Buttons.Y))
-                    {
-                         Fire(TutorialTrigger.Next);
-                    
-                    }
-                    break;
-
                     case TutorialState.Loading:
-                    if (CheckInputPressed(Keys.N, Buttons.Y))
-                    {
-                         Fire(TutorialTrigger.Next);
-                    
-                    }
-                    break;
-
                     case TutorialState.Movement:
-                    if (CheckInputPressed(Keys.N, Buttons.Y))
-                    {
-                         Fire(TutorialTrigger.Next);
-                    
-                    }
-                    break;
-
                     case TutorialState.ItemInteraction:
-                    if (CheckInputPressed(Keys.N, Buttons.Y))
-                    {
-                         Fire(TutorialTrigger.Next);
-                    
-                    }
-                    break;
-
                     case TutorialState.ForgeInteraction:
-                    if (CheckInputPressed(Keys.N, Buttons.Y))
-                    {
-                         Fire(TutorialTrigger.Next);
-                    
-                    }
-                    break;
-
                     case TutorialState.CraftingInteraction:
-                    if (CheckInputPressed(Keys.N, Buttons.Y))
-                    {
-                         Fire(TutorialTrigger.Next);
-                    
-                    }
-                    break;
-
                     case TutorialState.AltarInteraction:
-                    if (CheckInputPressed(Keys.N, Buttons.Y))
-                    {
-                         Fire(TutorialTrigger.Next);
-                    
-                    }
-                    break;
-
                     case TutorialState.BombsInteraction:
-                    if (CheckInputPressed(Keys.N, Buttons.Y))
-                    {
-                         Fire(TutorialTrigger.Next);
-                    
-                    }
-                    break;
-
                     case TutorialState.RiverBombsInteraction:
-                    if (CheckInputPressed(Keys.N, Buttons.Y))
-                    {
-                         Fire(TutorialTrigger.Next);
-                    
-                    }
-                    break;
-
                     case TutorialState.Completed:
-                    if (CheckInputPressed(Keys.N, Buttons.Y))
-                    {
-                         Fire(TutorialTrigger.Next);
-                    
-                    }
-                    break;
-               }
+                        if (CheckInputPressed(Keys.N, Buttons.Y))
+                        {
+                            Fire(TutorialTrigger.Next);
+                            inputCooldownTimer = inputCooldownDuration; // reset cooldown
+                        }
+                        break;
+                }
           }
 
         
