@@ -12,6 +12,7 @@ using BepuPhysics.Collidables;
 using DefaultEcs;
 using DefaultEcs.System;
 using Rift.AudioSystem;
+using System.Numerics;
 
 namespace Rift.UpdateSystem.Systems
 {
@@ -302,63 +303,69 @@ namespace Rift.UpdateSystem.Systems
             frameCoal = Math.Clamp(frameCoal, 1, totalFramesCoal);
             frameCrafting = Math.Clamp(frameCrafting, 0, totalFramesCrafting - 1);
 
-            // Set up cold state ore statusbars and both timers 
+            // Set up both timers 
             if (stateMachine.CurrentState == ForgeState.Cold) {
                 statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, 0);
                 statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, 0);
-
-                if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
-                    statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
-                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 1);
-                    statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 2);
-                } else {
-                    statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
-                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 1);
-                    statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 4);
-                }
             } else {
                 statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, frameCoal);
                 statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, frameCrafting);
             }
 
             // Set up warm state ore statusbars (currently hard-coded)
-            if (stateMachine.CurrentState == ForgeState.Warm) {
-                if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
-                    if (forge.IsItemBufferEmpty()) {
-                        statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
-                        statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 1);
-                        statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 2);
-                    } else {
-                        statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(0, 5);
+            if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
+                if (forge.IsItemBufferEmpty()) {
+                    statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
+                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 1);
+                    statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 2);
+                } else if (!forge.IsItemBufferFull()) {
+                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(0, 5);
 
-                        var ore = forge.HasItem(Enums.ItemTypes.Iron)        ? Enums.ItemTypes.Iron
-                                : forge.HasItem(Enums.ItemTypes.CrystalWeak)   ? Enums.ItemTypes.CrystalWeak
-                                : forge.HasItem(Enums.ItemTypes.CrystalStrong) ? Enums.ItemTypes.CrystalStrong
-                                : (Enums.ItemTypes)(-1);
+                    var ore = forge.HasItem(Enums.ItemTypes.Iron)        ? Enums.ItemTypes.Iron
+                            : forge.HasItem(Enums.ItemTypes.CrystalWeak)   ? Enums.ItemTypes.CrystalWeak
+                            : forge.HasItem(Enums.ItemTypes.CrystalStrong) ? Enums.ItemTypes.CrystalStrong
+                            : (Enums.ItemTypes)(-1);
 
-                        var (idx3, idx5A, idx5B) = GetBasicForgeOreCombos(ore);
+                    var (idx3, idx5A, idx5B) = GetBasicForgeOreCombos(ore);
 
-                        statusBarComponent.StatusBars[3].SpriteIndex = idx3;
-                        statusBarComponent.StatusBars[5].SpriteIndex = switchOres ? idx5A : idx5B;
-                    }
+                    statusBarComponent.StatusBars[3].SpriteIndex = idx3;
+                    statusBarComponent.StatusBars[5].SpriteIndex = switchOres ? idx5A : idx5B;
                 } else {
-                    if (forge.IsItemBufferEmpty()) {
-                        statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
-                        statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 1);
-                        statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 4);
-                    } else {
-                        statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(0, 5);
+                    var (t1, t2) = forge.GetItemBufferTypes();
 
-                        var ore = forge.HasItem(Enums.ItemTypes.Iron)        ? Enums.ItemTypes.Iron
-                                : forge.HasItem(Enums.ItemTypes.CrystalWeak)   ? Enums.ItemTypes.CrystalWeak
-                                : forge.HasItem(Enums.ItemTypes.Diamond) ? Enums.ItemTypes.Diamond
-                                : (Enums.ItemTypes)(-1);
+                    Vector2 oreType1 = GetOrePrimaryIndex((Enums.ItemTypes)t1);
+                    Vector2 oreType2 = GetOrePrimaryIndex((Enums.ItemTypes)t2);
 
-                        var (idx3, idx5A, idx5B) = GetBombForgeOreCombos(ore);
+                    statusBarComponent.StatusBars[3].SpriteIndex = oreType1;
+                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 5);
+                    statusBarComponent.StatusBars[5].SpriteIndex = oreType2;
+                }
+            } else {
+                if (forge.IsItemBufferEmpty()) {
+                    statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
+                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 1);
+                    statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 4);
+                } else if (!forge.IsItemBufferFull()) {
+                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(0, 5);
 
-                        statusBarComponent.StatusBars[3].SpriteIndex = idx3;
-                        statusBarComponent.StatusBars[5].SpriteIndex = switchOres ? idx5A : idx5B;
-                    }
+                    var ore = forge.HasItem(Enums.ItemTypes.Iron)        ? Enums.ItemTypes.Iron
+                            : forge.HasItem(Enums.ItemTypes.CrystalWeak)   ? Enums.ItemTypes.CrystalWeak
+                            : forge.HasItem(Enums.ItemTypes.Diamond) ? Enums.ItemTypes.Diamond
+                            : (Enums.ItemTypes)(-1);
+
+                    var (idx3, idx5A, idx5B) = GetBombForgeOreCombos(ore);
+
+                    statusBarComponent.StatusBars[3].SpriteIndex = idx3;
+                    statusBarComponent.StatusBars[5].SpriteIndex = switchOres ? idx5A : idx5B;
+                } else {
+                    var (t1, t2) = forge.GetItemBufferTypes();
+
+                    Vector2 oreType1 = GetOrePrimaryIndex((Enums.ItemTypes)t1);
+                    Vector2 oreType2 = GetOrePrimaryIndex((Enums.ItemTypes)t2);
+
+                    statusBarComponent.StatusBars[3].SpriteIndex = oreType1;
+                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 5);
+                    statusBarComponent.StatusBars[5].SpriteIndex = oreType2;
                 }
             }
 
@@ -425,6 +432,18 @@ namespace Rift.UpdateSystem.Systems
                             new Vector2(1, 1),
                             new Vector2(1, 1) );
             }
+        }
+
+        private Vector2 GetOrePrimaryIndex(Enums.ItemTypes oreType)
+        {
+            return oreType switch
+            {
+                Enums.ItemTypes.Iron          => new Vector2(0, 3),
+                Enums.ItemTypes.CrystalWeak   => new Vector2(0, 1),
+                Enums.ItemTypes.CrystalStrong => new Vector2(0, 2),
+                Enums.ItemTypes.Diamond       => new Vector2(0, 4),
+                _                              => new Vector2(0, 0)  // fallback / empty
+            };
         }
     }
 }

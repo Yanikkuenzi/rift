@@ -160,62 +160,6 @@ public class TextureLoader
         }
     }
 
-    // private void LoadSpriteSheetsFromConfig(
-    //      string configFile
-    // ){
-    //      if (!File.Exists(configFile))
-    //             throw new FileNotFoundException($"Texture config file not found: {configFile}");
-                
-    //     string json = File.ReadAllText(configFile);
-    //     var config = JsonConvert.DeserializeObject<SpriteSheetConfig>(json);
-
-    //     if (config == null) return;
-
-    //     foreach (var sprite in config.SpriteSheets){
-    //         var spriteSheetImgType= sprite.ImgType.ToLower();
-    //         // string spriteSheetPath = Path.Combine(_projectDirectory, "Assets", "Textures", sprite.Path,  Path.ChangeExtension(sprite.FileName, $".{spriteSheetImgType}"));
-    //         string spriteSheetPath = Path.Combine(_projectDirectory, "Assets", "Textures",  Path.ChangeExtension(sprite.FileName, $".{spriteSheetImgType}"));
-
-    //         ScratchImage image = DirectXTex.CreateScratchImage();
-    //         TexMetadata metadata = default;
-
-    //         try
-    //         {
-    //             switch(spriteSheetImgType){
-    //                 case "dds":
-    //                     DirectXTex.LoadFromDDSFile(spriteSheetPath, DDSFlags.None, ref metadata, ref image);
-    //                     break;
-    //                 case "png":
-    //                     DirectXTex.LoadFromPNGFile(spriteSheetPath, ref metadata, ref image);
-    //                     break;
-    //                 case "jpeg":
-    //                     DirectXTex.LoadFromJPEGFile(spriteSheetPath, ref metadata, ref image);
-    //                     break;
-    //                 default:
-    //                     throw new ArgumentException($"{spriteSheetPath} is not supported.");
-
-    //             }
-                
-    //         }
-    //         catch (Exception ex)
-    //         {
-    //             Logger.Bruce("AssetLoader").Error($"failed to load texture {spriteSheetPath}: {ex.Message}");
-    //             throw;
-    //         }
-
-    //         int slot = _spriteSheetArraySources.Count;
-    //         _spriteSheetArraySources.Add((slot, image, metadata));
-    //         _spriteSheetArrayIndex.Add(sprite.Key, slot);
-    //         Vector2 scale = new Vector2(sprite.SpriteSize.X / sprite.ImgSize.X, sprite.SpriteSize.Y / sprite.ImgSize.Y);
-    //         SpriteSheetData data = new SpriteSheetData{
-    //             UVScale = scale
-    //         };
-    //         _spriteSheetData.Insert(slot, data);
-    //     }
-    // }
-
-
-
     private void LoadSpriteSheetsFromConfig(string configFile)
     {
         if (!File.Exists(configFile))
@@ -234,7 +178,6 @@ public class TextureLoader
             );
 
             // load the image
-            //var image    = ScratchImage.Create();
             ScratchImage image = DirectXTex.CreateScratchImage();
             TexMetadata meta = default;
             switch (sprite.ImgType.ToLower())
@@ -249,13 +192,6 @@ public class TextureLoader
             var srv = LoadTexture2D(_device, image, meta);
              _spriteSheetSRVs.Add(sprite.Key, srv);
 
-            // // store raw UV scale = SpriteSize / ImgSize
-            // var uv = new Vector2(
-            //     sprite.SpriteSize.X / sprite.ImgSize.X,
-            //     sprite.SpriteSize.Y / sprite.ImgSize.Y
-            // );
-            // _spriteSheetUVScales.Add(sprite.Key, uv);
-
             // stash UV scale (for texture coords)
             var uv = new Vector2(sprite.SpriteSize.X / sprite.ImgSize.X,
                                 sprite.SpriteSize.Y / sprite.ImgSize.Y);
@@ -269,6 +205,7 @@ public class TextureLoader
         }
     }
 
+    // Spritesheet helper functions
     public ID3D11ShaderResourceView GetSpriteSheetSRV(string key)
         => _spriteSheetSRVs.TryGetValue(key, out var srv)
         ? srv
