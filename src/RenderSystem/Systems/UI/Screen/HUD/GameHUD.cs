@@ -13,6 +13,8 @@ public class GameHUD : IScreenBase{
 
     public override void Draw(GameTime gameTime)
     {
+        DrawProgessbar();
+
         if (ImGui.Begin("GameHUD"))
         {
             ImGui.Text($"Fire Team: {HUDDataCollector.Singleton.FireProgress}");
@@ -29,6 +31,10 @@ public class GameHUD : IScreenBase{
             IsActive = false;
         }
         
+    }
+
+    private void DrawProgessbar(){
+
     }
 
        

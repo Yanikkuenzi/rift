@@ -234,8 +234,8 @@ namespace Rift.Components
                             "MatBlinn"
             );
 
-            var player1Pos = _itemGrid.GetCoordinates(0, 2);
-            var player2Pos = _itemGrid.GetCoordinates(0, (int)(GameConfig.Area.TeamAreaWidth-2));
+            var player1Pos = _itemGrid.GetCoordinates(20, 13);
+            var player2Pos = _itemGrid.GetCoordinates(20, 17);
 
             TransformComponent playerTransformComponent1 = new TransformComponent(
                         new Vector3(_position_offest.X + player1Pos.X, _position_offest.Y + player1Pos.Y + 4, _position_offest.Z + player1Pos.Z),
@@ -313,7 +313,8 @@ namespace Rift.Components
             List<StatusBar> statusBarsForge1;
             List<StatusBar> statusBarsForge2;
 
-            if (_area_type == Areas.Fire) {
+            if (_area_type == Areas.Fire)
+            {
                 statusBarsForge1 = new List<StatusBar> {
                 new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
                 new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
@@ -331,7 +332,9 @@ namespace Rift.Components
                 new StatusBar(new Vector3(0, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // middle
                 new StatusBar(new Vector3(2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true) // right
                 };
-            } else {
+            }
+            else
+            {
                 statusBarsForge1 = new List<StatusBar> {
                 new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
                 new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),

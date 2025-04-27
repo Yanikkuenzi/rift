@@ -34,8 +34,8 @@ namespace Rift.Loaders
         private ShaderLoader(){
             _rootDirectory = GameConfig.AssetDirectory;
             _device = DX11Params.Singleton.Device;
-            // _projectDirectory = GameConfig.AssetDirectory;
-            _projectDirectory = FindProjectSrcRoot();
+        _projectDirectory = GameConfig.AssetDirectory;
+            // _projectDirectory = FindProjectSrcRoot();
         }
         public static void Initialize(){
               if (_instance != null){

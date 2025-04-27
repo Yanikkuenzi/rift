@@ -34,6 +34,16 @@ public class StartMenu : IScreenBase{
     float windowHeight = GameConfig.UI.scalingHeight * screenHeight / 1.5f; // 1000
     Vector2 buttonSize = new Vector2(windowWidth * 0.88f, windowHeight * 0.175f);
 
+    var backgroundTex = AssetLoader.Singleton.GetImGuiPointer("BackgroundMain");
+
+    // Draw the background image first
+           ImGui.GetBackgroundDrawList().AddImage(
+            backgroundTex,
+            new Vector2(0, 0), // Top-left corner
+            new Vector2(screenWidth, screenHeight) // Bottom-right corner
+        );
+    
+
     // Load textures for buttons
     var startGameTex = AssetLoader.Singleton.GetImGuiPointer("UIStartGame");
     var tutorialTex = AssetLoader.Singleton.GetImGuiPointer("UITutorial");
