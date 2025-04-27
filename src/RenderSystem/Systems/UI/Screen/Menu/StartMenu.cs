@@ -67,6 +67,7 @@ public class StartMenu : IScreenBase{
         if (ImGui.ImageButton("Tutorial", tutorialTex, buttonSize))
         {
             GameState.GetGameStateFSM().Fire(EGameTrigger.StartTutorial);
+            MapServices.Singleton.BuildMap();
             GameState.GetTutorialStateFSM().Fire(TutorialTrigger.Next);
             Logger.Leroy("UI").Information("clicked Tutorial button");
             FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);

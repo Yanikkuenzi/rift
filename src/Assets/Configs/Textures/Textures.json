@@ -79,6 +79,20 @@
             "Type": "dds",
             "UI": true,
             "AddToArray": false
+        },
+        {
+            "Key": "TUT1Mov",
+            "Path": "TUT1Mov.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "TUT2Item",
+            "Path": "TUT2Item.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
         }
 
         

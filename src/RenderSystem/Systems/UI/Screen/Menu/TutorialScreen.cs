@@ -6,6 +6,8 @@ using Vector2 = System.Numerics.Vector2;
 using Vector4 = System.Numerics.Vector4;
 using Rift.Config;
 using Rift.RenderSystem.Utils;
+using System.Numerics;
+using Rift.AudioSystem;
 
 
 public class TutorialScreen : IScreenBase{
@@ -21,6 +23,10 @@ public class TutorialScreen : IScreenBase{
     {
         currentTutorialState = GameState.GetTutorialStateFSM().CurrentState;
 
+        
+
+
+
         switch(currentTutorialState)
         {
             case TutorialState.Inactive:
@@ -31,11 +37,11 @@ public class TutorialScreen : IScreenBase{
                 
                 break;
             case TutorialState.Movement:
-            ImGui.Image(AssetLoader.Singleton.GetImGuiPointer("UIStartGame"), new Vector2(1920, 1080), new Vector2(0, 0), new Vector2(1, 1));
-                
+                DrawTutorialImage("TUT1Mov");
+               
                 break;
             case TutorialState.ItemInteraction:
-                
+                DrawTutorialImage("TUT2Item");
                 break;
             case TutorialState.ForgeInteraction:
                 ImGui.Image(AssetLoader.Singleton.GetImGuiPointer("UIStartGame"), new Vector2(1920, 1080), new Vector2(0, 0), new Vector2(1, 1));
@@ -109,6 +115,8 @@ public class TutorialScreen : IScreenBase{
         if (ImGui.ImageButton("Main Menu", mainMenuTex, buttonSize))
         {
             GameState.GetGameStateFSM().Fire(EGameTrigger.LoadMenu);
+            GameState.GetTutorialStateFSM().Fire(TutorialTrigger.SetInactive);
+            FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
             Logger.Leroy("UI").Information("clicked Main Menu button");
         }
 
@@ -117,6 +125,7 @@ public class TutorialScreen : IScreenBase{
         if (ImGui.ImageButton("QuitGame", quitTex, buttonSize))
         {
             Logger.Leroy("UI").Information("clicked quit game button");
+            FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
             GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
         }
 
@@ -124,5 +133,34 @@ public class TutorialScreen : IScreenBase{
     }
 
     ImGui.PopStyleColor(3);
+    }
+
+    private void DrawTutorialImage(string imageName)
+    {
+        float screenWidth = DX11Params.Singleton.Width;
+        float screenHeight = DX11Params.Singleton.Height;
+        Vector2 imageSize = new Vector2(378, 469);
+        ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
+                               ImGuiWindowFlags.NoResize |
+                               ImGuiWindowFlags.NoMove |
+                               ImGuiWindowFlags.NoBackground |
+                               ImGuiWindowFlags.NoScrollbar |
+                               ImGuiWindowFlags.NoNavInputs;
+
+        // Calculate center X and bottom Y based on full screen
+        float centerX = (screenWidth - imageSize.X) / 2.0f;
+        float bottomY = screenHeight - imageSize.Y + 15; 
+
+        // Set window position and size manually to cover the image's position
+        ImGui.SetNextWindowPos(new Vector2(centerX, bottomY), ImGuiCond.Always);
+        ImGui.SetNextWindowSize(imageSize, ImGuiCond.Always);
+
+        // Create the window with no background, etc.
+        ImGui.Begin("Tutorial", windowFlags);
+
+        // Draw the image
+        ImGui.Image(AssetLoader.Singleton.GetImGuiPointer(imageName), imageSize, new Vector2(0, 0), new Vector2(1, 1));
+
+        ImGui.End();
     }
 }
