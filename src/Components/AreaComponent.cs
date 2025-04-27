@@ -251,10 +251,10 @@ namespace Rift.Components
 
             EntityFactory.CreateCharacterEntity(playerTransformComponent1.Position, Matrix.Identity,
                                                 playerTransformComponent1.Scale, name1, player_1, material,
-                                                characterRenderComponent, team, _area_type == Enums.Areas.Fire);
+                                                characterRenderComponent, team, true);
             EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity,
                                                 playerTransformComponent2.Scale, name2, player_2, material,
-                                                characterRenderComponent, team, true);
+                                                characterRenderComponent, team, _area_type == Enums.Areas.Fire);
         }
         private void CreateForges()
         {
