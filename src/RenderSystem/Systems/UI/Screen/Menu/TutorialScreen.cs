@@ -96,8 +96,8 @@ public class TutorialScreen : IScreenBase{
     
     // Center the window on screen
     
-     float screenWidth = DX11Params.Singleton.Width; // 1500
-    float screenHeight = DX11Params.Singleton.Height; //2800
+     float screenWidth = DX11Params.Singleton.Width; // 1920
+    float screenHeight = DX11Params.Singleton.Height; //1080
 
     float windowWidth = GameConfig.UI.scalingWidth * screenWidth / 7.0f; // 400
     float windowHeight = GameConfig.UI.scalingHeight * screenHeight / 1.5f; // 1000
@@ -149,8 +149,8 @@ public class TutorialScreen : IScreenBase{
     private void DrawTutorialImage(string imageName)
     {
         float screenWidth = DX11Params.Singleton.Width;
-        float screenHeight = DX11Params.Singleton.Height;
-        Vector2 imageSize = new Vector2(378, 469);
+        float screenHeight = DX11Params.Singleton.Height; //1920 // 1080
+        Vector2 imageSize = new Vector2(screenWidth/4.5f, screenHeight/2.16f);
         ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
                                ImGuiWindowFlags.NoResize |
                                ImGuiWindowFlags.NoMove |
