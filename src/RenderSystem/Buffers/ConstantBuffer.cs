@@ -21,6 +21,11 @@ public class ConstantBuffer<T> : IDisposable, IConstantBuffer where T : unmanage
     public ConstantBuffer(ID3D11Device device, BufferDescription bufferDescription){
         _usage = bufferDescription.Usage;
         bufferDescription.ByteWidth = (uint) Marshal.SizeOf<T>();
+
+        int size = Marshal.SizeOf<T>();
+        int alignedSize = ((size + 15) / 16) * 16;
+        bufferDescription.ByteWidth = (uint)alignedSize;
+
         _buffer = device.CreateBuffer(bufferDescription);
     }
     

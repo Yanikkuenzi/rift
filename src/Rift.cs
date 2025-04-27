@@ -125,6 +125,7 @@ public class Rift : Game
 
     private void InitializeAimen()
     {
+        Logger.SetActiveUser("Bruce");
 
         Logger.SetActiveUser("Maddie");
         _graphics.IsFullScreen = false;
