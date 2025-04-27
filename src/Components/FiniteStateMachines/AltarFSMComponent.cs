@@ -246,5 +246,7 @@ namespace Rift.Components.FiniteStateMachines
         {
             return fire >= water ? AltarTrigger.DebuffFire : AltarTrigger.DebuffWater;
         }
+
+    
     }
 }

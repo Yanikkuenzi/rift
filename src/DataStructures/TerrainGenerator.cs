@@ -41,9 +41,13 @@ public class TerrainGenerator
         if (area == Rift.Enums.Areas.Fire || area == Rift.Enums.Areas.Water)
         {
             // Reserve the first two rows for the spawn area
-            for (int x = 0; x < 2; x++)
+            for (int x = 0; x < rows; x++)
                 for (int y = 0; y < cols; y++)
-                    used[x, y] = true;
+
+                    if (x < 3 || (x > 17 && x < 23 && y > 10 && y < 20))
+                    {
+                        used[x, y] = true;
+                    }
         }
         else if (area == Rift.Enums.Areas.Middle)
         {
