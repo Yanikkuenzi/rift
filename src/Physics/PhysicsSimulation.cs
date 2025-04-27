@@ -100,11 +100,18 @@ public class PhysicsSimulation
             throw new Exception($"Shape '{shapeKey}' not found in cache!");
         }
 
+        var CollidableDescriptionValue = 0.01f;
+        var inverseMass = 1.0f;
+        if (shapeKey == "bomb")
+        {
+            CollidableDescriptionValue = 1f; // Because bombs can be fast, we need to set a higher value for the collision detection.
+            inverseMass = 1.0f / 1f; // Bombs are lighter than the player, so we need to set a lower value for the mass.
+        }
         // Create a dynamic body using the preloaded shape
         BodyDescription bodyDescription = BodyDescription.CreateDynamic(
             startPosition,
-            new BodyInertia { InverseMass = 1.0f }, // Mass settings
-            new CollidableDescription(shapeIndex, 0.1f),
+            new BodyInertia { InverseMass = inverseMass }, // Mass settings
+            new CollidableDescription(shapeIndex, CollidableDescriptionValue),
             new BodyActivityDescription(0.01f)
         );
 

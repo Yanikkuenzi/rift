@@ -33,7 +33,7 @@ public class KinematicBodyPhysicsUpdateSystem : AEntitySetSystem<GameTime>
 
         foreach (Entity entity in entities)
         {
-
+            if (!entity.IsAlive) continue;
             TransformComponent transform = entity.Get<TransformComponent>();
             KinematicPhysicsComponent physics = entity.Get<KinematicPhysicsComponent>();
 

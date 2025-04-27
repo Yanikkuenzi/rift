@@ -14,54 +14,66 @@ public class StatusBarComponent {
 }
 
 public class StatusBar{
-    public bool IsActive;
-
-
-    public float Scale {get; private set;}
-    public Vector3 Position {get; private set;}
-    public Matrix4x4 LocalTransform {get; private set;}
-
-    public float SpriteRotation;
-    public int SpriteSheetIndex {get; private set;}
+    public bool    IsActive       { get; private set; } = true;
+    public float   Scale          { get; }
+    public Vector3 Position       { get; }
+    public Matrix4x4 LocalTransform { get; private set; }
+    public float   SpriteRotation { get; }
     public Vector2 SpriteIndex;
-    private Vector2 _spriteUVScale;
+    public bool Animate { get; set; } = false;
 
-public StatusBar(Vector3 position, float scale, string spriteSheetName, Vector2 spriteIndex, float spriteRotation = 0f){
-        IsActive = true;
-        
-        Scale = scale;
-        Position = position;
-        SpriteSheetIndex = AssetLoader.Singleton.GetSpriteSheetArrayIndex(spriteSheetName);
-        _spriteUVScale = AssetLoader.Singleton.GetSpriteSheetArrayUVScale(spriteSheetName);
-        SpriteIndex = spriteIndex;
-        SpriteRotation = spriteRotation;
+    // store which sheet this bar uses:
+    public string  SpriteSheetKey { get; }
+
+    // UV‐scale loaded from TextureLoader
+    private readonly Vector2 _spriteUVScale;
+    private readonly Vector2 _spritePixelSize;
+
+    public StatusBar(Vector3 position, float scale, string spriteSheetName, Vector2 spriteIndex, bool animate, float spriteRotation = 0f){
+        Position        = position;
+        Scale           = scale;
+        SpriteSheetKey  = spriteSheetName;
+        SpriteIndex     = spriteIndex;
+        SpriteRotation  = spriteRotation;
+        Animate = animate;
+
+        // grab the UV-scale (SpriteSize/ImgSize) from loader
+        _spriteUVScale = AssetLoader.Singleton.GetSpriteSheetUVScale(spriteSheetName);
+        _spriteUVScale   = AssetLoader.Singleton.GetSpriteSheetUVScale(spriteSheetName);
+       _spritePixelSize = AssetLoader.Singleton.GetSpriteSheetPixelSize(spriteSheetName);
         SetLocalTransform();
     }
 
     public void SetLocalTransform()
     {
-        var pivot = new Vector3(0.0f, 1.0f, 0.0f); 
+        // pivot at top-center:
+         var pivot = new Vector3(0,1,0);
+
+         // move pivot to origin
+         var toOrigin = Matrix4x4.CreateTranslation(-pivot);
+         // billboard so it faces camera
+         var billY = Matrix4x4.CreateRotationY(MathF.PI/2);
+         var billZ = Matrix4x4.CreateRotationZ(MathF.PI/2);
 
 
-        var toCenter = Matrix4x4.CreateTranslation(-pivot);
-        var rotation =  Matrix4x4.CreateRotationY(MathF.PI / 2) * Matrix4x4.CreateRotationZ(MathF.PI / 2) ; 
-        var fromCenter = Matrix4x4.CreateTranslation(pivot);
-        var rotateAroundCenter =  toCenter  * rotation  * fromCenter ;
+        float aspect = _spritePixelSize.X / _spritePixelSize.Y;
+        var scaleMat = Matrix4x4.CreateScale(Scale * aspect, Scale, 1f);
 
-        var normalized = Vector2.Normalize(_spriteUVScale);
-        var aspectScale = Matrix4x4.CreateScale(normalized.X, normalized.Y, 1.0f);
+         // re‐pivot if you have spriteRotation
+         var fromOrigin = Matrix4x4.CreateTranslation(pivot);
+         var rotZ       = Matrix4x4.CreateRotationZ(SpriteRotation);
+         var aroundP    = fromOrigin * rotZ * Matrix4x4.CreateTranslation(-pivot);
 
-        var scaleMat = Matrix4x4.CreateScale(Scale);
-        var translation = Matrix4x4.CreateTranslation(Position);
+         // world translate
+         var trans = Matrix4x4.CreateTranslation(Position);
 
-        var newPivot =  Vector3.Transform(pivot, (rotateAroundCenter * aspectScale * scaleMat));
-        var toCenter2 = Matrix4x4.CreateTranslation(-newPivot);
-        var rotation2 =  Matrix4x4.CreateRotationZ(SpriteRotation) ; 
-        var fromCenter2 = Matrix4x4.CreateTranslation(newPivot);
-        var rotateAroundPivot =  toCenter2  * rotation2  * fromCenter2 ;
-
-        // Final transform: Scale -> Rotate around center -> Translate
-        LocalTransform = Matrix4x4.Transpose(  rotateAroundCenter * aspectScale*  scaleMat * rotateAroundPivot * translation);
+        LocalTransform = Matrix4x4.Transpose(
+            toOrigin
+          * billY * billZ
+          * scaleMat
+          * aroundP
+          * trans
+        );
     }
 
 }

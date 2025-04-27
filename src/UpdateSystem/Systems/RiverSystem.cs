@@ -27,7 +27,7 @@ namespace Rift.UpdateSystem.Systems
         {
             foreach (var entity in entities)
             {
-
+                if (!entity.IsAlive) continue;
                 var river = entity.Get<RiverComponent>();
                 var stateMachine = entity.Get<RiverStateMachineComponent>();
 

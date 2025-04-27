@@ -262,13 +262,13 @@ namespace Rift.Components.FiniteStateMachines
                     break;
 
                 case PlayerState.Walking:
-                    if (controllerComponent.WasDashPressed && _canDash)
-                    {
+                    if (controllerComponent.WasDashPressed && _canDash) {
                         Fire(PlayerTrigger.StartDash);
                         // Add particle system animation if player started dashing
                         Vector3 direction = -Vector3.Normalize(
                                                 playerEntity.Get<MovementComponent>().Velocity);
                         direction += Vector3.UnitY;
+                        string material = playerEntity.Get<CharacterComponent>().Team == Teams.FireTeam ? "Red" : "Blue";
                         Entity ps = EntityFactory.CreateParticleSystem(playerEntity.Get<TransformComponent>().Position,
                                                 direction,      // Particle direction
                                                 10f,            // Particle speed
@@ -279,8 +279,9 @@ namespace Rift.Components.FiniteStateMachines
                                                 5f,             // Particle speed spread
                                                 (float)Math.PI / 4, // Direction spread [radians]
                                                 .4f,            // Particle lifetime spread [s]
-                                                .05f);          // Particle scale spread
-                                                                // Make sure the particle system always has the same position as the player
+                                                .05f,           // Particle scale spread   
+                                                material);      // Color of the particles
+                        // Make sure the particle system always has the same position as the player
                         ps.Set<TransformComponent>(playerEntity.Get<TransformComponent>());
                     }
                     else if (controllerComponent.Direction.LengthSquared() < GameConfig.Epsilon)

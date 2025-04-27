@@ -67,7 +67,7 @@ public class TerrainGenerator
 
         if (area == Rift.Enums.Areas.Middle)
         {
-            fillFactor = fillFactor / 10; // Middle area has less fill factor
+            fillFactor = fillFactor / 6; // Middle area has less fill factor
         }
 
         int totalCells = rows * cols;

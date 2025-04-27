@@ -33,6 +33,7 @@ public sealed class AnimationRenderSystem : AEntitySetSystem<GameTime>
 
         foreach (ref readonly Entity entity in entities)
         {
+            if (!entity.IsAlive) continue;
             ref AnimationRuntimeComponent anim = ref entity.Get<AnimationRuntimeComponent>();
 
             if (!anim.IsSkeletal)

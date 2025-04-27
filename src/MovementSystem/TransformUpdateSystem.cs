@@ -26,6 +26,7 @@ public class TransformUpdateSystem : AEntitySetSystem<GameTime>
     
 
         foreach (var entity in entities){
+            if (!entity.IsAlive) continue;
             TransformComponent transform = entity.Get<TransformComponent>();
             transform.Update();
         }

@@ -28,6 +28,7 @@ namespace Rift.UpdateSystem.Systems
         {
             foreach (var altarEntity in entities)
             {
+                if (!altarEntity.IsAlive) continue;
                 var altarComponent = altarEntity.Get<AltarComponent>();
                 var transformComponent = altarEntity.Get<TransformComponent>();
 

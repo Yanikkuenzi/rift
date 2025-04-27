@@ -32,6 +32,7 @@ public class DynamicBodyTransformUpdateSystem : AEntitySetSystem<GameTime>
 
         foreach (Entity entity in entities)
         {
+            if (!entity.IsAlive) continue;
             TransformComponent transform = entity.Get<TransformComponent>();
             MovementComponent movement = entity.Get<MovementComponent>();
             DynamicPhysicsComponent physics = entity.Get<DynamicPhysicsComponent>();
