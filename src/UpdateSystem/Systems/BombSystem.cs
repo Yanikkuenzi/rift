@@ -120,16 +120,14 @@ namespace Rift.UpdateSystem.Systems
                     break;
 
                 case BombState.Expired:
-                    if (entity.Has<KinematicPhysicsComponent>())
-                    {
+                    if (entity.Has<KinematicPhysicsComponent>()) {
                         var kinematicComponent = entity.Get<KinematicPhysicsComponent>();
                         physicsSimulation.PhysicsSim.Bodies.Remove(kinematicComponent.Body.Handle);
                         physicsSimulation.RemoveKinematicPhysicsEntity(entity);
                         entity.Remove<KinematicPhysicsComponent>();
                     }
 
-                    if (entity.Has<DynamicPhysicsComponent>())
-                    {
+                    if (entity.Has<DynamicPhysicsComponent>()) {
                         var dynamicComponent = entity.Get<DynamicPhysicsComponent>();
                         physicsSimulation.PhysicsSim.Bodies.Remove(dynamicComponent.Body.Handle);
                         physicsSimulation.RemoveDynamicPhysicsEntity(entity);

@@ -37,6 +37,7 @@ namespace Rift.UpdateSystem.Systems
 
             foreach (ref readonly Entity entity in entities)
             {
+                if (!entity.IsAlive) continue;
                 bool isKeyboard = entity.Has<KeyboardControllerComponent>();
                 bool isGamePad = entity.Has<GamepadControllerComponent>();
 

@@ -29,6 +29,7 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
 
         foreach (var entity in entities)
         {
+            if (!entity.IsAlive) continue;
             TransformComponent transform = entity.Get<TransformComponent>();
 
             if (entity.Has<TargetComponent>())
