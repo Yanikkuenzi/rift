@@ -74,6 +74,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass;
         var draws = new List<(Matrix4x4 local, Matrix4x4 world, Vector2 frame, string key)>();
         foreach (ref readonly Entity e in entities)
         {
+            if (!e.IsAlive) continue;
             ref var statusComp = ref e.Get<StatusBarComponent>();
             ref var xf         = ref e.Get<TransformComponent>();
 

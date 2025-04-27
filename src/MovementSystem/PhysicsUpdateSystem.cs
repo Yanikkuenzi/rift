@@ -34,6 +34,7 @@ namespace Rift
 
             foreach (var entity in entities)
             {
+                if (!entity.IsAlive) continue;
                 MovementComponent movement = entity.Get<MovementComponent>();
                 TransformComponent transform = entity.Get<TransformComponent>();
                 DynamicPhysicsComponent physics = entity.Get<DynamicPhysicsComponent>();

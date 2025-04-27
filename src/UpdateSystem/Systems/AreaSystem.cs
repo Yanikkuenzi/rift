@@ -42,9 +42,10 @@ namespace Rift.UpdateSystem.Systems
         private void SpawnItems(Random random, ref readonly ReadOnlySpan<Entity> entities)
         {
 
-            foreach (var enitity in entities)
+            foreach (var entity in entities)
             {
-                var area = enitity.Get<AreaComponent>();
+                if (!entity.IsAlive) continue;
+                var area = entity.Get<AreaComponent>();
 
                 if ((area == null) || (!area.SpawnTriggered))
                 {

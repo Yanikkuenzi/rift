@@ -24,6 +24,7 @@ public class InputMovementUpdateSystem : AEntitySetSystem<GameTime>
         foreach (Entity entity in entities)
         {
 
+            if (!entity.IsAlive) continue;
             MovementComponent movementComponent = entity.Get<MovementComponent>();
 
             // Commected out because dead code

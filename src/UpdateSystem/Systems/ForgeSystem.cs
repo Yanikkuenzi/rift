@@ -41,7 +41,7 @@ namespace Rift.UpdateSystem.Systems
 
             foreach (var entity in entities)
             {
-
+                if (!entity.IsAlive) continue;
                 var transform = entity.Get<TransformComponent>();
                 var forge = entity.Get<ForgeComponent>();
 
