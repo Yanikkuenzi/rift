@@ -338,7 +338,7 @@
       },
       { 
         "Key": "orb1",
-        "Path": "Items/Orb1.obj",
+        "Path": "Items/orb_new.obj",
         "Animation": false,
         "Skeletal": false
 
