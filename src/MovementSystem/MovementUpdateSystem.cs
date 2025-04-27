@@ -10,8 +10,7 @@ using Vector3 = System.Numerics.Vector3;
 public class MovementUpdateSystem : AEntitySetSystem<GameTime>
 {
 
-    private Vector3 _itemOffset = Vector3.UnitY;
-    private Vector3 _bombOffset = Vector3.UnitY;
+    private float _itemOffset = 1f;
 
     public MovementUpdateSystem(World world) : base(
         world.GetEntities()
@@ -46,19 +45,21 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
                 // Player does not carry an item
                 if (itemMaybe.HasValue)
                 {
-
                     Entity itemEntity = itemMaybe.Value;
                     TransformComponent itemTransform = itemEntity.Get<TransformComponent>();
-                    itemTransform.Position = transform.Position + _itemOffset; // change this to place the item in front of the player
-
+                    // Place the carried item in the player's hands
+                    itemTransform.Position = transform.Position + 
+                                                Vector3.UnitY + 
+                                                _itemOffset * transform.Forward;
                 }
                 else if (bombMaybe.HasValue)
                 {
-
                     Entity bombEntity = bombMaybe.Value;
                     TransformComponent bombTransform = bombEntity.Get<TransformComponent>();
-                    bombTransform.Position = transform.Position + _bombOffset; // change this to place the item in front of the player
-
+                    // Place the carried bomb in the player's hands
+                    bombTransform.Position = transform.Position + 
+                                                Vector3.UnitY + 
+                                                _itemOffset * transform.Forward;
                 }
             }
         }
