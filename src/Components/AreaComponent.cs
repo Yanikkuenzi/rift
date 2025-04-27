@@ -229,8 +229,6 @@ namespace Rift.Components
                     throw new ArgumentOutOfRangeException("area_type", _area_type, null);
             }
 
-
-
             RenderComponent characterRenderComponent = new RenderComponent(
                             "cube",
                             "MatBlinn"
@@ -251,14 +249,12 @@ namespace Rift.Components
                         new Vector3(0.75f)
             );
 
-
-
             EntityFactory.CreateCharacterEntity(playerTransformComponent1.Position, Matrix.Identity,
                                                 playerTransformComponent1.Scale, name1, player_1, material,
-                                                characterRenderComponent, team, true);
+                                                characterRenderComponent, team, _area_type == Enums.Areas.Fire);
             EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity,
                                                 playerTransformComponent2.Scale, name2, player_2, material,
-                                                characterRenderComponent, team, false);
+                                                characterRenderComponent, team, true);
         }
         private void CreateForges()
         {
