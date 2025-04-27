@@ -313,7 +313,6 @@ namespace Rift.Components
 
             var statusBarComponentForge2 = new StatusBarComponent(statusBarsForge2);
 
-
             entityForge1.Set(transformComponentForge1);
             entityForge1.Set(renderForgeInstanceComponent1);
             entityForge1.Set(forgeComponent1);
