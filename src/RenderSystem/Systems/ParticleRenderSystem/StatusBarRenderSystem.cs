@@ -64,6 +64,12 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass;
         var context     = DX11Params.Singleton.Context;
         var assetLoader = AssetLoader.Singleton;
 
+        // Hovering animation
+        const float amplitude = 0.001f;
+        const float frequency = 0.5f;
+        float t = (float)gameTime.TotalGameTime.TotalSeconds;
+        float bob = amplitude * MathF.Sin(2 * MathF.PI * frequency * t);
+
         // collect all active bars
         var draws = new List<(Matrix4x4 local, Matrix4x4 world, Vector2 frame, string key)>();
         foreach (ref readonly Entity e in entities)
@@ -72,8 +78,18 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass;
             ref var xf         = ref e.Get<TransformComponent>();
 
             foreach (var sb in statusComp.StatusBars)
-                if (sb.IsActive)
-                    draws.Add((sb.LocalTransform, xf.WorldMatrix, sb.SpriteIndex, sb.SpriteSheetKey));
+            {
+                if (!sb.IsActive) continue;
+                var world = xf.WorldMatrix;
+                var local = sb.LocalTransform;
+                if (sb.Animate)
+                {
+                    // apply bob only to flagged bars
+                    var bobOffset = Matrix4x4.CreateTranslation(0, bob, 0);
+                    local = bobOffset * local;
+                }
+                draws.Add((local, world, sb.SpriteIndex, sb.SpriteSheetKey));
+            }
         }
 
         // batch by sheet key
