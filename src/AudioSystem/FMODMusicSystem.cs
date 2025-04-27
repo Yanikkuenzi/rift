@@ -48,9 +48,9 @@ namespace Rift.AudioSystem
                 //{ EGameState.Loading, "event:/Music/MenuMusic" },
                 { EGameState.Tutorial, "event:/Music/Tutorial Music" },
                 { EGameState.Playing, "event:/Music/Gameplay Music" },
-                { EGameState.Pausing, "event:/Music/UI Screens" },
-                { EGameState.VictoryFire, "event:/Music/Fire Victory Loop" }, // Added victory music events
-                { EGameState.VictoryWater, "event:/Music/Water Victory Loop" }, // Added victory music events
+                //{ EGameState.Pausing, "event:/Music/UI Screens" },
+                //{ EGameState.VictoryFire, "event:/Music/Gameplay Music" }, // Added victory music events
+                //{ EGameState.VictoryWater, "event:/Music/Gameplay Music" }, // Added victory music events
                 { EGameState.Final, "event:/Music/UI Screens" }
             };
             

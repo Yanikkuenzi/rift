@@ -2,6 +2,8 @@ using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
+using Rift.AudioSystem;
+using Rift.Config;
 
 namespace Rift.Components.FiniteStateMachines
 {
@@ -46,6 +48,7 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
                 .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered ItemInteraction State");
                     TutorialServices.InitializeItemInteraction();
+                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
                 });
 
             _stateMachine.Configure(TutorialState.ForgeInteraction)
@@ -54,6 +57,7 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
                 .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered ForgeInteraction State");
                     TutorialServices.InitializeForgeInteraction();
+                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
                 });
 
             _stateMachine.Configure(TutorialState.CraftingInteraction)
@@ -61,6 +65,7 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(TutorialTrigger.Previous, TutorialState.ForgeInteraction)
                 .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered CraftingInteraction State");
                     TutorialServices.InitializeCraftingInteraction();
+                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
                 });
 
                 _stateMachine.Configure(TutorialState.AltarInteraction)
@@ -69,6 +74,7 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
                 .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered AltarInteraction State");
                     TutorialServices.InitializeAltarInteraction();
+                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
                 });
 
             _stateMachine.Configure(TutorialState.BombsInteraction)
@@ -77,6 +83,7 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
                 .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered BombsInteraction State");
                     TutorialServices.InitializeBombsInteraction();
+                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
                 });
 
             _stateMachine.Configure(TutorialState.RiverBombsInteraction)
@@ -85,17 +92,24 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
                 .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered RiverBombsInteraction State");
                     TutorialServices.InitializeRiverBombsInteraction();
+                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
                 });
 
         
             _stateMachine.Configure(TutorialState.Completed)
                 .Permit(TutorialTrigger.Next, TutorialState.RestartMenu)
                  .Permit(TutorialTrigger.Previous, TutorialState.RiverBombsInteraction)
-                .OnEntry(() => Logger.Leroy("Tutorial").Information("Entered Completed State"));
+                .OnEntry(() => {
+                    Logger.Leroy("Tutorial").Information("Entered Completed State");
+                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
+                });
 
             _stateMachine.Configure(TutorialState.RestartMenu)
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
-                .OnEntry(() => Logger.Leroy("Tutorial").Information("Entered Restart State"));
+                .OnEntry(() => {
+                    Logger.Leroy("Tutorial").Information("Entered Restart State");
+                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
+                });
 
 
 

@@ -125,8 +125,8 @@ public class TutorialScreen : IScreenBase{
         float availableSpace = ImGui.GetWindowHeight();
         float startPosY = (availableSpace - totalButtonHeight) * 0.5f;
 
-        ImGui.SetCursorPosY(startPosY); // <-- Center vertically!
-
+        ImGui.SetCursorPosY(startPosY); 
+        
         ImGui.SetCursorPosX(cursorPosX);
         if (ImGui.ImageButton("Main Menu", mainMenuTex, buttonSize))
         {

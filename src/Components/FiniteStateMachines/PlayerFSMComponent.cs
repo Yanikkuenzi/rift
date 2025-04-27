@@ -7,6 +7,7 @@ using Vector3 = System.Numerics.Vector3;
 
 using Rift.Components.Render;
 using DefaultEcs;
+using Rift.AudioSystem;
 
 
 // There are many bugs here, I will fix them once merged probabily 
@@ -111,6 +112,7 @@ namespace Rift.Components.FiniteStateMachines
                         animationRuntime.SetAnimation("TorsoWalkNoCarry", true);
                     }
                     animationRuntime.SetSpeed(2.0f);
+                    
                 });
             _stateMachine.Configure(PlayerState.Stunned)
                 .Permit(PlayerTrigger.StopStunn, PlayerState.Idle)
@@ -270,6 +272,8 @@ namespace Rift.Components.FiniteStateMachines
                 case PlayerState.Walking:
                     if (controllerComponent.WasDashPressed && _canDash) {
                         Fire(PlayerTrigger.StartDash);
+                        if (playerEntity.Get<CharacterComponent>().Team == Teams.FireTeam)FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.DashFire, playerEntity.Get<TransformComponent>().Position);
+                        else FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.DashWater, playerEntity.Get<TransformComponent>().Position);
                         // Add particle system animation if player started dashing
                         Vector3 direction = -Vector3.Normalize(
                                                 playerEntity.Get<MovementComponent>().Velocity);
