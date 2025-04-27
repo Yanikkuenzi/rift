@@ -16,6 +16,9 @@ namespace Rift.Components.FiniteStateMachines
           private KeyboardState previousKeyboardState;
 
           public EGameState previousState;
+
+          public AltarState waterAltarState = AltarState.Empty;
+          public AltarState fireAltarState = AltarState.Empty;
           public GameStateMachineComponent() : base(EGameState.Menu)
           {
 
