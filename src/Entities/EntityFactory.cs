@@ -44,12 +44,11 @@ public static class EntityFactory
         var physicsSimulation = PhysicsSimulation.Singleton;
         var entity = CreateEmptyEntity();
 
-
         var animationComponent = new AnimationRuntimeComponent("Character", true, 1);
         var transformComponent = new TransformComponent(position, rotation, scale);
         // var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
         var movementComponent = new MovementComponent(GameConfig.Player.BaseMovementSpeed);
-        var characterComponent = new CharacterComponent(player, Rift.Enums.Teams.FireTeam, characterName, 1);
+        var characterComponent = new CharacterComponent(player, team, characterName, 1);
         var stateMachineComponent = new PlayerStateMachineComponent(characterComponent);
         stateMachineComponent.animationRuntime = animationComponent;
         if (isGamePad)
@@ -250,12 +249,12 @@ public static class EntityFactory
     public static Entity CreateParticleSystem(Vector3 position, Vector3 direction, float speed, float spawnRate,
                                                 float particleLifetime, float scale, float systemLifetime = Single.MaxValue,
                                                 float speedSpread = 0, float directionSpread = 0,
-                                                float particleLifetimeSpread = 0, float scaleSpread = 0)
+                                                float particleLifetimeSpread = 0, float scaleSpread = 0, string material = "DarkGray")
     {
         Entity entity = CreateEmptyEntity();
         ParticleSystemComponent particleSystemComponent = new ParticleSystemComponent(direction, speed, particleLifetime,
                                                                         scale, spawnRate, speedSpread, directionSpread,
-                                                                        particleLifetimeSpread, scaleSpread);
+                                                                        particleLifetimeSpread, scaleSpread, material);
         TransformComponent transformComponent = new TransformComponent(position, Matrix4x4.Identity, Vector3.One);
         ParticleSystemStateMachineComponent stateMachineComponent = new ParticleSystemStateMachineComponent(systemLifetime);
 
@@ -267,10 +266,9 @@ public static class EntityFactory
     }
 
     public static Entity CreateParticle(Vector3 position, Vector3 scale,
-                                        Vector3 velocity, float lifetime)
+                                        Vector3 velocity, float lifetime, string material = "DarkGray")
     {
         string physicsShapeKey = "particle";
-        string material = "Red";
         var physicsSimulation = PhysicsSimulation.Singleton;
 
         // Create entity, components and add them to the entity

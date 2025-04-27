@@ -13,12 +13,13 @@ namespace Rift.Components
         public float ParticleLifetime; // Lifetime of the particles in seconds
         public float ParticleLifetimeSpread; // Lifetime of the particles in seconds
         public float SpawnRate; // Expected number of particles per second
-        public float Scale; // Expected number of particles per second
-        public float ScaleSpread; // Expected number of particles per second
+        public float Scale; // Size of the particles
+        public float ScaleSpread; // Spread of the scale of the particles
+        public string Material; // Expected number of particles per second
 
         public ParticleSystemComponent(Vector3 direction, float speed, float particleLifetime, float scale,
                                         float spawnRate, float speedSpread = 0f, float directionSpread = 0f,
-                                        float particleLifetimeSpread = 0f, float scaleSpread = 0f) {
+                                        float particleLifetimeSpread = 0f, float scaleSpread = 0f, string material = "DarkGray") {
             Direction = direction;
             DirectionSpread = directionSpread;
             Speed = speed;
@@ -28,7 +29,7 @@ namespace Rift.Components
             SpawnRate = spawnRate;
             Scale = scale;
             ScaleSpread = scaleSpread;
+            Material = material;
         }
-
     }
 }

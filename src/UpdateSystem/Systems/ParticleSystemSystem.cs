@@ -65,7 +65,11 @@ namespace Rift.UpdateSystem.Systems
                                                             * MathF.Tan(phi);
 
                             Vector3 velocity = Vector3.Normalize(ps.Direction + perturbationDirection) * speed;
-                            EntityFactory.CreateParticle(transform.Position, Vector3.One * scale, velocity, lifetime);
+                            EntityFactory.CreateParticle(transform.Position, 
+                                                        Vector3.One * scale,
+                                                        velocity,
+                                                        lifetime,
+                                                        ps.Material);
                         }
                         break;
 
