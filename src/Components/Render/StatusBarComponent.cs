@@ -20,6 +20,7 @@ public class StatusBar{
     public Matrix4x4 LocalTransform { get; private set; }
     public float   SpriteRotation { get; }
     public Vector2 SpriteIndex;
+    public bool Animate { get; set; } = false;
 
     // store which sheet this bar uses:
     public string  SpriteSheetKey { get; }
@@ -28,12 +29,13 @@ public class StatusBar{
     private readonly Vector2 _spriteUVScale;
     private readonly Vector2 _spritePixelSize;
 
-    public StatusBar(Vector3 position, float scale, string spriteSheetName, Vector2 spriteIndex, float spriteRotation = 0f){
+    public StatusBar(Vector3 position, float scale, string spriteSheetName, Vector2 spriteIndex, bool animate, float spriteRotation = 0f){
         Position        = position;
         Scale           = scale;
         SpriteSheetKey  = spriteSheetName;
         SpriteIndex     = spriteIndex;
         SpriteRotation  = spriteRotation;
+        Animate = animate;
 
         // grab the UV-scale (SpriteSize/ImgSize) from loader
         _spriteUVScale = AssetLoader.Singleton.GetSpriteSheetUVScale(spriteSheetName);
