@@ -172,5 +172,23 @@ namespace Rift.Components
 
             return _itemBuffer.Items.Any(item => item.ItemType == type);
         }
+
+        public (Enums.ItemTypes? First, Enums.ItemTypes? Second) GetItemBufferTypes()
+        {
+            // grab the backing list
+            var items = _itemBuffer.Items;
+
+            // first slot
+            Enums.ItemTypes? first = null;
+            if (items.Count > 0)
+                first = items[0].ItemType;
+
+            // second slot
+            Enums.ItemTypes? second = null;
+            if (items.Count > 1)
+                second = items[1].ItemType;
+
+            return (first, second);
+        }
     }
 }
