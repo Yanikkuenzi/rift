@@ -27,6 +27,8 @@ public class MovementSystemManager
     private ParticleSystemSystem _particleSystemSystem;
     private RiverSystem _riverSystem;
 
+    private TutorialServices _tutorialServices;
+
 
     public ISystem<GameTime> MovementUpdateSystem;
 
@@ -48,6 +50,7 @@ public class MovementSystemManager
         _nodeAnimationUpdateSystem = new NodeAnimationUpdateSystem(world);
         _particleSystem = new ParticleSystem(world);
         _particleSystemSystem = new ParticleSystemSystem(world);
+        TutorialServices.Initialize(_areaSystem, world);
 
         MovementUpdateSystem = new SequentialSystem<GameTime>(
             _playerFSMUpdateSystem,

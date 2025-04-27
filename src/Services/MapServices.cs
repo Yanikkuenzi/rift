@@ -359,4 +359,6 @@ public class MapServices
         foreach (var entity in _world.GetEntities().With<KinematicPhysicsComponent>().AsEnumerable())
             entity.Dispose();
     }
+
+    
 }

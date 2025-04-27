@@ -51,11 +51,7 @@ namespace Rift.UpdateSystem.Systems
                     continue;
                 }
 
-                // disable spawning items in tutorial state
-                if (GameState.GetGameStateFSM().CurrentState == EGameState.Tutorial)
-                {
-                    return;
-                }
+                
 
                 SpawnItem(Enums.ItemTypes.Coal, area, random);
                 SpawnItem(Enums.ItemTypes.Iron, area, random);
@@ -68,7 +64,7 @@ namespace Rift.UpdateSystem.Systems
             }
         }
 
-        private void SpawnItem(Enums.ItemTypes itemType, AreaComponent area, Random random)
+        public void SpawnItem(Enums.ItemTypes itemType, AreaComponent area, Random random)
         {
             Vector3 randomPosition = area._itemGrid.GetRandomFreePosition();
 
