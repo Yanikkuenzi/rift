@@ -51,6 +51,11 @@ public class RestartScreen : IScreenBase{
     if (ImGui.Begin("RestartMenu", windowFlags))
     {
         float cursorPosX = (ImGui.GetWindowWidth() - buttonSize.X) * 0.5f;
+        float totalButtonHeight = buttonSize.Y * 3 + ImGui.GetStyle().ItemSpacing.Y * 2; // 3 buttons + 2 spacings
+        float availableSpace = ImGui.GetWindowHeight();
+        float startPosY = (availableSpace - totalButtonHeight) * 0.5f;
+
+    ImGui.SetCursorPosY(startPosY); 
 
         ImGui.SetCursorPosX(cursorPosX);
         if (ImGui.ImageButton("Restart Game", restartGameTex, buttonSize))
