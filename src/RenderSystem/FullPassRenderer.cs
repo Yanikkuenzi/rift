@@ -44,7 +44,7 @@ namespace Rift.RenderSystem
 
             _uiRenderSystem = new UIRenderSystem();
             // _textureRenderer = new TextureRenderSystem(cameraBuffer);
-            _debugRenderSystem = new DebugRenderSystem();
+            //_debugRenderSystem = new DebugRenderSystem();
             CreateBuffers();
         }
 
@@ -60,9 +60,9 @@ namespace Rift.RenderSystem
             _deferredRenderSystem.Update(gameTime);
             // _textureRenderer.Draw();
 
-            //_statusBarRenderSystem.Draw(gameTime);
+            _statusBarRenderSystem.Update(gameTime);
 
-           _debugRenderSystem.Draw(gameTime);
+           //_debugRenderSystem.Draw(gameTime);
             _uiRenderSystem.Draw(gameTime);
 
             DX11Params.Singleton.SwapChain.Present(1, PresentFlags.None);
