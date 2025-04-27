@@ -285,8 +285,6 @@ namespace Rift.UpdateSystem.Systems
             impulse.X = diff.X / t;
             impulse.Z = diff.Z / t; */
 
-
-
             float gravity = GameConfig.Gravity;
             float launchSpeed = 10f;
             ComputeBallisticVelocityConstantSpeed(transformStart.Position, transformEnd.Position, gravity, launchSpeed, out Vector3 launchVelocity);

@@ -19,8 +19,6 @@ namespace Rift.UpdateSystem.Systems
 {
     public class PlayerFSMUpdateSystem : AEntitySetSystem<GameTime>
     {
-
-
         public PlayerFSMUpdateSystem(World world) : base(
             world.GetEntities()
             .With<MovementComponent>()
@@ -29,8 +27,7 @@ namespace Rift.UpdateSystem.Systems
             .Or<GamepadControllerComponent>()
             .Or<ForgeComponent>()
             .AsSet()
-            )
-        {
+            ) {
         }
 
 
@@ -213,6 +210,7 @@ namespace Rift.UpdateSystem.Systems
         public void AimBomb(BaseControllerComponent controller, CharacterComponent character)
         {
             if (!character.Bomb.HasValue) return;
+            if (!character.Bomb.Value.Has<BombStateMachineComponent>()) return;
 
             BombStateMachineComponent bombFSM = character.Bomb.Value.Get<BombStateMachineComponent>();
             // Don't need to do anything if the player is not aiming at the moment
