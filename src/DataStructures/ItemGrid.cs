@@ -293,7 +293,7 @@ namespace Rift.DataStructures
 
         public bool PlaceSecondaryItem(Entity entity)
         {
-            if (isOccupied && !hasSecondaryItem)
+            if (!hasSecondaryItem)
             {
                 hasSecondaryItem = true;
                 return true;

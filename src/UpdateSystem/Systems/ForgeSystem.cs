@@ -138,7 +138,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, forge.deposit1, forge.deposit2);
+                    Vector3 pos = GetAlternatePosition(ref alternateOutput, forge.deposit1, forge.deposit2);
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box itemBox = new Box(pos.X, pos.Y, pos.Z);
@@ -170,7 +170,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, forge.deposit1, forge.deposit2);
+                    Vector3 pos = GetAlternatePosition(ref alternateOutput, forge.deposit1, forge.deposit2);
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box itemBox = new Box(pos.X, pos.Y, pos.Z);
@@ -208,7 +208,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("bomb", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, forge.deposit1, forge.deposit2);
+                    Vector3 pos = GetAlternatePosition(ref alternateOutput, forge.deposit1, forge.deposit2);
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box bombBox = new Box(pos.X, pos.Y, pos.Z);
@@ -234,7 +234,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("bomb", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, forge.deposit1, forge.deposit2);
+                    Vector3 pos = GetAlternatePosition(ref alternateOutput, forge.deposit1, forge.deposit2);
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box bombBox = new Box(pos.X, pos.Y, pos.Z);
@@ -271,11 +271,11 @@ namespace Rift.UpdateSystem.Systems
         }
 
         // Alternate between output item location
-        private Vector3 GetAlternatePosition(Vector3 basePosition, ref bool alternateFlag, Vector3 optionA, Vector3 optionB)
+        private Vector3 GetAlternatePosition(ref bool alternateFlag, Vector3 optionA, Vector3 optionB)
         {
             Vector3 offset = alternateFlag ? optionA : optionB;
             alternateFlag = !alternateFlag;
-            offset.Y = 2.0f;
+            offset.Y += 2.0f;
             return  offset;
         }
 
@@ -367,6 +367,14 @@ namespace Rift.UpdateSystem.Systems
                     statusBarComponent.StatusBars[5].SpriteIndex = oreType2;
                 }
             }
+
+            // Recompute sprite transform
+            statusBarComponent.StatusBars[0].SetLocalTransform();
+            statusBarComponent.StatusBars[1].SetLocalTransform();
+
+            statusBarComponent.StatusBars[3].SetLocalTransform();
+            statusBarComponent.StatusBars[4].SetLocalTransform();
+            statusBarComponent.StatusBars[5].SetLocalTransform();
         }
 
         private (Vector2 idx3, Vector2 idx5A, Vector2 idx5B) GetBasicForgeOreCombos(Enums.ItemTypes ore)

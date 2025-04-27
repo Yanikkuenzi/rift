@@ -452,16 +452,16 @@ namespace Rift.Components
             var deposit_bomb2 = Vector3.Zero;
 
             if (_area_type == Areas.Fire) {
-                deposit_orb1 = _itemGrid.PlaceEntity(entityDepositOrb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.35)).Item2;
-                deposit_orb2 = _itemGrid.PlaceEntity(entityDepositOrb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.45)).Item2; 
-                deposit_bomb1 = _itemGrid.PlaceEntity(entityDepositBomb1,0, (int)(GameConfig.Area.TeamAreaWidth * 0.55)).Item2;
-                deposit_bomb2 = _itemGrid.PlaceEntity(entityDepositBomb2,0, (int)(GameConfig.Area.TeamAreaWidth * 0.65)).Item2;
+                deposit_orb1 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.35)).Item2;
+                deposit_orb2 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.45)).Item2; 
+                deposit_bomb1 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb1,0, (int)(GameConfig.Area.TeamAreaWidth * 0.55)).Item2;
+                deposit_bomb2 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb2,0, (int)(GameConfig.Area.TeamAreaWidth * 0.65)).Item2;
 
             } else if (_area_type == Areas.Water) {
-                deposit_orb1 = _itemGrid.PlaceEntity(entityDepositOrb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.65)).Item2;
-                deposit_orb2 = _itemGrid.PlaceEntity(entityDepositOrb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.55)).Item2;
-                deposit_bomb1 = _itemGrid.PlaceEntity(entityDepositBomb1,0, (int)(GameConfig.Area.TeamAreaWidth * 0.45)).Item2;
-                deposit_bomb2 = _itemGrid.PlaceEntity(entityDepositBomb2,0, (int)(GameConfig.Area.TeamAreaWidth * 0.35)).Item2;
+                deposit_orb1 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.65)).Item2;
+                deposit_orb2 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.55)).Item2;
+                deposit_bomb1 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb1,0, (int)(GameConfig.Area.TeamAreaWidth * 0.45)).Item2;
+                deposit_bomb2 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb2,0, (int)(GameConfig.Area.TeamAreaWidth * 0.35)).Item2;
 
             }
             
@@ -494,25 +494,36 @@ namespace Rift.Components
             
             entityDepositOrb1.Set(renderDepositOrbInstanceComponent1);
             entityDepositOrb1.Set(transformDepositOrb1);
+
             entityDepositOrb2.Set(renderDepositOrbInstanceComponent2);
             entityDepositOrb2.Set(transformDepositOrb2);
 
             
             entityDepositBomb1.Set(renderDepositBombInstanceComponent1);
             entityDepositBomb1.Set(transformDepositBomb1);
+
             entityDepositBomb2.Set(renderDepositBombInstanceComponent2);
             entityDepositBomb2.Set(transformDepositBomb2);
 
-            var renderKeyDeposit = new RenderKeyComponent();
-            renderKeyDeposit.renderComponent = depositStation;
-            entityDepositOrb1.Set(renderKeyDeposit);
-            entityDepositOrb2.Set(renderKeyDeposit);
-            entityDepositBomb1.Set(renderKeyDeposit);
-            entityDepositBomb2.Set(renderKeyDeposit);
+            var renderKeyDeposit1 = new RenderKeyComponent();
+            renderKeyDeposit1.renderComponent = depositStation;
+            entityDepositOrb1.Set(renderKeyDeposit1);
+
+            var renderKeyDeposit2 = new RenderKeyComponent();
+            renderKeyDeposit2.renderComponent = depositStation;
+            entityDepositOrb2.Set(renderKeyDeposit2);
+
+            var renderKeyDeposit3 = new RenderKeyComponent();
+            renderKeyDeposit3.renderComponent = depositStation;
+            entityDepositBomb1.Set(renderKeyDeposit3);
+
+            var renderKeyDeposit4 = new RenderKeyComponent();
+            renderKeyDeposit4.renderComponent = depositStation;
+            entityDepositBomb2.Set(renderKeyDeposit4);
 
              if (!_physicsSimulation.hasShape("depositBox"))
             {
-                Box depositBox = new Box(transformDepositOrb1.Scale.X, transformDepositOrb1.Scale.Y, transformDepositOrb1.Scale.Z);
+                Box depositBox = new Box(transformDepositOrb1.Scale.X/2f, transformDepositOrb1.Scale.Y/2f, transformDepositOrb1.Scale.Z/2f);
                 _physicsSimulation.AddShape("depositBox", depositBox);
 
             }
@@ -523,7 +534,7 @@ namespace Rift.Components
             _physicsSimulation.AddStaticEntity(entityDepositBomb2, "depositBox", new Vector3(transformDepositBomb2.Position.X, transformDepositBomb2.Position.Y, transformDepositBomb2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
 
             forgeComponent1.deposit1 = transformDepositOrb1.Position;
-            forgeComponent1.deposit2 = transformDepositOrb1.Position;
+            forgeComponent1.deposit2 = transformDepositOrb2.Position;
             forgeComponent2.deposit1 = transformDepositBomb1.Position;
             forgeComponent2.deposit2 = transformDepositBomb2.Position;
 
