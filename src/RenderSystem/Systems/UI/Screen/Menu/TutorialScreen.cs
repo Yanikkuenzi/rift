@@ -44,13 +44,24 @@ public class TutorialScreen : IScreenBase{
                 DrawTutorialImage("TUT2Item");
                 break;
             case TutorialState.ForgeInteraction:
-                ImGui.Image(AssetLoader.Singleton.GetImGuiPointer("UIStartGame"), new Vector2(1920, 1080), new Vector2(0, 0), new Vector2(1, 1));
+                DrawTutorialImage("TUT3Forge");
                 break;
             case TutorialState.CraftingInteraction:
-                
+                DrawTutorialImage("TUT4Crafting");
                 break;
             case TutorialState.AltarInteraction:
-            
+                DrawTutorialImage("TUT5Altar");
+                break;
+
+            case TutorialState.BombsInteraction:
+                DrawTutorialImage("TUT6Bomb");
+                break;
+            case TutorialState.RiverBombsInteraction:
+                DrawTutorialImage("TUT7River");
+                break;
+
+            case TutorialState.Completed:
+                DrawTutorialImage("TUT8Final");
                 break;
 
             case TutorialState.RestartMenu:

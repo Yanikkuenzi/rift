@@ -93,6 +93,48 @@
             "Type": "dds",
             "UI": true,
             "AddToArray": false
+        },
+        {
+            "Key": "TUT3Forge",
+            "Path": "TUT3Forge.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "TUT4Crafting",
+            "Path": "TUT4Crafting.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "TUT5Altar",
+            "Path": "TUT5Altar.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "TUT6Bomb",
+            "Path": "TUT6Bomb.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "TUT7River",
+            "Path": "TUT7River.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "TUT8Final",
+            "Path": "TUT8Final.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
         }
 
         
