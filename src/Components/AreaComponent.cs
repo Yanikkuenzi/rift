@@ -281,9 +281,19 @@ namespace Rift.Components
 
             var entityForge1 = _world.CreateEntity();
             var entityForge2 = _world.CreateEntity();
+            var forge1Pos = Vector3.Zero;
+            var forge2Pos = Vector3.Zero;
+            
+            if (_area_type == Areas.Water) {
+                forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, (int)(GameConfig.Area.TeamAreaWidth*0.75)).Item2;
+                forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, (int)(GameConfig.Area.TeamAreaWidth*0.25)).Item2;
+                
+            } else if (_area_type == Areas.Fire) {
+                
+                forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, (int)(GameConfig.Area.TeamAreaWidth*0.25)).Item2;
+                forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, (int)(GameConfig.Area.TeamAreaWidth*0.75)).Item2;
 
-            var forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, 12).Item2;
-            var forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, 18).Item2;
+            }
 
             TransformComponent transformComponentForge1 = new TransformComponent(
                             new Vector3(_position_offest.X + forge1Pos.X, _position_offest.Y + forge1Pos.Y, _position_offest.Z + forge1Pos.Z),

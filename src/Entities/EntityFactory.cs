@@ -56,11 +56,11 @@ public static class EntityFactory
             PlayerIndex playerIndex = PlayerIndex.One;
             if (Rift.Enums.Players.Player2 == player)
             {
-                playerIndex = PlayerIndex.Two;
+                playerIndex = PlayerIndex.Three;
             }
             else if (Rift.Enums.Players.Player3 == player)
             {
-                playerIndex = PlayerIndex.Three;
+                playerIndex = PlayerIndex.Two;
             }
             else if (Rift.Enums.Players.Player4 == player)
             {
@@ -71,8 +71,8 @@ public static class EntityFactory
         }
         else
         {
-            var controller = new KeyboardControllerComponent();
-            entity.Set(controller);
+            //var controller = new KeyboardControllerComponent();
+            //entity.Set(controller);
         }
 
         entity.Set(transformComponent);
