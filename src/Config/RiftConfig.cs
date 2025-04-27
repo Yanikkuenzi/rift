@@ -29,16 +29,16 @@ namespace Rift.Config
             public static float BaseMovementSpeed = 10.0f;
             public static float DashSpeed = 20.0f;
 
-            public static double DashCoolDown = 1.5;
+            public static double DashCoolDown = 3;
             public static float CarryingSpeedMultiplier = 0.7f;
         }
 
         public static class Forge
         {
-            public static float heatDuration = 30f;
+            public static float heatDuration = 20f;
 
             // for now 1 simple value, might add new ones depending on items
-            public static float craftingDuration = 15f;
+            public static float craftingDuration = 10f;
         }
 
 
