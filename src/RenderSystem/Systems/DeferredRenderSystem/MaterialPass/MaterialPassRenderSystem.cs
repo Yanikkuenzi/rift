@@ -31,7 +31,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
             _beginDrawSystem = new ActionSystem<GameTime>(BeginDraw);
             MaterialPassDrawSystem = new SequentialSystem<GameTime>(
                 _beginDrawSystem,
-                // new AnimationRenderSystem(world),
+                new AnimationRenderSystem(world),
                 new MaterialInstanceRenderSystem(world)
             );
         }

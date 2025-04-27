@@ -126,7 +126,7 @@ float4 PS(PS_INPUT input) : SV_Target
         float attenuation = 1.0 / (distance * distance);
 
 
-        float3 radiance = PointLightBuffer[i].Color * attenuation ;
+        float3 radiance = PointLightBuffer[i].Color * attenuation * 15;
 
         float NDF = DistributionGGX(N, H, roughness);
         float G = GeometrySmith(N, V, L, roughness);

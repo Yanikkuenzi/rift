@@ -53,7 +53,6 @@ PS_OUTPUT PS(VS_OUTPUT input)
 
     // Store Albedo and Opacity in Albedo render target
     output.Albedo = float4(material.Albedo, material.Opacity);
-    output.Albedo = float4(0.0, 1.0, 0.0, 1.0);
     // Store Normal (Encoded in world space)
     output.Normal = float4(normalize(input.NormalWS) * 0.5 + 0.5, 0.0);
 

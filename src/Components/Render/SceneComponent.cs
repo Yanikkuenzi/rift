@@ -87,7 +87,7 @@ public class AnimationRuntimeComponent
 
     private string CurrentAnimationName; 
 
-    public int MaterialIndex = 0;
+    public int MaterialIndex = 1;
 
 
     public bool IsSkeletal;
