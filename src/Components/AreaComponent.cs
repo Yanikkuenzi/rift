@@ -281,13 +281,13 @@ namespace Rift.Components
             var forge2Pos = Vector3.Zero;
             
             if (_area_type == Areas.Water) {
-                forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, (int)(GameConfig.Area.TeamAreaWidth*0.75)).Item2;
-                forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, (int)(GameConfig.Area.TeamAreaWidth*0.25)).Item2;
+                forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, (int)(GameConfig.Area.TeamAreaWidth*0.77)).Item2;
+                forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, (int)(GameConfig.Area.TeamAreaWidth*0.23)).Item2;
                 
             } else if (_area_type == Areas.Fire) {
                 
-                forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, (int)(GameConfig.Area.TeamAreaWidth*0.25)).Item2;
-                forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, (int)(GameConfig.Area.TeamAreaWidth*0.75)).Item2;
+                forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, (int)(GameConfig.Area.TeamAreaWidth*0.23)).Item2;
+                forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, (int)(GameConfig.Area.TeamAreaWidth*0.77)).Item2;
 
             }
 
@@ -523,7 +523,7 @@ namespace Rift.Components
 
              if (!_physicsSimulation.hasShape("depositBox"))
             {
-                Box depositBox = new Box(transformDepositOrb1.Scale.X/2f, transformDepositOrb1.Scale.Y/2f, transformDepositOrb1.Scale.Z/2f);
+                Box depositBox = new Box(transformDepositOrb1.Scale.X, transformDepositOrb1.Scale.Y, transformDepositOrb1.Scale.Z);
                 _physicsSimulation.AddShape("depositBox", depositBox);
 
             }

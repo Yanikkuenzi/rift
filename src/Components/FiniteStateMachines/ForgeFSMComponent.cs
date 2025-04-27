@@ -4,6 +4,7 @@ using Rift.Config;
 using System.Runtime.InteropServices;
 using Vector3 = System.Numerics.Vector3;
 using DefaultEcs;
+using Rift.AudioSystem;
 
 namespace Rift.Components.FiniteStateMachines
 {
@@ -265,6 +266,9 @@ namespace Rift.Components.FiniteStateMachines
                 ItemStateMachineComponent craftedItemState = craftedItem.Value.Get<ItemStateMachineComponent>();
                 craftedItemState.lockedForge = false;
                 craftedItemState.Update(stateMachine, craftedItem.Value);
+                characterEntity.Get<PlayerStateMachineComponent>().PickupItem(craftedItem.Value, false);
+                var position = characterEntity.Get<TransformComponent>().Position;
+                FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PickUp, position);
             }
             else
             {
@@ -280,6 +284,9 @@ namespace Rift.Components.FiniteStateMachines
                 BombStateMachineComponent craftedBombState = craftedBomb.Value.Get<BombStateMachineComponent>();
                 craftedBombState.lockedForge = false;
                 craftedBombState.Update(stateMachine, craftedBomb.Value);
+                characterEntity.Get<PlayerStateMachineComponent>().PickupItem(craftedBomb.Value, true);
+                var position = characterEntity.Get<TransformComponent>().Position;
+                FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PickUp, position);
             }
         }
 

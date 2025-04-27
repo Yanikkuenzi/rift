@@ -129,6 +129,7 @@ namespace Rift.Components.FiniteStateMachines
         {
             if (CanPickupItem())
             {
+
                 if (!isBomb)
                 {
                     _isBomb = false;
@@ -138,6 +139,7 @@ namespace Rift.Components.FiniteStateMachines
                     TransformComponent transformComponent = entity.Get<TransformComponent>();
                     AreaComponent area = AreaComponent.GetAreaetAreaOfGlobalPosition(transformComponent.Position);
                     area._itemGrid.RemoveEntity(transformComponent.Position);
+                    Logger.Maddie("Depositing").Information("now removed from grid");
 
                     // Take item away from other player
                     Logger.Bruce($"Player {Player.Name}").Information("Now Carrying an Item");
@@ -148,6 +150,10 @@ namespace Rift.Components.FiniteStateMachines
                     _isBomb = true;
                     Player.Bomb = entity;
                     Logger.Maddie($"Player {Player.Name}").Information("Now Carrying a Bomb");
+                    
+                    TransformComponent transformComponent = entity.Get<TransformComponent>();
+                    AreaComponent area = AreaComponent.GetAreaetAreaOfGlobalPosition(transformComponent.Position);
+                    area._itemGrid.RemoveEntity(transformComponent.Position);
                 }
                 if (CurrentState == PlayerState.Walking || CurrentState == PlayerState.Dashing)
                 {

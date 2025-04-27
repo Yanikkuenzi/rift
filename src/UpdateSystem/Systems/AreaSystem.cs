@@ -137,7 +137,7 @@ namespace Rift.UpdateSystem.Systems
             Box itemBox = new Box(itemTransformComponent.Scale.X, itemTransformComponent.Scale.Y, itemTransformComponent.Scale.Z);
             physicsSimulation.AddShape("item", itemBox);
 
-            EntityFactory.CreateItem(
+            Entity item = EntityFactory.CreateItem(
             itemTransformComponent.Position,
             Matrix.Identity,
             itemTransformComponent.Scale,
@@ -147,6 +147,14 @@ namespace Rift.UpdateSystem.Systems
             itemType,
             renderComponent
             );
+
+            (bool placed, _) = area._itemGrid.PlaceEntity(item, itemTransformComponent.Position);
+
+            if (!placed)
+            {
+                Logger.Aimen("Item").Error($"Failed to place item {itemType} at {itemTransformComponent.Position} in area {area._area_type}");
+                throw new Exception($"Failed to place item {itemType} at {itemTransformComponent.Position} in area {area._area_type}");
+            }
         }
     }
 }

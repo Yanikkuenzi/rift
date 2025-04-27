@@ -153,15 +153,6 @@ public static class EntityFactory
 
         physicsSimulation.AddKinematicEntity(entity, physicsShapeKey, physicsPos, CollisionLayerMask.Item | CollisionLayerMask.Sensor, PhysicsObjectType.Item);
 
-        AreaComponent area = AreaComponent.GetAreaetAreaOfGlobalPosition(position);
-        (bool placed, _) = area._itemGrid.PlaceEntity(entity, position);
-
-        if (!placed)
-        {
-            Logger.Aimen("Item").Error($"Failed to place item {itemType} at {position} in area {area._area_type}");
-            throw new Exception($"Failed to place item {itemType} at {position} in area {area._area_type}");
-        }
-
         return entity;
 
     }
