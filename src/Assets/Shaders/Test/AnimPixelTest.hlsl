@@ -1,3 +1,10 @@
+cbuffer MaterialBuffer : register(b0)
+{
+    float materialIndex;
+    float3 _padding;
+};
+
+
 struct VS_OUTPUT
 {
     float4 PositionCS : SV_POSITION;
@@ -39,7 +46,7 @@ StructuredBuffer<MaterialData> Materials : register(t1);
 
 PS_OUTPUT PS(VS_OUTPUT input)
 {
-    MaterialData material = Materials[0];
+    MaterialData material = Materials[materialIndex];
     
     
     PS_OUTPUT output;

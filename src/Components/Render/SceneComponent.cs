@@ -87,6 +87,8 @@ public class AnimationRuntimeComponent
 
     private string CurrentAnimationName; 
 
+    public int MaterialIndex = 0;
+
 
     public bool IsSkeletal;
     public AnimationRuntimeComponent(string sceneName, bool isSkeletal = false, int startIndex = 0){
