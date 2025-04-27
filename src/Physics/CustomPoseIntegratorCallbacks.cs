@@ -18,6 +18,7 @@ public struct CustomPoseIntegratorCallbacks : IPoseIntegratorCallbacks
     /// </summary>
     public float AngularDamping;
 
+    public CollidableProperty<PhysicsObjectType> _physicsObjectTypes;
 
     /// <summary>
     /// Gets how the pose integrator should handle angular velocity integration.
@@ -39,6 +40,8 @@ public struct CustomPoseIntegratorCallbacks : IPoseIntegratorCallbacks
     /// </summary>
     public readonly bool IntegrateVelocityForKinematics => false;
 
+
+
     public void Initialize(Simulation simulation)
     {
         //In this demo, we don't need to initialize anything.
@@ -51,11 +54,12 @@ public struct CustomPoseIntegratorCallbacks : IPoseIntegratorCallbacks
     /// <param name="gravity">Gravity to apply to dynamic bodies in the simulation.</param>
     /// <param name="linearDamping">Fraction of dynamic body linear velocity to remove per unit of time. Values range from 0 to 1. 0 is fully undamped, while values very close to 1 will remove most velocity.</param>
     /// <param name="angularDamping">Fraction of dynamic body angular velocity to remove per unit of time. Values range from 0 to 1. 0 is fully undamped, while values very close to 1 will remove most velocity.</param>
-    public CustomPoseIntegratorCallbacks(Vector3 gravity, float linearDamping = .0f, float angularDamping = .0f) : this()
+    public CustomPoseIntegratorCallbacks(Vector3 gravity, CollidableProperty<PhysicsObjectType> physicsObjectTypes, float linearDamping = .0f, float angularDamping = .0f) : this()
     {
         Gravity = gravity;
         LinearDamping = linearDamping;
         AngularDamping = angularDamping;
+        _physicsObjectTypes = physicsObjectTypes;
     }
 
     Vector3Wide gravityWideDt;
@@ -98,6 +102,45 @@ public struct CustomPoseIntegratorCallbacks : IPoseIntegratorCallbacks
         //Note that these are SIMD operations and "Wide" types. There are Vector<float>.Count lanes of execution being evaluated simultaneously.
         //The types are laid out in array-of-structures-of-arrays (AOSOA) format. That's because this function is frequently called from vectorized contexts within the solver.
         //Transforming to "array of structures" (AOS) format for the callback and then back to AOSOA would involve a lot of overhead, so instead the callback works on the AOSOA representation directly.
+
+        /* var linearX = velocity.Linear.X;
+        var linearY = velocity.Linear.Y;
+        var linearYnew = velocity.Linear.Y;
+        var linearZ = velocity.Linear.Z;
+
+
+        for (int i = 0; i < Vector<float>.Count; ++i)
+        {
+            if (integrationMask[i] == -1)
+            {
+                int bodyId = bodyIndices[i];
+                var bodyHandle = new BodyHandle(bodyId);
+                var type = _physicsObjectTypes[bodyHandle];
+
+                if (type == PhysicsObjectType.Particle)
+                {
+                    linearYnew = linearY.WithElement(i, (linearY[i] - Gravity.Y * dt[i]) * linearDampingDt[i]);
+                }
+                else
+                {
+                    linearYnew = linearY.WithElement(i, (linearY[i] + Gravity.Y * dt[i]) * linearDampingDt[i]);
+                }
+
+                // Apply damping manually
+                linearX = linearX.WithElement(i, linearX[i] * linearDampingDt[i]);
+                linearZ = linearZ.WithElement(i, linearZ[i] * linearDampingDt[i]);
+            }
+            else
+            {
+                Logger.Aimen("Physics").Information($"Skipping body {bodyIndices[i]} with mask {integrationMask[i]}");
+            }
+        }
+
+        // After loop: write back modified vectors
+        velocity.Linear.X = linearX;
+        velocity.Linear.Y = linearYnew;
+        velocity.Linear.Z = linearZ; */
+
         velocity.Linear = (velocity.Linear + gravityWideDt) * linearDampingDt;
         velocity.Angular = velocity.Angular * angularDampingDt;
     }

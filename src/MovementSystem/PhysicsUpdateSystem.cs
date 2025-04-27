@@ -55,6 +55,8 @@ namespace Rift
                     return;
                 }
 
+
+
                 Vector3 currentVelocity = bodyReference.Velocity.Linear;
 
                 Vector3 horizontalCurrent = new Vector3(currentVelocity.X, 0, currentVelocity.Z);
@@ -71,6 +73,13 @@ namespace Rift
 
                 Vector3 impulse = force * deltaTime; // Calculates impulse: I = f*t
                 Vector3 impulseCorrected = impulse * correctionFacotr * deltaTime; // Adjusts the impulse to make it smoother
+
+                // Check if PhysicalType is floating
+                if (physicsSimulation.PhysicsObjectTypes[bodyHandle] == PhysicsObjectType.FloatingObject)
+                {
+                    // Apply floating force
+                    impulseCorrected += new Vector3(0, 1.5f * GameConfig.Gravity * deltaTime, 0); // Adjust the Y value for floating force
+                }
 
                 bodyReference.ApplyLinearImpulse(impulseCorrected);
 
