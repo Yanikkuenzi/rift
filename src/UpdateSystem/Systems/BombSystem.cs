@@ -120,14 +120,16 @@ namespace Rift.UpdateSystem.Systems
                     break;
 
                 case BombState.Expired:
-                    if (entity.Has<KinematicPhysicsComponent>()) {
+                    if (entity.Has<KinematicPhysicsComponent>())
+                    {
                         var kinematicComponent = entity.Get<KinematicPhysicsComponent>();
                         physicsSimulation.PhysicsSim.Bodies.Remove(kinematicComponent.Body.Handle);
                         physicsSimulation.RemoveKinematicPhysicsEntity(entity);
                         entity.Remove<KinematicPhysicsComponent>();
                     }
 
-                    if (entity.Has<DynamicPhysicsComponent>()) {
+                    if (entity.Has<DynamicPhysicsComponent>())
+                    {
                         var dynamicComponent = entity.Get<DynamicPhysicsComponent>();
                         physicsSimulation.PhysicsSim.Bodies.Remove(dynamicComponent.Body.Handle);
                         physicsSimulation.RemoveDynamicPhysicsEntity(entity);
@@ -337,7 +339,7 @@ namespace Rift.UpdateSystem.Systems
             {
                 // No solution: the target is too far or launch speed is too small
                 // increase the launch speed
-                ComputeBallisticVelocityConstantSpeed(start, target, gravityMagnitude, launchSpeed * 2, out launchVelocity);
+                ComputeBallisticVelocityConstantSpeed(start, target, gravityMagnitude, launchSpeed * 1.2f, out launchVelocity);
                 return true;
             }
 

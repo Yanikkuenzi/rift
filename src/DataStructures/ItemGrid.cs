@@ -192,13 +192,19 @@ namespace Rift.DataStructures
         }
 
 
-        // Deletes things/* 
-        /*         public Entity PickUpEntity(int x, int y)
-                {
-                    numItems--;
-                    RemoveEntity(x, y);
-                    return grid[x, y].PickUpItem();
-                } */
+        public (bool, Vector3) PlaceSecondaryEntity(Entity entity, int row, int col)
+        {
+            if (grid[row, col].PlaceSecondaryItem(entity))
+            {
+                return (true, new Vector3(grid[row, col].x_pos, 0, grid[row, col].y_pos));
+            }
+            else
+            {
+                Logger.Aimen("Grid").Error($"Could not place secondary entity at {row}, {col}.");
+                return (false, new Vector3(0, 0, 0));
+            }
+        }
+
 
         public bool RemoveEntity(int row, int col)
         {
@@ -218,9 +224,30 @@ namespace Rift.DataStructures
             }
         }
 
+
+        public bool RemoveSecondaryEntity(int row, int col)
+        {
+            if (grid[row, col].hasSecondaryItem)
+            {
+                grid[row, col].hasSecondaryItem = false;
+                return true;
+            }
+            else
+            {
+                Logger.Aimen("Grid").Error($"Could not find secondary entity at {row}, {col}.");
+                return false;
+            }
+        }
+
         public bool RemoveEntity(Vector3 position)
         {
             var (row, col) = GetNearestCell(position);
+
+            if (grid[row, col].hasSecondaryItem)
+            {
+                return RemoveSecondaryEntity(row, col);
+            }
+
             return RemoveEntity(row, col);
         }
     }
@@ -234,6 +261,8 @@ namespace Rift.DataStructures
         public float col;
 
         public bool isOccupied;
+
+        public bool hasSecondaryItem;
 
         public Entity? entity { get; private set; } // is this needed ?
 
@@ -262,15 +291,15 @@ namespace Rift.DataStructures
             return true;
         }
 
-        /*         public Entity PickUpItem()
-                {
-
-                    if (!entity.HasValue)
-                    {
-                        //Logger.Bruce("Grid").Error("This should not happen");
-                    }
-                    return entity.Value;
-                } */
+        public bool PlaceSecondaryItem(Entity entity)
+        {
+            if (isOccupied && !hasSecondaryItem)
+            {
+                hasSecondaryItem = true;
+                return true;
+            }
+            return false;
+        }
 
         public void RemoveItem()
         {
