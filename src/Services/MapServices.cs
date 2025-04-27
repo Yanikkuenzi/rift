@@ -310,30 +310,43 @@ public class MapServices
     public void DestroyAll()
     {
         // This function is called when the map is restarted or when the game is reset. So it should start on a clean slate.
-
-        foreach (var entity in _world.GetEntities().With<MapComponent>().AsEnumerable())
+        var physicsSimulation = PhysicsSimulation.Singleton;
+        foreach (var entity in _world.GetEntities().With<StaticPhysicsComponent>().AsEnumerable())
         {
-            entity.Dispose();
+            physicsSimulation.RemoveStaticPhysicsEntity(entity);
         }
 
-        foreach (var entity in _world.GetEntities().With<AreaComponent>().AsEnumerable())
-            entity.Dispose();
+        foreach (var entity in _world.GetEntities().With<DynamicPhysicsComponent>().AsEnumerable())
+        {
+            physicsSimulation.RemoveDynamicPhysicsEntity(entity);
+        }
+
+        foreach (var entity in _world.GetEntities().With<KinematicPhysicsComponent>().AsEnumerable())
+        {
+            physicsSimulation.RemoveKinematicPhysicsEntity(entity);
+        }
+
+        foreach (var entity in _world.GetEntities().With<CharacterComponent>().AsEnumerable())
+        {
+            EntityFactory.DestroyCharacter(entity);
+        }
 
         foreach (var entity in _world.GetEntities().With<ItemComponent>().AsEnumerable())
         {
             EntityFactory.DestoryItem(entity);
         }
 
+        foreach (var entity in _world.GetEntities().With<MapComponent>().AsEnumerable())
+            entity.Dispose();
+
+        foreach (var entity in _world.GetEntities().With<AreaComponent>().AsEnumerable())
+            entity.Dispose();
+
         foreach (var entity in _world.GetEntities().With<ForgeComponent>().AsEnumerable())
             entity.Dispose();
 
         foreach (var entity in _world.GetEntities().With<AltarComponent>().AsEnumerable())
             entity.Dispose();
-
-        foreach (var entity in _world.GetEntities().With<CharacterComponent>().AsEnumerable())
-        {
-            EntityFactory.DestroyCharacter(entity);
-        }
 
         foreach (var entity in _world.GetEntities().With<DecorationComponent>().AsEnumerable())
             entity.Dispose();
@@ -350,13 +363,8 @@ public class MapServices
         foreach (var entity in _world.GetEntities().With<RenderKeyComponent>().AsEnumerable())
             entity.Dispose();
 
-        foreach (var entity in _world.GetEntities().With<StaticPhysicsComponent>().AsEnumerable())
-            entity.Dispose();
 
-        foreach (var entity in _world.GetEntities().With<DynamicPhysicsComponent>().AsEnumerable())
-            entity.Dispose();
-
-        foreach (var entity in _world.GetEntities().With<KinematicPhysicsComponent>().AsEnumerable())
-            entity.Dispose();
     }
+
+    
 }

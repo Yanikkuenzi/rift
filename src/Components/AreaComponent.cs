@@ -229,8 +229,6 @@ namespace Rift.Components
                     throw new ArgumentOutOfRangeException("area_type", _area_type, null);
             }
 
-
-
             RenderComponent characterRenderComponent = new RenderComponent(
                             "cube",
                             "MatBlinn"
@@ -251,14 +249,12 @@ namespace Rift.Components
                         new Vector3(0.75f)
             );
 
-
-
             EntityFactory.CreateCharacterEntity(playerTransformComponent1.Position, Matrix.Identity,
                                                 playerTransformComponent1.Scale, name1, player_1, material,
                                                 characterRenderComponent, team, true);
             EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity,
                                                 playerTransformComponent2.Scale, name2, player_2, material,
-                                                characterRenderComponent, team, false);
+                                                characterRenderComponent, team, _area_type == Enums.Areas.Fire);
         }
         private void CreateForges()
         {
@@ -313,26 +309,49 @@ namespace Rift.Components
             renderKey.renderComponent = OrbForgesRenderComponent;
             entityForge1.Set(renderKey);
             entityForge2.Set(renderKey);
-            var statusBarsForge1 = new List<StatusBar> {
-                new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), MathF.PI * 0.5f),
-                new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), MathF.PI * 0.5f),
-                new StatusBar(new Vector3(0, 8f, 0), 2.0f, "SpeechBubbleStatusBar", new Vector2(0, 0)),
-                new StatusBar(new Vector3(-2, 14.5f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0)),
-                new StatusBar(new Vector3(0, 14.5f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0)),
-                new StatusBar(new Vector3(2, 14.5f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0))
-            };
+
+            List<StatusBar> statusBarsForge1;
+            List<StatusBar> statusBarsForge2;
+
+            if (_area_type == Areas.Fire) {
+                statusBarsForge1 = new List<StatusBar> {
+                new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(0, 8f, 0), 2.0f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(-2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // left
+                new StatusBar(new Vector3(0, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // middle
+                new StatusBar(new Vector3(2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true) // right
+                };
+
+                statusBarsForge2 = new List<StatusBar> {
+                new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(0, 8f, 0), 2.0f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(-2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // left
+                new StatusBar(new Vector3(0, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // middle
+                new StatusBar(new Vector3(2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true) // right
+                };
+            } else {
+                statusBarsForge1 = new List<StatusBar> {
+                new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(0, 8f, 0), 2.0f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(0, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(-2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true)
+                };
+
+                statusBarsForge2 = new List<StatusBar> {
+                new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(0, 8f, 0), 2.0f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(0, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(-2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true)
+                };
+            }
 
             var statusBarComponentForge1 = new StatusBarComponent(statusBarsForge1);
-
-            var statusBarsForge2 = new List<StatusBar> {
-                new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), MathF.PI * 0.5f),
-                new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), MathF.PI * 0.5f),
-                new StatusBar(new Vector3(0, 8f, 0), 2.0f, "SpeechBubbleStatusBar", new Vector2(0, 0)),
-                new StatusBar(new Vector3(-2, 14.25f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0)),
-                new StatusBar(new Vector3(0, 14.25f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0)),
-                new StatusBar(new Vector3(2, 14.25f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0))
-            };
-
             var statusBarComponentForge2 = new StatusBarComponent(statusBarsForge2);
 
 

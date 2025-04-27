@@ -68,7 +68,7 @@ protected override void Update(GameTime gameTime, in RenderKeyComponent key,  Re
         BufferManager.Singleton.VSSetStructuredBuffer(context, "normalMatrices", 1);
         BufferManager.Singleton.PSSetStructuredBuffer(context, "materialIndices", 2);
         BufferManager.Singleton.VSSetConstantBuffer(context, "meshOffset", 1);
-
+        MaterialLoaderNew.Singleton.setPixelShaderResources(context);
 
         assetLoader.SetInputLayout(context, renderData.InputLayout);
         context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
@@ -127,7 +127,6 @@ protected override void Update(GameTime gameTime, in RenderKeyComponent key,  Re
             BindFlags = BindFlags.ConstantBuffer,         
             CPUAccessFlags = CpuAccessFlags.Write,        
             MiscFlags = ResourceOptionFlags.None,
-            ByteWidth = (uint) Marshal.SizeOf<Matrix4x4>(), 
             StructureByteStride = 0
         };
         ID3D11Device device = DX11Params.Singleton.Device;

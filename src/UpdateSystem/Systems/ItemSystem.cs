@@ -29,7 +29,7 @@ public class ItemSystem : AEntitySetSystem<GameTime>
 
         foreach (var entity in entities)
         {
-
+            if (!entity.IsAlive) continue;
             var stateMachine = entity.Get<ItemStateMachineComponent>();
             var itemComponent = entity.Get<ItemComponent>();
             var transform = entity.Get<TransformComponent>();

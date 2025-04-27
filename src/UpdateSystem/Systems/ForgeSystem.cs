@@ -41,7 +41,7 @@ namespace Rift.UpdateSystem.Systems
 
             foreach (var entity in entities)
             {
-
+                if (!entity.IsAlive) continue;
                 var transform = entity.Get<TransformComponent>();
                 var forge = entity.Get<ForgeComponent>();
 
@@ -367,14 +367,6 @@ namespace Rift.UpdateSystem.Systems
                     statusBarComponent.StatusBars[5].SpriteIndex = oreType2;
                 }
             }
-
-            // Recompute sprite transform
-            statusBarComponent.StatusBars[0].SetLocalTransform();
-            statusBarComponent.StatusBars[1].SetLocalTransform();
-
-            statusBarComponent.StatusBars[3].SetLocalTransform();
-            statusBarComponent.StatusBars[4].SetLocalTransform();
-            statusBarComponent.StatusBars[5].SetLocalTransform();
         }
 
         private (Vector2 idx3, Vector2 idx5A, Vector2 idx5B) GetBasicForgeOreCombos(Enums.ItemTypes ore)

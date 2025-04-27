@@ -10,7 +10,7 @@ using Vector3 = System.Numerics.Vector3;
 public class MovementUpdateSystem : AEntitySetSystem<GameTime>
 {
 
-    private float _itemOffset = 1f;
+    private float _itemOffset = .7f;
 
     public MovementUpdateSystem(World world) : base(
         world.GetEntities()
@@ -29,6 +29,7 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
 
         foreach (var entity in entities)
         {
+            if (!entity.IsAlive) continue;
             TransformComponent transform = entity.Get<TransformComponent>();
 
             if (entity.Has<TargetComponent>())

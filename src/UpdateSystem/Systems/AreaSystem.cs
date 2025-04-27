@@ -42,20 +42,17 @@ namespace Rift.UpdateSystem.Systems
         private void SpawnItems(Random random, ref readonly ReadOnlySpan<Entity> entities)
         {
 
-            foreach (var enitity in entities)
+            foreach (var entity in entities)
             {
-                var area = enitity.Get<AreaComponent>();
+                if (!entity.IsAlive) continue;
+                var area = entity.Get<AreaComponent>();
 
                 if ((area == null) || (!area.SpawnTriggered))
                 {
                     continue;
                 }
 
-                // disable spawning items in tutorial state
-                if (GameState.GetGameStateFSM().CurrentState == EGameState.Tutorial)
-                {
-                    return;
-                }
+                
 
                 SpawnItem(Enums.ItemTypes.Coal, area, random);
                 SpawnItem(Enums.ItemTypes.Iron, area, random);
@@ -68,7 +65,7 @@ namespace Rift.UpdateSystem.Systems
             }
         }
 
-        private void SpawnItem(Enums.ItemTypes itemType, AreaComponent area, Random random)
+        public void SpawnItem(Enums.ItemTypes itemType, AreaComponent area, Random random)
         {
             Vector3 randomPosition = area._itemGrid.GetRandomFreePosition();
 

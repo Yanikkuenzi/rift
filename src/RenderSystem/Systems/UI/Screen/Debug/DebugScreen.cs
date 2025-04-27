@@ -88,13 +88,15 @@ public class DebugScreen
         foreach (var entry in _entries)
             entry.Draw();
 
+            
         if (ImGui.Button("Vertex Mat")){
-            AssetLoader.Singleton.CompileAndReloadPixelShader("MatBlinn");
+            AssetLoader.Singleton.CompileAndReloadVertexShader("MatBlinn");
         }
 
         if (ImGui.Button("Pixel Mat")){
-            AssetLoader.Singleton.CompileAndReloadVertexShader("MatBlinn");
+            AssetLoader.Singleton.CompileAndReloadPixelShader("MatBlinn");
         }
+
 
         if (ImGui.Button("Pixel Light")){
             AssetLoader.Singleton.CompileAndReloadPixelShader("LightBlinn");
@@ -105,7 +107,7 @@ public class DebugScreen
         }
 
         if (ImGui.Button("Shadow Shader")){
-            AssetLoader.Singleton.CompileAndReloadPixelShader("HDRGammaShadow");
+            AssetLoader.Singleton.CompileAndReloadPixelShader("HDRGamma");
         }
 
 

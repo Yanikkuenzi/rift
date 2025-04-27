@@ -22,6 +22,7 @@ namespace Rift.UpdateSystem.Systems
 
         protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities) {
             foreach (Entity entity in entities) {
+                if (!entity.IsAlive) continue;
                 var ps = entity.Get<ParticleSystemComponent>();
                 var stateMachine = entity.Get<ParticleSystemStateMachineComponent>();
                 var transform = entity.Get<TransformComponent>();

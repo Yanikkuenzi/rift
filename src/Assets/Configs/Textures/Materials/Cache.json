@@ -1,0 +1,47 @@
+{"Caches":{
+    "Albedo":[
+        {
+            "Width": 1024,
+            "Height": 1024,
+            "MipLevels":1,
+            "Format": 98,
+            "Use": true
+        }
+    ],
+    "Normal":[
+        {
+            "Width": 1024,
+            "Height": 1024,
+            "MipLevels": 1,
+            "Format": 83,
+            "Use": true
+        }
+    ],
+    "AO":[
+        {
+            "Width": 1024,
+            "Height": 1024,
+            "MipLevels": 1,
+            "Format": 80,
+            "Use": true
+        }
+    ],
+    "Metallic":[
+        {
+            "Width": 1024,
+            "Height": 1024,
+            "MipLevels": 1,
+            "Format": 80,
+            "Use": true
+        }
+    ],
+    "Roughness":[
+        {
+            "Width": 1024,
+            "Height": 1024,
+            "MipLevels": 1,
+            "Format": 80,
+            "Use": true
+        }
+    ]
+}}

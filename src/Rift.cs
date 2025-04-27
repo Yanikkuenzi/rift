@@ -72,7 +72,9 @@ public class Rift : Game
 
         GameState.GetTutorialStateFSM().UpdateState(gameTime);
 
-        if (GameState.GetGameStateFSM().CurrentState == EGameState.Playing)
+        if (GameState.GetGameStateFSM().CurrentState == EGameState.Playing ||
+           (GameState.GetGameStateFSM().CurrentState == EGameState.Tutorial &&
+           GameState.GetTutorialStateFSM().CurrentState != TutorialState.RestartMenu))
         {
             _movementSystem.MovementUpdateSystem.Update(gameTime);
         }
@@ -112,6 +114,7 @@ public class Rift : Game
         MaterialLoader.Initialize();
         AssetLoader.Initialize();
         GameState.Initialize();
+
         //DebugScreen.Initialize(_world); // must be done before all other render systems
         ItemServices.Initialize(_world);
         ForgeServices.Initialize(_world);
@@ -125,9 +128,8 @@ public class Rift : Game
 
     private void InitializeAimen()
     {
-        Logger.SetActiveUser("Bruce");
+        Logger.SetActiveUser("Aimen");
 
-        Logger.SetActiveUser("Maddie");
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = (int)GameConfig.Graphics.screenWidthDefault;
         _graphics.PreferredBackBufferHeight = (int)GameConfig.Graphics.screenHeightDefault;

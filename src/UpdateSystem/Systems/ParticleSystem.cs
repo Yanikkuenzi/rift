@@ -29,6 +29,7 @@ namespace Rift.UpdateSystem.Systems
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             foreach (Entity entity in entities) {
+                if (!entity.IsAlive) continue;
                 var stateMachine = entity.Get<ParticleStateMachineComponent>();
                 stateMachine.UpdateState(gameTime);
                 // UpdateSprite(entity);

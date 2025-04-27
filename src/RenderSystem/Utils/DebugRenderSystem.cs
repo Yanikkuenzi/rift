@@ -57,13 +57,13 @@ public class DebugRenderSystem
             MaxDepth = 1.0f
         };
 
-        // DrawGBufferViewport(topLeft, "Albedo");
-        // DrawGBufferViewport(topRight, "NormalMetallic");
+        DrawGBufferViewport(topLeft, "Albedo");
+        DrawGBufferViewport(topRight, "NormalMetallic");
         // DrawGBufferViewport(bottomRight, "Position");
         // DrawGBufferDepthStencil(bottomRight);
         // DrawLightViewport(bottomRight);
         // DrawShadowMapDSV(FullScreen);
-        DrawShadowMapDSV(bottomRightSquare);
+        // DrawShadowMapDSV(bottomRightSquare);
         // DrawRenderTargetViewport(bottomRightSquare, "shadowMapDebug");
 
     }

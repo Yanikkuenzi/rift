@@ -35,8 +35,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
             _endComputeDrawSystem = new ActionSystem<GameTime> (EndCompute);
 
             LightPassSystem = new SequentialSystem<GameTime>(
-                _beginComputeDrawSystem,
-                _endComputeDrawSystem,
+                // _beginComputeDrawSystem,
+                // _endComputeDrawSystem,
                 _beginDrawDirectLight,
                 new PointLightRenderSystem(world),
                 //_beginDrawIndirectLight,
@@ -50,7 +50,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
 
         private void BeginDrawDirectLight(GameTime gameTime){
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
-            RenderTargetManager.Singleton.ClearRenderTargets(context, new [] {"lightIndirect", "lightDirect"},  new Color4(0,0,0,0));
+            // RenderTargetManager.Singleton.ClearRenderTargets(context, new [] {"lightIndirect", "lightDirect"},  new Color4(0,0,0,0));
             ID3D11DepthStencilView depthStencilView = RenderTargetManager.Singleton.gBuffer.GetDepthStencil();
             ID3D11RenderTargetView directLightRTV = RenderTargetManager.Singleton.GetRenderTargetView("lightDirect");
             context.ClearRenderTargetView(directLightRTV, new Color4(0,0,0,0));

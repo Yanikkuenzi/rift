@@ -243,7 +243,12 @@ public class PhysicsSimulation
     {
         if (!_staticBodyToEntityMap.TryGetByValue(entity, out StaticHandle handle)) return false;
         entity.Remove<StaticPhysicsComponent>();
-        PhysicsSim.Statics.Remove(handle);
+
+        if (PhysicsSim.Statics.StaticExists(handle))
+        {
+            PhysicsSim.Statics.Remove(handle);
+            entity.Remove<StaticPhysicsComponent>();
+        }
         bool result = _staticBodyToEntityMap.RemoveByKey(handle);
         return result;
     }

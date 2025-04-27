@@ -145,7 +145,29 @@ namespace Rift.Loaders
 
             foreach (var model in config.Models)
             {
+
                 string modelPath = Path.Combine(_rootDirectory, "Assets", "Models", model.Path);
+
+                if (model.Key == "testFurnace"){
+
+                    Logger.Bruce("Textures").Information("Henlo");
+
+                    var scene = importer.ImportFile(modelPath,
+                    PostProcessSteps.Triangulate | PostProcessSteps.JoinIdenticalVertices |
+                    PostProcessSteps.GenerateNormals | PostProcessSteps.FlipWindingOrder | PostProcessSteps.CalculateTangentSpace);
+
+                    Logger.Bruce("Textures").Information($"Meshes: {scene.MeshCount}");
+                    Logger.Bruce("Textures").Information($"Texure: {scene.TextureCount}");
+                    Logger.Bruce("Textures").Information($"Materials:{scene.MaterialCount}");
+
+                    DumpMaterialsAndTextures(scene);
+                    foreach (var material in scene.Materials){
+
+                        Logger.Bruce($"PBR: {material.IsPBRMaterial}"); 
+                    }
+
+                    continue;
+                }
                 if (!File.Exists(modelPath))
                     throw new FileNotFoundException($"Model file not found: {modelPath}");
 
@@ -163,6 +185,55 @@ namespace Rift.Loaders
                
             }
         }
+ public static void DumpMaterialsAndTextures(Scene scene)
+    {
+        if (scene == null)
+        {
+            Console.WriteLine("Scene is null!");
+            return;
+        }
+
+        Console.WriteLine($"Scene has {scene.MaterialCount} materials and {scene.TextureCount} embedded textures.\n");
+
+        for (int matIndex = 0; matIndex < scene.MaterialCount; matIndex++)
+        {
+            var material = scene.Materials[matIndex];
+            Console.WriteLine($"Material #{matIndex}: {material.Name}");
+
+            // List all possible texture types
+            foreach (TextureType textureType in Enum.GetValues(typeof(TextureType)))
+            {
+                int textureCount = material.GetMaterialTextureCount(textureType);
+                if (textureCount == 0)
+                    continue;
+
+                for (int texIndex = 0; texIndex < textureCount; texIndex++)
+                {
+                    if (material.GetMaterialTexture(textureType, texIndex, out TextureSlot slot))
+                    {
+                        string path = slot.FilePath;
+                        string info = path.StartsWith("*") 
+                            ? $"Embedded texture index {path.Substring(1)}"
+                            : $"External file '{path}'";
+
+                        Console.WriteLine($"  - {textureType} [{texIndex}]: {info}");
+                    }
+                }
+            }
+
+            Console.WriteLine();
+        }
+
+        if (scene.TextureCount > 0)
+        {
+            Console.WriteLine("Embedded Textures:");
+            for (int i = 0; i < scene.TextureCount; i++)
+            {
+                var embeddedTex = scene.Textures[i];
+                Console.WriteLine($"  *{i}: Width={embeddedTex.Width}, Height={embeddedTex.Height}, FormatHint={embeddedTex.CompressedFormatHint}");
+            }
+        }
+    }
 
      
 

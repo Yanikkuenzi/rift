@@ -1,4 +1,4 @@
-﻿﻿using Microsoft.Xna.Framework.Input;
+﻿using Microsoft.Xna.Framework.Input;
 using Rift.RenderSystem.Utils;
 using System;
 using System.Numerics;
@@ -19,7 +19,7 @@ namespace Rift.RenderSystem.Buffers
         private Vector3 _cameraTarget = new Vector3(0, 0, 0);
         private Vector3 _cameraUp = Vector3.UnitY;
         private float _cameraSpeed = 10.0f;
-
+        
         private float _aspectRatio;
         public CameraBuffer(ID3D11Device device, float aspectRatio)
         {

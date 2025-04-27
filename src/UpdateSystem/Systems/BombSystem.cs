@@ -285,8 +285,6 @@ namespace Rift.UpdateSystem.Systems
             impulse.X = diff.X / t;
             impulse.Z = diff.Z / t; */
 
-
-
             float gravity = GameConfig.Gravity;
             float launchSpeed = 10f;
             ComputeBallisticVelocityConstantSpeed(transformStart.Position, transformEnd.Position, gravity, launchSpeed, out Vector3 launchVelocity);
@@ -341,7 +339,7 @@ namespace Rift.UpdateSystem.Systems
             {
                 // No solution: the target is too far or launch speed is too small
                 // increase the launch speed
-                ComputeBallisticVelocityConstantSpeed(start, target, gravityMagnitude, launchSpeed * 2, out launchVelocity);
+                ComputeBallisticVelocityConstantSpeed(start, target, gravityMagnitude, launchSpeed * 1.2f, out launchVelocity);
                 return true;
             }
 

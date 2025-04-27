@@ -15,6 +15,7 @@ using BepuPhysics;
 using System.Collections.Generic;
 
 using Vector2 = System.Numerics.Vector2;
+using Rift.Loaders;
 
 public static class EntityFactory
 {
@@ -45,6 +46,12 @@ public static class EntityFactory
         var entity = CreateEmptyEntity();
 
         var animationComponent = new AnimationRuntimeComponent("Character", true, 1);
+        if (team == Teams.FireTeam){
+            animationComponent.MaterialIndex = AssetLoader.Singleton.GetMaterialIndex("Red");
+        }else{
+            animationComponent.MaterialIndex = AssetLoader.Singleton.GetMaterialIndex("Blue");
+
+        }
         var transformComponent = new TransformComponent(position, rotation, scale);
         // var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
         var movementComponent = new MovementComponent(GameConfig.Player.BaseMovementSpeed);
@@ -71,8 +78,8 @@ public static class EntityFactory
         }
         else
         {
-            //var controller = new KeyboardControllerComponent();
-            //entity.Set(controller);
+            var controller = new KeyboardControllerComponent();
+            entity.Set(controller);
         }
 
         entity.Set(transformComponent);

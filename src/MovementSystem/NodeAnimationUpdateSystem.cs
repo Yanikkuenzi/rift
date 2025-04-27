@@ -23,6 +23,7 @@ public class NodeAnimationUpdateSystem : AEntitySetSystem<GameTime>
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         foreach (Entity entity in entities){
+            if (!entity.IsAlive) continue;
             TransformComponent transform = entity.Get<TransformComponent>();
             AnimationRuntimeComponent animationComponent = entity.Get<AnimationRuntimeComponent>();
 
