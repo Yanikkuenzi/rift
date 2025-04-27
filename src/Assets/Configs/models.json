@@ -368,6 +368,12 @@
         "Path": "PlaneGeometry.obj",
         "Animation": false,
         "Skeletal": false
+      },
+      { 
+        "Key": "deposit_station",
+        "Path": "deposit_station.obj",
+        "Animation": false,
+        "Skeletal": false
       }
       
       

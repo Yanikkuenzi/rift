@@ -236,8 +236,8 @@ namespace Rift.Components
                             "MatBlinn"
             );
 
-            var player1Pos = _itemGrid.GetCoordinates(0, 10);
-            var player2Pos = _itemGrid.GetCoordinates(0, 20);
+            var player1Pos = _itemGrid.GetCoordinates(0, 2);
+            var player2Pos = _itemGrid.GetCoordinates(0, (int)(GameConfig.Area.TeamAreaWidth-2));
 
             TransformComponent playerTransformComponent1 = new TransformComponent(
                         new Vector3(_position_offest.X + player1Pos.X, _position_offest.Y + player1Pos.Y + 4, _position_offest.Z + player1Pos.Z),
@@ -413,6 +413,102 @@ namespace Rift.Components
 
             var bombLightEntity = _world.CreateEntity();
             bombLightEntity.Set(bombLightComponent);
+
+            //-------------------------------------- Deposit station creation ------------------------------------
+            
+            var entityDepositOrb1 = _world.CreateEntity();
+            var entityDepositOrb2 = _world.CreateEntity();
+            var entityDepositBomb1 = _world.CreateEntity();
+            var entityDepositBomb2 = _world.CreateEntity();
+
+            RenderComponent depositStation =  new RenderComponent(
+                           "deposit_station",
+                           "MatBlinn"
+           );
+
+           
+            var deposit_orb1 = Vector3.Zero;
+            var deposit_orb2 = Vector3.Zero;
+            var deposit_bomb1 = Vector3.Zero;
+            var deposit_bomb2 = Vector3.Zero;
+
+            if (_area_type == Areas.Fire) {
+                deposit_orb1 = _itemGrid.PlaceEntity(entityDepositOrb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.35)).Item2;
+                deposit_orb2 = _itemGrid.PlaceEntity(entityDepositOrb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.45)).Item2; 
+                deposit_bomb1 = _itemGrid.PlaceEntity(entityDepositBomb1,0, (int)(GameConfig.Area.TeamAreaWidth * 0.55)).Item2;
+                deposit_bomb2 = _itemGrid.PlaceEntity(entityDepositBomb2,0, (int)(GameConfig.Area.TeamAreaWidth * 0.65)).Item2;
+
+            } else if (_area_type == Areas.Water) {
+                deposit_orb1 = _itemGrid.PlaceEntity(entityDepositOrb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.65)).Item2;
+                deposit_orb2 = _itemGrid.PlaceEntity(entityDepositOrb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.55)).Item2;
+                deposit_bomb1 = _itemGrid.PlaceEntity(entityDepositBomb1,0, (int)(GameConfig.Area.TeamAreaWidth * 0.45)).Item2;
+                deposit_bomb2 = _itemGrid.PlaceEntity(entityDepositBomb2,0, (int)(GameConfig.Area.TeamAreaWidth * 0.35)).Item2;
+
+            }
+            
+            TransformComponent transformDepositOrb1 = new TransformComponent(
+                            new Vector3(_position_offest.X + deposit_orb1.X, _position_offest.Y + deposit_orb1.Y, _position_offest.Z + deposit_orb1.Z),
+                            Matrix.Identity,
+                            new Vector3(1.5f)
+            );
+            TransformComponent transformDepositOrb2 = new TransformComponent(
+                            new Vector3(_position_offest.X + deposit_orb2.X, _position_offest.Y + deposit_orb2.Y, _position_offest.Z + deposit_orb2.Z),
+                            Matrix.Identity,
+                            new Vector3(1.5f)
+            );
+            TransformComponent transformDepositBomb1 = new TransformComponent(
+                            new Vector3(_position_offest.X + deposit_bomb1.X, _position_offest.Y + deposit_bomb1.Y, _position_offest.Z + deposit_bomb1.Z),
+                            Matrix.Identity,
+                            new Vector3(1.5f)
+            );
+            TransformComponent transformDepositBomb2 = new TransformComponent(
+                            new Vector3(_position_offest.X + deposit_bomb2.X, _position_offest.Y + deposit_bomb2.Y, _position_offest.Z + deposit_bomb2.Z),
+                            Matrix.Identity,
+                            new Vector3(1.5f)
+            );
+
+            RenderInstanceComponent renderDepositOrbInstanceComponent1 = new RenderInstanceComponent(depositStation, "ForgeBase");
+            RenderInstanceComponent renderDepositOrbInstanceComponent2 = new RenderInstanceComponent(depositStation, "ForgeBase");
+            RenderInstanceComponent renderDepositBombInstanceComponent1 = new RenderInstanceComponent(depositStation, "ForgeBase");
+            RenderInstanceComponent renderDepositBombInstanceComponent2 = new RenderInstanceComponent(depositStation, "ForgeBase");
+
+            
+            entityDepositOrb1.Set(renderDepositOrbInstanceComponent1);
+            entityDepositOrb1.Set(transformDepositOrb1);
+            entityDepositOrb2.Set(renderDepositOrbInstanceComponent2);
+            entityDepositOrb2.Set(transformDepositOrb2);
+
+            
+            entityDepositBomb1.Set(renderDepositBombInstanceComponent1);
+            entityDepositBomb1.Set(transformDepositBomb1);
+            entityDepositBomb2.Set(renderDepositBombInstanceComponent2);
+            entityDepositBomb2.Set(transformDepositBomb2);
+
+            var renderKeyDeposit = new RenderKeyComponent();
+            renderKeyDeposit.renderComponent = depositStation;
+            entityDepositOrb1.Set(renderKeyDeposit);
+            entityDepositOrb2.Set(renderKeyDeposit);
+            entityDepositBomb1.Set(renderKeyDeposit);
+            entityDepositBomb2.Set(renderKeyDeposit);
+
+             if (!_physicsSimulation.hasShape("depositBox"))
+            {
+                Box depositBox = new Box(transformDepositOrb1.Scale.X, transformDepositOrb1.Scale.Y, transformDepositOrb1.Scale.Z);
+                _physicsSimulation.AddShape("depositBox", depositBox);
+
+            }
+
+            _physicsSimulation.AddStaticEntity(entityDepositOrb1, "depositBox", new Vector3(transformDepositOrb1.Position.X, transformDepositOrb1.Position.Y, transformDepositOrb1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
+            _physicsSimulation.AddStaticEntity(entityDepositOrb2, "depositBox", new Vector3(transformDepositOrb2.Position.X, transformDepositOrb2.Position.Y, transformDepositOrb2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
+            _physicsSimulation.AddStaticEntity(entityDepositBomb1, "depositBox", new Vector3(transformDepositBomb1.Position.X, transformDepositBomb1.Position.Y, transformDepositBomb1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
+            _physicsSimulation.AddStaticEntity(entityDepositBomb2, "depositBox", new Vector3(transformDepositBomb2.Position.X, transformDepositBomb2.Position.Y, transformDepositBomb2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
+
+            forgeComponent1.deposit1 = transformDepositOrb1.Position;
+            forgeComponent1.deposit2 = transformDepositOrb1.Position;
+            forgeComponent2.deposit1 = transformDepositBomb1.Position;
+            forgeComponent2.deposit2 = transformDepositBomb2.Position;
+
+            //----------------------------------------------------------------------------------------------
 
 
         }

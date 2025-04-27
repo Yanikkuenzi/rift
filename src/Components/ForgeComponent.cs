@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using DefaultEcs;
 using Rift.Components.FiniteStateMachines;
+using Vector3 = System.Numerics.Vector3;
+using Matrix = System.Numerics.Matrix4x4;
 
 namespace Rift.Components
 {
@@ -53,6 +55,9 @@ namespace Rift.Components
         private readonly Buffer<ItemComponent> _itemBuffer;
         private readonly Buffer<ItemStateMachineComponent> _itemBufferStates;
         private readonly Buffer<Entity> _outputBuffer;
+        public Vector3 deposit1 {get; set;}
+        public Vector3 deposit2 {get;set;}
+        
 
         public ForgeComponent(Enums.ForgeTypes forgeType)
         {
@@ -62,6 +67,8 @@ namespace Rift.Components
             _itemBuffer = new Buffer<ItemComponent>(bufferSize);
             _itemBufferStates = new Buffer<ItemStateMachineComponent>(bufferSize);
             _outputBuffer = new Buffer<Entity>(bufferSize);
+            deposit1 = Vector3.Zero;
+            deposit2 = Vector3.Zero;
         }
 
         // Public accessors for buffer interactions

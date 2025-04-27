@@ -138,7 +138,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1.5f, 0.0f, 0.6f), new Vector3(1.5f, 0.0f, -0.6f));
+                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, forge.deposit1, forge.deposit2);
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box itemBox = new Box(pos.X, pos.Y, pos.Z);
@@ -170,7 +170,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1.5f, 0.0f, 0.6f), new Vector3(1.5f, 0.0f, -0.6f));
+                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, forge.deposit1, forge.deposit2);
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box itemBox = new Box(pos.X, pos.Y, pos.Z);
@@ -179,7 +179,7 @@ namespace Rift.UpdateSystem.Systems
                     Entity craftedItem = EntityFactory.CreateItem(
                         pos,
                         Matrix.Identity,
-                        new Vector3(0.25f),
+                        new Vector3(0.5f),
                         pos,
                         "item",
                         "GreenGlow",
@@ -208,7 +208,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("bomb", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1.5f, 0.0f, 0.6f), new Vector3(1.5f, 0.0f, -0.6f));
+                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, forge.deposit1, forge.deposit2);
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box bombBox = new Box(pos.X, pos.Y, pos.Z);
@@ -234,7 +234,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("bomb", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, new Vector3(1.5f, 0.0f, 0.6f), new Vector3(1.5f, 0.0f, -0.6f));
+                    Vector3 pos = GetAlternatePosition(transform.Position, ref alternateOutput, forge.deposit1, forge.deposit2);
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box bombBox = new Box(pos.X, pos.Y, pos.Z);
@@ -275,7 +275,8 @@ namespace Rift.UpdateSystem.Systems
         {
             Vector3 offset = alternateFlag ? optionA : optionB;
             alternateFlag = !alternateFlag;
-            return basePosition + offset;
+            offset.Y = 2.0f;
+            return  offset;
         }
 
         // Update status bar based on left column of spritesheet
