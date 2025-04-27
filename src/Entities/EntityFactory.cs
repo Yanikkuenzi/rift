@@ -216,7 +216,7 @@ public static class EntityFactory
 
     public static void DestoryItem(Entity entity)
     {
-        Logger.Bruce("Destroying Item").Information("destroyed");
+        Logger.Maddie("Destroying Item").Information("destroyed");
 
 
         var transformComponent = entity.Get<TransformComponent>();
@@ -226,7 +226,7 @@ public static class EntityFactory
 
         if (!removed)
         {
-            Logger.Aimen("Item").Error($"Failed to remove item {entity} from area {area._area_type}");
+            Logger.Maddie("Item").Error($"Failed to remove item {entity} from area {area._area_type}");
             //throw new Exception($"Failed to remove item {entity} from area {area._area_type}");
         }
 

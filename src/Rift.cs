@@ -126,7 +126,7 @@ public class Rift : Game
     private void InitializeAimen()
     {
 
-        Logger.SetActiveUser("Aimen");
+        Logger.SetActiveUser("Maddie");
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = (int)GameConfig.Graphics.screenWidthDefault;
         _graphics.PreferredBackBufferHeight = (int)GameConfig.Graphics.screenHeightDefault;
@@ -147,9 +147,9 @@ public class Rift : Game
 
         // Create shared render component
 
-        var map = MapServices.Singleton;
+        /* var map = MapServices.Singleton;
 
-        map.BuildMap();
+        map.BuildMap(); */
     }
 
     private void InitializeBruceSphereGrid()

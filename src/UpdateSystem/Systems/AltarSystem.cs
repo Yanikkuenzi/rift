@@ -2,7 +2,6 @@ using Microsoft.Xna.Framework;
 
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
-using Rift.Input;
 using Rift.Enums;
 using Rift.Config;
 using System;
@@ -72,6 +71,7 @@ namespace Rift.UpdateSystem.Systems
 
             if (!item.Has<ItemComponent>()) return;
             var itemComponent = item.Get<ItemComponent>();
+            var itemFsm = item.Get<ItemStateMachineComponent>();
             var playerFSMComponent = character.Get<PlayerStateMachineComponent>();
 
             // Check if player is trying to interact
@@ -101,6 +101,8 @@ namespace Rift.UpdateSystem.Systems
         {
             Teams team = characterComponent.Team;
             ItemTypes itemType = itemComponent.ItemType;
+            
+            var itemState = item.Get<ItemStateMachineComponent>();
             int progressPoints = 0;
             
             if (itemType == ItemTypes.OrbSmall)
@@ -120,11 +122,6 @@ namespace Rift.UpdateSystem.Systems
                 return;
             }
 
-
-
-
-            Console.WriteLine($"Crystal");
-
             if (team == Teams.FireTeam)
             {
                 altarComponent.FireProgress += progressPoints;
@@ -137,11 +134,9 @@ namespace Rift.UpdateSystem.Systems
                 HUDDataCollector.Singleton.UpdateWaterProgress(progressPoints);
                 Console.WriteLine($"Water team  crystal deposited. Water progress is now: {altarComponent.WaterProgress}");
             }
+            
             playerFSMComponent.DropItem();
-
-            var itemState = item.Get<ItemStateMachineComponent>();
-        
-            itemState.Fire(ItemTrigger.DestroyItem);
+            EntityFactory.DestoryItem(item);
         }
 
 

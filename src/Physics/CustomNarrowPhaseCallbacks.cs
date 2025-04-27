@@ -92,18 +92,18 @@ public struct CustomNarrowPhaseCallbacks : INarrowPhaseCallbacks
         else if (typeA == PhysicsObjectType.Bomb || typeB == PhysicsObjectType.Bomb)
         {
             // Make bombs bounce and not slide
-            Logger.Aimen("Physics").Information("BOMB FRICTION");
+            //Logger.Aimen("Physics").Information("BOMB FRICTION");
             pairMaterial = new PairMaterialProperties
             {
-                FrictionCoefficient = 2,
-                MaximumRecoveryVelocity = 12f,
-                SpringSettings = new SpringSettings(120f, 0.05f)
+                FrictionCoefficient = 6f,
+                MaximumRecoveryVelocity = 10f,
+                SpringSettings = new SpringSettings(30, 1)
             };
             return true;
         }
         else if (typeA == PhysicsObjectType.Character || typeB == PhysicsObjectType.Character)
         {
-            Logger.Aimen("Physics").Information("CHARACTER FRICTION");
+            //Logger.Aimen("Physics").Information("CHARACTER FRICTION");
             // Collision for Player
             pairMaterial = new PairMaterialProperties
             {

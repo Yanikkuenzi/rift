@@ -6,7 +6,6 @@ using Microsoft.Xna.Framework;
 
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
-using Rift.Input;
 
 // Yanik
 namespace Rift.UpdateSystem.Systems;
@@ -39,6 +38,7 @@ public class ItemSystem : AEntitySetSystem<GameTime>
             if (stateMachine.CurrentState == ItemState.Destroyed)
             {
                 EntityFactory.DestoryItem(entity);
+                Logger.Maddie("Fix").Information("Destroying item");
             }
         }
     }

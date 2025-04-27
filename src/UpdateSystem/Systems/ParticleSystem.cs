@@ -5,7 +5,6 @@ using DefaultEcs;
 using DefaultEcs.System;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
-using Rift.Input;
 using MonoGame.Extended.Particles;
 using Vector2 = System.Numerics.Vector2;
 

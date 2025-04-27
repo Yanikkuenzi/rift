@@ -1,7 +1,6 @@
 //Leroy
 using System;
 using Microsoft.Xna.Framework;
-using Rift.Input;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
 
@@ -43,7 +42,9 @@ namespace Rift.Components.FiniteStateMachines
                     .Permit(EGameTrigger.StartGame, EGameState.Playing)
                     .OnEntry(() => {
                          Logger.Leroy("Game").Information("Entered Loading State");
-                         Fire(EGameTrigger.StartGame);});
+                         Fire(EGameTrigger.StartGame);
+                         MapServices.Singleton.BuildMap();
+                         });
 
                _stateMachine.Configure(EGameState.Tutorial)
                     .Permit(EGameTrigger.LoadGame, EGameState.Loading)
