@@ -28,8 +28,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
 
         private readonly CameraBuffer _camera;
 
-
-
         public MaterialPassRenderSystem MaterialPassRenderSystem;
 
         public LightPassRenderSystem LightPassRenderSystem;
@@ -81,6 +79,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
                 MaterialPassRenderSystem.MaterialPassDrawSystem,
                 _lightUpdateSystem,
                 _skyBoxRenderSystem,
+
                 LightPassRenderSystem.LightPassSystem
 
             );

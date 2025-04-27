@@ -14,7 +14,6 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass
     public class MaterialPassRenderSystem
     {
 
-        private MaterialInstanceRenderSystem _materialInstanceRenderSystem;
         private ID3D11BlendState _blendState;
         private ID3D11RasterizerState _rasterState;
         private ID3D11DepthStencilState _depthStencilState;

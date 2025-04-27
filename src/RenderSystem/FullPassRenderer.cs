@@ -33,7 +33,7 @@ namespace Rift.RenderSystem
 
         private StatusBarRenderSystem _statusBarRenderSystem;
 
-        // private DebugRenderSystem _debugRenderSystem;
+        private DebugRenderSystem _debugRenderSystem;
 
         public FullPassRenderer(World world, CameraBuffer cameraBuffer)
         {
@@ -44,7 +44,7 @@ namespace Rift.RenderSystem
 
             _uiRenderSystem = new UIRenderSystem();
             // _textureRenderer = new TextureRenderSystem(cameraBuffer);
-            // _debugRenderSystem = new DebugRenderSystem();
+            //_debugRenderSystem = new DebugRenderSystem();
             CreateBuffers();
         }
 
@@ -62,7 +62,7 @@ namespace Rift.RenderSystem
 
             _statusBarRenderSystem.Update(gameTime);
 
-        //    _debugRenderSystem.Draw(gameTime);
+           //_debugRenderSystem.Draw(gameTime);
             _uiRenderSystem.Draw(gameTime);
 
             DX11Params.Singleton.SwapChain.Present(1, PresentFlags.None);

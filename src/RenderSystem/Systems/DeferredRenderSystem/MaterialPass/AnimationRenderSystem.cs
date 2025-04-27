@@ -13,6 +13,7 @@ using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
 
+using Vector4 = System.Numerics.Vector4;
 public sealed class AnimationRenderSystem : AEntitySetSystem<GameTime>
 {
 
@@ -51,10 +52,12 @@ public sealed class AnimationRenderSystem : AEntitySetSystem<GameTime>
         foreach (string meshName in anim.MeshNames)
         {
             Matrix4x4 animationTransform = anim.GetCurrentAnimationInstanceMeshTransform(meshName);
-
+            
+            BufferManager.Singleton.UpdateConstantBuffer(context, "animMat", new Vector4(anim.MaterialIndex));
             BufferManager.Singleton.UpdateConstantBuffer(context, "meshTransform", animationTransform);
             BufferManager.Singleton.VSSetConstantBuffer(context, "cameraProjection", 0);
             BufferManager.Singleton.VSSetConstantBuffer(context, "meshTransform", 1);
+            BufferManager.Singleton.PSSetConstantBuffer(context, "animMat",0);
 
             context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
             assetLoader.SetVertexBuffer(context, meshName, 0);
@@ -81,10 +84,14 @@ public sealed class AnimationRenderSystem : AEntitySetSystem<GameTime>
 
             BufferManager.Singleton.UpdateConstantBuffer(context, "meshTransform", animationTransform);
             BufferManager.Singleton.UpdateConstantBuffer(context, "worldTransform", transform.WorldMatrix);
+            BufferManager.Singleton.UpdateConstantBuffer(context, "animMat", new Vector4(anim.MaterialIndex));
+
 
             BufferManager.Singleton.VSSetConstantBuffer(context, "cameraProjection", 0);
             BufferManager.Singleton.VSSetConstantBuffer(context, "meshTransform", 1);
             BufferManager.Singleton.VSSetConstantBuffer(context, "worldTransform", 2);
+            BufferManager.Singleton.PSSetConstantBuffer(context, "animMat",0);
+
 
             BufferManager.Singleton.UpdateStructuredBuffer(context, "nodeWorldMatrices", boneTransforms);
             BufferManager.Singleton.UpdateStructuredBuffer(context, "boneOffsetMatrices", boneOffsets);
@@ -143,5 +150,7 @@ public sealed class AnimationRenderSystem : AEntitySetSystem<GameTime>
         ID3D11Device device = DX11Params.Singleton.Device;
         BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "meshTransform", desc);
         BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "worldTransform", desc);
+        BufferManager.Singleton.createConstantBuffer<Vector4>(device, "animMat", desc);
+
     }
 }

@@ -1,3 +1,10 @@
+cbuffer MaterialBuffer : register(b0)
+{
+    float materialIndex;
+    float3 _padding;
+};
+
+
 struct VS_OUTPUT
 {
     float4 PositionCS : SV_POSITION;
@@ -39,14 +46,13 @@ StructuredBuffer<MaterialData> Materials : register(t1);
 
 PS_OUTPUT PS(VS_OUTPUT input)
 {
-    MaterialData material = Materials[0];
+    MaterialData material = Materials[materialIndex];
     
     
     PS_OUTPUT output;
 
     // Store Albedo and Opacity in Albedo render target
     output.Albedo = float4(material.Albedo, material.Opacity);
-    output.Albedo = float4(0.0, 1.0, 0.0, 1.0);
     // Store Normal (Encoded in world space)
     output.Normal = float4(normalize(input.NormalWS) * 0.5 + 0.5, 0.0);
 

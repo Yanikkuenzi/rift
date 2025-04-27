@@ -38,28 +38,29 @@ struct MaterialData
 StructuredBuffer<MaterialData> Materials : register(t1);
 StructuredBuffer<int> MaterialIndices : register(t2);
 
+Texture2DArray Albedo : register(t12);
+Texture2DArray Normal : register(t13);
+Texture2DArray Metallic : register(t14);
+Texture2DArray Roughness : register(t15);
+Texture2DArray AO : register(t16);
 
+SamplerState Sampler : register(s0);
 
 
 PS_OUTPUT PS(VS_OUTPUT input)
 {
+
+
     MaterialData material = Materials[MaterialIndices[input.InstanceID]];
     
     
     PS_OUTPUT output;
 
-    // Store Albedo and Opacity in Albedo render target
-    output.Albedo = float4(material.Albedo, material.Opacity);
-    // Store Normal (Encoded in world space)
-    // output.Normal = float4(normalize(input.NormalWS) * 0.5 + 0.5, material.Metallic);
+    output.Albedo = float4(material.Albedo.rgb, 1);
     output.Normal = float4(normalize(input.NormalWS) * 0.5 + 0.5, material.Metallic);
 
-
-    // Store Specular Albedo and Shininess
-    output.SpecularShininess = float4(material.SpecularAlbedo, material.Roughness);
-
-    // Store Emission and Ambient Occlusion
-    output.Emission_AO = float4(material.Emission, material.AmbientOcclusion);
+    output.SpecularShininess = float4(float3(1,1,1), material.Roughness);
+    output.Emission_AO = float4(float3(1, 1, 1), material.AmbientOcclusion);
     
     output.Position = float4(input.WorldPos, 1.0);
 
