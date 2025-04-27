@@ -132,7 +132,7 @@ using Vortice.Direct3D11;
             independentBlend: false,
             blendEnable: true,
             src: Blend.One,
-            dst: Blend.InverseSource1Color,
+            dst: Blend.InverseSourceColor,
             op: BlendOperation.Add,
             srcAlpha: Blend.One,
             dstAlpha: Blend.One,

@@ -17,32 +17,32 @@ namespace Rift;
 public class KinematicBodyPhysicsUpdateSystem : AEntitySetSystem<GameTime>
 {
 
-    public KinematicBodyPhysicsUpdateSystem(World world): base(
+    public KinematicBodyPhysicsUpdateSystem(World world) : base(
         world.GetEntities()
         .With<MovementComponent>()
         .With<TransformComponent>()
         .With<KinematicPhysicsComponent>()
         .AsSet()
-        ){
+        )
+    {
     }
     protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
     {
-    float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
-    var physicsSimulation = PhysicsSimulation.Singleton;
+        float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        var physicsSimulation = PhysicsSimulation.Singleton;
 
-    foreach (Entity entity in entities)
-    {
+        foreach (Entity entity in entities)
+        {
 
-        TransformComponent transform = entity.Get<TransformComponent>();
-        KinematicPhysicsComponent physics = entity.Get<KinematicPhysicsComponent>();
+            TransformComponent transform = entity.Get<TransformComponent>();
+            KinematicPhysicsComponent physics = entity.Get<KinematicPhysicsComponent>();
 
-        var bodyHandle = physics.Body.Handle;
-        var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
-        physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
+            var bodyHandle = physics.Body.Handle;
+            var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
+            physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
 
-        bodyReference.Pose.Position = transform.Position;
-
-        }   
+            bodyReference.Pose.Position = transform.Position;
+        }
     }
 }
 

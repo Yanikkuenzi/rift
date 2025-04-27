@@ -12,51 +12,51 @@ using Rift.AudioSystem;
 using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Config;
+using Vector3 = System.Numerics.Vector3;
 
 // Yanik - Update
 namespace Rift.UpdateSystem.Systems
 {
     public class PlayerFSMUpdateSystem : AEntitySetSystem<GameTime>
     {
-
-
-    public PlayerFSMUpdateSystem(World world): base(
-        world.GetEntities()
-        .With<MovementComponent>()
-        .With<PlayerStateMachineComponent>()
-        .WithEither<KeyboardControllerComponent>()
-        .Or<GamepadControllerComponent>()
-        .Or<ForgeComponent>()
-        .AsSet()
-        ){
-    }
-
-
-
-    protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities) 
-    {
-
-        foreach(ref readonly Entity entity in entities){
-            bool isKeyboard = entity.Has<KeyboardControllerComponent>();
-            bool isGamePad =  entity.Has<GamepadControllerComponent>();
-
-            if (!isKeyboard && !isGamePad)
-                throw new NullReferenceException("No keyboard or gamepad found");
-
-            if (isKeyboard && isGamePad)
-                throw new Exception("A character may not have both a gamepad and a keyboard controller");
-
-            if (isKeyboard)
-            {
-                UpdateStates(gameTime, entity, entity.Get<KeyboardControllerComponent>(), ref entities);
-            }
-            else
-            {
-                UpdateStates(gameTime, entity, entity.Get<GamepadControllerComponent>(), ref entities);
-            }
+        public PlayerFSMUpdateSystem(World world) : base(
+            world.GetEntities()
+            .With<MovementComponent>()
+            .With<PlayerStateMachineComponent>()
+            .WithEither<KeyboardControllerComponent>()
+            .Or<GamepadControllerComponent>()
+            .Or<ForgeComponent>()
+            .AsSet()
+            ) {
         }
-        
-    }
+
+
+
+        protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
+        {
+
+            foreach (ref readonly Entity entity in entities)
+            {
+                bool isKeyboard = entity.Has<KeyboardControllerComponent>();
+                bool isGamePad = entity.Has<GamepadControllerComponent>();
+
+                if (!isKeyboard && !isGamePad)
+                    throw new NullReferenceException("No keyboard or gamepad found");
+
+                if (isKeyboard && isGamePad)
+                    throw new Exception("A character may not have both a gamepad and a keyboard controller");
+
+                if (isKeyboard)
+                {
+                    UpdateStates(gameTime, entity, entity.Get<KeyboardControllerComponent>(), ref entities);
+                }
+                else
+                {
+                    UpdateStates(gameTime, entity, entity.Get<GamepadControllerComponent>(), ref entities);
+                }
+            }
+
+        }
 
         private void UpdateStates(GameTime gameTime, in Entity entity, BaseControllerComponent controller, ref readonly ReadOnlySpan<Entity> activeEntities)
         {
@@ -66,7 +66,8 @@ namespace Rift.UpdateSystem.Systems
             MovementComponent movement = entity.Get<MovementComponent>();
             TransformComponent transform = entity.Get<TransformComponent>();
 
-            if (stateMachine.ItemToDelete.HasValue) {
+            if (stateMachine.ItemToDelete.HasValue)
+            {
 
                 Entity itemToDelete = stateMachine.ItemToDelete.Value;
                 var itemFSM = itemToDelete.Get<ItemStateMachineComponent>();
@@ -75,16 +76,18 @@ namespace Rift.UpdateSystem.Systems
 
 
                 Logger.Maddie("Bomb").Information("item delete state: {state}", itemFSM.CurrentState);
-                Logger.Maddie("Bomb").Information("Bomb destroyed carried item"); 
-            } else if (stateMachine.BombToDelete.HasValue) {
-                
+                Logger.Maddie("Bomb").Information("Bomb destroyed carried item");
+            }
+            else if (stateMachine.BombToDelete.HasValue)
+            {
+
                 Entity BombToDelete = stateMachine.BombToDelete.Value;
                 var bombFSM = BombToDelete.Get<BombStateMachineComponent>();
                 bombFSM.Fire(BombTrigger.Expire);
                 stateMachine.BombToDelete = null;
 
 
-                Logger.Maddie("Bomb").Information("Bomb destroyed carried bomb"); 
+                Logger.Maddie("Bomb").Information("Bomb destroyed carried bomb");
             }
 
             Entity? closeItem = null;
@@ -105,7 +108,7 @@ namespace Rift.UpdateSystem.Systems
                     break;
                 }
             }
-            
+
             var bombs = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Bomb);
             foreach (var nearbyEntity in bombs)
             {
@@ -131,24 +134,27 @@ namespace Rift.UpdateSystem.Systems
 
             // Update Controller State
             controller.Update();
-            // Update direction of movement component
-            controller.UpdateDirection(movement);
+            // Update direction of movement component. Here the movement of player is updated
+            controller.UpdateDirection(movement, transform);
 
             if (closeItem.HasValue)
             {
                 // Handle item stealing
 
-                if (controller.WasInteractPressed) {
+                if (controller.WasInteractPressed)
+                {
                     foreach (Entity player in activeEntities)
                     {
                         if (!player.Has<CharacterComponent>() || player == entity) continue;
                         CharacterComponent victim = player.Get<CharacterComponent>();
 
-                        if (victim.Item.HasValue){
-                            if (victim.Item.Value == closeItem.Value) {
+                        if (victim.Item.HasValue)
+                        {
+                            if (victim.Item.Value == closeItem.Value)
+                            {
                                 victim.Item = null;
                                 Logger.Yanik("Item").Information($"Item removed from player {victim.Name}");
-                            } 
+                            }
                         }
                     }
                 }
@@ -159,17 +165,20 @@ namespace Rift.UpdateSystem.Systems
 
             if (closeBomb.HasValue)
             {
-                if (controller.WasInteractPressed) {
+                if (controller.WasInteractPressed)
+                {
                     foreach (Entity player in activeEntities)
                     {
                         if (!player.Has<CharacterComponent>() || player == entity) continue;
                         CharacterComponent victim = player.Get<CharacterComponent>();
 
-                        if (victim.Bomb.HasValue){
-                            if (victim.Bomb.Value == closeBomb.Value) {
+                        if (victim.Bomb.HasValue)
+                        {
+                            if (victim.Bomb.Value == closeBomb.Value)
+                            {
                                 victim.Item = null;
                                 Logger.Yanik("Item").Information($"Item removed from player {victim.Name}");
-                            } 
+                            }
                         }
                     }
                 }
@@ -179,17 +188,17 @@ namespace Rift.UpdateSystem.Systems
             if (closeForge.HasValue)
             {
                 controller.UpdateForge(
-                    character, 
-                    stateMachine, 
-                    entity, 
-                    closeForge.Value.Get<ForgeComponent>(), 
-                    closeForge.Value.Get<ForgeStateMachineComponent>(), 
+                    character,
+                    stateMachine,
+                    entity,
+                    closeForge.Value.Get<ForgeComponent>(),
+                    closeForge.Value.Get<ForgeStateMachineComponent>(),
                     closeForge
                     );
             }
 
             // Update statemachine depending on controller
-            stateMachine.UpdateState(controller, gameTime);
+            stateMachine.UpdateState(controller, gameTime, entity);
             // Update statemachine depending on movementcomponent
             stateMachine.Update(movement);
 
@@ -201,6 +210,7 @@ namespace Rift.UpdateSystem.Systems
         public void AimBomb(BaseControllerComponent controller, CharacterComponent character)
         {
             if (!character.Bomb.HasValue) return;
+            if (!character.Bomb.Value.Has<BombStateMachineComponent>()) return;
 
             BombStateMachineComponent bombFSM = character.Bomb.Value.Get<BombStateMachineComponent>();
             // Don't need to do anything if the player is not aiming at the moment

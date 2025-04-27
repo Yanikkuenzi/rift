@@ -73,6 +73,13 @@ namespace Rift.Components
 
         public static void Initialize(World world, bool spawnTriggered = true)
         {
+            RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
+
+            RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
+
+            var mapRenderKey = new RenderKeyComponent();
+            mapRenderKey.renderComponent = renderComponent;
+
             Vector3 waterAreaPositionOffset = new Vector3(0f, 1f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Area.TeamAreaWidth / 2 + GameConfig.Map.RiverWidth);
             Vector3 fireAreaPositionOffset = new Vector3(0f, 1f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Area.TeamAreaWidth / 2 - GameConfig.Map.RiverWidth);
             Vector3 mixedAreaPositionOffset = new Vector3(0f, 1f, 0f);
@@ -80,6 +87,59 @@ namespace Rift.Components
             _waterAreaInstance = new AreaComponent(Enums.Areas.Water, waterAreaPositionOffset, world, spawnTriggered);
             _fireAreaInstance = new AreaComponent(Enums.Areas.Fire, fireAreaPositionOffset, world, spawnTriggered);
             _middleAreaInstance = new AreaComponent(Enums.Areas.Middle, mixedAreaPositionOffset, world, spawnTriggered);
+
+            TransformComponent fireAreaTransformComponent = new TransformComponent(
+                          new Vector3(fireAreaPositionOffset.X, fireAreaPositionOffset.Y - 1, fireAreaPositionOffset.Z),
+                          Matrix.Identity,
+                          new Vector3(GameConfig.Area.TeamAreaDepth / 2, 1f, GameConfig.Area.TeamAreaWidth / 2)
+            );
+
+            TransformComponent waterAreaTransformComponent = new TransformComponent(
+                            new Vector3(waterAreaPositionOffset.X, waterAreaPositionOffset.Y - 1, waterAreaPositionOffset.Z),
+                            Matrix.Identity,
+                            new Vector3(GameConfig.Area.TeamAreaDepth / 2, 1f, GameConfig.Area.TeamAreaWidth / 2)
+            );
+
+            TransformComponent mixedAreaTransformComponent = new TransformComponent(
+                            new Vector3(mixedAreaPositionOffset.X, mixedAreaPositionOffset.Y - 1, mixedAreaPositionOffset.Z),
+                            Matrix.Identity,
+                            new Vector3(GameConfig.Area.MiddleAreaDepth / 2, 1f, GameConfig.Area.MiddleAreaWidth / 2)
+            );
+
+            var fire = world.CreateEntity();
+            fire.Set(FireAreaInstance);
+            fire.Set(mapRenderInstanceComponent);
+            fire.Set(fireAreaTransformComponent);
+            fire.Set(mapRenderKey);
+
+            var water = world.CreateEntity();
+            water.Set(WaterAreaInstance);
+            water.Set(mapRenderInstanceComponent);
+            water.Set(waterAreaTransformComponent);
+            water.Set(mapRenderKey);
+
+            var middle = world.CreateEntity();
+            middle.Set(MiddleAreaInstance);
+            middle.Set(mapRenderInstanceComponent);
+            middle.Set(mixedAreaTransformComponent);
+            middle.Set(mapRenderKey);
+        }
+
+        public static AreaComponent GetAreaetAreaOfGlobalPosition(Vector3 position)
+        {
+
+            if (position.Z > GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Map.RiverWidth)
+            {
+                return WaterAreaInstance;
+            }
+            else if (position.Z < -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Map.RiverWidth)
+            {
+                return FireAreaInstance;
+            }
+            else
+            {
+                return MiddleAreaInstance;
+            }
         }
 
         public AreaComponent(Enums.Areas area_type, Vector3 position_offest, World world, bool spawnTriggered = true)
@@ -169,8 +229,6 @@ namespace Rift.Components
                     throw new ArgumentOutOfRangeException("area_type", _area_type, null);
             }
 
-
-
             RenderComponent characterRenderComponent = new RenderComponent(
                             "cube",
                             "MatBlinn"
@@ -191,14 +249,12 @@ namespace Rift.Components
                         new Vector3(0.75f)
             );
 
-
-
             EntityFactory.CreateCharacterEntity(playerTransformComponent1.Position, Matrix.Identity,
                                                 playerTransformComponent1.Scale, name1, player_1, material,
                                                 characterRenderComponent, team, true);
             EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity,
                                                 playerTransformComponent2.Scale, name2, player_2, material,
-                                                characterRenderComponent, team, false);
+                                                characterRenderComponent, team, _area_type == Enums.Areas.Fire);
         }
         private void CreateForges()
         {
@@ -221,9 +277,19 @@ namespace Rift.Components
 
             var entityForge1 = _world.CreateEntity();
             var entityForge2 = _world.CreateEntity();
+            var forge1Pos = Vector3.Zero;
+            var forge2Pos = Vector3.Zero;
+            
+            if (_area_type == Areas.Water) {
+                forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, (int)(GameConfig.Area.TeamAreaWidth*0.75)).Item2;
+                forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, (int)(GameConfig.Area.TeamAreaWidth*0.25)).Item2;
+                
+            } else if (_area_type == Areas.Fire) {
+                
+                forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, (int)(GameConfig.Area.TeamAreaWidth*0.25)).Item2;
+                forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, (int)(GameConfig.Area.TeamAreaWidth*0.75)).Item2;
 
-            var forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, 12).Item2;
-            var forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, 18).Item2;
+            }
 
             TransformComponent transformComponentForge1 = new TransformComponent(
                             new Vector3(_position_offest.X + forge1Pos.X, _position_offest.Y + forge1Pos.Y, _position_offest.Z + forge1Pos.Z),
@@ -243,18 +309,49 @@ namespace Rift.Components
             renderKey.renderComponent = OrbForgesRenderComponent;
             entityForge1.Set(renderKey);
             entityForge2.Set(renderKey);
-            var statusBarsForge1 = new List<StatusBar> {
-                new StatusBar(new Vector3(0, 7.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0)),
-                new StatusBar(new Vector3(0, 8.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0))
-            };
+
+            List<StatusBar> statusBarsForge1;
+            List<StatusBar> statusBarsForge2;
+
+            if (_area_type == Areas.Fire) {
+                statusBarsForge1 = new List<StatusBar> {
+                new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(0, 8f, 0), 2.0f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(-2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // left
+                new StatusBar(new Vector3(0, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // middle
+                new StatusBar(new Vector3(2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true) // right
+                };
+
+                statusBarsForge2 = new List<StatusBar> {
+                new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(0, 8f, 0), 2.0f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(-2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // left
+                new StatusBar(new Vector3(0, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // middle
+                new StatusBar(new Vector3(2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true) // right
+                };
+            } else {
+                statusBarsForge1 = new List<StatusBar> {
+                new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(0, 8f, 0), 2.0f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(0, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(-2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true)
+                };
+
+                statusBarsForge2 = new List<StatusBar> {
+                new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(0, 8f, 0), 2.0f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(0, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(-2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true)
+                };
+            }
 
             var statusBarComponentForge1 = new StatusBarComponent(statusBarsForge1);
-
-            var statusBarsForge2 = new List<StatusBar> {
-                new StatusBar(new Vector3(0, 7.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0)),
-                new StatusBar(new Vector3(0, 8.5f, 0), 2.0f, "StatusBar", new Vector2(0, 0))
-            };
-
             var statusBarComponentForge2 = new StatusBarComponent(statusBarsForge2);
 
 
@@ -262,13 +359,13 @@ namespace Rift.Components
             entityForge1.Set(renderForgeInstanceComponent1);
             entityForge1.Set(forgeComponent1);
             entityForge1.Set(forgeFSM1);
-            entityForge2.Set(statusBarsForge2);
+            entityForge1.Set(statusBarComponentForge1);
 
             entityForge2.Set(transformComponentForge2);
             entityForge2.Set(renderForgeInstanceComponent2);
             entityForge2.Set(forgeComponent2);
             entityForge2.Set(forgeFSM2);
-            entityForge2.Set(statusBarsForge2);
+            entityForge2.Set(statusBarComponentForge2);
             if (!_physicsSimulation.hasShape("forgeBox"))
             {
                 Box forgeBox = new Box(transformComponentForge1.Scale.X, transformComponentForge1.Scale.Y, transformComponentForge1.Scale.Z);
@@ -295,7 +392,7 @@ namespace Rift.Components
             entityOrb.Set(transformComponentOrb);
             entityOrb.Set(renderOrbInstanceComponent);
 
-             var renderKey2 = new RenderKeyComponent();
+            var renderKey2 = new RenderKeyComponent();
             renderKey2.renderComponent = orbRenderComponent;
             entityOrb.Set(renderKey2);
 
@@ -345,23 +442,29 @@ namespace Rift.Components
                                        "MatBlinn"
                        );
 
+
+            Vector3 position = new Vector3(_position_offest.X, _position_offest.Y, _position_offest.Z);
+
+            var entityAltar = _world.CreateEntity();
+
+            var altarPos = _itemGrid.PlaceEntity(entityAltar, position, 8, 8).Item2;
+
             TransformComponent transformComponentAltar = new TransformComponent(
-                        new Vector3(_position_offest.X, _position_offest.Y, _position_offest.Z),
+                        position,
                         Matrix.Identity,
                         new Vector3(3f, 3f, 3f)
-        );
+            );
 
             AltarComponent altarComponent = new AltarComponent();
             AltarStateMachineComponent altarFSM = new AltarStateMachineComponent();
             RenderInstanceComponent altarRenderInstanceComponent = new RenderInstanceComponent(altarRenderComponent, "White");
 
-            var entityAltar = _world.CreateEntity();
             entityAltar.Set(altarRenderInstanceComponent);
             entityAltar.Set(transformComponentAltar);
             entityAltar.Set(altarComponent);
             entityAltar.Set(altarFSM);
 
-            
+
             var renderKey = new RenderKeyComponent();
             renderKey.renderComponent = altarRenderComponent;
             entityAltar.Set(renderKey);

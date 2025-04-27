@@ -23,18 +23,22 @@ public class MovementSystemManager
 
     private NodeAnimationUpdateSystem _nodeAnimationUpdateSystem;
     private BombSystem _bombSystem;
+    private ParticleSystem _particleSystem;
+    private ParticleSystemSystem _particleSystemSystem;
     private RiverSystem _riverSystem;
 
 
-    public  ISystem<GameTime> MovementUpdateSystem;
-    
-    public MovementSystemManager(World world){
+    public ISystem<GameTime> MovementUpdateSystem;
+
+    public MovementSystemManager(World world)
+    {
         _movementUpdateSystem = new MovementUpdateSystem(world);
         _transformUpdateSystem = new TransformUpdateSystem(world);
         _dynamicBodyPhysicsUpdateSystem = new DynamicBodyPhysicsUpdateSystem(world);
         _dynamicBodyTransformUpdateSystem = new DynamicBodyTransformUpdateSystem(world);
-        _playerFSMUpdateSystem = new PlayerFSMUpdateSystem(world);
         _kinematicBodyPhysicsUpdateSystem = new KinematicBodyPhysicsUpdateSystem(world);
+
+        _playerFSMUpdateSystem = new PlayerFSMUpdateSystem(world);
         _forgeSystem = new ForgeSystem(world);
         _itemSystem = new ItemSystem(world);
         _altarSystem = new AltarSystem(world);
@@ -42,6 +46,8 @@ public class MovementSystemManager
         _bombSystem = new BombSystem(world);
         _riverSystem = new RiverSystem(world);
         _nodeAnimationUpdateSystem = new NodeAnimationUpdateSystem(world);
+        _particleSystem = new ParticleSystem(world);
+        _particleSystemSystem = new ParticleSystemSystem(world);
 
         MovementUpdateSystem = new SequentialSystem<GameTime>(
             _playerFSMUpdateSystem,
@@ -57,15 +63,19 @@ public class MovementSystemManager
             _areaSystem,
             _bombSystem,
             _riverSystem,
-            _nodeAnimationUpdateSystem
+            _nodeAnimationUpdateSystem,
+            _particleSystem,
+            _particleSystemSystem
         );
 
     }
 
-    private void stepPhysics(GameTime gameTime){
+    private void stepPhysics(GameTime gameTime)
+    {
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-        if (deltaTime > 0) {
+        if (deltaTime > 0)
+        {
             PhysicsSimulation.Singleton.PhysicsSim.Timestep(deltaTime);
         }
 

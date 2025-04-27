@@ -10,10 +10,14 @@ namespace Rift.Physics;
 public struct CustomNarrowPhaseCallbacks : INarrowPhaseCallbacks
 {
     private CollidableProperty<CollisionLayerMask> _layerMask;
+    public CollidableProperty<PhysicsObjectType> _physicsObjectTypes;
 
-    public CustomNarrowPhaseCallbacks(CollidableProperty<CollisionLayerMask> layerMask){
+    public CustomNarrowPhaseCallbacks(CollidableProperty<CollisionLayerMask> layerMask, CollidableProperty<PhysicsObjectType> physicsObjectTypes)
+    {
         _layerMask = layerMask;
+        _physicsObjectTypes = physicsObjectTypes;
     }
+
     public void Initialize(Simulation simulation, BufferPool bufferPool, int initialCapacity) { }
 
     public void Initialize(Simulation simulation)
@@ -56,6 +60,7 @@ public struct CustomNarrowPhaseCallbacks : INarrowPhaseCallbacks
 
     public bool ConfigureContactManifold(int workerIndex, CollidablePair pair, int childIndexA, int childIndexB, ref ConvexContactManifold manifold)
     {
+        //Logger.Aimen("Physics").Information("First Func");
         return true;
     }
 
@@ -64,6 +69,9 @@ public struct CustomNarrowPhaseCallbacks : INarrowPhaseCallbacks
 
         CollisionLayerMask maskA = _layerMask[pair.A];
         CollisionLayerMask maskB = _layerMask[pair.B];
+
+        PhysicsObjectType typeA = _physicsObjectTypes[pair.A];
+        PhysicsObjectType typeB = _physicsObjectTypes[pair.B];
 
         bool isSensorA = (maskA & CollisionLayerMask.Sensor) != 0;
         bool isSensorB = (maskB & CollisionLayerMask.Sensor) != 0;
@@ -79,18 +87,47 @@ public struct CustomNarrowPhaseCallbacks : INarrowPhaseCallbacks
                 SpringSettings = new SpringSettings(0, 0)
             };
             return true;
+
+        }
+        else if (typeA == PhysicsObjectType.Bomb || typeB == PhysicsObjectType.Bomb)
+        {
+            // Make bombs bounce and not slide
+            //Logger.Aimen("Physics").Information("BOMB FRICTION");
+            pairMaterial = new PairMaterialProperties
+            {
+                FrictionCoefficient = 6f,
+                MaximumRecoveryVelocity = 10f,
+                SpringSettings = new SpringSettings(30, 1)
+            };
+            return true;
+        }
+        else if (typeA == PhysicsObjectType.Character || typeB == PhysicsObjectType.Character)
+        {
+            //Logger.Aimen("Physics").Information("CHARACTER FRICTION");
+            // Collision for Player
+            pairMaterial = new PairMaterialProperties
+            {
+                FrictionCoefficient = 0.001f,
+                MaximumRecoveryVelocity = 10f,
+                SpringSettings = new SpringSettings(30, 1)
+            };
+        }
+        else
+        {
+            //Logger.Aimen("Physics").Information("DEFAULT FRICTION");
+            // Default material properties for other collisions
+            pairMaterial = new PairMaterialProperties
+            {
+                FrictionCoefficient = 0.5f,
+                MaximumRecoveryVelocity = 10f,
+                SpringSettings = new SpringSettings(30, 1)
+            };
         }
 
-        // Normal collision resolution
-        pairMaterial = new PairMaterialProperties
-        {
-            FrictionCoefficient = 0.5f,
-            MaximumRecoveryVelocity = 2f,
-            SpringSettings = new SpringSettings(30, 1)
-        };
+
         return true; ;
     }
-    
+
     public void Dispose()
     {
         throw new System.NotImplementedException();

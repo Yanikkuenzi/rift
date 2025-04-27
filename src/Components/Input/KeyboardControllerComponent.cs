@@ -22,6 +22,7 @@ public class KeyboardControllerComponent : BaseControllerComponent
     private Keys ForgeInteract;
 
     private Keys Charging;
+    private Keys BombCheat;
 
     KeyboardStateExtended CurrentState;
     KeyboardStateExtended PreviousState;
@@ -36,6 +37,7 @@ public class KeyboardControllerComponent : BaseControllerComponent
         this.Interact = Keys.Space;
         this.ForgeInteract = Keys.E;
         this.Charging = Keys.Enter;
+        this.BombCheat = Keys.B;
 
         CurrentState = KeyboardExtended.GetState();
         PreviousState = CurrentState;
@@ -54,6 +56,7 @@ public class KeyboardControllerComponent : BaseControllerComponent
         this.Interact = Keys.Space;
         this.ForgeInteract = Keys.E;
         this.Charging = Keys.Enter;
+        this.BombCheat = Keys.B;
         
         CurrentState = KeyboardExtended.GetState();
         PreviousState = CurrentState;
@@ -108,6 +111,7 @@ public class KeyboardControllerComponent : BaseControllerComponent
         WasDashPressed = CurrentState.IsKeyDown(Dash) && !PreviousState.IsKeyDown(Dash);
         WasThrowPressed = CurrentState.IsKeyDown(Charging) && PreviousState.IsKeyUp(Charging);
         WasThrowReleased = CurrentState.IsKeyUp(Charging) && PreviousState.IsKeyDown(Charging);
+        WasCheatBombsPressed = CurrentState.IsKeyDown(BombCheat) && PreviousState.IsKeyUp(BombCheat);
         PreviousState = CurrentState;
     }
 }

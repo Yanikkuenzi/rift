@@ -39,20 +39,36 @@ public class ForgeServices
 
 
     public void Pause()
+{
+    if (_itemSet.Count == 0)
     {
-        foreach (ref readonly Entity entity in _itemSet.GetEntities())
+        Console.WriteLine("No items to pause.");
+        return;
+    }
+
+    foreach (ref readonly Entity entity in _itemSet.GetEntities())
+    {
+        if (entity.Has<ForgeStateMachineComponent>())
         {
             ref var forge = ref entity.Get<ForgeStateMachineComponent>();
             forge.Pause();
         }
     }
-
+}
     public void UnPause()
     {
+        if (_itemSet.Count == 0)
+    {
+        Console.WriteLine("No items to pause.");
+        return;
+    }
         foreach (ref readonly Entity entity in _itemSet.GetEntities())
+        {
+            if (entity.Has<ForgeStateMachineComponent>())
         {
             ref var forge = ref entity.Get<ForgeStateMachineComponent>();
             forge.Unpause();
+        }
         }
     }
 

@@ -1,5 +1,4 @@
-﻿
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Rift.RenderSystem.Utils;
 using Vortice.Mathematics;
 using Vortice.Direct3D11;

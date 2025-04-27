@@ -34,16 +34,23 @@ protected override void Update(GameTime gameTime, in RenderKeyComponent key,  Re
 
         var renderData = key.renderComponent;
         
+        int num_visible_entities = entities.Length;
+        for (int i = 0; i < entities.Length; i++) {
+            if (!entities[i].Get<RenderInstanceComponent>().IsVisible) num_visible_entities--;
+        }
+        
         var offset = Matrix4x4.Transpose(renderData.MeshOffset);
-        var instances = new Matrix4x4[entities.Length];
-        var normals = new Matrix4x4[entities.Length];
-        var materials = new int[entities.Length];
-        for (int i = 0; i < entities.Length; i++)
+        var instances = new Matrix4x4[num_visible_entities];
+        var normals = new Matrix4x4[num_visible_entities];
+        var materials = new int[num_visible_entities];
+        for (int i = 0, j = 0; i < entities.Length; i++)
         {
             ref readonly Entity entity = ref entities[i];
-            instances[i] = entity.Get<TransformComponent>().WorldMatrix;
-            normals[i] = entity.Get<TransformComponent>().NormalMatrix;
-            materials[i] = entity.Get<RenderInstanceComponent>().CurrentMaterialIndex;
+            if (!entity.Get<RenderInstanceComponent>().IsVisible) continue;
+            instances[j] = entity.Get<TransformComponent>().WorldMatrix;
+            normals[j] = entity.Get<TransformComponent>().NormalMatrix;
+            materials[j] = entity.Get<RenderInstanceComponent>().CurrentMaterialIndex;
+            j++;
         }
 
 

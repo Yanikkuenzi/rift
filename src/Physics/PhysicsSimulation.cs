@@ -20,9 +20,12 @@ public class PhysicsSimulation
 
     private static PhysicsSimulation _instance;
 
-    public static PhysicsSimulation Singleton{
-        get{
-            if (_instance == null){
+    public static PhysicsSimulation Singleton
+    {
+        get
+        {
+            if (_instance == null)
+            {
                 throw new System.Exception("PhysicsSimulation not Initialized");
             }
             return _instance;
@@ -30,15 +33,18 @@ public class PhysicsSimulation
     }
 
 
-    public static void Initialize(){
-        if (_instance != null){
+    public static void Initialize()
+    {
+        if (_instance != null)
+        {
             throw new InvalidOperationException("AssetLoader Is already Initialized");
         }
         _instance = new PhysicsSimulation();
         _instance.InitalizeInternal();
     }
 
-    private void InitalizeInternal(){
+    private void InitalizeInternal()
+    {
     }
     public Simulation PhysicsSim;
     private BufferPool _bufferPool;
@@ -59,13 +65,14 @@ public class PhysicsSimulation
 
 
     // private World _world;
-    private PhysicsSimulation(){
+    private PhysicsSimulation()
+    {
 
 
         PhysicsObjectTypes = new CollidableProperty<PhysicsObjectType>();
         LayerMask = new CollidableProperty<CollisionLayerMask>();
 
-        _customNarrowPhaseCallbacks = new CustomNarrowPhaseCallbacks(LayerMask);
+        _customNarrowPhaseCallbacks = new CustomNarrowPhaseCallbacks(LayerMask, PhysicsObjectTypes);
         _customPoseIntegratorCallbacks = new CustomPoseIntegratorCallbacks(new Vector3(0.0f, -GameConfig.Gravity, 0.0f));
         _bufferPool = new BufferPool();
 
@@ -93,11 +100,18 @@ public class PhysicsSimulation
             throw new Exception($"Shape '{shapeKey}' not found in cache!");
         }
 
+        var CollidableDescriptionValue = 0.01f;
+        var inverseMass = 1.0f;
+        if (shapeKey == "bomb")
+        {
+            CollidableDescriptionValue = 1f; // Because bombs can be fast, we need to set a higher value for the collision detection.
+            inverseMass = 1.0f / 1f; // Bombs are lighter than the player, so we need to set a lower value for the mass.
+        }
         // Create a dynamic body using the preloaded shape
         BodyDescription bodyDescription = BodyDescription.CreateDynamic(
             startPosition,
-            new BodyInertia { InverseMass = 1.0f }, // Mass settings
-            new CollidableDescription(shapeIndex, 0.1f),
+            new BodyInertia { InverseMass = inverseMass }, // Mass settings
+            new CollidableDescription(shapeIndex, CollidableDescriptionValue),
             new BodyActivityDescription(0.01f)
         );
 
@@ -126,7 +140,6 @@ public class PhysicsSimulation
        );
 
         BodyHandle handle = PhysicsSim.Bodies.Add(bodyDescription);
-
         _kinematicBodyToEntityMap.Add(handle, entity);
 
         PhysicsObjectTypes[handle] = objectType;
@@ -157,25 +170,26 @@ public class PhysicsSimulation
         PhysicsObjectTypes[handle] = objectType;
         LayerMask[handle] = layerMask;
 
-
         StaticPhysicsComponent component = new StaticPhysicsComponent(this, handle);
         entity.Set(component);
         return handle;
 
     }
 
-    public void RemoveCollisionLayer(StaticHandle reference, CollisionLayerMask toRemove){
+    public void RemoveCollisionLayer(StaticHandle reference, CollisionLayerMask toRemove)
+    {
         CollisionLayerMask original = LayerMask[reference];
         CollisionLayerMask newMask = original & ~toRemove;
         LayerMask[reference] = newMask;
     }
-    public void AddCollisionLayer(StaticHandle reference, CollisionLayerMask toAdd){
-        
+    public void AddCollisionLayer(StaticHandle reference, CollisionLayerMask toAdd)
+    {
+
         CollisionLayerMask original = LayerMask[reference];
         CollisionLayerMask newMask = original | toAdd;
         LayerMask[reference] = newMask;
     }
-    
+
 
     public bool RemoveKinematicPhysicsEntity(BodyHandle handle)
     {
@@ -202,7 +216,12 @@ public class PhysicsSimulation
     {
         if (!_kinematicBodyToEntityMap.TryGetByValue(entity, out BodyHandle handle)) return false;
         Logger.Yanik("Bomb system").Information($"Removed KinematicPhysicsEntity: {entity} --");
-        PhysicsSim.Bodies.Remove(handle);
+
+        if (PhysicsSim.Bodies.BodyExists(handle))
+        {
+            PhysicsSim.Bodies.Remove(handle);
+            entity.Remove<KinematicPhysicsComponent>();
+        }
         bool result = _kinematicBodyToEntityMap.RemoveByKey(handle);
         return result;
     }
@@ -210,7 +229,12 @@ public class PhysicsSimulation
     public bool RemoveDynamicPhysicsEntity(Entity entity)
     {
         if (!_dynamicBodyToEntityMap.TryGetByValue(entity, out BodyHandle handle)) return false;
-        PhysicsSim.Bodies.Remove(handle);
+        if (PhysicsSim.Bodies.BodyExists(handle))
+        {
+            PhysicsSim.Bodies.Remove(handle);
+            entity.Remove<DynamicPhysicsComponent>();
+        }
+
         bool result = _dynamicBodyToEntityMap.RemoveByKey(handle);
         return result;
     }
@@ -218,12 +242,11 @@ public class PhysicsSimulation
     public bool RemoveStaticPhysicsEntity(Entity entity)
     {
         if (!_staticBodyToEntityMap.TryGetByValue(entity, out StaticHandle handle)) return false;
+        entity.Remove<StaticPhysicsComponent>();
         PhysicsSim.Statics.Remove(handle);
         bool result = _staticBodyToEntityMap.RemoveByKey(handle);
         return result;
     }
-
-
 
     public List<(Entity entity, Vector3 position)> GetAllNearbyEntitiesBBox(Vector3 position, float radius, PhysicsObjectType targetType = PhysicsObjectType.All)
     {
@@ -252,6 +275,6 @@ public class PhysicsSimulation
         return _shapeIndexCache.ContainsKey(key);
     }
 
-    
+
 
 }

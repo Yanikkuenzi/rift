@@ -1,12 +1,12 @@
 using System;
 using Microsoft.Xna.Framework;
 using Stateless;
-using Rift.Input;
 using Rift.Config;
 using Rift.UpdateSystem.Systems;
 using SharpDX.Win32;
 using SharpDX.XAPO.Fx;
 using DefaultEcs;
+using Rift.Enums;
 
 namespace Rift.Components.FiniteStateMachines
 {
@@ -29,7 +29,7 @@ namespace Rift.Components.FiniteStateMachines
 
         public bool lockedForge = false;
 
-        
+
         // TODO: Maybe change logic of items, depends on forge implementation
         public ItemStateMachineComponent() : base(ItemState.Paused)
         {
@@ -40,39 +40,42 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed) // on timer run out
                 .Permit(ItemTrigger.UseItem, ItemState.InForge)// on forge interaction
                 .Permit(ItemTrigger.Pause, ItemState.Paused);
-                // .OnEntry(() => Logger.Yanik("Item").Information("Entered Timer Running State"));
-               
+            // .OnEntry(() => Logger.Yanik("Item").Information("Entered Timer Running State"));
+
             _stateMachine.Configure(ItemState.TimerStopped)
                 .Permit(ItemTrigger.StartTimer, ItemState.TimerRunning) // on drop
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed) // on bomb hit
                 .Permit(ItemTrigger.UseItem, ItemState.InForge)
                 .Permit(ItemTrigger.Pause, ItemState.Paused);
-                // .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Stopped State"));
-               
+            // .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Stopped State"));
+
             _stateMachine.Configure(ItemState.Destroyed)
-                .Permit(ItemTrigger.Pause, ItemState.Paused) ;
-                // .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Destroyed State"));
-               
+                .Permit(ItemTrigger.Pause, ItemState.Paused);
+            // .OnEntry(() =>  Logger.Yanik("Item").Information("Entered Timer Destroyed State"));
+
             _stateMachine.Configure(ItemState.InForge)
                 .Permit(ItemTrigger.ForgeDestroy, ItemState.Destroyed)
                 .Permit(ItemTrigger.Pause, ItemState.Paused);
-                // .OnEntry(() => Logger.Yanik("Item").Information("Entered InForge State"));
+            // .OnEntry(() => Logger.Yanik("Item").Information("Entered InForge State"));
             _stateMachine.Configure(ItemState.Paused)
                 .Permit(ItemTrigger.DestroyItem, ItemState.Destroyed)
                 .Permit(ItemTrigger.UseItem, ItemState.InForge)
                 .Permit(ItemTrigger.StartTimer, ItemState.TimerRunning) // on drop
                 .Permit(ItemTrigger.StopTimer, ItemState.TimerStopped); // on pickup
-                // .OnEntry(() => Logger.Yanik("Item").Information("Entered Paused State"));
+                                                                        // .OnEntry(() => Logger.Yanik("Item").Information("Entered Paused State"));
 
 
         }
 
-        public void Pause(){
+        public void Pause()
+        {
             Fire(ItemTrigger.Pause);
         }
 
-        public void UnPause(){
-            switch(LastState){
+        public void UnPause()
+        {
+            switch (LastState)
+            {
                 case ItemState.Destroyed:
                     Fire(ItemTrigger.DestroyItem);
                     break;
@@ -95,9 +98,26 @@ namespace Rift.Components.FiniteStateMachines
                     throw new Exception($"{LastState} not handled for pausing");
             }
         }
-        
-        public void UpdateState(GameTime gameTime)
+
+        public void UpdateState(GameTime gameTime, ItemTypes itemType)
         {
+            var duration = GameConfig.Item.DefaultItemDuration;
+            switch (itemType)
+            {
+                case ItemTypes.Coal:
+                    duration = GameConfig.Item.Coal.ItemDuration;
+                    break;
+                case ItemTypes.Iron:
+                    duration = GameConfig.Item.Iron.ItemDuration;
+                    break;
+                case ItemTypes.CrystalWeak:
+                    duration = GameConfig.Item.CrystalWeak.ItemDuration;
+                    break;
+                case ItemTypes.CrystalStrong:
+                    duration = GameConfig.Item.CrystalStrong.ItemDuration;
+                    break;
+            }
+
             switch (CurrentState)
             {
                 case ItemState.TimerRunning:
@@ -107,19 +127,19 @@ namespace Rift.Components.FiniteStateMachines
                     //    Logger.Yanik("Item").Information($"Timer {_itemTimer}");
                     // }
                     // TODO: Probably want to have different durations for different items
-                    if (_itemTimer >= GameConfig.Item.ItemDuration)
+                    if (_itemTimer >= duration)
                     {
                         _itemTimer = 0;
                         Fire(ItemTrigger.DestroyItem);
                     }
                     break;
-                   
+
                 case ItemState.TimerStopped:
                     // TODO: Transition to ItemState.TimerRunning when player drops item,
                     // ItemState.Destroyed when player is hit by bomb and ItemState.InForge
                     // when player puts the item into the forge.
                     break;
-                    
+
                 case ItemState.InForge:
                     // What about this?
                     break;
@@ -133,16 +153,22 @@ namespace Rift.Components.FiniteStateMachines
             }
         }
 
-        public void Update(PlayerStateMachineComponent playerStateMachineComponent, in Entity item){
+        public void Update(PlayerStateMachineComponent playerStateMachineComponent, in Entity item)
+        {
             bool isCarrying = playerStateMachineComponent.IsCarrying;
-            if (lockedForge) {
+            if (lockedForge)
+            {
                 Fire(ItemTrigger.UseItem);
                 playerStateMachineComponent.DropItem();
                 //Logger.Samuel($"Check").Information($"Entered Item Update state");
-            } else if (isCarrying){
+            }
+            else if (isCarrying)
+            {
                 Fire(ItemTrigger.StartTimer);
                 playerStateMachineComponent.DropItem();
-            }else{
+            }
+            else
+            {
                 Fire(ItemTrigger.StopTimer);
                 playerStateMachineComponent.PickupItem(item, false);
             }

@@ -17,7 +17,7 @@ public class TerrainGenerator
         {
             if (_instance == null)
             {
-                throw new System.Exception("PhysicsSimulation not Initialized");
+                TerrainGenerator.Initialize();
             }
             return _instance;
         }
@@ -27,7 +27,7 @@ public class TerrainGenerator
     {
         if (_instance != null)
         {
-            throw new InvalidOperationException("GameState Is already Initialized");
+            throw new InvalidOperationException("TerrainGenerator Is already Initialized");
         }
         _instance = new TerrainGenerator();
     }
@@ -56,7 +56,7 @@ public class TerrainGenerator
         return used;
     }
 
-    public Vector3[] GenerateTerrain(Cell[,] grid, Rift.Enums.Areas area, float fillFactor = 0.9f, int treeCount = 20, int maxBranchLength = 10)
+    public Vector3[] GenerateTerrain(Cell[,] grid, Rift.Enums.Areas area, float fillFactor = 0.8f, int treeCount = 30, int maxBranchLength = 10)
     {
         int rows = grid.GetLength(0);
         int cols = grid.GetLength(1);
@@ -67,7 +67,7 @@ public class TerrainGenerator
 
         if (area == Rift.Enums.Areas.Middle)
         {
-            fillFactor = fillFactor / 10; // Middle area has less fill factor
+            fillFactor = fillFactor / 6; // Middle area has less fill factor
         }
 
         int totalCells = rows * cols;

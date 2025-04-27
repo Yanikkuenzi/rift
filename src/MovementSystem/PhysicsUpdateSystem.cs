@@ -14,72 +14,66 @@ using DefaultEcs;
 
 namespace Rift
 {
-    public class DynamicBodyPhysicsUpdateSystem  : AEntitySetSystem<GameTime>
+    public class DynamicBodyPhysicsUpdateSystem : AEntitySetSystem<GameTime>
     {
 
-        public DynamicBodyPhysicsUpdateSystem(World world): base(
+        public DynamicBodyPhysicsUpdateSystem(World world) : base(
             world.GetEntities()
             .With<MovementComponent>()
             .With<TransformComponent>()
             .With<DynamicPhysicsComponent>()
             .AsSet()
-            ){
+            )
+        {
         }
 
         protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
         {
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
             var physicsSimulation = PhysicsSimulation.Singleton;
-            
+
             foreach (var entity in entities)
             {
                 MovementComponent movement = entity.Get<MovementComponent>();
                 TransformComponent transform = entity.Get<TransformComponent>();
-                DynamicPhysicsComponent physics =  entity.Get<DynamicPhysicsComponent>();
+                DynamicPhysicsComponent physics = entity.Get<DynamicPhysicsComponent>();
                 var bodyHandle = physics.Body.Handle;
                 var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
-                
+
                 physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
-                
-                // TODO: rewrite
-                bool isThrownBomb = false;
-              
-                isThrownBomb =  entity.Has<BombComponent>() && 
-                                entity.Has<BombStateMachineComponent>() && 
+
+
+                bool isThrownBomb = entity.Has<BombComponent>() &&
+                                entity.Has<BombStateMachineComponent>() &&
                                 entity.Get<BombStateMachineComponent>().CurrentState == BombState.Thrown;
-            
-                
-                if (isThrownBomb) {
+
+
+                if (isThrownBomb)
+                {
                     Logger.Yanik("Bomb").Information("Updating bomb");
-                    transform.Position = bodyReference.Pose.Position;
-                } else {
-                    Vector3 currentVelocity = bodyReference.Velocity.Linear;
-                    Vector3 horizontalCurrent = new Vector3(currentVelocity.X, 0, currentVelocity.Z);
-                    Vector3 horizontalTarget;
-                    Vector3 desiredVelocity;
-                    
-                    if (!movement.isDashing){
-                        desiredVelocity = movement.Velocity;
-                    }else{
-                        desiredVelocity = transform.Forward * movement.Speed;
-                    }
-                    
-                    horizontalTarget = new Vector3(desiredVelocity.X, 0, desiredVelocity.Z);
-                    Vector3 correction = horizontalTarget - horizontalCurrent;
-                    Vector3 impulse = correction * bodyReference.LocalInertia.InverseMass;
-                    bodyReference.ApplyLinearImpulse(impulse);
-                    
-                    if (movement.Velocity.LengthSquared() > GameConfig.Epsilon && !movement.isDashing)
-                    {
-                        Vector3 moveDirection = Vector3.Normalize(new Vector3(movement.Velocity.X, 0, movement.Velocity.Z));
-                        
-                        Quaternion targetRotation = TransformComponent.LookRotation(moveDirection, Vector3.UnitY);
-                        float rotationSpeed = 10f;
-                        transform.Rotation = Quaternion.Slerp(transform.Rotation, targetRotation, rotationSpeed * deltaTime);
-                    }
-                    
-                    transform.Position = bodyReference.Pose.Position;
+                    return;
                 }
+
+                Vector3 currentVelocity = bodyReference.Velocity.Linear;
+
+                Vector3 horizontalCurrent = new Vector3(currentVelocity.X, 0, currentVelocity.Z);
+                Vector3 horizontalTarget = new Vector3(movement.Velocity.X, 0, movement.Velocity.Z);
+
+                // this factor is used to make the players slide and drift for a smoother movement, The lower the value, the more the player will slide. The higher the value, the more the player will stick to the ground.
+                float correctionFacotr = 6f;
+
+                // The following lines are used to simulate impulse
+
+                Vector3 deltaVelocity = horizontalTarget - horizontalCurrent; // Calculates delta_velocity
+                Vector3 acceleration = deltaVelocity / deltaTime; // Calculates acceleration: a
+                Vector3 force = acceleration / bodyReference.LocalInertia.InverseMass; // Calculates force: f = m*a
+
+                Vector3 impulse = force * deltaTime; // Calculates impulse: I = f*t
+                Vector3 impulseCorrected = impulse * correctionFacotr * deltaTime; // Adjusts the impulse to make it smoother
+
+                bodyReference.ApplyLinearImpulse(impulseCorrected);
+
+
             }
         }
     }

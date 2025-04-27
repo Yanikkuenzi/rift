@@ -1,6 +1,7 @@
 using System;
 using System.Windows.Forms;
 using MonoGame.Extended.ECS;
+using Rift.AudioSystem;
 using Rift.Components.FiniteStateMachines;
 
 public class GameState {
@@ -68,6 +69,7 @@ public class GameState {
     public void ResetGame(){
         HUDDataCollector.Singleton.Reset();
         ItemServices.Singleton.DestroyAll();
+        MapServices.Singleton.DestroyAll();
     }
 
     // public Entity GetEntity(int entityId){
