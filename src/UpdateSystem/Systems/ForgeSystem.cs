@@ -74,12 +74,13 @@ namespace Rift.UpdateSystem.Systems
                     ProcessCraftedItems(forge, stateMachine, transform, ref alternateOutput);
                 }
 
+                float statusBarTimer = (float)gameTime.TotalGameTime.TotalSeconds;
 
                 if  (entity.Has<StatusBarComponent>()) 
                 {
                     var statusBarComponent = entity.Get<StatusBarComponent>();
 
-                    UpdateStatusBar(statusBarComponent, stateMachine);
+                    UpdateStatusBar(statusBarComponent, stateMachine, forge, statusBarTimer);
                 }
             }
         }
@@ -279,8 +280,10 @@ namespace Rift.UpdateSystem.Systems
         }
 
         // Update status bar based on left column of spritesheet
-        private void UpdateStatusBar(StatusBarComponent statusBarComponent, ForgeStateMachineComponent stateMachine)
+        private void UpdateStatusBar(StatusBarComponent statusBarComponent, ForgeStateMachineComponent stateMachine, ForgeComponent forge, float timer)
         {
+            bool switchOres = (((int)(timer / 1.5f)) & 1) == 0;
+
             int totalFramesCoal = 6; // ignore empty sprite
             int totalFramesCrafting = 7;
 
@@ -299,18 +302,129 @@ namespace Rift.UpdateSystem.Systems
             frameCoal = Math.Clamp(frameCoal, 1, totalFramesCoal);
             frameCrafting = Math.Clamp(frameCrafting, 0, totalFramesCrafting - 1);
 
-            // Grab index at first column
+            // Set up cold state ore statusbars and both timers 
             if (stateMachine.CurrentState == ForgeState.Cold) {
                 statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, 0);
                 statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, 0);
+
+                if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
+                    statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
+                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 1);
+                    statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 2);
+                } else {
+                    statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
+                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 1);
+                    statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 4);
+                }
             } else {
                 statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, frameCoal);
                 statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, frameCrafting);
             }
 
+            // Set up warm state ore statusbars (currently hard-coded)
+            if (stateMachine.CurrentState == ForgeState.Warm) {
+                if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
+                    if (forge.IsItemBufferEmpty()) {
+                        statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
+                        statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 1);
+                        statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 2);
+                    } else {
+                        statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(0, 5);
+
+                        var ore = forge.HasItem(Enums.ItemTypes.Iron)        ? Enums.ItemTypes.Iron
+                                : forge.HasItem(Enums.ItemTypes.CrystalWeak)   ? Enums.ItemTypes.CrystalWeak
+                                : forge.HasItem(Enums.ItemTypes.CrystalStrong) ? Enums.ItemTypes.CrystalStrong
+                                : (Enums.ItemTypes)(-1);
+
+                        var (idx3, idx5A, idx5B) = GetBasicForgeOreCombos(ore);
+
+                        statusBarComponent.StatusBars[3].SpriteIndex = idx3;
+                        statusBarComponent.StatusBars[5].SpriteIndex = switchOres ? idx5A : idx5B;
+                    }
+                } else {
+                    if (forge.IsItemBufferEmpty()) {
+                        statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
+                        statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 1);
+                        statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 4);
+                    } else {
+                        statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(0, 5);
+
+                        var ore = forge.HasItem(Enums.ItemTypes.Iron)        ? Enums.ItemTypes.Iron
+                                : forge.HasItem(Enums.ItemTypes.CrystalWeak)   ? Enums.ItemTypes.CrystalWeak
+                                : forge.HasItem(Enums.ItemTypes.Diamond) ? Enums.ItemTypes.Diamond
+                                : (Enums.ItemTypes)(-1);
+
+                        var (idx3, idx5A, idx5B) = GetBombForgeOreCombos(ore);
+
+                        statusBarComponent.StatusBars[3].SpriteIndex = idx3;
+                        statusBarComponent.StatusBars[5].SpriteIndex = switchOres ? idx5A : idx5B;
+                    }
+                }
+            }
+
             // Recompute sprite transform
             statusBarComponent.StatusBars[0].SetLocalTransform();
             statusBarComponent.StatusBars[1].SetLocalTransform();
+
+            statusBarComponent.StatusBars[3].SetLocalTransform();
+            statusBarComponent.StatusBars[4].SetLocalTransform();
+            statusBarComponent.StatusBars[5].SetLocalTransform();
+        }
+
+        private (Vector2 idx3, Vector2 idx5A, Vector2 idx5B) GetBasicForgeOreCombos(Enums.ItemTypes ore)
+        {
+            // in warm state, statusBars[4] is always (0,5), so we only return idx3 and the two idx5 options:
+            switch (ore)
+            {
+                case Enums.ItemTypes.Iron:
+                    return ( new Vector2(0, 3),
+                            new Vector2(1, 1),
+                            new Vector2(1, 2) );
+
+                case Enums.ItemTypes.CrystalWeak:
+                    return ( new Vector2(0, 1),
+                            new Vector2(1, 3),
+                            new Vector2(1, 3) );
+
+                case Enums.ItemTypes.CrystalStrong:
+                    return ( new Vector2(0, 2),
+                            new Vector2(1, 3),
+                            new Vector2(1, 3) );
+
+                default:
+                    // fallback to “cold” icons if somehow no ore
+                    return ( new Vector2(1, 3),
+                            new Vector2(1, 2),
+                            new Vector2(1, 2) );
+            }
+        }
+
+        private (Vector2 idx3, Vector2 idx5A, Vector2 idx5B) GetBombForgeOreCombos(Enums.ItemTypes ore)
+        {
+            // in warm state, statusBars[4] is always (0,5), so we only return idx3 and the two idx5 options:
+            switch (ore)
+            {
+                case Enums.ItemTypes.Iron:
+                    return ( new Vector2(0, 3),
+                            new Vector2(1, 1),
+                            new Vector2(1, 4) );
+
+                case Enums.ItemTypes.CrystalWeak:
+                    return ( new Vector2(0, 1),
+                            new Vector2(1, 3),
+                            new Vector2(1, 3) );
+
+                case Enums.ItemTypes.Diamond:
+                    return ( new Vector2(0, 4),
+                            new Vector2(1, 3),
+                            new Vector2(1, 3) );
+
+                default:
+                    // fallback to “cold” icons if somehow no ore
+                    return ( new Vector2(1, 3),
+                            new Vector2(1, 1),
+                            new Vector2(1, 1) );
+            }
         }
     }
 }

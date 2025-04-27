@@ -59,7 +59,7 @@ public class TextureLoader
         LoadTexturesFromConfig(TextureConfigFile);
         _textureArraySRV = CreateTextureArray(_textureArraySources);
         LoadSpriteSheetsFromConfig(SpriteSheetConfigFile);
-        _spriteSheetArraySRV = CreateTextureArray( _spriteSheetArraySources);
+        //_spriteSheetArraySRV = CreateTextureArray( _spriteSheetArraySources);
         CreateSpriteSheetDataBuffer();
 
         LoadImGuiFontsTexture();   
@@ -82,9 +82,13 @@ public class TextureLoader
     private  Dictionary<string, IntPtr> _imGuiTexturePointers = new Dictionary<string, IntPtr>();
 
     private List<(int slot, ScratchImage image, TexMetadata metadata)> _textureArraySources = new();
-    private List<(int slot, ScratchImage image, TexMetadata metadata)> _spriteSheetArraySources = new();
+    //private List<(int slot, ScratchImage image, TexMetadata metadata)> _spriteSheetArraySources = new();
 
     private List<SpriteSheetData> _spriteSheetData = new();
+
+    private readonly Dictionary<string, ID3D11ShaderResourceView> _spriteSheetSRVs = new();
+    private readonly Dictionary<string, Vector2> _spriteSheetUVScales = new();
+    private readonly Dictionary<string, Vector2> _spriteSheetPixelSizes = new();
 
 
     private void LoadTexturesFromConfig(
@@ -156,61 +160,126 @@ public class TextureLoader
         }
     }
 
-    private void LoadSpriteSheetsFromConfig(
-         string configFile
-    ){
-         if (!File.Exists(configFile))
-                throw new FileNotFoundException($"Texture config file not found: {configFile}");
+    // private void LoadSpriteSheetsFromConfig(
+    //      string configFile
+    // ){
+    //      if (!File.Exists(configFile))
+    //             throw new FileNotFoundException($"Texture config file not found: {configFile}");
                 
-        string json = File.ReadAllText(configFile);
+    //     string json = File.ReadAllText(configFile);
+    //     var config = JsonConvert.DeserializeObject<SpriteSheetConfig>(json);
+
+    //     if (config == null) return;
+
+    //     foreach (var sprite in config.SpriteSheets){
+    //         var spriteSheetImgType= sprite.ImgType.ToLower();
+    //         // string spriteSheetPath = Path.Combine(_projectDirectory, "Assets", "Textures", sprite.Path,  Path.ChangeExtension(sprite.FileName, $".{spriteSheetImgType}"));
+    //         string spriteSheetPath = Path.Combine(_projectDirectory, "Assets", "Textures",  Path.ChangeExtension(sprite.FileName, $".{spriteSheetImgType}"));
+
+    //         ScratchImage image = DirectXTex.CreateScratchImage();
+    //         TexMetadata metadata = default;
+
+    //         try
+    //         {
+    //             switch(spriteSheetImgType){
+    //                 case "dds":
+    //                     DirectXTex.LoadFromDDSFile(spriteSheetPath, DDSFlags.None, ref metadata, ref image);
+    //                     break;
+    //                 case "png":
+    //                     DirectXTex.LoadFromPNGFile(spriteSheetPath, ref metadata, ref image);
+    //                     break;
+    //                 case "jpeg":
+    //                     DirectXTex.LoadFromJPEGFile(spriteSheetPath, ref metadata, ref image);
+    //                     break;
+    //                 default:
+    //                     throw new ArgumentException($"{spriteSheetPath} is not supported.");
+
+    //             }
+                
+    //         }
+    //         catch (Exception ex)
+    //         {
+    //             Logger.Bruce("AssetLoader").Error($"failed to load texture {spriteSheetPath}: {ex.Message}");
+    //             throw;
+    //         }
+
+    //         int slot = _spriteSheetArraySources.Count;
+    //         _spriteSheetArraySources.Add((slot, image, metadata));
+    //         _spriteSheetArrayIndex.Add(sprite.Key, slot);
+    //         Vector2 scale = new Vector2(sprite.SpriteSize.X / sprite.ImgSize.X, sprite.SpriteSize.Y / sprite.ImgSize.Y);
+    //         SpriteSheetData data = new SpriteSheetData{
+    //             UVScale = scale
+    //         };
+    //         _spriteSheetData.Insert(slot, data);
+    //     }
+    // }
+
+
+
+    private void LoadSpriteSheetsFromConfig(string configFile)
+    {
+        if (!File.Exists(configFile))
+            throw new FileNotFoundException($"SpriteSheet config file not found: {configFile}");
+        var json   = File.ReadAllText(configFile);
         var config = JsonConvert.DeserializeObject<SpriteSheetConfig>(json);
+        if (config?.SpriteSheets == null) return;
 
-        if (config == null) return;
+        foreach (var sprite in config.SpriteSheets)
+        {
+            // build file path
+            string path = Path.Combine(
+                _projectDirectory,
+                "Assets", "Textures",
+                Path.ChangeExtension(sprite.FileName, $".{sprite.ImgType.ToLower()}")
+            );
 
-        foreach (var sprite in config.SpriteSheets){
-            var spriteSheetImgType= sprite.ImgType.ToLower();
-            // string spriteSheetPath = Path.Combine(_projectDirectory, "Assets", "Textures", sprite.Path,  Path.ChangeExtension(sprite.FileName, $".{spriteSheetImgType}"));
-            string spriteSheetPath = Path.Combine(_projectDirectory, "Assets", "Textures",  Path.ChangeExtension(sprite.FileName, $".{spriteSheetImgType}"));
-
+            // load the image
+            //var image    = ScratchImage.Create();
             ScratchImage image = DirectXTex.CreateScratchImage();
-            TexMetadata metadata = default;
-
-            try
+            TexMetadata meta = default;
+            switch (sprite.ImgType.ToLower())
             {
-                switch(spriteSheetImgType){
-                    case "dds":
-                        DirectXTex.LoadFromDDSFile(spriteSheetPath, DDSFlags.None, ref metadata, ref image);
-                        break;
-                    case "png":
-                        DirectXTex.LoadFromPNGFile(spriteSheetPath, ref metadata, ref image);
-                        break;
-                    case "jpeg":
-                        DirectXTex.LoadFromJPEGFile(spriteSheetPath, ref metadata, ref image);
-                        break;
-                    default:
-                        throw new ArgumentException($"{spriteSheetPath} is not supported.");
-
-                }
-                
-            }
-            catch (Exception ex)
-            {
-                Logger.Bruce("AssetLoader").Error($"failed to load texture {spriteSheetPath}: {ex.Message}");
-                throw;
+                case "dds":  DirectXTex.LoadFromDDSFile(path,  DDSFlags.None, ref meta, ref image); break;
+                case "png":  DirectXTex.LoadFromPNGFile(path,                   ref meta, ref image); break;
+                case "jpeg": DirectXTex.LoadFromJPEGFile(path,                  ref meta, ref image); break;
+                default: throw new ArgumentException($"{path} has unsupported ImgType");
             }
 
-            int slot = _spriteSheetArraySources.Count;
-            _spriteSheetArraySources.Add((slot, image, metadata));
-            _spriteSheetArrayIndex.Add(sprite.Key, slot);
-            Vector2 scale = new Vector2(sprite.SpriteSize.X / sprite.ImgSize.X, sprite.SpriteSize.Y / sprite.ImgSize.Y);
-            SpriteSheetData data = new SpriteSheetData{
-                UVScale = scale
-            };
-            _spriteSheetData.Insert(slot, data);
+            // // create a standalone Texture2D SRV
+            var srv = LoadTexture2D(_device, image, meta);
+             _spriteSheetSRVs.Add(sprite.Key, srv);
+
+            // // store raw UV scale = SpriteSize / ImgSize
+            // var uv = new Vector2(
+            //     sprite.SpriteSize.X / sprite.ImgSize.X,
+            //     sprite.SpriteSize.Y / sprite.ImgSize.Y
+            // );
+            // _spriteSheetUVScales.Add(sprite.Key, uv);
+
+            // stash UV scale (for texture coords)
+            var uv = new Vector2(sprite.SpriteSize.X / sprite.ImgSize.X,
+                                sprite.SpriteSize.Y / sprite.ImgSize.Y);
+            _spriteSheetUVScales.Add(sprite.Key, uv);
+
+            // stash actual sprite-pixel size (for world quad aspect)
+            _spriteSheetPixelSizes.Add(
+                sprite.Key,
+                new Vector2(sprite.SpriteSize.X, sprite.SpriteSize.Y)
+            );
         }
     }
 
+    public ID3D11ShaderResourceView GetSpriteSheetSRV(string key)
+        => _spriteSheetSRVs.TryGetValue(key, out var srv)
+        ? srv
+        : throw new KeyNotFoundException($"No SRV for SpriteSheet '{key}'");
 
+    public Vector2 GetSpriteSheetUVScale(string key)
+        => _spriteSheetUVScales.TryGetValue(key, out var uv)
+        ? uv
+        : throw new KeyNotFoundException($"No UV scale for SpriteSheet '{key}'");
+
+    public Vector2 GetSpriteSheetPixelSize(string key) => _spriteSheetPixelSizes[key];
 
 
     private unsafe ID3D11ShaderResourceView CreateTextureArray(
