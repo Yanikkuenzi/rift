@@ -71,8 +71,8 @@ public static class EntityFactory
         }
         else
         {
-            //var controller = new KeyboardControllerComponent();
-            //entity.Set(controller);
+            var controller = new KeyboardControllerComponent();
+            entity.Set(controller);
         }
 
         entity.Set(transformComponent);
