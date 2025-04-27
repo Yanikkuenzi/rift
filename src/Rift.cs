@@ -72,7 +72,8 @@ public class Rift : Game
 
         GameState.GetTutorialStateFSM().UpdateState(gameTime);
 
-        if (GameState.GetGameStateFSM().CurrentState == EGameState.Playing)
+        if (GameState.GetGameStateFSM().CurrentState == EGameState.Playing ||
+            GameState.GetGameStateFSM().CurrentState == EGameState.Tutorial)
         {
             _movementSystem.MovementUpdateSystem.Update(gameTime);
         }

@@ -51,7 +51,10 @@ namespace Rift.Components.FiniteStateMachines
                     .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
                     .Permit(EGameTrigger.Pause, EGameState.Pausing)
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
-                    .OnEntry(() => Logger.Leroy("Game").Information("Entered Tutorial State"))
+                    .OnEntry(() => {
+                         Logger.Leroy("Game").Information("Entered Tutorial State");
+                         MapServices.Singleton.BuildMap();
+                    })
                     .OnExit(() => {
                          previousState = CurrentState;
                     });
