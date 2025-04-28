@@ -302,14 +302,14 @@ namespace Rift.Components
             ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge);
             ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BombForge);
             // Create particle systems to visualize that the forge has coal
-            Entity ps1 = EntityFactory.CreateParticleSystem(transformComponentForge1.Position + 8*Vector3.UnitY /* pos */, 
+            Entity ps1 = EntityFactory.CreateParticleSystem(transformComponentForge1.Position + 4*Vector3.UnitY /* pos */, 
                                                             Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
                                                             2f /* particleLifetime */, .1f /* scale */, Single.MaxValue /* systemLifetime */,
                                                             1f /* speedSpread */, MathF.PI / 2 - 0.01f /* directionSpread */,
                                                             1f /* particleLifetimeSpread */, .045f /* scaleSpread */,
                                                             _area_type == Areas.Fire ? "RedFire" : "BlueFire" /* material */,
                                                             false /* affectedByGravity */);
-            Entity ps2 = EntityFactory.CreateParticleSystem(transformComponentForge2.Position + 8*Vector3.UnitY /* pos */, 
+            Entity ps2 = EntityFactory.CreateParticleSystem(transformComponentForge2.Position + 4*Vector3.UnitY /* pos */, 
                                                             Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
                                                             2f /* particleLifetime */, .1f /* scale */, Single.MaxValue /* systemLifetime */,
                                                             1f /* speedSpread */, MathF.PI / 2 - 0.01f /* directionSpread */,

@@ -64,8 +64,13 @@ namespace Rift.UpdateSystem.Systems
                     case ForgeState.Cold:
                         if (particleSystemFSM.CurrentState == ParticleSystemState.Active) particleSystemFSM.Fire(ParticleSystemTrigger.Deactivate);
                         break;
-                    default:
+                    case ForgeState.Crafting:
                         if (particleSystemFSM.CurrentState == ParticleSystemState.Idle) particleSystemFSM.Fire(ParticleSystemTrigger.Activate);
+                        forge.ParticleSystem.Get<ParticleSystemComponent>().Material = "RedFire";
+                        break;
+                    case ForgeState.Warm:
+                        if (particleSystemFSM.CurrentState == ParticleSystemState.Idle) particleSystemFSM.Fire(ParticleSystemTrigger.Activate);
+                        forge.ParticleSystem.Get<ParticleSystemComponent>().Material = "DarkGray";
                         break;
                 }
 
