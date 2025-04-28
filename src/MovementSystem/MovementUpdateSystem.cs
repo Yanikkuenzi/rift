@@ -56,6 +56,11 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
                 else if (bombMaybe.HasValue)
                 {
                     Entity bombEntity = bombMaybe.Value;
+                    if (!bombEntity.Has<TransformComponent>()) {
+                        bombMaybe = null;
+                        continue;
+                    }
+
                     TransformComponent bombTransform = bombEntity.Get<TransformComponent>();
                     // Place the carried bomb in the player's hands
                     bombTransform.Position = transform.Position +
