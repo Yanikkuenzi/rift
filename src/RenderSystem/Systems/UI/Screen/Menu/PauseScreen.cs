@@ -51,6 +51,8 @@ public class PauseScreen : IScreenBase
         {
             float cursorPosX = (ImGui.GetWindowWidth() - buttonSize.X) * 0.5f;
 
+           
+           
             ImGui.SetCursorPosX(cursorPosX);
             if (ImGui.ImageButton("Resume", resumeTex, buttonSize))
             {
@@ -81,6 +83,7 @@ public class PauseScreen : IScreenBase
             ImGui.SetCursorPosX(cursorPosX);
             if (ImGui.ImageButton("Settings", optionsTex, buttonSize))
             {
+                settingsFlag = !settingsFlag;
                 GameState.GetGameStateFSM().Fire(EGameTrigger.LoadSettings);
                 FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
                 Logger.Leroy("UI").Information("clicked options button");
@@ -151,6 +154,8 @@ public class PauseScreen : IScreenBase
             }
 
             ImGui.End();
+
+            ImGui.SetWindowFocus("PauseMenu");
         }
     }
 
