@@ -61,12 +61,13 @@ namespace Rift.UpdateSystem.Systems
                 ParticleSystemStateMachineComponent particleSystemFSM = forge.ParticleSystem.Get<ParticleSystemStateMachineComponent>();
                 switch (stateMachine.CurrentState)
                 {
+                    case ForgeState.Full:
                     case ForgeState.Cold:
                         if (particleSystemFSM.CurrentState == ParticleSystemState.Active) particleSystemFSM.Fire(ParticleSystemTrigger.Deactivate);
                         break;
                     case ForgeState.Crafting:
                         if (particleSystemFSM.CurrentState == ParticleSystemState.Idle) particleSystemFSM.Fire(ParticleSystemTrigger.Activate);
-                        forge.ParticleSystem.Get<ParticleSystemComponent>().Material = "RedFire";
+                        forge.ParticleSystem.Get<ParticleSystemComponent>().Material = "Yellow";
                         break;
                     case ForgeState.Warm:
                         if (particleSystemFSM.CurrentState == ParticleSystemState.Idle) particleSystemFSM.Fire(ParticleSystemTrigger.Activate);
