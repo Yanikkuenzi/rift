@@ -1,0 +1,34 @@
+{
+    "Textures" :[
+        {
+            "Key": "gold",
+            "Path": "Gold",
+            "FileName": "metallic",
+            "Type": "png"
+        },
+        {
+            "Key": "grass",
+            "Path": "Grass",
+            "FileName": "metallic",
+            "Type": "png"
+        },
+        {
+            "Key": "plastic",
+            "Path": "Plastic",
+            "FileName": "metallic",
+            "Type": "png"
+        },
+        {
+            "Key": "rusted_iron",
+            "Path": "Rusted_Iron",
+            "FileName": "metallic",
+            "Type": "png"
+        },
+        {
+            "Key": "wall",
+            "Path": "Wall",
+            "FileName": "metallic",
+            "Type": "png"
+        }
+    ]
+}

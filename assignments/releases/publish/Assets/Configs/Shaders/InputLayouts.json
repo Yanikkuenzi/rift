@@ -1,0 +1,455 @@
+{
+    "InputLayouts": [
+        {
+            "Key": "basicMat",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "NORMAL",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 16,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },
+        {
+            "Key": "ImGui",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32_Float",
+                    "Offset": 8,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "COLOR",
+                    "SemanticIndex": 0,
+                    "Format": "R8G8B8A8_UNorm",
+                    "Offset": 16,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },
+        {
+            "Key": "TextureDebug",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 32,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },
+        {
+            "Key": "CubeMap",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },
+        {
+            "Key": "ambient",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32_Float",
+                    "Offset": 12,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },
+        {
+            "Key": "MatBlinn",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "NORMAL",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 16,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }, 
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 32,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TANGENT",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 48,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "BITANGENT",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 64,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },{
+            "Key": "LightBlinn",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 32,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },
+        {
+            "Key": "animTest",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "NORMAL",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 16,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }, 
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 32,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TANGENT",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 48,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "BITANGENT",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 64,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },
+        {
+            "Key": "animSkeletalTest",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "NORMAL",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 16,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }, 
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 32,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TANGENT",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 48,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "BITANGENT",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 64,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+                ,
+                {
+                    "SemanticName": "BLENDINDICES",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32A32_UInt",
+                    "Offset": 0,
+                    "Slot": 1,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+                ,
+                {
+                    "SemanticName": "BLENDWEIGHT",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32A32_Float",
+                    "Offset": 16,
+                    "Slot": 1,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },{
+            "Key": "statusBar",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 32,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },{
+            "Key": "equiRectToCube",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },{
+            "Key": "brdfLUT",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 32,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },{
+            "Key": "FullScreenQuad",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32_Float",
+                    "Offset": 32,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },
+        {
+            "Key": "ShadowMapBasic",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        },
+        {
+            "Key": "MatBlinnRandom",
+            "Elements": [
+                {
+                    "SemanticName": "POSITION",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 0,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "NORMAL",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 16,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }, 
+                {
+                    "SemanticName": "TEXCOORD",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 32,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "TANGENT",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 48,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                },
+                {
+                    "SemanticName": "BITANGENT",
+                    "SemanticIndex": 0,
+                    "Format": "R32G32B32_Float",
+                    "Offset": 64,
+                    "Slot": 0,
+                    "SlotClass": "PerVertexData",
+                    "StepRate": 0
+                }
+            ]
+        }
+        
+    ]
+}

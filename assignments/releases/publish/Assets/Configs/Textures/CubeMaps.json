@@ -1,0 +1,11 @@
+{
+    "CubeMaps":[
+        {
+            "Key": "Sky",
+            "Path": "Sky",
+            "FileName": "Sky",
+            "ImgType": "hdr"
+        }
+    ]
+
+}

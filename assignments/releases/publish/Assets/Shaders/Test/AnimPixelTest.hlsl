@@ -1,0 +1,68 @@
+cbuffer MaterialBuffer : register(b0)
+{
+    float materialIndex;
+    float3 _padding;
+};
+
+
+struct VS_OUTPUT
+{
+    float4 PositionCS : SV_POSITION;
+    float3 NormalWS : NORMAL;
+    float3 TexCoords : TEXCOORD0;
+    float3 TangentWS : TANGENT;
+    float3 BiTangentWS : BITANGENT;
+    float3 WorldPos : POSITION;
+};
+
+
+struct PS_OUTPUT
+{
+    float4 Albedo : SV_Target0;
+    float4 Normal : SV_Target1;
+    float4 SpecularShininess : SV_Target2;
+    float4 Emission_AO : SV_Target3;
+    float4 Position : SV_Target4;
+};
+
+struct MaterialData
+{
+    float3 Albedo;
+    float Opacity;
+    float3 Normal;
+    float _padding1;
+    float3 SpecularAlbedo;
+    float Shininess;
+    float AmbientOcclusion;
+    float3 _padding2;
+    float3 Emission;
+    float _padding3;
+};
+
+StructuredBuffer<MaterialData> Materials : register(t1);
+
+
+
+
+PS_OUTPUT PS(VS_OUTPUT input)
+{
+    MaterialData material = Materials[materialIndex];
+    
+    
+    PS_OUTPUT output;
+
+    // Store Albedo and Opacity in Albedo render target
+    output.Albedo = float4(material.Albedo, material.Opacity);
+    // Store Normal (Encoded in world space)
+    output.Normal = float4(normalize(input.NormalWS) * 0.5 + 0.5, 0.0);
+
+    // Store Specular Albedo and Shininess
+    output.SpecularShininess = float4(material.SpecularAlbedo, material.Shininess);
+
+    // Store Emission and Ambient Occlusion
+    output.Emission_AO = float4(material.Emission, material.AmbientOcclusion);
+    
+    output.Position = float4(input.WorldPos, 1.0);
+
+    return output;
+}
