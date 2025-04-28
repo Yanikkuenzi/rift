@@ -31,6 +31,7 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(TutorialTrigger.Next, TutorialState.Movement)
                 .OnEntry(() => {
                     Logger.Leroy("Tutorial").Information("Entered Loading State");
+                    MapServices.Singleton.BuildMap();
                     Fire(TutorialTrigger.Next);}
                 );
 
