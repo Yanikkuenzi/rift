@@ -72,7 +72,7 @@ public abstract class BaseControllerComponent
         // Cheat bombs debugging. Remove later
         if (WasCheatBombsPressed)
         {
-            WasCheatBombsPressed = false;
+            return;
             RenderComponent renderComponent = new RenderComponent(
                 "bomb",
                 "MatBlinn");
@@ -89,7 +89,6 @@ public abstract class BaseControllerComponent
 
             Logger.Yanik("Cheat").Information("Cheated a bomb");
         }
-
     }
 
     public void Update(PlayerStateMachineComponent stateMachine, ItemStateMachineComponent itemState, Entity itemId, Vector3 position)
@@ -129,40 +128,6 @@ public abstract class BaseControllerComponent
                         break;
                 }
             }
-
-            // }
-
-            // if (WasThrowPressed && !IsCharging)
-            // {
-            //     IsCharging = true;
-            //     ThrowChargeAmount = 0f;
-            //     Logger.Maddie("Bomb").Information("Charging throw..");
-            // }
-            // if (IsCharging && WasThrowPressed)
-            // {
-            //     ThrowChargeAmount += 0.05f; 
-            //     if (ThrowChargeAmount > 1.0f) ThrowChargeAmount = 1.0f;
-            //     if (ThrowChargeAmount * 100 % 20 == 0) Logger.Maddie("Bomb").Information("Charge amount.. {amount}", ThrowChargeAmount);
-            // }
-            // if (IsCharging && WasThrowReleased)
-            // {
-            //     float minForce = 1.0f;
-            //     float maxForce = 6.0f;
-            //     float throwForce = minForce + (maxForce - minForce) * ThrowChargeAmount;
-
-            //     bombState.Fire(BombTrigger.Throw);
-            //     stateMachine.DropItem();
-            //     bombState.ThrowForce = throwForce;
-            //     bombState.ThrowDirection = Aim;
-            //     bombState.StartThrow = true;
-
-            //     Logger.Maddie("Bomb").Information("Bomb released");
-
-            //     IsCharging = false;
-            //     ThrowChargeAmount = 0f;
-
-            // }
-
         }
     }
 
