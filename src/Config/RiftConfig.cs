@@ -140,6 +140,7 @@ namespace Rift.Config
             public static float RiverBombEffectDuration = 60.0f;
             public static float AimingSpeed = 20.0f; // How fast does the target move while aiming
             public static float ThrowHeight = 4.0f; // How fast does the target move while aiming
+            public static float LaunchSpeed = 25.0f; // How fast does the bomb fly
 
         }
 
