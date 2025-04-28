@@ -105,8 +105,7 @@ public abstract class BaseControllerComponent
     public void Update(PlayerStateMachineComponent stateMachine, BombStateMachineComponent bombState, Entity bombId, Vector3 position)
     {
 
-        if (WasInteractPressed)
-        {
+        if (WasInteractPressed) {
             Logger.Yanik("Bomb").Information($"Trying to pick up bomb {bombId}");
             bombState.Update(stateMachine, bombId);
             if (stateMachine.IsCarrying) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PickUp, position);

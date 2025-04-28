@@ -132,11 +132,11 @@ namespace Rift.Components.FiniteStateMachines
 
         public void Update(PlayerStateMachineComponent playerStateMachineComponent, in Entity bomb){
             bool isCarrying = playerStateMachineComponent.IsCarrying;
-            if (lockedForge) {
-            } else if (isCarrying){
+            if (lockedForge) return;
+            if (isCarrying){
                 Fire(BombTrigger.Drop);
                 playerStateMachineComponent.DropItem();
-            }else {
+            } else {
                 Fire(BombTrigger.Arm);
                 playerStateMachineComponent.PickupItem(bomb, true);
             }

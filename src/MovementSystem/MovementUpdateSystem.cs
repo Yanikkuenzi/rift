@@ -49,8 +49,8 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
                     Entity itemEntity = itemMaybe.Value;
                     TransformComponent itemTransform = itemEntity.Get<TransformComponent>();
                     // Place the carried item in the player's hands
-                    itemTransform.Position = transform.Position + 
-                                                Vector3.UnitY + 
+                    itemTransform.Position = transform.Position +
+                                                Vector3.UnitY +
                                                 _itemOffset * transform.Forward;
                 }
                 else if (bombMaybe.HasValue)
@@ -58,8 +58,8 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
                     Entity bombEntity = bombMaybe.Value;
                     TransformComponent bombTransform = bombEntity.Get<TransformComponent>();
                     // Place the carried bomb in the player's hands
-                    bombTransform.Position = transform.Position + 
-                                                Vector3.UnitY + 
+                    bombTransform.Position = transform.Position +
+                                                Vector3.UnitY +
                                                 _itemOffset * transform.Forward;
                 }
             }

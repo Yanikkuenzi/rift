@@ -233,16 +233,9 @@ namespace Rift.Components.FiniteStateMachines
             return baseSpeed;
         }
 
-        public void Stun()
-        {
-
-            if (IsCarrying)
-            {
-                if (!IsBomb) ItemToDelete = Item;
-                else BombToDelete = Bomb;
-            }
+        public void Stun() {
+            if (IsCarrying && !IsBomb) ItemToDelete = Item;
             Fire(PlayerTrigger.StartStunn);
-            DropItem();
         }
 
         private void UpdateDashCoolDownState(GameTime gameTime)
