@@ -65,12 +65,12 @@ namespace Rift.UpdateSystem.Systems
                             Vector3 perturbationDirection = Vector3.Normalize(Vector3.Cross(ps.Direction, rand))
                                                             * MathF.Tan(phi);
 
-                            Vector3 velocity = Vector3.Normalize(ps.Direction + perturbationDirection) * speed;
+                            Vector3 velocity = Vector3.Normalize(Vector3.Normalize(ps.Direction) + perturbationDirection) * speed;
                             EntityFactory.CreateParticle(transform.Position, 
                                                         Vector3.One * scale,
                                                         velocity,
                                                         lifetime,
-                                                        ps.Material);
+                                                        ps.Material, ps.AffectedByGravity);
                         }
                         break;
 

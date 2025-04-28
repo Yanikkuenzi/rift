@@ -267,10 +267,6 @@ namespace Rift.Components
                            "MatBlinn"
            );
 
-            // Create forge components
-            ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge);
-            ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BombForge);
-
             // Create forge fsm
             ForgeStateMachineComponent forgeFSM1 = new ForgeStateMachineComponent(Enums.ForgeTypes.BasicForge);
             ForgeStateMachineComponent forgeFSM2 = new ForgeStateMachineComponent(Enums.ForgeTypes.BombForge);
@@ -301,6 +297,33 @@ namespace Rift.Components
                             Matrix.Identity,
                             new Vector3(1.5f)
             );
+
+            // Create forge components
+            ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge);
+            ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BombForge);
+            // Create particle systems to visualize that the forge has coal
+            Entity ps1 = EntityFactory.CreateParticleSystem(transformComponentForge1.Position + 8*Vector3.UnitY /* pos */, 
+                                                            Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
+                                                            2f /* particleLifetime */, .1f /* scale */, Single.MaxValue /* systemLifetime */,
+                                                            1f /* speedSpread */, MathF.PI / 2 - 0.01f /* directionSpread */,
+                                                            1f /* particleLifetimeSpread */, .045f /* scaleSpread */,
+                                                            _area_type == Areas.Fire ? "RedFire" : "BlueFire" /* material */,
+                                                            false /* affectedByGravity */);
+            Entity ps2 = EntityFactory.CreateParticleSystem(transformComponentForge2.Position + 8*Vector3.UnitY /* pos */, 
+                                                            Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
+                                                            2f /* particleLifetime */, .1f /* scale */, Single.MaxValue /* systemLifetime */,
+                                                            1f /* speedSpread */, MathF.PI / 2 - 0.01f /* directionSpread */,
+                                                            1f /* particleLifetimeSpread */, .045f /* scaleSpread */,
+                                                            _area_type == Areas.Fire ? "RedFire" : "BlueFire" /* material */,
+                                                            false /* affectedByGravity */);
+
+            // Deactivate them to start with, should only be active when coal is in the forge
+            ps1.Get<ParticleSystemStateMachineComponent>().Fire(ParticleSystemTrigger.Deactivate);
+            ps2.Get<ParticleSystemStateMachineComponent>().Fire(ParticleSystemTrigger.Deactivate);
+
+            forgeComponent1.ParticleSystem = ps1;
+            forgeComponent2.ParticleSystem = ps2;
+
 
             RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "ForgeBase");
             RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(OrbForgesRenderComponent, "ForgeBase");

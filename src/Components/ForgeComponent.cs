@@ -57,6 +57,7 @@ namespace Rift.Components
         private readonly Buffer<Entity> _outputBuffer;
         public Vector3 deposit1 {get; set;}
         public Vector3 deposit2 {get;set;}
+        public Entity ParticleSystem;
         
 
         public ForgeComponent(Enums.ForgeTypes forgeType)

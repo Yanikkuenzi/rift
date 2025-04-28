@@ -9,6 +9,7 @@ using DefaultEcs.System;
 using DefaultEcs;
 using SharpDX.XInput;
 using Rift.AudioSystem;
+using Vector3 = System.Numerics.Vector3;
 
 //Leroy
 namespace Rift.UpdateSystem.Systems
@@ -136,6 +137,14 @@ namespace Rift.UpdateSystem.Systems
                 Console.WriteLine($"Water team  crystal deposited. Water progress is now: {altarComponent.WaterProgress}");
             }
             
+            EntityFactory.CreateParticleSystem(Vector3.UnitY * 7/* pos */, 
+                                                Vector3.UnitY /* direction */, 4f /* speed */, 200f /* spawnRate */,
+                                                3f /* particleLifetime */, .1f /* scale */, 1f /* systemLifetime */,
+                                                2f /* speedSpread */, MathF.PI / 2 - 0.01f /* directionSpread */,
+                                                1f /* particleLifetimeSpread */, .05f /* scaleSpread */,
+                                                team == Teams.FireTeam ? "RedFire" : "BlueFire" /* material */,
+                                                false /* affectedByGravity */);
+
             playerFSMComponent.DropItem();
             EntityFactory.DestoryItem(item);
         }

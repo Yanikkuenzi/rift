@@ -45,12 +45,7 @@ namespace Rift.UpdateSystem.Systems
                 var transform = entity.Get<TransformComponent>();
                 var forge = entity.Get<ForgeComponent>();
 
-                if (forge == null)
-                {
-                    continue;
-                }
-
-                
+                if (forge == null) continue;
 
                 var stateMachine = entity.Get<ForgeStateMachineComponent>();
                 var renderInstance = entity.Get<RenderInstanceComponent>();
@@ -61,6 +56,18 @@ namespace Rift.UpdateSystem.Systems
 
                 // Update FSM of forge
                 stateMachine.UpdateState(gameTime, coalBufferEmpty, itemBufferFull, outputBufferFull);
+
+                // Update the forge particle system
+                ParticleSystemStateMachineComponent particleSystemFSM = forge.ParticleSystem.Get<ParticleSystemStateMachineComponent>();
+                switch (stateMachine.CurrentState)
+                {
+                    case ForgeState.Cold:
+                        if (particleSystemFSM.CurrentState == ParticleSystemState.Active) particleSystemFSM.Fire(ParticleSystemTrigger.Deactivate);
+                        break;
+                    default:
+                        if (particleSystemFSM.CurrentState == ParticleSystemState.Idle) particleSystemFSM.Fire(ParticleSystemTrigger.Activate);
+                        break;
+                }
 
                 // Check if color change after state transition
                 // Maybe in the future add a color when crafting is done (short 1-2 seconds indicator)

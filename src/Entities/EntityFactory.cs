@@ -247,12 +247,13 @@ public static class EntityFactory
     public static Entity CreateParticleSystem(Vector3 position, Vector3 direction, float speed, float spawnRate,
                                                 float particleLifetime, float scale, float systemLifetime = Single.MaxValue,
                                                 float speedSpread = 0, float directionSpread = 0,
-                                                float particleLifetimeSpread = 0, float scaleSpread = 0, string material = "DarkGray")
+                                                float particleLifetimeSpread = 0, float scaleSpread = 0, string material = "DarkGray",
+                                                bool affectedByGravity = true)
     {
         Entity entity = CreateEmptyEntity();
         ParticleSystemComponent particleSystemComponent = new ParticleSystemComponent(direction, speed, particleLifetime,
                                                                         scale, spawnRate, speedSpread, directionSpread,
-                                                                        particleLifetimeSpread, scaleSpread, material);
+                                                                        particleLifetimeSpread, scaleSpread, material, affectedByGravity);
         TransformComponent transformComponent = new TransformComponent(position, Matrix4x4.Identity, Vector3.One);
         ParticleSystemStateMachineComponent stateMachineComponent = new ParticleSystemStateMachineComponent(systemLifetime);
 
@@ -264,7 +265,8 @@ public static class EntityFactory
     }
 
     public static Entity CreateParticle(Vector3 position, Vector3 scale,
-                                        Vector3 velocity, float lifetime, string material = "DarkGray")
+                                        Vector3 velocity, float lifetime, 
+                                        string material = "DarkGray", bool affectedByGravity = true)
     {
         string physicsShapeKey = "particle";
         var physicsSimulation = PhysicsSimulation.Singleton;
@@ -297,7 +299,8 @@ public static class EntityFactory
             Box particleBox = new Box(scale.X, scale.Y, scale.Z);
             physicsSimulation.AddShape(physicsShapeKey, particleBox);
         }
-        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.None, PhysicsObjectType.Particle);
+        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.None, 
+                        affectedByGravity ? PhysicsObjectType.Particle : PhysicsObjectType.FloatingObject);
 
 
         // Give the particle some initial velocity
@@ -306,7 +309,6 @@ public static class EntityFactory
         BodyReference bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
         physicsSimulation.PhysicsSim.Awakener.AwakenBody(bodyHandle);
         bodyReference.ApplyLinearImpulse(velocity);
-        // Logger.Yanik("ParticleSystemSystem").Information($"Particle Spawned with velocity {velocity}");
 
         return entity;
     }
@@ -324,12 +326,6 @@ public static class EntityFactory
 
         var physicsSimulation = PhysicsSimulation.Singleton;
         physicsSimulation.RemoveDynamicPhysicsEntity(entity);
-
-        // transformComponent?.Dispose();
-        // renderInstanceComponent?.Dispose();
-        // stateMachineComponnet?.Dispose();
-        // movementComponent?.Dispose();
-        // characterComponent?.Dispose();
 
         entity.Dispose();
     }
