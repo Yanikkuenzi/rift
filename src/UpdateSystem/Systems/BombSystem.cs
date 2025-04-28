@@ -148,8 +148,6 @@ namespace Rift.UpdateSystem.Systems
                 default:
                     break;
             }
-
-
         }
 
         public void triggerStandardExplodingEffects(Entity entity, BombComponent bomb, PhysicsSimulation physicsSimulation)
@@ -286,8 +284,8 @@ namespace Rift.UpdateSystem.Systems
             impulse.Z = diff.Z / t; */
 
             float gravity = GameConfig.Gravity;
-            float launchSpeed = 10f;
-            ComputeBallisticVelocityConstantSpeed(transformStart.Position, transformEnd.Position, gravity, launchSpeed, out Vector3 launchVelocity);
+            ComputeBallisticVelocityConstantSpeed(transformStart.Position, transformEnd.Position, gravity,
+                                                    GameConfig.Bomb.LaunchSpeed, out Vector3 launchVelocity);
 
             bodyReference.ApplyLinearImpulse(launchVelocity);
             FMODSoundEffectsSystem.Instance.PlayProjectileSound(GameConfig.Audio.BombThrow, transformStart.Position, transformEnd.Position);
