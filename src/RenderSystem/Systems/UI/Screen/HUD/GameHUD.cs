@@ -36,16 +36,29 @@ public class GameHUD : IScreenBase{
     {
     float fireProgress = HUDDataCollector.Singleton.FireProgress;
     float waterProgress = HUDDataCollector.Singleton.WaterProgress;
-    float screenWidth = DX11Params.Singleton.Width; //1920
-    float screenHeight = DX11Params.Singleton.Height; //1080
-
+    float screenWidth = DX11Params.Singleton.Width;
+    float screenHeight = DX11Params.Singleton.Height;
+    
+    // Reference resolution (what you designed for)
+    float referenceWidth = 1920f;
+    float referenceHeight = 1000f;
+    
+    // Calculate scale factors for width and height
+    float scaleX = screenWidth / referenceWidth;
+    float scaleY = screenHeight / referenceHeight;
+    Logger.Yanik("Screen").Information("screenWidth is of size " + screenWidth);
+    Logger.Yanik("Screen").Information("screenHeight is of size " + screenHeight);
+    Logger.Yanik("Screen").Information("scaleY is of size " + scaleY);
+    Logger.Yanik("Screen").Information("scaleX is of size " + scaleX);
+    
+    // Load textures
     var emptyBarTex = AssetLoader.Singleton.GetImGuiPointer("HUDBar");
     var blueBarTex = AssetLoader.Singleton.GetImGuiPointer("HUDBlueBar");
     var redBarTex = AssetLoader.Singleton.GetImGuiPointer("HUDRedBar");
-        
-   
-
-    Vector2 imageSize = new Vector2(950, 40);
+    
+    // Scale the UI elements
+    Vector2 baseImageSize = new Vector2(950, 40); // Original size
+    Vector2 imageSize = new Vector2(baseImageSize.X * scaleX, baseImageSize.Y * scaleY);
     ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
                                    ImGuiWindowFlags.NoResize |
                                    ImGuiWindowFlags.NoMove |
@@ -54,8 +67,8 @@ public class GameHUD : IScreenBase{
                                    ImGuiWindowFlags.NoNavInputs;
 
     // --- Left (normal) ---
-    float leftX = 22f;
-    float bottomY = screenHeight - imageSize.Y - 10f;
+    float leftX = 22f * scaleX;
+    float bottomY = screenHeight - imageSize.Y - (10f * scaleY);
 
     ImGui.SetNextWindowPos(new Vector2(leftX, bottomY), ImGuiCond.Always);
     ImGui.SetNextWindowSize(imageSize, ImGuiCond.Always);
@@ -90,7 +103,7 @@ ImGui.Image(
 ImGui.End();
 
     // --- Right (mirrored) ---
-    float rightX = screenWidth - imageSize.X - 22f;
+    float rightX = screenWidth - imageSize.X - (22f * scaleX);
 
     ImGui.SetNextWindowPos(new Vector2(rightX, bottomY), ImGuiCond.Always);
     ImGui.SetNextWindowSize(imageSize, ImGuiCond.Always);
