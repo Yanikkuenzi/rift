@@ -142,6 +142,27 @@
             "Type": "dds",
             "UI": true,
             "AddToArray": false
+        },
+        {
+            "Key": "HUDBar",
+            "Path": "HUDBar.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "HUDBlueBar",
+            "Path": "HUDBlueBar.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "HUDRedBar",
+            "Path": "HUDRedBar.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
         }
 
         
