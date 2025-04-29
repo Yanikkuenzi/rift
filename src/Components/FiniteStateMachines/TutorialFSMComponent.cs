@@ -125,6 +125,7 @@ namespace Rift.Components.FiniteStateMachines
                switch(CurrentState)
                {
                     case TutorialState.Inactive:
+                    break;
                     case TutorialState.Loading:
                     case TutorialState.Movement:
                     case TutorialState.ItemInteraction:
