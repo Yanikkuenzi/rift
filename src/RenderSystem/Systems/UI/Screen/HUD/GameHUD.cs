@@ -46,11 +46,7 @@ public class GameHUD : IScreenBase{
     // Calculate scale factors for width and height
     float scaleX = screenWidth / referenceWidth;
     float scaleY = screenHeight / referenceHeight;
-    Logger.Yanik("Screen").Information("screenWidth is of size " + screenWidth);
-    Logger.Yanik("Screen").Information("screenHeight is of size " + screenHeight);
-    Logger.Yanik("Screen").Information("scaleY is of size " + scaleY);
-    Logger.Yanik("Screen").Information("scaleX is of size " + scaleX);
-    
+
     // Load textures
     var emptyBarTex = AssetLoader.Singleton.GetImGuiPointer("HUDBar");
     var blueBarTex = AssetLoader.Singleton.GetImGuiPointer("HUDBlueBar");
