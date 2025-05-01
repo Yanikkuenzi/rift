@@ -139,19 +139,31 @@ public abstract class BaseControllerComponent
             Entity? characterItem = characterComponent.Item;
             Entity? characterBomb = characterComponent.Bomb;
 
-            if (forge.HasValue && !characterItem.HasValue && !characterBomb.HasValue)
-            {
-                if (!forgeComponent.IsOutputBufferEmpty())
-                {
-                    forgeFSM.updateForgeOutputInteraction(character, forge.Value, forgeComponent, stateMachine);
-                }
-            }
-            else if (forge.HasValue && characterItem.HasValue && !characterBomb.HasValue)
+            if (characterItem.HasValue && !characterBomb.HasValue)
             {
                 forgeFSM.updateForgeInputInteraction(character, characterComponent, stateMachine, forge.Value, forgeComponent);
                 if (characterItem.Value.Get<ItemStateMachineComponent>().lockedForge) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PlaceInForge, forge.Value.Get<TransformComponent>().Position);
             }
 
+            /// What about bombs ? why are we checking the existence of forge again 
+        }
+    }
+
+    public void UpdateDeposit(CharacterComponent characterComponent, PlayerStateMachineComponent stateMachine, in Entity character, ForgeComponent forgeComponent, ForgeStateMachineComponent forgeFSM, Entity? deposit)
+    {
+        if (WasForgeInteractPressed)
+        {
+            Entity? characterItem = characterComponent.Item;
+            Entity? characterBomb = characterComponent.Bomb;
+            DepositComponent depositComponent = deposit.Value.Get<DepositComponent>();
+
+            if (!characterItem.HasValue && !characterBomb.HasValue)
+            {
+                if (!forgeComponent.IsOutputBufferEmpty(0) || !forgeComponent.IsOutputBufferEmpty(1))
+                {
+                    forgeFSM.updateForgeOutputInteraction(character, forgeComponent, stateMachine, forgeFSM, deposit);
+                }
+            }
             /// What about bombs ? why are we checking the existence of forge again 
         }
     }

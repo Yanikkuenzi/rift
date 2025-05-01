@@ -97,6 +97,8 @@ namespace Rift.UpdateSystem.Systems
 
             Entity? closeForge = null;
 
+            Entity? closeDeposit = null;
+
 
             // Compute closest item that can be picked up
             var items = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Item);
@@ -131,6 +133,16 @@ namespace Rift.UpdateSystem.Systems
                     closeForge = nearbyEntity.entity;
                     break;
                 }
+            }
+
+            var deposits = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Deposit);
+            foreach (var nearbyEntity in deposits)
+            {
+            if (nearbyEntity.entity.Has<DepositComponent>() && !closeDeposit.HasValue)
+            {
+                closeDeposit = nearbyEntity.entity;
+                break;
+            }
             }
 
             // Update Controller State
@@ -195,6 +207,23 @@ namespace Rift.UpdateSystem.Systems
                     closeForge.Value.Get<ForgeComponent>(),
                     closeForge.Value.Get<ForgeStateMachineComponent>(),
                     closeForge
+                    );
+            }
+
+            if (closeDeposit.HasValue) {
+                var depositComponent = closeDeposit.Value.Get<DepositComponent>();
+                var forge = depositComponent.ForgeEntity;
+                // grab the real ForgeComponent + FSM from forgeE
+                var forgeComp = forge.Get<ForgeComponent>();
+                var forgeFsm  = forge.Get<ForgeStateMachineComponent>();
+
+                controller.UpdateDeposit(
+                    character,
+                    stateMachine,
+                    entity,
+                    forgeComp,
+                    forgeFsm,
+                    closeDeposit
                     );
             }
 

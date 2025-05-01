@@ -517,19 +517,33 @@ namespace Rift.Components
             RenderInstanceComponent renderDepositBombInstanceComponent1 = new RenderInstanceComponent(depositStation, "ForgeBase");
             RenderInstanceComponent renderDepositBombInstanceComponent2 = new RenderInstanceComponent(depositStation, "ForgeBase");
 
-            
+            DepositComponent depositComponentOrb1 = new DepositComponent();
+            depositComponentOrb1.ForgeEntity = entityForge1;
+
+            DepositComponent depositComponentOrb2 = new DepositComponent();
+            depositComponentOrb2.ForgeEntity = entityForge1;
+
+            DepositComponent depositComponentBomb1 = new DepositComponent();
+            depositComponentBomb1.ForgeEntity = entityForge2;
+
+            DepositComponent depositComponentBomb2 = new DepositComponent();
+            depositComponentBomb2.ForgeEntity = entityForge2;
+
             entityDepositOrb1.Set(renderDepositOrbInstanceComponent1);
             entityDepositOrb1.Set(transformDepositOrb1);
+            entityDepositOrb1.Set(depositComponentOrb1);
 
             entityDepositOrb2.Set(renderDepositOrbInstanceComponent2);
             entityDepositOrb2.Set(transformDepositOrb2);
-
+            entityDepositOrb2.Set(depositComponentOrb2);
             
             entityDepositBomb1.Set(renderDepositBombInstanceComponent1);
             entityDepositBomb1.Set(transformDepositBomb1);
+            entityDepositBomb1.Set(depositComponentBomb1);
 
             entityDepositBomb2.Set(renderDepositBombInstanceComponent2);
             entityDepositBomb2.Set(transformDepositBomb2);
+            entityDepositBomb2.Set(depositComponentBomb2);
 
             var renderKeyDeposit1 = new RenderKeyComponent();
             renderKeyDeposit1.renderComponent = depositStation;
@@ -554,15 +568,20 @@ namespace Rift.Components
 
             }
 
-            _physicsSimulation.AddStaticEntity(entityDepositOrb1, "depositBox", new Vector3(transformDepositOrb1.Position.X, transformDepositOrb1.Position.Y, transformDepositOrb1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
-            _physicsSimulation.AddStaticEntity(entityDepositOrb2, "depositBox", new Vector3(transformDepositOrb2.Position.X, transformDepositOrb2.Position.Y, transformDepositOrb2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
-            _physicsSimulation.AddStaticEntity(entityDepositBomb1, "depositBox", new Vector3(transformDepositBomb1.Position.X, transformDepositBomb1.Position.Y, transformDepositBomb1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
-            _physicsSimulation.AddStaticEntity(entityDepositBomb2, "depositBox", new Vector3(transformDepositBomb2.Position.X, transformDepositBomb2.Position.Y, transformDepositBomb2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
+            _physicsSimulation.AddStaticEntity(entityDepositOrb1, "depositBox", new Vector3(transformDepositOrb1.Position.X, transformDepositOrb1.Position.Y, transformDepositOrb1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Deposit);
+            _physicsSimulation.AddStaticEntity(entityDepositOrb2, "depositBox", new Vector3(transformDepositOrb2.Position.X, transformDepositOrb2.Position.Y, transformDepositOrb2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Deposit);
+            _physicsSimulation.AddStaticEntity(entityDepositBomb1, "depositBox", new Vector3(transformDepositBomb1.Position.X, transformDepositBomb1.Position.Y, transformDepositBomb1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Deposit);
+            _physicsSimulation.AddStaticEntity(entityDepositBomb2, "depositBox", new Vector3(transformDepositBomb2.Position.X, transformDepositBomb2.Position.Y, transformDepositBomb2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Deposit);
 
             forgeComponent1.deposit1 = transformDepositOrb1.Position;
             forgeComponent1.deposit2 = transformDepositOrb2.Position;
-            forgeComponent2.deposit1 = transformDepositBomb1.Position;
-            forgeComponent2.deposit2 = transformDepositBomb2.Position;
+            forgeComponent2.deposit2 = transformDepositBomb1.Position;
+            forgeComponent2.deposit1 = transformDepositBomb2.Position;
+
+            forgeFSM1.depositClose = entityDepositOrb1;
+            forgeFSM1.depositFar = entityDepositOrb2;
+            forgeFSM2.depositClose = entityDepositBomb2;
+            forgeFSM2.depositFar = entityDepositBomb1;
 
             //----------------------------------------------------------------------------------------------
 
