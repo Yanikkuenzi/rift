@@ -10,6 +10,7 @@ using DefaultEcs;
 using SharpDX.XInput;
 using Rift.AudioSystem;
 using Vector3 = System.Numerics.Vector3;
+using Microsoft.Xna.Framework.Graphics;
 
 //Leroy
 namespace Rift.UpdateSystem.Systems
@@ -17,12 +18,14 @@ namespace Rift.UpdateSystem.Systems
 
     public class EffectSystem : AEntitySetSystem<GameTime>
     {
+        private World _world;
         public EffectSystem(World world) : base(world.GetEntities()
                                                     .With<EffectStateMachineComponent>()
                                                     .With<EffectComponent>()
                                                     .With<TransformComponent>()
-                                                    .AsSet()
-                                                    ){}
+                                                    .AsSet()){
+            _world = world;
+        }
 
 
         protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
@@ -31,8 +34,6 @@ namespace Rift.UpdateSystem.Systems
             {
                 if (!effectStationEntity.IsAlive) continue;
                 ProcessNearbyCharacters(effectStationEntity);
-                // var altarStateMachine = altarEntity.Get<AltarStateMachineComponent>();
-                // altarStateMachine.UpdateState(altarComponent);
             }
 
         }
@@ -100,8 +101,9 @@ namespace Rift.UpdateSystem.Systems
             PlayerStateMachineComponent playerFSMComponent = character.Get<PlayerStateMachineComponent>();
             bool depositedSmallOrb = itemComponent.ItemType == ItemTypes.OrbSmall;
             
-            //  TODO: apply buff / debuff
+            ApplyEffect(GetEffectType(depositedSmallOrb), character);
             
+            // Visualize using particles
             EntityFactory.CreateParticleSystem(effectStationEntity.Get<TransformComponent>().Position + Vector3.UnitY/* pos */, 
                                                 Vector3.UnitY /* direction */, 4f /* speed */, 200f /* spawnRate */,
                                                 3f /* particleLifetime */, .1f /* scale */, 1f /* systemLifetime */,
@@ -110,10 +112,44 @@ namespace Rift.UpdateSystem.Systems
                                                 team == Teams.FireTeam ? "RedFire" : "BlueFire" /* material */,
                                                 false /* affectedByGravity */);
 
+            // Get rid of the item
             EntityFactory.DestoryItem(characterComponent.Item.Value);
             playerFSMComponent.DropItem();
         }
 
-    }
+        private Effects GetEffectType(bool isSmallOrb) {
+            // TODO: implement sampling from categorical distribution
+            // depending on orb type
+            return Effects.DecreasedSpeed;
+        } 
 
+        private void ApplyEffect(Effects effectType, Entity characterEntity) {
+            CharacterComponent characterComponent = characterEntity.Get<CharacterComponent>();
+            switch (effectType) {
+                case Effects.FreezeRiver:
+                    foreach (Entity entity in _world.GetEntities()
+                                    .With<RiverStateMachineComponent>().AsEnumerable()) {
+                        // Don't affect own river
+                        if (entity.Get<RiverComponent>().Team == characterComponent.Team) 
+                            continue;
+
+                        var stateMachine = entity.Get<RiverStateMachineComponent>();
+                        stateMachine.Fire(RiverTrigger.Block);
+                        Logger.Yanik("Effect").Information($"River is frozen!");
+                    }
+                    break;
+                case Effects.DecreasedSpeed:
+                    foreach (Entity entity in _world.GetEntities()
+                                    .With<CharacterComponent>().AsEnumerable()) {
+                        // Don't affect own team
+                        if (entity.Get<CharacterComponent>().Team != characterComponent.Team) 
+                            continue;
+                        entity.Get<PlayerStateMachineComponent>().Fire(PlayerTrigger.StartSlow);
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
 }

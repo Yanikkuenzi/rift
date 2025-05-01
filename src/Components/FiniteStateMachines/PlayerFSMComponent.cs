@@ -13,8 +13,8 @@ using Rift.AudioSystem;
 // There are many bugs here, I will fix them once merged probabily 
 namespace Rift.Components.FiniteStateMachines
 {
-    public enum PlayerState { Idle, Walking, Dashing, Stunned }
-    public enum PlayerTrigger { StartWalk, StopWalk, StartDash, StopDash, StopDashIdle, StartStunn, StopStunn }
+    public enum PlayerState { Idle, Walking, Dashing, Stunned, Slow, Fast}
+    public enum PlayerTrigger { StartWalk, StopWalk, StartDash, StopDash, StopDashIdle, StartStunn, StopStunn, StartSlow, StartFast }
 
     public class PlayerStateMachineComponent : StateMachineComponent<PlayerState, PlayerTrigger>
     {
@@ -37,6 +37,7 @@ namespace Rift.Components.FiniteStateMachines
 
         private double _dashTimer;
         private double _stunTimer;
+        private double _speedTimer;
 
         // player reference
         // public Enums.Players Player { get; private set; }
@@ -59,6 +60,8 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(PlayerTrigger.StartWalk, PlayerState.Walking)
                 .Permit(PlayerTrigger.StartDash, PlayerState.Dashing)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
+                .Permit(PlayerTrigger.StartSlow, PlayerState.Slow)
+                .Permit(PlayerTrigger.StartFast, PlayerState.Fast)
                 .OnEntry(() =>
                 {
                     Logger.Bruce($"Player {Player.Name}").Information("Entered Idle State");
@@ -80,6 +83,8 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(PlayerTrigger.StopWalk, PlayerState.Idle)
                 .Permit(PlayerTrigger.StartDash, PlayerState.Dashing)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
+                .Permit(PlayerTrigger.StartSlow, PlayerState.Slow)
+                .Permit(PlayerTrigger.StartFast, PlayerState.Fast)
                 .OnEntry(() =>
                 {
                     Logger.Bruce($"Player {Player.Name}").Information("Entered Walking State");
@@ -99,6 +104,8 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(PlayerTrigger.StopDashIdle, PlayerState.Idle)
                 .Permit(PlayerTrigger.StopDash, PlayerState.Walking)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
+                .Permit(PlayerTrigger.StartSlow, PlayerState.Slow)
+                .Permit(PlayerTrigger.StartFast, PlayerState.Fast)
                 .OnEntry(() =>
                 {
                     Logger.Bruce($"Player {Player.Name}").Information("Entered Dashing State");
@@ -123,6 +130,31 @@ namespace Rift.Components.FiniteStateMachines
                     animationRuntime.SetAnimation("IdleNoCarry", true);
                     animationRuntime.SetSpeed(1.0f);
 
+                });
+
+            _stateMachine.Configure(PlayerState.Slow)
+                .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
+                .Permit(PlayerTrigger.StartFast, PlayerState.Fast)
+                .OnEntry(() =>
+                {
+                    Logger.Bruce($"Player {Player.Name}").Information("Entered Slow State");
+                    _speedTimer = 0;
+                    if (IsCarrying) animationRuntime.SetAnimation("TorsoWalkCarry", true);
+                    else animationRuntime.SetAnimation("TorsoWalkNoCarry", true);
+                    animationRuntime.SetSpeed(0.5f);
+                });
+
+            _stateMachine.Configure(PlayerState.Fast)
+                .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
+                .Permit(PlayerTrigger.StartSlow, PlayerState.Slow)
+                .OnEntry(() =>
+                {
+                    _speedTimer = 0;
+                    if (IsCarrying) animationRuntime.SetAnimation("TorsoWalkCarry", true);
+                    Logger.Bruce($"Player {Player.Name}").Information("Entered Fast State");
+                    if (IsCarrying) animationRuntime.SetAnimation("TorsoWalkCarry", true);
+                    else animationRuntime.SetAnimation("TorsoWalkNoCarry", true);
+                    animationRuntime.SetSpeed(1.5f);
                 });
         }
 
@@ -209,28 +241,33 @@ namespace Rift.Components.FiniteStateMachines
 
         public float GetMovementSpeed()
         {
-            float baseSpeed = GameConfig.Player.BaseMovementSpeed;
+            float speed;
 
             // modify speed based on state
             switch (CurrentState)
             {
                 case PlayerState.Walking:
-                    baseSpeed = GameConfig.Player.BaseMovementSpeed;
+                    speed = GameConfig.Player.BaseMovementSpeed;
                     break;
                 case PlayerState.Dashing:
-                    baseSpeed = GameConfig.Player.DashSpeed;
+                    speed = GameConfig.Player.DashSpeed;
+                    break;
+                case PlayerState.Slow:
+                    speed = GameConfig.Player.BaseMovementSpeed * GameConfig.Player.SlowSpeedMultiplier;
+                    break;
+                case PlayerState.Fast:
+                    speed = GameConfig.Player.BaseMovementSpeed * GameConfig.Player.FastSpeedMultiplier;
                     break;
                 case PlayerState.Stunned:
-                    baseSpeed = 0.0f;
+                default:
+                    speed = 0.0f;
                     break;
             }
 
-            if (IsCarrying) //penalty : player slightly slower when carrying item
-            {
-                baseSpeed *= GameConfig.Player.CarryingSpeedMultiplier;
-            }
+            //penalty : player slightly slower when carrying item
+            if (IsCarrying) speed *= GameConfig.Player.CarryingSpeedMultiplier;
 
-            return baseSpeed;
+            return speed;
         }
 
         public void Stun() {
@@ -318,6 +355,12 @@ namespace Rift.Components.FiniteStateMachines
                         _stunTimer = 0;
                         Fire(PlayerTrigger.StopStunn);
                     }
+                    break;
+                // TODO: Move this to other state machine
+                case PlayerState.Slow:
+                case PlayerState.Fast:
+                    _speedTimer += gameTime.ElapsedGameTime.TotalSeconds;
+                    if (_speedTimer >= GameConfig.Player.SpeedBuffDuration) Fire(PlayerTrigger.StartWalk);
                     break;
             }
         }

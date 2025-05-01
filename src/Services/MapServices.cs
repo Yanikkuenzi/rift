@@ -14,6 +14,7 @@ using Rift.Config;
 using SharpGen.Runtime;
 using BepuPhysics;
 using DefaultEcs;
+using Rift.Enums;
 
 public class MapServices
 {
@@ -195,8 +196,8 @@ public class MapServices
         RiverStateMachineComponent lavaRiverStateMachine = new RiverStateMachineComponent();
         RiverStateMachineComponent waterRiverStateMachine = new RiverStateMachineComponent();
 
-        RiverComponent waterRiverComponent = new RiverComponent(waterRiverHandle, CollisionLayerMask.WaterTeam);
-        RiverComponent lavaRiverComponent = new RiverComponent(lavaRiverHandle, CollisionLayerMask.FireTeam);
+        RiverComponent waterRiverComponent = new RiverComponent(waterRiverHandle, Teams.WaterTeam);
+        RiverComponent lavaRiverComponent = new RiverComponent(lavaRiverHandle, Teams.FireTeam);
 
         waterRiver.Set(waterRiverTransformComponent);
         waterRiver.Set(waterRiverRenderInstanceComponent);

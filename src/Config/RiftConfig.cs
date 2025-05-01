@@ -31,6 +31,9 @@ namespace Rift.Config
 
             public static double DashCoolDown = 3;
             public static float CarryingSpeedMultiplier = 0.7f;
+            public static float SpeedBuffDuration = 20f;
+            public static float FastSpeedMultiplier = 1.5f;
+            public static float SlowSpeedMultiplier = 0.5f;
         }
 
         public static class Forge
@@ -137,7 +140,7 @@ namespace Rift.Config
             public static float ExplosionDuration = 0.5f; // Same for both types of bombs
 
             public static float StandardBombEffectDuration = 3.0f;
-            public static float RiverBombEffectDuration = 60.0f;
+            public static float RiverBombEffectDuration = 20.0f;
             public static float AimingSpeed = 20.0f; // How fast does the target move while aiming
             public static float ThrowHeight = 4.0f; // How fast does the target move while aiming
             public static float LaunchSpeed = 25.0f; // How fast does the bomb fly
