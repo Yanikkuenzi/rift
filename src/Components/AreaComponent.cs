@@ -13,6 +13,7 @@ using BepuPhysics;
 using Assimp;
 using DefaultEcs;
 using System.Collections.Generic;
+using System.Numerics;
 
 
 
@@ -609,6 +610,42 @@ namespace Rift.Components
             CreateTerrain();
         }
 
+        public void CreateEffectStations() {
+            Entity effectStation = _world.CreateEntity();
+            Vector3 effectStationPos = _itemGrid.PlaceEntity(effectStation, 0, _area_type == Areas.Water ? 0 : (int)_itemGrid.Cols - 1).Item2 + Vector3.UnitY;
+
+            // This is hella nasty but there is a bug in the itemgrid system that fuckes up the positioning
+            // In a perfect world, I would've fixed the bug but here we are...
+            effectStationPos.Z *= 2.5f;
+
+            TransformComponent effectStationTransformComponent = new TransformComponent(
+                effectStationPos,
+                Matrix.Identity,
+                new Vector3(1)
+            );
+
+            EffectStateMachineComponent effectStationFSM = new EffectStateMachineComponent();
+            EffectComponent effectComponent = new EffectComponent();
+            RenderComponent effectStationRenderComponent = new RenderComponent("cube", "MatBlinn");
+            RenderInstanceComponent effectStationRenderInstanceComponent = new RenderInstanceComponent(effectStationRenderComponent, "Cyan");
+            RenderKeyComponent renderKey;
+            renderKey.renderComponent = effectStationRenderComponent;
+
+            effectStation.Set(effectStationTransformComponent);
+            effectStation.Set(effectStationFSM);
+            effectStation.Set(effectComponent);
+            effectStation.Set(renderKey);
+            effectStation.Set(effectStationRenderInstanceComponent);
+            
+            if (!_physicsSimulation.hasShape("effectStation"))
+            {
+                Box effectStationBox = new Box(1,1,1);
+                _physicsSimulation.AddShape("effectStation", effectStationBox);
+            }
+            _physicsSimulation.AddStaticEntity(effectStation, "effectStation",
+                    effectStationPos, Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        }
+
         public void InitializeArea()
         {
             if (_area_type == Enums.Areas.Middle)
@@ -620,6 +657,7 @@ namespace Rift.Components
             CreatePlayers();
             CreateForges();
             CreateTerrain();
+            CreateEffectStations();
         }
     }
 }

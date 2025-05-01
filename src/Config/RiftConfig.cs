@@ -94,13 +94,13 @@ namespace Rift.Config
         {
             public const float TeamAreaWidth = 30f;
             public const float TeamAreaDepth = Map.MapDepth;
-            public const float TeamGridRows = 40;
-            public const float TeamGridCols = 30;
+            public const int TeamGridRows = 40;
+            public const int TeamGridCols = 30;
 
             public const float MiddleAreaWidth = 10f;
             public const float MiddleAreaDepth = Map.MapDepth;
-            public const float MiddleAreaGridRows = 40;
-            public const float MiddleAreaGridCols = 10;
+            public const int MiddleAreaGridRows = 40;
+            public const int MiddleAreaGridCols = 10;
 
             public const float TerrainFillFactor = 0.6f;
             public static float SpawnInterval = 10f;
