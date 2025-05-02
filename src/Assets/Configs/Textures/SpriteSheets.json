@@ -19,7 +19,7 @@
         {
             "Key": "SpeechBubbleStatusBar",
             "Path": "SpriteSheets",
-            "FileName": "speech_bubble",
+            "FileName": "stoneSpeechBubble",
             "ImgType": "dds",
             "ImgSize": {"X": 2140.0, "Y": 1120.0},
             "SpriteSize": {"X": 2140.0, "Y": 1120.0}
