@@ -12,6 +12,7 @@ using BepuPhysics.Collidables;
 using Rift.Components.FiniteStateMachines;
 using DefaultEcs.System;
 using DefaultEcs;
+using Rift.Enums;
 namespace Rift.UpdateSystem.Systems
 {
     public class RiverSystem : AEntitySetSystem<GameTime>
@@ -42,14 +43,17 @@ namespace Rift.UpdateSystem.Systems
                 // Add or remove the collision layer based on the area type
                 // The fire time is temporarily blocked from crossing the fire river
                 // The water team is temporarily blocked from crossing the water river.
+                CollisionLayerMask teamMask = river.Team == Teams.WaterTeam ? 
+                                                CollisionLayerMask.WaterTeam :
+                                                CollisionLayerMask.FireTeam;
                 switch(stateMachine.CurrentState)
                 {
                     case RiverState.Crossable:
-                        physicsSimulation.RemoveCollisionLayer(river.PhysicsHandle, river.TeamMask);
+                        physicsSimulation.RemoveCollisionLayer(river.PhysicsHandle, teamMask);
                         break;
 
                     case RiverState.Blocked:
-                        physicsSimulation.AddCollisionLayer(river.PhysicsHandle, river.TeamMask);
+                        physicsSimulation.AddCollisionLayer(river.PhysicsHandle, teamMask);
                         break;
                 }
             }

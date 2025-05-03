@@ -56,8 +56,10 @@ public static class EntityFactory
         // var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
         var movementComponent = new MovementComponent(GameConfig.Player.BaseMovementSpeed);
         var characterComponent = new CharacterComponent(player, team, characterName, 1);
-        var stateMachineComponent = new PlayerStateMachineComponent(characterComponent);
+        var stateMachineComponent = new PlayerStateMachineComponent(entity, characterComponent);
+        var speedStateMachineComponent = new PlayerSpeedStateMachineComponent();
         stateMachineComponent.animationRuntime = animationComponent;
+        speedStateMachineComponent.animationRuntime = animationComponent;
         if (isGamePad)
         {
             PlayerIndex playerIndex = PlayerIndex.One;
@@ -84,10 +86,12 @@ public static class EntityFactory
 
         entity.Set(transformComponent);
         entity.Set(movementComponent);
-        entity.Set(characterComponent);
         // entity.Set(renderInstanceComponent);
         entity.Set(stateMachineComponent);
+        entity.Set(characterComponent);
         entity.Set(animationComponent);
+        entity.Set(speedStateMachineComponent);
+
 
         if (!physicsSimulation.hasShape("character"))
         {
@@ -241,6 +245,12 @@ public static class EntityFactory
 
         var physicsSimulation = PhysicsSimulation.Singleton;
         physicsSimulation.RemoveKinematicPhysicsEntity(entity);
+        if (entity.Has<BombComponent>())
+        {
+            Entity target  = entity.Get<BombComponent>().TargetEntity;
+            target.Dispose();
+        }
+
         entity.Dispose();
     }
 

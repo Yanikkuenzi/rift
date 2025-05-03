@@ -13,6 +13,7 @@ using BepuPhysics;
 using Assimp;
 using DefaultEcs;
 using System.Collections.Generic;
+using System.Numerics;
 
 
 
@@ -299,8 +300,10 @@ namespace Rift.Components
             );
 
             // Create forge components
-            ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge);
-            ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BombForge);
+            Teams team = _area_type == Areas.Fire ? Teams.FireTeam : Teams.WaterTeam;
+            ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge, team);
+            ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BombForge, team);
+
             // Create particle systems to visualize that the forge has coal
             Entity ps1 = EntityFactory.CreateParticleSystem(transformComponentForge1.Position + 4*Vector3.UnitY /* pos */, 
                                                             Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
@@ -309,6 +312,7 @@ namespace Rift.Components
                                                             1f /* particleLifetimeSpread */, .045f /* scaleSpread */,
                                                             _area_type == Areas.Fire ? "RedFire" : "BlueFire" /* material */,
                                                             false /* affectedByGravity */);
+
             Entity ps2 = EntityFactory.CreateParticleSystem(transformComponentForge2.Position + 4*Vector3.UnitY /* pos */, 
                                                             Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
                                                             2f /* particleLifetime */, .1f /* scale */, Single.MaxValue /* systemLifetime */,
@@ -379,7 +383,6 @@ namespace Rift.Components
 
             var statusBarComponentForge1 = new StatusBarComponent(statusBarsForge1);
             var statusBarComponentForge2 = new StatusBarComponent(statusBarsForge2);
-
 
             entityForge1.Set(transformComponentForge1);
             entityForge1.Set(renderForgeInstanceComponent1);
@@ -629,6 +632,42 @@ namespace Rift.Components
             CreateTerrain();
         }
 
+        public void CreateEffectStations() {
+            Entity effectStation = _world.CreateEntity();
+            Vector3 effectStationPos = _itemGrid.PlaceEntity(effectStation, 0, _area_type == Areas.Water ? 0 : (int)_itemGrid.Cols - 1).Item2 + Vector3.UnitY;
+
+            // This is hella nasty but there is a bug in the itemgrid system that fuckes up the positioning
+            // In a perfect world, I would've fixed the bug but here we are...
+            effectStationPos.Z *= 2.5f;
+
+            TransformComponent effectStationTransformComponent = new TransformComponent(
+                effectStationPos,
+                Matrix.Identity,
+                new Vector3(1)
+            );
+
+            EffectStateMachineComponent effectStationFSM = new EffectStateMachineComponent();
+            EffectComponent effectComponent = new EffectComponent();
+            RenderComponent effectStationRenderComponent = new RenderComponent("cube", "MatBlinn");
+            RenderInstanceComponent effectStationRenderInstanceComponent = new RenderInstanceComponent(effectStationRenderComponent, "Cyan");
+            RenderKeyComponent renderKey;
+            renderKey.renderComponent = effectStationRenderComponent;
+
+            effectStation.Set(effectStationTransformComponent);
+            effectStation.Set(effectStationFSM);
+            effectStation.Set(effectComponent);
+            effectStation.Set(renderKey);
+            effectStation.Set(effectStationRenderInstanceComponent);
+            
+            if (!_physicsSimulation.hasShape("effectStation"))
+            {
+                Box effectStationBox = new Box(1,1,1);
+                _physicsSimulation.AddShape("effectStation", effectStationBox);
+            }
+            _physicsSimulation.AddStaticEntity(effectStation, "effectStation",
+                    effectStationPos, Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        }
+
         public void InitializeArea()
         {
             if (_area_type == Enums.Areas.Middle)
@@ -640,6 +679,7 @@ namespace Rift.Components
             CreatePlayers();
             CreateForges();
             CreateTerrain();
+            CreateEffectStations();
         }
     }
 }

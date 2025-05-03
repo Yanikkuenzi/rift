@@ -4,6 +4,7 @@ using DefaultEcs;
 using Rift.Components.FiniteStateMachines;
 using Vector3 = System.Numerics.Vector3;
 using Matrix = System.Numerics.Matrix4x4;
+using Rift.Enums;
 
 namespace Rift.Components
 {
@@ -61,9 +62,10 @@ namespace Rift.Components
         public Vector3 deposit2 {get;set;}
 
         public Entity ParticleSystem;
+        public Teams Team;
         
 
-        public ForgeComponent(Enums.ForgeTypes forgeType)
+        public ForgeComponent(Enums.ForgeTypes forgeType, Teams team)
         {
             ForgeType = forgeType;
             _coalBuffer = new Buffer<ItemComponent>(bufferSize);
@@ -73,6 +75,7 @@ namespace Rift.Components
             _outputBuffer = new Entity?[2];
             deposit1 = Vector3.Zero;
             deposit2 = Vector3.Zero;
+            Team = team;
         }
 
         // Public accessors for buffer interactions

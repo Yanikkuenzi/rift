@@ -23,6 +23,7 @@ namespace Rift.UpdateSystem.Systems
             world.GetEntities()
             .With<MovementComponent>()
             .With<PlayerStateMachineComponent>()
+            .With<PlayerSpeedStateMachineComponent>()
             .WithEither<KeyboardControllerComponent>()
             .Or<GamepadControllerComponent>()
             .Or<ForgeComponent>()
@@ -40,7 +41,6 @@ namespace Rift.UpdateSystem.Systems
                 if (!entity.IsAlive) continue;
                 bool isKeyboard = entity.Has<KeyboardControllerComponent>();
                 bool isGamePad = entity.Has<GamepadControllerComponent>();
-
                 if (!isKeyboard && !isGamePad)
                     throw new NullReferenceException("No keyboard or gamepad found");
 
@@ -69,7 +69,6 @@ namespace Rift.UpdateSystem.Systems
 
             if (stateMachine.ItemToDelete.HasValue)
             {
-
                 Entity itemToDelete = stateMachine.ItemToDelete.Value;
                 var itemFSM = itemToDelete.Get<ItemStateMachineComponent>();
                 itemFSM.Fire(ItemTrigger.DestroyItem);
@@ -231,6 +230,9 @@ namespace Rift.UpdateSystem.Systems
             stateMachine.UpdateState(controller, gameTime, entity);
             // Update statemachine depending on movementcomponent
             stateMachine.Update(movement);
+
+            // Update speed statemachine
+            entity.Get<PlayerSpeedStateMachineComponent>().UpdateState(gameTime);
 
             AimBomb(controller, character);
         }
