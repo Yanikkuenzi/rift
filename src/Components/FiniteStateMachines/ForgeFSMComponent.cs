@@ -43,6 +43,10 @@ namespace Rift.Components.FiniteStateMachines
         public bool changeColorCrafting = false;
         public bool changeColorFull = false;
 
+        // Used to handle increased forging speed
+        private float _spedUpTimer = 0f;
+
+
         private ForgeState _startState = ForgeState.Cold;
 
         // Forge type reference
@@ -173,6 +177,9 @@ namespace Rift.Components.FiniteStateMachines
                 default:
                     throw new Exception("Unknown forge state");
             }
+
+            // Reduce timer handling increased crafting speed
+            _spedUpTimer = MathF.Max(0, _spedUpTimer - (float)gameTime.ElapsedGameTime.TotalSeconds);
         }
 
         private void UpdateStateCold(bool isCoalBufferEmpty)
@@ -217,7 +224,11 @@ namespace Rift.Components.FiniteStateMachines
 
         private void UpdateStateCrafting(GameTime gameTime)
         {
-            _craftingTimer += gameTime.ElapsedGameTime.TotalSeconds;
+            float timePassed = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (_spedUpTimer > 0)
+                timePassed *= GameConfig.Effects.CraftingSpeedMultiplier;
+            
+            _craftingTimer += timePassed;
 
             // If crafting done, change to finished state
             if (_craftingTimer >= GameConfig.Forge.craftingDuration)
@@ -455,5 +466,10 @@ namespace Rift.Components.FiniteStateMachines
 
             return false;
         }
+
+        public void SpeedUpCrafting() {
+            _spedUpTimer += GameConfig.Effects.CraftingSpeedChangeDuration;
+        }
     }
+
 }

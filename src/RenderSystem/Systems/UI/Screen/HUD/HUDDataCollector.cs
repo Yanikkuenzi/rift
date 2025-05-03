@@ -79,9 +79,5 @@ public class HUDDataCollector{
         LargeOrbWaterTeam = 0;
 
         }
-
-
-        
-
        
 }

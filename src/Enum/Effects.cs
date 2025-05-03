@@ -6,9 +6,18 @@ namespace Rift.Enums
     {
         FreezeRiver = 0,
         // Increase speed of the team triggering the effect
-        IncreasedSpeed = 1,
+        IncreasedPlayerSpeed = 1,
         // Decrease speed of the other team
-        DecreasedSpeed = 2,
+        DecreasedPlayerSpeed = 2,
+        // Speed up crafting time by some factor
+        IncreasedCraftingSpeed = 3,
+        // Deduct points from the other team
+        DeductPoints = 4,
+        // Destroy all items in the other team's area
+        // as well as items that are currently being carried
+        // by the other team.
+        // Exclude items that are currently being forged.
+        DestroyItems = 5,
         // Maybe mess with time to forge items / bombs
         // Destroy all items in the opponent's area
         // Reset other teams forges

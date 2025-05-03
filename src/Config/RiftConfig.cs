@@ -31,9 +31,11 @@ namespace Rift.Config
 
             public static double DashCoolDown = 3;
             public static float CarryingSpeedMultiplier = 0.7f;
-            public static float SpeedBuffDuration = 20f;
-            public static float FastSpeedMultiplier = 1.5f;
-            public static float SlowSpeedMultiplier = 0.5f;
+            // Parameters for speed change effect
+            public static float SlowSpeedMultiplier = 0.3f;
+            public static float FastSpeedMultiplier = 2.5f;
+
+            public static float SpeedChangeDuration = 20f;
         }
 
         public static class Forge
@@ -200,6 +202,20 @@ namespace Rift.Config
             public static int materialTextureFormat = (int) Format.BC7_UNorm_SRgb;
             public static int materialNormalFormat = (int) Format.BC5_UNorm;
             public static int MetalRoughnessAOFormat = (int) Format.BC4_UNorm;
+        }
+        public static class Effects
+        {
+            // Probability mass from which the effect is chosen
+            // Same order as in the enum, higher value means that
+            // the effect is more likely to be chosen
+            // public static double[] ProbabilityMassOrbSmall = [3, 1, 1, 3, 1, 0];
+            public static double[] ProbabilityMassOrbSmall = [3, 1, 1, 3, 1, 1000];
+            public static double[] ProbabilityMassOrbLarge = [0, 0, 0, 0, 4, 1];
+            // Change in crafting speed and duration of the effect
+            public static float CraftingSpeedChangeDuration = 30f;
+            public static float CraftingSpeedMultiplier = 3.0f;
+            // Number of points deducted from the other team
+            public static int PointsDeducted = 20;
         }
     }
 }

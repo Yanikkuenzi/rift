@@ -300,8 +300,10 @@ namespace Rift.Components
             );
 
             // Create forge components
-            ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge);
-            ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BombForge);
+            Teams team = _area_type == Areas.Fire ? Teams.FireTeam : Teams.WaterTeam;
+            ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge, team);
+            ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BombForge, team);
+
             // Create particle systems to visualize that the forge has coal
             Entity ps1 = EntityFactory.CreateParticleSystem(transformComponentForge1.Position + 4*Vector3.UnitY /* pos */, 
                                                             Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
@@ -310,6 +312,7 @@ namespace Rift.Components
                                                             1f /* particleLifetimeSpread */, .045f /* scaleSpread */,
                                                             _area_type == Areas.Fire ? "RedFire" : "BlueFire" /* material */,
                                                             false /* affectedByGravity */);
+
             Entity ps2 = EntityFactory.CreateParticleSystem(transformComponentForge2.Position + 4*Vector3.UnitY /* pos */, 
                                                             Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
                                                             2f /* particleLifetime */, .1f /* scale */, Single.MaxValue /* systemLifetime */,
