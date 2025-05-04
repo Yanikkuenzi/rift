@@ -164,6 +164,21 @@
             "UI": true,
             "AddToArray": false
         }
+        ,
+        {
+            "Key": "TeamFire",
+            "Path": "TeamFire.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "Controller",
+            "Path": "Controller.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        }
 
         
     ]
