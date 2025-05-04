@@ -22,6 +22,8 @@ public class MovementSystemManager
     private EffectSystem _effectSystem;
     private AreaSystem _areaSystem;
 
+    private TerrainSystem _terrainSystem;
+
     private NodeAnimationUpdateSystem _nodeAnimationUpdateSystem;
     private BombSystem _bombSystem;
     private ParticleSystem _particleSystem;
@@ -46,6 +48,7 @@ public class MovementSystemManager
         _itemSystem = new ItemSystem(world);
         _altarSystem = new AltarSystem(world);
         _areaSystem = new AreaSystem(world);
+        _terrainSystem = new TerrainSystem(world);
         _effectSystem = new EffectSystem(world);
         _bombSystem = new BombSystem(world);
         _riverSystem = new RiverSystem(world);
@@ -67,6 +70,7 @@ public class MovementSystemManager
             _altarSystem,
             _effectSystem,
             _areaSystem,
+            _terrainSystem,
             _bombSystem,
             _riverSystem,
             _nodeAnimationUpdateSystem,

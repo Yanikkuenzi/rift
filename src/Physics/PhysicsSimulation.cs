@@ -278,6 +278,27 @@ public class PhysicsSimulation
         return _shapeIndexCache.ContainsKey(key);
     }
 
+    /*  public BoundingBox ComputeAABBFromMesh(Model model)
+     {
+         Vector3 min = new Vector3(float.MaxValue);
+         Vector3 max = new Vector3(float.MinValue);
 
+         foreach (ModelMesh mesh in model.Meshes)
+         {
+             foreach (ModelMeshPart part in mesh.MeshParts)
+             {
+                 VertexPositionNormalTexture[] vertices = new VertexPositionNormalTexture[part.NumVertices];
+                 part.VertexBuffer.GetData(vertices);
+
+                 foreach (var vertex in vertices)
+                 {
+                     min = Vector3.Min(min, vertex.Position);
+                     max = Vector3.Max(max, vertex.Position);
+                 }
+             }
+         }
+
+         return new BoundingBox(min, max);
+     } */
 
 }

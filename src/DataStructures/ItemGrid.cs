@@ -126,6 +126,19 @@ namespace Rift.DataStructures
             return terrainGenerator.GenerateTerrain(Grid, AreaType, GameConfig.Area.TerrainFillFactor);
         }
 
+        public bool ClearTerrain()
+        {
+            for (int i = 0; i < Rows; i++)
+            {
+                for (int j = 0; j < Cols; j++)
+                {
+                    Grid[i, j].RemoveItem();
+                }
+            }
+
+            return true;
+        }
+
         public (bool, Vector3) PlaceEntity(Entity entity, int row, int col, float width = 1, float height = 1)
         {
             var oldGridCopy = Grid;

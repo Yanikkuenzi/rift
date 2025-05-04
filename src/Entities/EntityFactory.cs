@@ -46,9 +46,12 @@ public static class EntityFactory
         var entity = CreateEmptyEntity();
 
         var animationComponent = new AnimationRuntimeComponent("Character", true, 1);
-        if (team == Teams.FireTeam){
+        if (team == Teams.FireTeam)
+        {
             animationComponent.MaterialIndex = AssetLoader.Singleton.GetMaterialIndex("Red");
-        }else{
+        }
+        else
+        {
             animationComponent.MaterialIndex = AssetLoader.Singleton.GetMaterialIndex("Blue");
 
         }
@@ -247,7 +250,7 @@ public static class EntityFactory
         physicsSimulation.RemoveKinematicPhysicsEntity(entity);
         if (entity.Has<BombComponent>())
         {
-            Entity target  = entity.Get<BombComponent>().TargetEntity;
+            Entity target = entity.Get<BombComponent>().TargetEntity;
             target.Dispose();
         }
 
@@ -275,7 +278,7 @@ public static class EntityFactory
     }
 
     public static Entity CreateParticle(Vector3 position, Vector3 scale,
-                                        Vector3 velocity, float lifetime, 
+                                        Vector3 velocity, float lifetime,
                                         string material = "DarkGray", bool affectedByGravity = true)
     {
         string physicsShapeKey = "particle";
@@ -309,7 +312,7 @@ public static class EntityFactory
             Box particleBox = new Box(scale.X, scale.Y, scale.Z);
             physicsSimulation.AddShape(physicsShapeKey, particleBox);
         }
-        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.None, 
+        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.None,
                         affectedByGravity ? PhysicsObjectType.Particle : PhysicsObjectType.FloatingObject);
 
 
@@ -336,6 +339,20 @@ public static class EntityFactory
 
         var physicsSimulation = PhysicsSimulation.Singleton;
         physicsSimulation.RemoveDynamicPhysicsEntity(entity);
+
+        entity.Dispose();
+    }
+
+    public static void DestroyTerrain(Entity entity)
+    {
+        Logger.Aimen("Destroying Terrain").Information("destroyed");
+
+        entity.Remove<TransformComponent>();
+        entity.Remove<TerrainComponent>();
+        entity.Remove<TerrainStateMachineComponent>();
+
+        var physicsSimulation = PhysicsSimulation.Singleton;
+        physicsSimulation.RemoveStaticPhysicsEntity(entity);
 
         entity.Dispose();
     }

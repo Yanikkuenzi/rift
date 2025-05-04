@@ -148,11 +148,6 @@ public class Rift : Game
         EntityFactory.Initialize(_world);
         MapServices.InitializeWorld(_world);
 
-        // Create shared render component
-
-        /* var map = MapServices.Singleton;
-
-        map.BuildMap(); */
     }
 
     private void InitializeBruceSphereGrid()
