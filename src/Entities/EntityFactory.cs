@@ -40,7 +40,7 @@ public static class EntityFactory
 
     public static Entity CreateCharacterEntity(Vector3 position, Matrix4x4 rotation, Vector3 scale,
                                                string characterName, Rift.Enums.Players player, string material,
-                                               RenderComponent renderComponent, Teams team, bool isGamePad = false)
+                                               RenderComponent renderComponent, CharacterComponent characterComponent, Teams team, bool isGamePad = false)
     {
         var physicsSimulation = PhysicsSimulation.Singleton;
         var entity = CreateEmptyEntity();
@@ -55,7 +55,6 @@ public static class EntityFactory
         var transformComponent = new TransformComponent(position, rotation, scale);
         // var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
         var movementComponent = new MovementComponent(GameConfig.Player.BaseMovementSpeed);
-        var characterComponent = new CharacterComponent(player, team, characterName, 1);
         var stateMachineComponent = new PlayerStateMachineComponent(characterComponent);
         stateMachineComponent.animationRuntime = animationComponent;
         if (isGamePad)
