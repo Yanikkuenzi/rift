@@ -113,7 +113,7 @@ public class Rift : Game
 
         MaterialLoader.Initialize();
         AssetLoader.Initialize();
-        GameState.Initialize();
+        GameState.Initialize(_world);
 
         //DebugScreen.Initialize(_world); // must be done before all other render systems
         ItemServices.Initialize(_world);
@@ -121,6 +121,7 @@ public class Rift : Game
         MapServices.Initialize(_world);
         DecorationComponent.Initialize();
         FMODManager.Initialize(_world);
+        PlayerServices.Initialize();
 
         _dx11Params = DX11Params.Singleton;
         _physicsSimulation = PhysicsSimulation.Singleton;
@@ -128,7 +129,7 @@ public class Rift : Game
 
     private void InitializeAimen()
     {
-        Logger.SetActiveUser("Yanik");
+        Logger.SetActiveUser("Leroy");
 
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = (int)GameConfig.Graphics.screenWidthDefault;

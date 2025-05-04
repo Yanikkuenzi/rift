@@ -3,14 +3,18 @@ using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
+using Rift.Enums;
+using DefaultEcs;
+
 
 namespace Rift.Components.FiniteStateMachines
 {
-     public enum EGameState { Menu, CharacterChoice, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Final, ExitGame}
+     public enum EGameState { Menu, TeamChoice, CharacterChoice, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Final, ExitGame}
      public enum EGameTrigger { StartTutorial, LoadGame, StartGame, FireWins, WaterWins, LoadMenu, QuitGame, LoadFinal, Pause, Unpause, LoadSettings, QuitSettings, UnpauseTutorial}
 
      public class GameStateMachineComponent : StateMachineComponent<EGameState, EGameTrigger>
      {
+          private World _world;
           private Dictionary<PlayerIndex, bool> previousButtonStates = new();
 
           private KeyboardState previousKeyboardState;
@@ -19,11 +23,11 @@ namespace Rift.Components.FiniteStateMachines
 
           public AltarState waterAltarState = AltarState.Empty;
           public AltarState fireAltarState = AltarState.Empty;
-          public GameStateMachineComponent() : base(EGameState.Menu)
+          public GameStateMachineComponent(World world) : base(EGameState.Menu)
           {
 
                _stateMachine.Configure(EGameState.Menu)
-                    .Permit(EGameTrigger.LoadGame, EGameState.Loading)
+                    .Permit(EGameTrigger.LoadGame, EGameState.TeamChoice)
                     .Permit(EGameTrigger.StartTutorial, EGameState.Tutorial)
                     .Permit(EGameTrigger.LoadSettings, EGameState.Settings)
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
@@ -35,12 +39,20 @@ namespace Rift.Components.FiniteStateMachines
                          previousState = CurrentState;
                     });
 
+               _stateMachine.Configure(EGameState.TeamChoice)
+                    .Permit(EGameTrigger.StartGame, EGameState.CharacterChoice)
+                    .OnEntry(() => {
+                         Logger.Leroy("Game").Information("Entered TeamChoice State");
+                         });
+
+
                _stateMachine.Configure(EGameState.CharacterChoice)
                     .Permit(EGameTrigger.StartGame, EGameState.Loading)
                     .OnEntry(() => {
-                         Logger.Leroy("Game").Information("Entered Loading State");
+                         Logger.Leroy("Game").Information("Entered Character State");
                          Fire(EGameTrigger.StartGame);});
 
+               
                _stateMachine.Configure(EGameState.Loading)
                     .Permit(EGameTrigger.StartGame, EGameState.Playing)
                     .OnEntry(() => {
@@ -125,9 +137,22 @@ namespace Rift.Components.FiniteStateMachines
                     case EGameState.Loading:
                     break;
 
+                    case EGameState.TeamChoice:
+                         if(CheckInputPressedAllPlayers(Keys.Space, Buttons.Start))
+                         {
+                              Fire(EGameTrigger.StartGame);
+                         }
+
+                    break;
+
+                    case EGameState.CharacterChoice:
+                    break;
+
+                    
+
                     case EGameState.Tutorial:
 
-                    if(CheckInputPressed(Keys.P, Buttons.Start))
+                    if(CheckInputPressedAllPlayers(Keys.P, Buttons.Start))
                     {
                          Fire(EGameTrigger.Pause);
                          GameState.Singleton.Pause();
@@ -137,7 +162,7 @@ namespace Rift.Components.FiniteStateMachines
 
                     case EGameState.Playing:
 
-                    if(CheckInputPressed(Keys.P, Buttons.Start))
+                    if(CheckInputPressedAllPlayers(Keys.P, Buttons.Start))
                     {
                          Fire(EGameTrigger.Pause);
                          GameState.Singleton.Pause();
@@ -146,20 +171,20 @@ namespace Rift.Components.FiniteStateMachines
                     break;
 
                     case EGameState.VictoryFire:
-                     if(CheckInputPressed(Keys.Space, Buttons.A)){
+                     if(CheckInputPressedAllPlayers(Keys.Space, Buttons.A)){
                          Fire(EGameTrigger.LoadFinal);
                     }
                     break;
 
                     case EGameState.VictoryWater:
-                    if(CheckInputPressed(Keys.Space, Buttons.A)){
+                    if(CheckInputPressedAllPlayers(Keys.Space, Buttons.A)){
                          Fire(EGameTrigger.LoadFinal);
                     }
                     break;
 
                     case EGameState.Pausing:
 
-                    if(CheckInputPressed(Keys.P, Buttons.Start))
+                    if(CheckInputPressedAllPlayers(Keys.P, Buttons.Start))
                     {
                          if(previousState == EGameState.Playing)
                               Fire(EGameTrigger.Unpause);
@@ -171,7 +196,7 @@ namespace Rift.Components.FiniteStateMachines
 
                     case EGameState.Settings:
 
-                     if(CheckInputPressed(Keys.Escape, Buttons.B))
+                     if(CheckInputPressedAllPlayers(Keys.Escape, Buttons.B))
                     {
                          if (previousState == EGameState.Menu)
                               Fire(EGameTrigger.LoadMenu);
@@ -190,7 +215,7 @@ namespace Rift.Components.FiniteStateMachines
 
           
 
-         private bool CheckInputPressed(Keys keyboardKey, Buttons gamepadButton)
+         private bool CheckInputPressedAllPlayers(Keys keyboardKey, Buttons gamepadButton)
           {
           var keyboardState = Keyboard.GetState();
           bool isKeyPressed = keyboardState.IsKeyDown(keyboardKey);
@@ -224,6 +249,26 @@ namespace Rift.Components.FiniteStateMachines
 
           return inputPressed;
           }
+
+          private bool CanStartGame()
+          {
+               var characters = _world.GetEntities().With<CharacterComponent>().AsEnumerable();
+               int water = 0, fire = 0, unassigned = 0;
+
+               foreach (var entity in characters)
+               {
+                    switch (entity.Get<CharacterComponent>().Team)
+                    {
+                         case Teams.WaterTeam: water++; break;
+                         case Teams.FireTeam: fire++; break;
+                         case Teams.Unassigned: unassigned++; break;
+                    }
+               }
+
+               return (water == 2 && fire == 2) || (water == 1 && fire == 1 && unassigned == 2);
+          }
+
+          
 
 
      }

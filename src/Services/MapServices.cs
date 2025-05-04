@@ -307,6 +307,13 @@ public class MapServices
         // TODO: Aimen
     }
 
+    public void CreateCharacterComponenet()
+    {
+        
+    }
+
+    
+
     public void DestroyAll()
     {
         // This function is called when the map is restarted or when the game is reset. So it should start on a clean slate.

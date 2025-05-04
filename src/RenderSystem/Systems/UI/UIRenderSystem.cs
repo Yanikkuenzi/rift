@@ -1,13 +1,9 @@
-﻿using Rift.Loaders;
-using Rift.RenderSystem.Utils;
-using System;
-using ImGuiNET;
-using Vortice.Mathematics;
-using Vortice.DXGI;
+﻿
 using Microsoft.Xna.Framework;
 using ImDrawIdx = System.UInt16;
 using Rift.Backend;
 using MonoGame.Extended.ECS;
+using DefaultEcs;
 
 
 namespace Rift.RenderSystem.Systems.UI
@@ -34,6 +30,8 @@ namespace Rift.RenderSystem.Systems.UI
 
         private CharacterScreen _characterScreen;
 
+        private TeamScreen _teamScreen;
+
 
         public UIRenderSystem()
         {
@@ -46,6 +44,7 @@ namespace Rift.RenderSystem.Systems.UI
             _restartScreen = new RestartScreen();
             _settingsScreen = new SettingsScreen();
             _tutorialScreen = new TutorialScreen();
+            _teamScreen = new TeamScreen();
             _characterScreen = new CharacterScreen();
 
             
@@ -64,6 +63,8 @@ namespace Rift.RenderSystem.Systems.UI
             _settingsScreen.Update(gameTime);
             _tutorialScreen.Update(gameTime);
             _characterScreen.Update(gameTime);
+            _teamScreen.Update(gameTime);
+            
 
             ImGuiManager.Singleton.AfterUpdate(gameTime);
         }
@@ -106,6 +107,10 @@ namespace Rift.RenderSystem.Systems.UI
 
             if(_characterScreen.IsActive){
                 _characterScreen.Draw(gameTime);
+            }
+
+            if(_teamScreen.IsActive){
+                _teamScreen.Draw(gameTime);
             }
 
             //DebugScreen.Singleton.Draw(gameTime);

@@ -1,6 +1,6 @@
 using System;
 using System.Windows.Forms;
-using MonoGame.Extended.ECS;
+using DefaultEcs;
 using Rift.AudioSystem;
 using Rift.Components.FiniteStateMachines;
 
@@ -14,11 +14,11 @@ public class GameState {
 
 
 
-    public static void Initialize(){
+    public static void Initialize(World world){
         if (_instance != null){
             throw new InvalidOperationException("GameState Is already Initialized");
         }
-        _instance = new GameState();
+        _instance = new GameState(world);
         _instance.InitalizeInternal();
     }
 
@@ -43,8 +43,8 @@ public class GameState {
     private void InitalizeInternal(){
     }
 
-    private GameState(){
-        GameStateFSM = new GameStateMachineComponent();
+    private GameState(World world){
+        GameStateFSM = new GameStateMachineComponent(world);
         TutorialFSM = new TutorialStateMachineComponent();
     }
 
