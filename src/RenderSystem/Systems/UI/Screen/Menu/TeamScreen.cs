@@ -185,12 +185,12 @@ public class TeamScreen : IScreenBase{
     var controllerTex = AssetLoader.Singleton.GetImGuiPointer("Controller");
 
     ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
-                                    ImGuiWindowFlags.NoResize |
-                                    ImGuiWindowFlags.NoMove |
-                                    ImGuiWindowFlags.NoBackground |
-                                    ImGuiWindowFlags.NoScrollWithMouse |
-                                    ImGuiWindowFlags.NoCollapse |
-                                    ImGuiWindowFlags.NoScrollbar;
+                                ImGuiWindowFlags.NoResize |
+                                ImGuiWindowFlags.NoMove |
+                                ImGuiWindowFlags.NoBackground |
+                                ImGuiWindowFlags.NoScrollbar |
+                                ImGuiWindowFlags.NoInputs;
+
 
     // Define reference resolution (e.g., 1920x1080)
     float referenceWidth = 1920f;
@@ -205,8 +205,8 @@ public class TeamScreen : IScreenBase{
     float scaleY = screenHeight / referenceHeight;
 
     // Set the image size to 64x64
-    float imageSizeWidth = 64f * scaleX;
-    float imageSizeHeight = 64f * scaleY;
+    float imageSizeWidth = 128f * scaleX;
+    float imageSizeHeight = 128f * scaleY;
 
     // Define vertical spacing between controllers
     float verticalSpacing = 80f * scaleY;
