@@ -75,6 +75,7 @@ namespace Rift.UpdateSystem.Systems
             var itemComponent = item.Get<ItemComponent>();
             var itemFsm = item.Get<ItemStateMachineComponent>();
             var playerFSMComponent = character.Get<PlayerStateMachineComponent>();
+            Logger.Leroy("AltarSystem").Information($"Character {characterComponent.Team} is trying to deposit item {itemComponent.ItemType}");
 
             // Check if player is trying to interact
 
@@ -126,6 +127,7 @@ namespace Rift.UpdateSystem.Systems
 
             if (team == Teams.FireTeam)
             {
+
                 altarComponent.FireProgress += progressPoints;
                 HUDDataCollector.Singleton.UpdateFireProgress(progressPoints);
                 Console.WriteLine($"Fire team  crystal deposited. Fire progress is now: {altarComponent.FireProgress}");

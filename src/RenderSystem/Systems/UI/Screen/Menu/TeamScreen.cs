@@ -40,6 +40,21 @@ public class TeamScreen : IScreenBase{
         {
             IsActive = true;
 
+            foreach (Players player in Enum.GetValues(typeof(Players)))
+        {
+            var playerIndex = (PlayerIndex)player;
+            changeTeam(player);
+            CharacterComponent character = PlayerServices.Singleton.GetCharacterComponent(player);
+            if(playerIndex == PlayerIndex.One)
+            {
+               Logger.Leroy("UI").Information("Player 1 Team: {0}", character.Team);
+            }
+            
+            
+        }
+        
+        UpdateInputStates();
+
             
         }
 
@@ -48,17 +63,7 @@ public class TeamScreen : IScreenBase{
         }
 
 
-        foreach (Players player in Enum.GetValues(typeof(Players)))
-        {
-            var playerIndex = (PlayerIndex)player;
-            changeTeam(player);
-            CharacterComponent character = PlayerServices.Singleton.GetCharacterComponent(player);
-            
-            
-            
-        }
         
-        UpdateInputStates();
     }
 
     private void UpdateInputStates()
@@ -173,14 +178,14 @@ public class TeamScreen : IScreenBase{
     ImGui.SetNextWindowPos(leftCenter, ImGuiCond.Always);
     ImGui.SetNextWindowSize(new Vector2(imageSizeWidth, imageSizeHeight), ImGuiCond.Always);
     ImGui.Begin("LeftImage", windowFlags);
-    ImGui.Image(fireTex, new Vector2(imageSizeWidth, imageSizeHeight));
+    ImGui.Image(waterTex, new Vector2(imageSizeWidth, imageSizeHeight));
     ImGui.End();
 
     // Draw right image
     ImGui.SetNextWindowPos(rightCenter, ImGuiCond.Always);
     ImGui.SetNextWindowSize(new Vector2(imageSizeWidth, imageSizeHeight), ImGuiCond.Always);
     ImGui.Begin("RightImage", windowFlags);
-    ImGui.Image(waterTex, new Vector2(imageSizeWidth, imageSizeHeight));
+    ImGui.Image(fireTex, new Vector2(imageSizeWidth, imageSizeHeight));
     ImGui.End();
 }
 
@@ -254,7 +259,7 @@ public class TeamScreen : IScreenBase{
         );
 
         // For debugging: print the player's current team and position
-        Logger.Leroy("TeamScreen").Information($"Drawing Player {player}, Team: {team}, Position: {playerControllerPos}");
+       
 
         // Draw the controller
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0, 0));
