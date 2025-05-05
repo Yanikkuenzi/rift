@@ -9,7 +9,7 @@ using DefaultEcs;
 
 namespace Rift.Components.FiniteStateMachines
 {
-     public enum EGameState { Menu, TeamChoice, CharacterChoice, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Final, ExitGame}
+     public enum EGameState { Menu, TeamChoice, CharacterChoice, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Stats, Final, ExitGame}
      public enum EGameTrigger { StartTutorial, LoadGame, StartGame, FireWins, WaterWins, LoadMenu, QuitGame, LoadFinal, Pause, Unpause, LoadSettings, QuitSettings, UnpauseTutorial}
 
      public class GameStateMachineComponent : StateMachineComponent<EGameState, EGameTrigger>
@@ -83,14 +83,14 @@ namespace Rift.Components.FiniteStateMachines
                     });
 
                _stateMachine.Configure(EGameState.VictoryWater)
-                    .Permit(EGameTrigger.LoadFinal, EGameState.Final)
+                    .Permit(EGameTrigger.LoadFinal, EGameState.Stats)
                     .OnEntry(() => {
                          ItemServices.Singleton.DestroyAll();
                          Logger.Leroy("Game").Information("Entered VictoryWater State");
                     });
 
                _stateMachine.Configure(EGameState.VictoryFire)
-                    .Permit(EGameTrigger.LoadFinal, EGameState.Final)
+                    .Permit(EGameTrigger.LoadFinal, EGameState.Stats)
                     .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
                     .OnEntry(() => {
                          ItemServices.Singleton.DestroyAll();
@@ -114,6 +114,12 @@ namespace Rift.Components.FiniteStateMachines
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
                     .OnEntry(() => {
                          Logger.Leroy("Game").Information("Entered Final State");
+                    });
+               
+               _stateMachine.Configure(EGameState.Stats)
+                    .Permit(EGameTrigger.LoadFinal, EGameState.Final)
+                    .OnEntry(() => {
+                         Logger.Leroy("Game").Information("Entered Stats State");
                     });
                
                _stateMachine.Configure(EGameState.ExitGame)
@@ -204,6 +210,12 @@ namespace Rift.Components.FiniteStateMachines
                               Fire(EGameTrigger.QuitSettings);
 
                          Logger.Leroy("Game").Information("Quit Settings Menu");
+                    }
+                    break;
+
+                     case EGameState.Stats:
+                     if(CheckInputPressedAllPlayers(Keys.Space, Buttons.A)){
+                         Fire(EGameTrigger.LoadFinal);
                     }
                     break;
 
