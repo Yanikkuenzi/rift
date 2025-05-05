@@ -19,6 +19,7 @@ public class MovementSystemManager
     private ForgeSystem _forgeSystem;
     private ItemSystem _itemSystem;
     private AltarSystem _altarSystem;
+    private EffectSystem _effectSystem;
     private AreaSystem _areaSystem;
 
     private NodeAnimationUpdateSystem _nodeAnimationUpdateSystem;
@@ -45,6 +46,7 @@ public class MovementSystemManager
         _itemSystem = new ItemSystem(world);
         _altarSystem = new AltarSystem(world);
         _areaSystem = new AreaSystem(world);
+        _effectSystem = new EffectSystem(world);
         _bombSystem = new BombSystem(world);
         _riverSystem = new RiverSystem(world);
         _nodeAnimationUpdateSystem = new NodeAnimationUpdateSystem(world);
@@ -63,6 +65,7 @@ public class MovementSystemManager
             _itemSystem,
             _forgeSystem,
             _altarSystem,
+            _effectSystem,
             _areaSystem,
             _bombSystem,
             _riverSystem,

@@ -56,8 +56,10 @@ public static class EntityFactory
         // var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
         var movementComponent = new MovementComponent(GameConfig.Player.BaseMovementSpeed);
         var characterComponent = new CharacterComponent(player, team, characterName, 1);
-        var stateMachineComponent = new PlayerStateMachineComponent(characterComponent);
+        var stateMachineComponent = new PlayerStateMachineComponent(entity, characterComponent);
+        var speedStateMachineComponent = new PlayerSpeedStateMachineComponent();
         stateMachineComponent.animationRuntime = animationComponent;
+        speedStateMachineComponent.animationRuntime = animationComponent;
         if (isGamePad)
         {
             PlayerIndex playerIndex = PlayerIndex.One;
@@ -84,9 +86,12 @@ public static class EntityFactory
 
         entity.Set(transformComponent);
         entity.Set(movementComponent);
-        entity.Set(characterComponent);
+        // entity.Set(renderInstanceComponent);
         entity.Set(stateMachineComponent);
+        entity.Set(characterComponent);
         entity.Set(animationComponent);
+        entity.Set(speedStateMachineComponent);
+
         if (team == Teams.FireTeam) SetHaloEffect(entity, true, new Vector3(1.0f, 0.5f, 0.3f), 1.0f, 2.0f);
         else if (team == Teams.WaterTeam) SetHaloEffect(entity, true, new Vector3(0.3f, 0.5f, 1.0f), 1.0f, 2.0f);
 
@@ -251,6 +256,12 @@ public static class EntityFactory
 
         var physicsSimulation = PhysicsSimulation.Singleton;
         physicsSimulation.RemoveKinematicPhysicsEntity(entity);
+        if (entity.Has<BombComponent>())
+        {
+            Entity target  = entity.Get<BombComponent>().TargetEntity;
+            target.Dispose();
+        }
+
         entity.Dispose();
     }
 

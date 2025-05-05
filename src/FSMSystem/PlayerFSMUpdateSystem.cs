@@ -23,6 +23,7 @@ namespace Rift.UpdateSystem.Systems
             world.GetEntities()
             .With<MovementComponent>()
             .With<PlayerStateMachineComponent>()
+            .With<PlayerSpeedStateMachineComponent>()
             .WithEither<KeyboardControllerComponent>()
             .Or<GamepadControllerComponent>()
             .Or<ForgeComponent>()
@@ -40,7 +41,6 @@ namespace Rift.UpdateSystem.Systems
                 if (!entity.IsAlive) continue;
                 bool isKeyboard = entity.Has<KeyboardControllerComponent>();
                 bool isGamePad = entity.Has<GamepadControllerComponent>();
-
                 if (!isKeyboard && !isGamePad)
                     throw new NullReferenceException("No keyboard or gamepad found");
 
@@ -69,7 +69,6 @@ namespace Rift.UpdateSystem.Systems
 
             if (stateMachine.ItemToDelete.HasValue)
             {
-
                 Entity itemToDelete = stateMachine.ItemToDelete.Value;
                 var itemFSM = itemToDelete.Get<ItemStateMachineComponent>();
                 itemFSM.Fire(ItemTrigger.DestroyItem);
@@ -96,6 +95,8 @@ namespace Rift.UpdateSystem.Systems
             Entity? closeBomb = null;
 
             Entity? closeForge = null;
+
+            Entity? closeDeposit = null;
 
 
             // Compute closest item that can be picked up
@@ -131,6 +132,16 @@ namespace Rift.UpdateSystem.Systems
                     closeForge = nearbyEntity.entity;
                     break;
                 }
+            }
+
+            var deposits = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Deposit);
+            foreach (var nearbyEntity in deposits)
+            {
+            if (nearbyEntity.entity.Has<DepositComponent>() && !closeDeposit.HasValue)
+            {
+                closeDeposit = nearbyEntity.entity;
+                break;
+            }
             }
 
             // Update Controller State
@@ -198,10 +209,30 @@ namespace Rift.UpdateSystem.Systems
                     );
             }
 
+            if (closeDeposit.HasValue) {
+                var depositComponent = closeDeposit.Value.Get<DepositComponent>();
+                var forge = depositComponent.ForgeEntity;
+                // grab the real ForgeComponent + FSM from forgeE
+                var forgeComp = forge.Get<ForgeComponent>();
+                var forgeFsm  = forge.Get<ForgeStateMachineComponent>();
+
+                controller.UpdateDeposit(
+                    character,
+                    stateMachine,
+                    entity,
+                    forgeComp,
+                    forgeFsm,
+                    closeDeposit
+                    );
+            }
+
             // Update statemachine depending on controller
             stateMachine.UpdateState(controller, gameTime, entity);
             // Update statemachine depending on movementcomponent
             stateMachine.Update(movement);
+
+            // Update speed statemachine
+            entity.Get<PlayerSpeedStateMachineComponent>().UpdateState(gameTime);
 
             AimBomb(controller, character);
         }

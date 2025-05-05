@@ -14,6 +14,7 @@ using Assimp;
 using DefaultEcs;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 
 
 
@@ -308,8 +309,10 @@ namespace Rift.Components
             );
 
             // Create forge components
-            ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge);
-            ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BombForge);
+            Teams team = _area_type == Areas.Fire ? Teams.FireTeam : Teams.WaterTeam;
+            ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge, team);
+            ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BombForge, team);
+
             // Create particle systems to visualize that the forge has coal
             Entity ps1 = EntityFactory.CreateParticleSystem(transformComponentForge1.Position + 4*Vector3.UnitY /* pos */, 
                                                             Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
@@ -318,6 +321,7 @@ namespace Rift.Components
                                                             1f /* particleLifetimeSpread */, .045f /* scaleSpread */,
                                                             _area_type == Areas.Fire ? "RedFire" : "BlueFire" /* material */,
                                                             false /* affectedByGravity */);
+
             Entity ps2 = EntityFactory.CreateParticleSystem(transformComponentForge2.Position + 4*Vector3.UnitY /* pos */, 
                                                             Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
                                                             2f /* particleLifetime */, .1f /* scale */, Single.MaxValue /* systemLifetime */,
@@ -350,7 +354,7 @@ namespace Rift.Components
                 statusBarsForge1 = new List<StatusBar> {
                 new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
                 new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
-                new StatusBar(new Vector3(0, 8f, 0), 2.0f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(0, 8.5f, 0), 2.5f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
                 new StatusBar(new Vector3(-2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // left
                 new StatusBar(new Vector3(0, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // middle
                 new StatusBar(new Vector3(2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true) // right
@@ -359,7 +363,7 @@ namespace Rift.Components
                 statusBarsForge2 = new List<StatusBar> {
                 new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
                 new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
-                new StatusBar(new Vector3(0, 8f, 0), 2.0f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(0, 8.5f, 0), 2.5f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
                 new StatusBar(new Vector3(-2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // left
                 new StatusBar(new Vector3(0, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // middle
                 new StatusBar(new Vector3(2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true) // right
@@ -370,7 +374,7 @@ namespace Rift.Components
                 statusBarsForge1 = new List<StatusBar> {
                 new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
                 new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
-                new StatusBar(new Vector3(0, 8f, 0), 2.0f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(0, 8.5f, 0), 2.5f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
                 new StatusBar(new Vector3(2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
                 new StatusBar(new Vector3(0, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
                 new StatusBar(new Vector3(-2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true)
@@ -379,7 +383,7 @@ namespace Rift.Components
                 statusBarsForge2 = new List<StatusBar> {
                 new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
                 new StatusBar(new Vector3(-1.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
-                new StatusBar(new Vector3(0, 8f, 0), 2.0f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(0, 8.5f, 0), 2.5f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
                 new StatusBar(new Vector3(2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
                 new StatusBar(new Vector3(0, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
                 new StatusBar(new Vector3(-2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true)
@@ -388,7 +392,6 @@ namespace Rift.Components
 
             var statusBarComponentForge1 = new StatusBarComponent(statusBarsForge1);
             var statusBarComponentForge2 = new StatusBarComponent(statusBarsForge2);
-
 
             entityForge1.Set(transformComponentForge1);
             entityForge1.Set(renderForgeInstanceComponent1);
@@ -526,19 +529,33 @@ namespace Rift.Components
             RenderInstanceComponent renderDepositBombInstanceComponent1 = new RenderInstanceComponent(depositStation, "ForgeBase");
             RenderInstanceComponent renderDepositBombInstanceComponent2 = new RenderInstanceComponent(depositStation, "ForgeBase");
 
-            
+            DepositComponent depositComponentOrb1 = new DepositComponent();
+            depositComponentOrb1.ForgeEntity = entityForge1;
+
+            DepositComponent depositComponentOrb2 = new DepositComponent();
+            depositComponentOrb2.ForgeEntity = entityForge1;
+
+            DepositComponent depositComponentBomb1 = new DepositComponent();
+            depositComponentBomb1.ForgeEntity = entityForge2;
+
+            DepositComponent depositComponentBomb2 = new DepositComponent();
+            depositComponentBomb2.ForgeEntity = entityForge2;
+
             entityDepositOrb1.Set(renderDepositOrbInstanceComponent1);
             entityDepositOrb1.Set(transformDepositOrb1);
+            entityDepositOrb1.Set(depositComponentOrb1);
 
             entityDepositOrb2.Set(renderDepositOrbInstanceComponent2);
             entityDepositOrb2.Set(transformDepositOrb2);
-
+            entityDepositOrb2.Set(depositComponentOrb2);
             
             entityDepositBomb1.Set(renderDepositBombInstanceComponent1);
             entityDepositBomb1.Set(transformDepositBomb1);
+            entityDepositBomb1.Set(depositComponentBomb1);
 
             entityDepositBomb2.Set(renderDepositBombInstanceComponent2);
             entityDepositBomb2.Set(transformDepositBomb2);
+            entityDepositBomb2.Set(depositComponentBomb2);
 
             var renderKeyDeposit1 = new RenderKeyComponent();
             renderKeyDeposit1.renderComponent = depositStation;
@@ -563,15 +580,20 @@ namespace Rift.Components
 
             }
 
-            _physicsSimulation.AddStaticEntity(entityDepositOrb1, "depositBox", new Vector3(transformDepositOrb1.Position.X, transformDepositOrb1.Position.Y, transformDepositOrb1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
-            _physicsSimulation.AddStaticEntity(entityDepositOrb2, "depositBox", new Vector3(transformDepositOrb2.Position.X, transformDepositOrb2.Position.Y, transformDepositOrb2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
-            _physicsSimulation.AddStaticEntity(entityDepositBomb1, "depositBox", new Vector3(transformDepositBomb1.Position.X, transformDepositBomb1.Position.Y, transformDepositBomb1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
-            _physicsSimulation.AddStaticEntity(entityDepositBomb2, "depositBox", new Vector3(transformDepositBomb2.Position.X, transformDepositBomb2.Position.Y, transformDepositBomb2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
+            _physicsSimulation.AddStaticEntity(entityDepositOrb1, "depositBox", new Vector3(transformDepositOrb1.Position.X, transformDepositOrb1.Position.Y, transformDepositOrb1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Deposit);
+            _physicsSimulation.AddStaticEntity(entityDepositOrb2, "depositBox", new Vector3(transformDepositOrb2.Position.X, transformDepositOrb2.Position.Y, transformDepositOrb2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Deposit);
+            _physicsSimulation.AddStaticEntity(entityDepositBomb1, "depositBox", new Vector3(transformDepositBomb1.Position.X, transformDepositBomb1.Position.Y, transformDepositBomb1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Deposit);
+            _physicsSimulation.AddStaticEntity(entityDepositBomb2, "depositBox", new Vector3(transformDepositBomb2.Position.X, transformDepositBomb2.Position.Y, transformDepositBomb2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Deposit);
 
             forgeComponent1.deposit1 = transformDepositOrb1.Position;
             forgeComponent1.deposit2 = transformDepositOrb2.Position;
-            forgeComponent2.deposit1 = transformDepositBomb1.Position;
-            forgeComponent2.deposit2 = transformDepositBomb2.Position;
+            forgeComponent2.deposit2 = transformDepositBomb1.Position;
+            forgeComponent2.deposit1 = transformDepositBomb2.Position;
+
+            forgeFSM1.depositClose = entityDepositOrb1;
+            forgeFSM1.depositFar = entityDepositOrb2;
+            forgeFSM2.depositClose = entityDepositBomb2;
+            forgeFSM2.depositFar = entityDepositBomb1;
 
             //----------------------------------------------------------------------------------------------
 
@@ -619,6 +641,42 @@ namespace Rift.Components
             CreateTerrain();
         }
 
+        public void CreateEffectStations() {
+            Entity effectStation = _world.CreateEntity();
+            Vector3 effectStationPos = _itemGrid.PlaceEntity(effectStation, 0, _area_type == Areas.Water ? 0 : (int)_itemGrid.Cols - 1).Item2 + Vector3.UnitY;
+
+            // This is hella nasty but there is a bug in the itemgrid system that fuckes up the positioning
+            // In a perfect world, I would've fixed the bug but here we are...
+            effectStationPos.Z *= 2.5f;
+
+            TransformComponent effectStationTransformComponent = new TransformComponent(
+                effectStationPos,
+                Matrix.Identity,
+                new Vector3(1)
+            );
+
+            EffectStateMachineComponent effectStationFSM = new EffectStateMachineComponent();
+            EffectComponent effectComponent = new EffectComponent();
+            RenderComponent effectStationRenderComponent = new RenderComponent("cube", "MatBlinn");
+            RenderInstanceComponent effectStationRenderInstanceComponent = new RenderInstanceComponent(effectStationRenderComponent, "Cyan");
+            RenderKeyComponent renderKey;
+            renderKey.renderComponent = effectStationRenderComponent;
+
+            effectStation.Set(effectStationTransformComponent);
+            effectStation.Set(effectStationFSM);
+            effectStation.Set(effectComponent);
+            effectStation.Set(renderKey);
+            effectStation.Set(effectStationRenderInstanceComponent);
+            
+            if (!_physicsSimulation.hasShape("effectStation"))
+            {
+                Box effectStationBox = new Box(1,1,1);
+                _physicsSimulation.AddShape("effectStation", effectStationBox);
+            }
+            _physicsSimulation.AddStaticEntity(effectStation, "effectStation",
+                    effectStationPos, Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+        }
+
         public void InitializeArea()
         {
             if (_area_type == Enums.Areas.Middle)
@@ -630,6 +688,7 @@ namespace Rift.Components
             CreatePlayers();
             CreateForges();
             CreateTerrain();
+            CreateEffectStations();
         }
     }
 }

@@ -14,4 +14,5 @@ public enum PhysicsObjectType
     Forge = 9,
     Particle = 10,
     FloatingObject = 11,
+    Deposit = 12,
 }

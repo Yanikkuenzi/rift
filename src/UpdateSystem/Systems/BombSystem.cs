@@ -249,7 +249,6 @@ namespace Rift.UpdateSystem.Systems
                 if (nearbyEntity.entity.Has<RiverComponent>() && nearbyEntity.entity.Has<RiverStateMachineComponent>())
                 {
                     Logger.Yanik("Bomb").Information($"Found river in explosion radius: {nearbyEntity.entity}");
-
                     var river = nearbyEntity.entity.Get<RiverComponent>();
                     var riverFSM = nearbyEntity.entity.Get<RiverStateMachineComponent>();
                     riverFSM.Fire(RiverTrigger.Block);

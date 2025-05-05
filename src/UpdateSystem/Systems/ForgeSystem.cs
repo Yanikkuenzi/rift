@@ -27,7 +27,7 @@ namespace Rift.UpdateSystem.Systems
 
         // Alternate item position on top of forge
         // May be removed in the future if items aren't displayed physically
-        bool alternateOutput = false;
+        //bool alternateOutput = false;
 
         //Box wall = new Box(0.5f, 0.5f, 0.5f);
 
@@ -85,7 +85,7 @@ namespace Rift.UpdateSystem.Systems
                 // Create items after crafting
                 if (stateMachine.CurrentState == ForgeState.Finished)
                 {
-                    ProcessCraftedItems(forge, stateMachine, transform, ref alternateOutput);
+                    ProcessCraftedItems(forge, stateMachine, transform);
                 }
 
                 float statusBarTimer = (float)gameTime.TotalGameTime.TotalSeconds;
@@ -141,7 +141,7 @@ namespace Rift.UpdateSystem.Systems
         }
 
         // Processes item or bomb creation when crafting is done
-        private void ProcessCraftedItems(ForgeComponent forge, ForgeStateMachineComponent stateMachine, TransformComponent transform, ref bool alternateOutput)
+        private void ProcessCraftedItems(ForgeComponent forge, ForgeStateMachineComponent stateMachine, TransformComponent transform)
         {
             // Basic forge item creation
             if (forge.ForgeType == Enums.ForgeTypes.BasicForge)
@@ -151,7 +151,9 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(ref alternateOutput, forge.deposit1, forge.deposit2);
+                    Vector3 pos = GetPositionOutput(forge.deposit1, forge.deposit2, forge, stateMachine);
+
+                    int slot = forge.IsOutputBufferEmpty(0) ? 0 : 1;
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box itemBox = new Box(pos.X, pos.Y, pos.Z);
@@ -174,7 +176,7 @@ namespace Rift.UpdateSystem.Systems
                     craftedItemFSM.lockedForge = true;
                     craftedItemFSM.Fire(ItemTrigger.UseItem);
 
-                    forge.AddToOutputBuffer(craftedItem);
+                    forge.AddToOutputBuffer(slot, craftedItem);
                     Logger.Samuel($"Forge: {forge}").Information($"crafted small orb");
                 }
 
@@ -183,7 +185,9 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(ref alternateOutput, forge.deposit1, forge.deposit2);
+                    Vector3 pos = GetPositionOutput(forge.deposit1, forge.deposit2, forge, stateMachine);
+
+                    int slot = forge.IsOutputBufferEmpty(0) ? 0 : 1;
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box itemBox = new Box(pos.X, pos.Y, pos.Z);
@@ -201,12 +205,11 @@ namespace Rift.UpdateSystem.Systems
                     );
 
                     // Prevent item from being picked up without interacting with forge
+                    ItemStateMachineComponent craftedItemFSM = craftedItem.Get<ItemStateMachineComponent>();
+                    craftedItemFSM.lockedForge = true;
+                    craftedItemFSM.Fire(ItemTrigger.UseItem);
 
-                            ItemStateMachineComponent craftedItemFSM = craftedItem.Get<ItemStateMachineComponent>();
-                            craftedItemFSM.lockedForge = true;
-                            craftedItemFSM.Fire(ItemTrigger.UseItem);
-
-                    forge.AddToOutputBuffer(craftedItem);
+                    forge.AddToOutputBuffer(slot, craftedItem);
                     Logger.Samuel($"Forge: {forge}").Information($"crafted large orb");
                 }
     
@@ -221,7 +224,9 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("bomb", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(ref alternateOutput, forge.deposit1, forge.deposit2);
+                    Vector3 pos = GetPositionOutput(forge.deposit1, forge.deposit2, forge, stateMachine);
+
+                    int slot = forge.IsOutputBufferEmpty(0) ? 0 : 1;
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box bombBox = new Box(pos.X, pos.Y, pos.Z);
@@ -235,10 +240,10 @@ namespace Rift.UpdateSystem.Systems
                         renderComponent
                     );
                     // Prevent item from being picked up without interacting with forge
-                            BombStateMachineComponent craftedBombFSM = craftedBomb.Get<BombStateMachineComponent>();
-                            craftedBombFSM.lockedForge = true;
+                    BombStateMachineComponent craftedBombFSM = craftedBomb.Get<BombStateMachineComponent>();
+                    craftedBombFSM.lockedForge = true;
 
-                    forge.AddToOutputBuffer(craftedBomb);
+                    forge.AddToOutputBuffer(slot, craftedBomb);
                     Logger.Samuel($"Forge: {forge}").Information($"crafted standard bomb");
                 }
 
@@ -247,7 +252,9 @@ namespace Rift.UpdateSystem.Systems
                 {
                     RenderComponent renderComponent = new RenderComponent("bomb", "MatBlinn");
 
-                    Vector3 pos = GetAlternatePosition(ref alternateOutput, forge.deposit1, forge.deposit2);
+                    Vector3 pos = GetPositionOutput(forge.deposit1, forge.deposit2, forge, stateMachine);
+
+                    int slot = forge.IsOutputBufferEmpty(0) ? 0 : 1;
 
                     var physicsSimulation = PhysicsSimulation.Singleton;
                     Box bombBox = new Box(pos.X, pos.Y, pos.Z);
@@ -266,7 +273,7 @@ namespace Rift.UpdateSystem.Systems
                             BombStateMachineComponent craftedBombFSM = craftedBomb.Get<BombStateMachineComponent>();
                             craftedBombFSM.lockedForge = true;
 
-                    forge.AddToOutputBuffer(craftedBomb);
+                    forge.AddToOutputBuffer(slot, craftedBomb);
                     Logger.Samuel($"Forge: {forge}").Information($"crafted river bomb");
                 }
                 FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.BombForgeDone, transform.Position);
@@ -283,14 +290,22 @@ namespace Rift.UpdateSystem.Systems
             stateMachine._craftingTimer = 0;
         }
 
-        // Alternate between output item location
-        private Vector3 GetAlternatePosition(ref bool alternateFlag, Vector3 optionA, Vector3 optionB)
+        // Position output item
+        private Vector3 GetPositionOutput(Vector3 optionA, Vector3 optionB, ForgeComponent forge,  ForgeStateMachineComponent stateMachine)
         {
-            Vector3 offset = alternateFlag ? optionA : optionB;
-            alternateFlag = !alternateFlag;
+            Vector3 offset;
+
+            if (forge.IsOutputBufferEmpty(0)) 
+            {
+                offset = optionA;
+            } else {
+                offset = optionB;
+            }
+
             offset.Y += 2.0f;
             return  offset;
         }
+
 
         // Update status bar based on left column of spritesheet
         private void UpdateStatusBar(StatusBarComponent statusBarComponent, ForgeStateMachineComponent stateMachine, ForgeComponent forge, float timer)

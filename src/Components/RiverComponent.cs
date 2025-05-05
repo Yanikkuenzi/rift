@@ -1,4 +1,5 @@
 using BepuPhysics;
+using Rift.Enums;
 
 namespace Rift.Components
 {
@@ -6,12 +7,12 @@ namespace Rift.Components
     public class RiverComponent
     {
         public StaticHandle PhysicsHandle { get; private set; }
-        public CollisionLayerMask TeamMask { get; private set; }
+        public Teams Team { get; private set; }
 
 
-        public RiverComponent(StaticHandle physicsHandle, CollisionLayerMask teamMask) {
+        public RiverComponent(StaticHandle physicsHandle, Teams team) {
             PhysicsHandle = physicsHandle;
-            TeamMask = teamMask;
+            Team = team;
         }
 
     }

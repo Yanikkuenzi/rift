@@ -153,6 +153,4 @@ namespace Rift.UpdateSystem.Systems
 
     }
 
-
-
 }

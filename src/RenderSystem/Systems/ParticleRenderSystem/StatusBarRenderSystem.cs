@@ -65,8 +65,8 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.MaterialPass;
         var assetLoader = AssetLoader.Singleton;
 
         // Hovering animation
-        const float amplitude = 0.001f;
-        const float frequency = 0.5f;
+        const float amplitude = 0.0008f;
+        const float frequency = 0.3f;
         float t = (float)gameTime.TotalGameTime.TotalSeconds;
         float bob = amplitude * MathF.Sin(2 * MathF.PI * frequency * t);
 

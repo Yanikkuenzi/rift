@@ -14,6 +14,7 @@ using Rift.Config;
 using SharpGen.Runtime;
 using BepuPhysics;
 using DefaultEcs;
+using Rift.Enums;
 
 public class MapServices
 {
@@ -161,19 +162,10 @@ public class MapServices
         RenderInstanceComponent waterRiverRenderInstanceComponent = new RenderInstanceComponent(riverComponent, "WaterRiver");
         RenderInstanceComponent lavaRiverRenderInstanceComponent = new RenderInstanceComponent(riverComponent, "LavaRiver");
 
-        //RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
-        //var mapRenderKey = new RenderKeyComponent();
-        //mapRenderKey.renderComponent = renderComponent;
-        //RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
-
         var map = _world.CreateEntity();
         map.Set(mapComponent);
         map.Set(mapStateMachine);
         map.Set(mapTransformComponent);
-        //map.Set(mapRenderInstanceComponent);
-        //map.Set(mapRenderKey);
-
-
 
         // Create transform components for instances
         Box groundBox = new Box(mapTransformComponent.Scale.X * 2, mapTransformComponent.Scale.Y, mapTransformComponent.Scale.Z * 2);
@@ -206,8 +198,8 @@ public class MapServices
         RiverStateMachineComponent lavaRiverStateMachine = new RiverStateMachineComponent();
         RiverStateMachineComponent waterRiverStateMachine = new RiverStateMachineComponent();
 
-        RiverComponent waterRiverComponent = new RiverComponent(waterRiverHandle, CollisionLayerMask.WaterTeam);
-        RiverComponent lavaRiverComponent = new RiverComponent(lavaRiverHandle, CollisionLayerMask.FireTeam);
+        RiverComponent waterRiverComponent = new RiverComponent(waterRiverHandle, Teams.WaterTeam);
+        RiverComponent lavaRiverComponent = new RiverComponent(lavaRiverHandle, Teams.FireTeam);
 
         waterRiver.Set(waterRiverTransformComponent);
         waterRiver.Set(waterRiverRenderInstanceComponent);
@@ -231,8 +223,6 @@ public class MapServices
 
         AddBoundary();
         AddLightening();
-
-        // var ps = EntityFactory.CreateParticleSystem(new Vector3(-13f, 5f, 0f), Vector3.UnitY, 15f, 10f, 4f, .1f, Single.MaxValue, 5f, (float)Math.PI / 3, 1f, .05f);
     }
 
     public void AddLightening()

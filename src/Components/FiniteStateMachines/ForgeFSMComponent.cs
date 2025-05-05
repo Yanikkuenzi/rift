@@ -43,6 +43,13 @@ namespace Rift.Components.FiniteStateMachines
         public bool changeColorCrafting = false;
         public bool changeColorFull = false;
 
+        // Used to handle increased forging speed
+        private float _spedUpTimer = 0f;
+
+
+        public Entity depositClose;
+        public Entity depositFar;
+
         private ForgeState _startState = ForgeState.Cold;
 
         // Forge type reference
@@ -173,6 +180,9 @@ namespace Rift.Components.FiniteStateMachines
                 default:
                     throw new Exception("Unknown forge state");
             }
+
+            // Reduce timer handling increased crafting speed
+            _spedUpTimer = MathF.Max(0, _spedUpTimer - (float)gameTime.ElapsedGameTime.TotalSeconds);
         }
 
         private void UpdateStateCold(bool isCoalBufferEmpty)
@@ -217,7 +227,11 @@ namespace Rift.Components.FiniteStateMachines
 
         private void UpdateStateCrafting(GameTime gameTime)
         {
-            _craftingTimer += gameTime.ElapsedGameTime.TotalSeconds;
+            float timePassed = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (_spedUpTimer > 0)
+                timePassed *= GameConfig.Effects.CraftingSpeedMultiplier;
+            
+            _craftingTimer += timePassed;
 
             // If crafting done, change to finished state
             if (_craftingTimer >= GameConfig.Forge.craftingDuration)
@@ -248,16 +262,18 @@ namespace Rift.Components.FiniteStateMachines
             }
         }
 
-        public void updateForgeOutputInteraction(Entity characterEntity, Entity forgeEntity, ForgeComponent forge,
-        PlayerStateMachineComponent stateMachine)
+        public void updateForgeOutputInteraction(Entity characterEntity, ForgeComponent forge,
+        PlayerStateMachineComponent stateMachine, ForgeStateMachineComponent forgeFSM, Entity? deposit)
         {
             // Remove orb or bomb from output buffer and update its state
             if (forge.ForgeType == Enums.ForgeTypes.BasicForge)
             {
-                Logger.Yanik($"Player {characterEntity}").Information($"trying to get item from output of basic forge {forgeEntity}");
-                Logger.Samuel($"Player {characterEntity}").Information($"trying to get item from output of basic forge {forgeEntity}");
+                Logger.Yanik($"Player {characterEntity}").Information($"trying to get item from output of basic forge");
+                Logger.Samuel($"Player {characterEntity}").Information($"trying to get item from output of basic forge");
 
-                Entity? craftedItem = forge.RemoveFromOutputBuffer();
+                int slot = (deposit == forgeFSM.depositClose) ? 0 : 1;
+
+                Entity? craftedItem = forge.RemoveFromOutputBuffer(slot);
                 if (!craftedItem.HasValue) {
                     Logger.Bruce("Forge").Error("The forge output Null");
                     return;
@@ -272,10 +288,12 @@ namespace Rift.Components.FiniteStateMachines
             }
             else
             {
-                Logger.Yanik($"Player {characterEntity}").Information($"trying to get item from output of bomb forge {forgeEntity}");
-                Logger.Samuel($"Player {characterEntity}").Information($"trying to get item from output of bomb forge {forgeEntity}");
+                Logger.Yanik($"Player {characterEntity}").Information($"trying to get item from output of bomb forge");
+                Logger.Samuel($"Player {characterEntity}").Information($"trying to get item from output of bomb forge");
 
-                Entity? craftedBomb = forge.RemoveFromOutputBuffer();
+                int slot = (deposit == forgeFSM.depositClose) ? 0 : 1;
+
+                Entity? craftedBomb = forge.RemoveFromOutputBuffer(slot);
                 if (!craftedBomb.HasValue) {
                     Logger.Bruce("Forge").Error("The forge output Null");
                     return;
@@ -455,5 +473,10 @@ namespace Rift.Components.FiniteStateMachines
 
             return false;
         }
+
+        public void SpeedUpCrafting() {
+            _spedUpTimer += GameConfig.Effects.CraftingSpeedChangeDuration;
+        }
     }
+
 }
