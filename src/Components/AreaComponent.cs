@@ -628,18 +628,18 @@ namespace Rift.Components
             entityAltar.Set(altarComponent);
             entityAltar.Set(altarFSM);
 
-            BoundingBox bbox = ModelLoader.Singleton.GetBoundingBox(altarRenderComponent.modelName);
-            Vector3 center = (bbox.Min + bbox.Max) / 2;
-            Vector3 size = bbox.Max - bbox.Min;
+            //BoundingBox bbox = ModelLoader.Singleton.GetBoundingBox(altarRenderComponent.modelName);
+            //Vector3 center = (bbox.Min + bbox.Max) / 2;
+            //Vector3 size = bbox.Max - bbox.Min;
 
             var renderKey = new RenderKeyComponent();
             renderKey.renderComponent = altarRenderComponent;
             entityAltar.Set(renderKey);
 
-            Box altarBox = new Box(size.X, size.Y, size.Z);
-            _physicsSimulation.AddShape("altarBox", altarBox);
+            //Box altarBox = new Box(size.X, size.Y, size.Z);
+            //_physicsSimulation.AddShape("altarBox", altarBox);
 
-            _physicsSimulation.AddStaticEntity(entityAltar, "altarBox", new Vector3(transformComponentAltar.Position.X, transformComponentAltar.Position.Y, transformComponentAltar.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+            _physicsSimulation.AddStaticMeshEntity(entityAltar, "altarBox", new Vector3(transformComponentAltar.Position.X, transformComponentAltar.Position.Y, transformComponentAltar.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
             CreateTerrain();
         }

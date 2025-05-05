@@ -13,6 +13,7 @@ using System.CodeDom.Compiler;
 using System.Windows.Forms.Design;
 using DefaultEcs;
 using Rift.Config;
+using Rift.Loaders;
 
 public class PhysicsSimulation
 {
@@ -174,6 +175,45 @@ public class PhysicsSimulation
         entity.Set(component);
         return handle;
 
+    }
+
+    // This method also adds a static entity, but hitbox is a mesh, not a box.
+    public StaticHandle AddStaticMeshEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
+    {
+
+        var vertices = ModelLoader.Singleton.GetVertices("altar");
+        var indices = ModelLoader.Singleton.GetFaceIndices("altar");
+
+        Mesh meshCollider = MeshHitboxUtils.CreateMeshCollider(vertices, indices, _bufferPool);
+
+        // this will be moved, currently testing with alter hitbox
+        if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
+        {
+            AddShape("altarBox", meshCollider);
+
+            //throw new Exception($"Shape '{shapeKey}' not found in cache!");
+        }
+
+        shapeIndex = _shapeIndexCache["altarBox"];
+
+        Logger.Aimen("Hitbox").Information($"Shape '{shapeIndex}' found in cache!");
+
+        StaticDescription staticBodyDescription = new StaticDescription(
+            startPosition,
+            startRotation,
+            shapeIndex
+        );
+
+        StaticHandle handle = PhysicsSim.Statics.Add(staticBodyDescription);
+
+        _staticBodyToEntityMap.Add(handle, entity);
+
+        PhysicsObjectTypes[handle] = objectType;
+        LayerMask[handle] = layerMask;
+
+        StaticPhysicsComponent component = new StaticPhysicsComponent(this, handle);
+        entity.Set(component);
+        return handle;
     }
 
     public void RemoveCollisionLayer(StaticHandle reference, CollisionLayerMask toRemove)

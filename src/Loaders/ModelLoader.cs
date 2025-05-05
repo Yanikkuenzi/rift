@@ -137,6 +137,7 @@ namespace Rift.Loaders
         private readonly Dictionary<string, Vector3[]> _meshVertices = new Dictionary<string, Vector3[]>();
 
         private readonly Dictionary<string, BoundingBox> _modelBoundingBoxes = new();
+
         private readonly Dictionary<string, int[]> _meshIndices = new Dictionary<string, int[]>();
 
         private readonly Dictionary<string, MyScene> _scenes = new();
@@ -530,9 +531,6 @@ namespace Rift.Loaders
 
             return boneData;
         }
-
-
-
 
         public ID3D11Buffer GetVertexBuffer(string key)
         {
