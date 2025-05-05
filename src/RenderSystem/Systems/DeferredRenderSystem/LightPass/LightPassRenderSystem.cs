@@ -1,5 +1,6 @@
 ﻿using DefaultEcs;
 using DefaultEcs.System;
+using GameLab.RenderSystem.Systems.DeferredRenderSystem.Extras;
 using Microsoft.Xna.Framework;
 
 using Rift.Config;
@@ -39,6 +40,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
                 // _endComputeDrawSystem,
                 _beginDrawDirectLight,
                 new PointLightRenderSystem(world),
+                new HaloRenderSystem(world),
                 //_beginDrawIndirectLight,
                 //new IBLEnvMapRenderSystem(),
                 _beginDrawAccumulateLight,

@@ -222,6 +222,14 @@
             "Entry": "PS",
             "Type": "ps_5_0",
             "Compiled": false
+        },
+        {
+            "Key": "AtmosphericEffect",
+            "Path": "Enhancements",
+            "FileName": "AtmosphericEffectPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
         }
 
 

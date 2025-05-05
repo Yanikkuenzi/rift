@@ -27,7 +27,7 @@ public class HDRGammaRenderSystem : ISystem<GameTime>
 {
 
 
-    private string _pixelShader = "HDRGamma";
+    private string _pixelShader = "AtmosphericEffect";
     private string _vertexShader = "FullScreenQuad";
     private string _inputLayout = "FullScreenQuad";
 
@@ -51,10 +51,14 @@ public class HDRGammaRenderSystem : ISystem<GameTime>
         RenderTargetManager.Singleton.PSSetShaderResource(context,"lightDirect", 9);
         RenderTargetManager.Singleton.PSSetShaderResource(context,"lightIndirect", 10);
         RenderTargetManager.Singleton.PSSetShaderResource(context,"shadowMap", 11);
+        //RenderTargetManager.Singleton.PSSetShaderResource(context, "gNormals", 4);
+        RenderTargetManager.Singleton.PSSetShaderResource(context, "gDepth", 5);
 
         BufferManager.Singleton.PSSetConstantBuffer(context, "cameraPosition", 0);
         BufferManager.Singleton.PSSetConstantBuffer(context, "LightModelViewMatrix", 1);
         BufferManager.Singleton.PSSetConstantBuffer(context, "ShadowLightPosition", 2);
+        BufferManager.Singleton.PSSetConstantBuffer(context, "HaloBuffer", 6);
+        BufferManager.Singleton.PSSetConstantBuffer(context, "cameraProjection", 7);
 
 
         assetLoader.SetVertexBuffer(context, "FullScreenQuad", 0);

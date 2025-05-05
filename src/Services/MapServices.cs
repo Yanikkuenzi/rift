@@ -40,8 +40,6 @@ public class MapServices
     {
         _world = world;
         DecorationComponent.InitializeWorld(_world);
-        DecorationComponent.Singleton.AddTorchesAndDecoration();
-        DecorationComponent.Singleton.AddCaveDecorations();
     }
 
     public static void Initialize(World world)
@@ -57,7 +55,7 @@ public class MapServices
         var physicsSimulation = PhysicsSimulation.Singleton;
 
         RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
-        RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
+        //RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(renderComponent, "LemonLime");
 
         TransformComponent lowerWallTransformComponent = new TransformComponent(
                           new Vector3(GameConfig.Map.MapDepth / 2 + GameConfig.Map.WallWidth / 2, 0f, 0f),
@@ -117,6 +115,10 @@ public class MapServices
     {
 
         var physicsSimulation = PhysicsSimulation.Singleton;
+
+        
+        DecorationComponent.Singleton.AddTorchesAndDecoration();
+        DecorationComponent.Singleton.AddCaveDecorations();
 
         MapStateMachineComponent mapStateMachine = new MapStateMachineComponent();
         MapComponent mapComponent = new MapComponent();
@@ -363,8 +365,13 @@ public class MapServices
         foreach (var entity in _world.GetEntities().With<RenderKeyComponent>().AsEnumerable())
             entity.Dispose();
 
+        foreach (var entity in _world.GetEntities().With<HaloComponent>().AsEnumerable())
+            entity.Dispose();
+
 
     }
+
+    
 
     
 }

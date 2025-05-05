@@ -33,6 +33,8 @@ class RenderTargetManager{
             InitializeGBuffer();
             InializeLightPassRTV();
             InitializeShadowMap();
+            CreateDepthShaderResource();
+            //CreateNormalShaderResource();
         }
   
     public GBuffer gBuffer;
@@ -207,6 +209,23 @@ class RenderTargetManager{
         depthStencils.Add("shadowMap", ShadowMapDSV);
         dummyTexture?.Release();
     }
+
+    public void CreateDepthShaderResource()
+    {
+        ID3D11ShaderResourceView depthSRV = gBuffer.GetDepthStencilSRV();
+
+        if (shaderResources.ContainsKey("gDepth"))
+        {
+            shaderResources["gDepth"].Dispose();
+            shaderResources["gDepth"] = depthSRV;
+        }
+        else
+        {
+            shaderResources.Add("gDepth", depthSRV);
+        }
+    
+    }
+
 
 
     public void ClearRenderTargets(ID3D11DeviceContext context, string key, Color4 color, bool inGBuffer = false){

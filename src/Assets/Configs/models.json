@@ -199,42 +199,42 @@
       },
       { 
         "Key": "bloc1",
-        "Path": "Rocks/Bloc1.obj",
+        "Path": "Rocks/Bloc1_new.obj",
         "Animation": false,
         "Skeletal": false
 
       },
       { 
         "Key": "bloc2",
-        "Path": "Rocks/Bloc2.obj",
+        "Path": "Rocks/Bloc2_new.obj",
         "Animation": false,
         "Skeletal": false
 
       },
       { 
         "Key": "bloc3",
-        "Path": "Rocks/Bloc3.obj",
+        "Path": "Rocks/Bloc3_new.obj",
         "Animation": false,
         "Skeletal": false
 
       },
       { 
         "Key": "bloc4",
-        "Path": "Rocks/Bloc4.obj",
+        "Path": "Rocks/Bloc4_new.obj",
         "Animation": false,
         "Skeletal": false
 
       },
       { 
         "Key": "bloc5",
-        "Path": "Rocks/Bloc5.obj",
+        "Path": "Rocks/Bloc5_new.obj",
         "Animation": false,
         "Skeletal": false
 
       },
       { 
         "Key": "bloc6",
-        "Path": "Rocks/Bloc6.obj",
+        "Path": "Rocks/Bloc6_new.obj",
         "Animation": false,
         "Skeletal": false
 
@@ -374,7 +374,68 @@
         "Path": "deposit_station.obj",
         "Animation": false,
         "Skeletal": false
+      },
+      { 
+        "Key": "caverock_cluster1",
+        "Path": "Decorations/caverock_cluster1.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "caverock_cluster2",
+        "Path": "Decorations/caverock_cluster2.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "caverock_cluster3",
+        "Path": "Decorations/caverock_cluster3.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "corner_rock1",
+        "Path": "Decorations/corner_rock1.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "corner_rock2",
+        "Path": "Decorations/corner_rock2.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "abyssos_head",
+        "Path": "Decorations/abyssos_head.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "ignis_head",
+        "Path": "Decorations/ignis_head.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "ignis_flames",
+        "Path": "Decorations/ignis_head_flames.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "abyssos_water",
+        "Path": "Decorations/abyssos_head_water.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "floor",
+        "Path": "floor.obj",
+        "Animation": false,
+        "Skeletal": false
       }
+      
       
       
       

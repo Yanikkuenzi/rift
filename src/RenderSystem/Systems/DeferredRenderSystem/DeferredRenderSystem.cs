@@ -20,7 +20,6 @@ using Vector3 = System.Numerics.Vector3;
 using Vector4 = System.Numerics.Vector4;
 using DefaultEcs.System;
 using DefaultEcs;
-
 namespace Rift.RenderSystem.Systems.DeferredRenderSystem
 {
     public class DeferredRenderSystem : ISystem<GameTime>
@@ -81,6 +80,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
                 _skyBoxRenderSystem,
 
                 LightPassRenderSystem.LightPassSystem
+                //_atmosphericEffectRenderSystem
 
             );
 

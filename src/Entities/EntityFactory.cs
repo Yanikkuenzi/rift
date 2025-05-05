@@ -85,9 +85,10 @@ public static class EntityFactory
         entity.Set(transformComponent);
         entity.Set(movementComponent);
         entity.Set(characterComponent);
-        // entity.Set(renderInstanceComponent);
         entity.Set(stateMachineComponent);
         entity.Set(animationComponent);
+        if (team == Teams.FireTeam) SetHaloEffect(entity, true, new Vector3(1.0f, 0.5f, 0.3f), 1.0f, 2.0f);
+        else if (team == Teams.WaterTeam) SetHaloEffect(entity, true, new Vector3(0.3f, 0.5f, 1.0f), 1.0f, 2.0f);
 
         if (!physicsSimulation.hasShape("character"))
         {
@@ -146,6 +147,13 @@ public static class EntityFactory
         entity.Set(stateMachineComponent);
         entity.Set(movementComponent);
         entity.Set(itemComponent);
+        if (itemType == ItemTypes.OrbSmall) SetHaloEffect(entity, true, new Vector3(0.3f, 1.0f, 0.3f), 1.5f, 1.0f);
+        if (itemType == ItemTypes.OrbLarge) SetHaloEffect(entity, true, new Vector3(0.5f, 1.0f, 0.5f), 2f, 1.0f);
+        if (itemType == ItemTypes.Diamond) SetHaloEffect(entity, true, new Vector3(1.0f, 1.0f, 1.0f), 2.0f, 1.0f);
+        if (itemType == ItemTypes.Coal || itemType == ItemTypes.Iron)SetHaloEffect(entity, true, new Vector3(1.0f, 1.0f, 1.0f), 0.5f, 1.0f);
+        if (itemType == ItemTypes.CrystalStrong) SetHaloEffect(entity, true, new Vector3(1.0f, 0.5f, 0.4f), 1.5f, 1.0f);
+        if (itemType == ItemTypes.CrystalWeak) SetHaloEffect(entity, true, new Vector3(0.3f, 0.6f, 0.9f), 1.0f, 1.0f);
+
 
         var renderKey = new RenderKeyComponent();
         renderKey.renderComponent = renderComponent;
@@ -188,6 +196,7 @@ public static class EntityFactory
         targetEntity.Set(targetInstanceRenderComponent);
         targetEntity.Set(targetMovementComponent);
         targetEntity.Set(targetRenderKey);
+        SetHaloEffect(targetEntity, true, new Vector3(0.6f, 0.4f, 0.3f), 1.0f, 1.0f);
 
 
         var bombEntity = CreateEmptyEntity();
@@ -238,6 +247,7 @@ public static class EntityFactory
         entity.Remove<ItemStateMachineComponent>();
         entity.Remove<MovementComponent>();
         entity.Remove<ItemComponent>();
+
 
         var physicsSimulation = PhysicsSimulation.Singleton;
         physicsSimulation.RemoveKinematicPhysicsEntity(entity);
@@ -328,5 +338,22 @@ public static class EntityFactory
         physicsSimulation.RemoveDynamicPhysicsEntity(entity);
 
         entity.Dispose();
+    }
+
+    public static void SetHaloEffect(this Entity entity, bool enabled, Vector3 color, float intensity = 1.0f, float radius = 1.0f)
+    {
+        if (!entity.Has<HaloComponent>())
+        {
+            entity.Set(new HaloComponent(color, intensity, radius));
+        }
+        else
+        {
+            var halo = entity.Get<HaloComponent>();
+            halo.Color = color;
+            halo.Intensity = intensity;
+            halo.Radius = radius;
+            halo.IsEnabled = enabled;
+            entity.Set(halo);
+        }
     }
 }

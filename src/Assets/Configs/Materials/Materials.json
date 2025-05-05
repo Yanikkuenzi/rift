@@ -159,61 +159,61 @@
       {
         "Key": "White",
         "Data": {
-          "Albedo": { "X": 0.95, "Y": 0.95, "Z": 0.92 },
+          "Albedo": { "X": 1.0, "Y": 1.0, "Z": 1.0 },
           "Opacity": 1.0,
           "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
           "SpecularAlbedo": { "X": 0.4, "Y": 0.4, "Z": 0.4 },
           "Shininess": 64.0,
           "AmbientOcclusion": 0.9,
-          "Emission": { "X": 0.0, "Y": 0.0, "Z": 0.0 }
+          "Emission": { "X": 1.0, "Y": 1.0, "Z": 1.0 }
         }
       },
       {
         "Key": "RedFire",
         "Data": {
-          "Albedo": { "X": 1.0, "Y": 0.3, "Z": 0.1 },
+          "Albedo": { "X": 1.0, "Y": 0.0, "Z": 0.0 },
           "Opacity": 1.0,
           "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
-          "SpecularAlbedo": { "X": 0.8, "Y": 0.4, "Z": 0.2 },
+          "SpecularAlbedo": { "X": 0.8, "Y": 0.0, "Z": 0.0 },
           "Shininess": 16.0,
           "AmbientOcclusion": 0.9,
-          "Emission": { "X": 1.0, "Y": 0.4, "Z": 0.0 }
+          "Emission": { "X": 1.0, "Y": 0.0, "Z": 0.0 }
         }
       },
       {
         "Key": "BlueFire",
         "Data": {
-          "Albedo": { "X": 0.1, "Y": 0.3, "Z": 1.0 },
+          "Albedo": { "X": 0.0, "Y": 0.0, "Z": 1.0 },
           "Opacity": 1.0,
           "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
-          "SpecularAlbedo": { "X": 0.2, "Y": 0.4, "Z": 0.8 },
+          "SpecularAlbedo": { "X": 0.0, "Y": 0.0, "Z": 0.8 },
           "Shininess": 16.0,
           "AmbientOcclusion": 0.9,
-          "Emission": { "X": 0.0, "Y": 0.4, "Z": 1.0 }
+          "Emission": { "X": 0.0, "Y": 0.0, "Z": 1.0 }
         }
       },
       {
         "Key": "LavaRiver",
         "Data": {
-          "Albedo": { "X": 0.9, "Y": 0.2, "Z": 0.05 },
-          "Opacity": 0.7,
+          "Albedo": { "X": 1.0, "Y": 0.0, "Z": 0.0 },
+          "Opacity": 1,
           "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
-          "SpecularAlbedo": { "X": 1.0, "Y": 0.3, "Z": 0.1 },
+          "SpecularAlbedo": { "X": 1.0, "Y": 0.0, "Z": 0.0 },
           "Shininess": 32.0,
           "AmbientOcclusion": 0.95,
-          "Emission": { "X": 0.3, "Y": 0.2, "Z": 0.0 }
+          "Emission": { "X": 1.0, "Y": 0.2, "Z": 0.0 }
         }
       },
       {
         "Key": "WaterRiver",
         "Data": {
-          "Albedo": { "X": 0.05, "Y": 0.3, "Z": 0.8 },
+          "Albedo": { "X": 0.05, "Y": 0.3, "Z": 1.0 },
           "Opacity": 0.4,
           "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
           "SpecularAlbedo": { "X": 0.2, "Y": 0.5, "Z": 1.0 },
           "Shininess": 128.0,
           "AmbientOcclusion": 0.9,
-          "Emission": { "X": 0.0, "Y": 0.2, "Z": 0.4 }
+          "Emission": { "X": 0.0, "Y": 0.2, "Z": 1.0 }
         }
       },
       {
@@ -347,8 +347,154 @@
           "AmbientOcclusion": 0.75,
           "Emission": { "X": 0.3, "Y": 0.1, "Z": 0.1 }
         }
-      }
+      },
 
+
+
+      {
+        "Key": "LightGrey",
+        "Data": {
+          "Albedo": { "X": 0.8, "Y": 0.8, "Z": 0.8 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.2, "Y": 0.2, "Z": 0.2 },
+          "Shininess": 8.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.0, "Y": 0.0, "Z": 0.0 }
+        }
+      },
+      {
+        "Key": "MediumGrey",
+        "Data": {
+          "Albedo": { "X": 0.5, "Y": 0.5, "Z": 0.5 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.2, "Y": 0.2, "Z": 0.2 },
+          "Shininess": 8.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.0, "Y": 0.0, "Z": 0.0 }
+        }
+      },
+      {
+        "Key": "DarkGrey",
+        "Data": {
+          "Albedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.2, "Y": 0.2, "Z": 0.2 },
+          "Shininess": 8.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.0, "Y": 0.0, "Z": 0.0 }
+        }
+      },
+      {
+        "Key": "CharcoalGrey",
+        "Data": {
+          "Albedo": { "X": 0.15, "Y": 0.15, "Z": 0.15 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.2, "Y": 0.2, "Z": 0.2 },
+          "Shininess": 8.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.0, "Y": 0.0, "Z": 0.0 }
+        }
+      },
+      {
+        "Key": "Black",
+        "Data": {
+          "Albedo": { "X": 0.05, "Y": 0.05, "Z": 0.05 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.2, "Y": 0.2, "Z": 0.2 },
+          "Shininess": 8.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.0, "Y": 0.0, "Z": 0.0 }
+        }
+      },
+      {
+        "Key": "ElectricBlue",
+        "Data": {
+          "Albedo": { "X": 0.106, "Y": 0.902, "Z": 0.98 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.4, "Y": 0.4, "Z": 0.4 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.03, "Y": 0.3, "Z": 0.35 }
+        }
+      },
+      {
+        "Key": "LightGreen",
+        "Data": {
+          "Albedo": { "X": 0.431, "Y": 0.922, "Z": 0.514 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.15, "Y": 0.3, "Z": 0.15 }
+        }
+      },
+      {
+        "Key": "LemonLime",
+        "Data": {
+          "Albedo": { "X": 0.894, "Y": 0.996, "Z": 0.102 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.3, "Y": 0.3, "Z": 0.05 }
+        }
+      },
+      {
+        "Key": "SelectiveYellow",
+        "Data": {
+          "Albedo": { "X": 1.0, "Y": 0.722, "Z": 0.0 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.35, "Y": 0.25, "Z": 0.0 }
+        }
+      },
+      {
+        "Key": "GiantsOrange",
+        "Data": {
+          "Albedo": { "X": 1.0, "Y": 0.341, "Z": 0.08 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.35, "Y": 0.12, "Z": 0.03 }
+        }
+      },
+      {
+        "Key": "VividBlue",
+        "Data": {
+          "Albedo": { "X": 0.0, "Y": 0.4, "Z": 1.0 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.0, "Y": 0.2, "Z": 0.5 }
+        }
+      },
+      {
+        "Key": "VividRed",
+        "Data": {
+          "Albedo": { "X": 1.0, "Y": 0.1, "Z": 0.0 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.5, "Y": 0.1, "Z": 0.0 }
+        }
+      }
     ]
   }
   

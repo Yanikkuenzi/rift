@@ -13,6 +13,7 @@ using BepuPhysics;
 using Assimp;
 using DefaultEcs;
 using System.Collections.Generic;
+using System.Linq;
 
 
 
@@ -75,7 +76,9 @@ namespace Rift.Components
         {
             RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
 
-            RenderInstanceComponent mapRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "DarkGray");
+            RenderInstanceComponent middleRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "Black");
+            RenderInstanceComponent waterRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "Black");
+            RenderInstanceComponent fireRenderInstanceComponent = new RenderInstanceComponent(renderComponent, "Black");
 
             var mapRenderKey = new RenderKeyComponent();
             mapRenderKey.renderComponent = renderComponent;
@@ -92,35 +95,38 @@ namespace Rift.Components
                           new Vector3(fireAreaPositionOffset.X, fireAreaPositionOffset.Y - 1, fireAreaPositionOffset.Z),
                           Matrix.Identity,
                           new Vector3(GameConfig.Area.TeamAreaDepth / 2, 1f, GameConfig.Area.TeamAreaWidth / 2)
+                          //new Vector3(1f)
             );
 
             TransformComponent waterAreaTransformComponent = new TransformComponent(
                             new Vector3(waterAreaPositionOffset.X, waterAreaPositionOffset.Y - 1, waterAreaPositionOffset.Z),
                             Matrix.Identity,
                             new Vector3(GameConfig.Area.TeamAreaDepth / 2, 1f, GameConfig.Area.TeamAreaWidth / 2)
+                            //new Vector3(1f)
             );
 
             TransformComponent mixedAreaTransformComponent = new TransformComponent(
                             new Vector3(mixedAreaPositionOffset.X, mixedAreaPositionOffset.Y - 1, mixedAreaPositionOffset.Z),
                             Matrix.Identity,
+                            //new Vector3(1f)
                             new Vector3(GameConfig.Area.MiddleAreaDepth / 2, 1f, GameConfig.Area.MiddleAreaWidth / 2)
             );
 
             var fire = world.CreateEntity();
             fire.Set(FireAreaInstance);
-            fire.Set(mapRenderInstanceComponent);
+            fire.Set(fireRenderInstanceComponent);
             fire.Set(fireAreaTransformComponent);
             fire.Set(mapRenderKey);
 
             var water = world.CreateEntity();
             water.Set(WaterAreaInstance);
-            water.Set(mapRenderInstanceComponent);
+           water.Set(waterRenderInstanceComponent);
             water.Set(waterAreaTransformComponent);
             water.Set(mapRenderKey);
 
             var middle = world.CreateEntity();
             middle.Set(MiddleAreaInstance);
-            middle.Set(mapRenderInstanceComponent);
+            middle.Set(middleRenderInstanceComponent);
             middle.Set(mixedAreaTransformComponent);
             middle.Set(mapRenderKey);
         }
@@ -173,12 +179,15 @@ namespace Rift.Components
                             meshKey,
                             "MatBlinn"
                 );
-                RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(terrainRenderComponent, "Silver");
+                string[] materials = new string[] { "LightGrey", "LightGrey", "MediumGrey", "MediumGrey"};
+                if (_area_type == Areas.Fire) materials = [.. materials, "GiantsOrange"];
+                else if (_area_type == Areas.Water) materials = [.. materials, "VividBlue"];
+                RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(terrainRenderComponent, materials[random.Next(materials.Length)]);
                 Vector3 position = positions[i];
                 TransformComponent terrainTransformComponent = new TransformComponent(
                             new Vector3(position.X + _position_offest.X, position.Y + _position_offest.Y, position.Z + _position_offest.Z),
                             Matrix.Identity,
-                            new Vector3(0.95f)
+                            new Vector3(0.7f, 2.5f, 0.7f)
                 );
 
                 var entityTerrain = _world.CreateEntity();
