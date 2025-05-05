@@ -182,9 +182,11 @@ namespace Rift.Components
                 );
 
                 TerrainComponent terrainComponent = new TerrainComponent(terrainTransformComponent.Position, terrainTransformComponent.Scale);
+                TerrainStateMachineComponent terrainStateMachineComponent = new TerrainStateMachineComponent();
 
                 var entityTerrain = _world.CreateEntity();
                 entityTerrain.Set(terrainTransformComponent);
+                entityTerrain.Set(terrainStateMachineComponent);
                 entityTerrain.Set(renderInstanceComponent);
                 entityTerrain.Set(terrainComponent);
 

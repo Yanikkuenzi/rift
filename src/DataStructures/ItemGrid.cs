@@ -213,7 +213,7 @@ namespace Rift.DataStructures
             }
             else
             {
-                Logger.Aimen("Grid").Error($"Could not place secondary entity at {row}, {col}.");
+                //Logger.Aimen("Grid").Error($"Could not place secondary entity at {row}, {col}.");
                 return (false, new Vector3(0, 0, 0));
             }
         }

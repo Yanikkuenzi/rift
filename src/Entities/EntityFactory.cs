@@ -345,6 +345,18 @@ public static class EntityFactory
 
     public static void DestroyTerrain(Entity entity)
     {
+
+        var transformComponent = entity.Get<TransformComponent>();
+
+        AreaComponent area = AreaComponent.GetAreaetAreaOfGlobalPosition(transformComponent.Position);
+        bool removed = area._itemGrid.RemoveEntity(transformComponent.Position);
+
+        if (!removed)
+        {
+            Logger.Aimen("Item").Error($"Failed to remove item {entity} from area {area._area_type}");
+            //throw new Exception($"Failed to remove item {entity} from area {area._area_type}");
+        }
+
         Logger.Aimen("Destroying Terrain").Information("destroyed");
 
         entity.Remove<TransformComponent>();

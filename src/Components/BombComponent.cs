@@ -12,23 +12,27 @@ namespace Rift.Components
         public Enums.BombTypes BombType { get; private set; }
 
         public Enums.BombEffects Effect { get; private set; } // we want to assign multiple possible effects to one bomb
-        
+
         public float ExplosionRadius { get; private set; }
+
+        public float TerrainDestructionRadius { get; private set; } = GameConfig.Bomb.terrainDestructionRadius;
         public float EffectDuration { get; private set; }
-        
+
         public float CountdownDuration { get; private set; }
         public float ExplosionDuration { get; private set; } = GameConfig.Bomb.ExplosionDuration;
         public Entity TargetEntity { get; set; } // Used to aim the bomb
 
 
-        public BombComponent(Enums.BombTypes bombType, Entity targetEntity) {
+        public BombComponent(Enums.BombTypes bombType, Entity targetEntity)
+        {
             BombType = bombType;
             TargetEntity = targetEntity;
             SetAttributes(bombType);
         }
 
-        private void SetAttributes(Enums.BombTypes bombType) {
-            
+        private void SetAttributes(Enums.BombTypes bombType)
+        {
+
             switch (bombType)
             {
                 case Enums.BombTypes.StandardBomb:
@@ -36,14 +40,14 @@ namespace Rift.Components
                     CountdownDuration = GameConfig.Bomb.StandardBombCountdown;
                     EffectDuration = GameConfig.Bomb.StandardBombEffectDuration;
                     break;
-                    
+
                 case Enums.BombTypes.RiverBomb:
                     ExplosionRadius = GameConfig.Bomb.RiverBombRadius;
                     CountdownDuration = GameConfig.Bomb.RiverBombCountdown;
                     EffectDuration = GameConfig.Bomb.RiverBombEffectDuration;
                     break;
-                    
-                    
+
+
                 default:
                     ExplosionRadius = GameConfig.Bomb.StandardBombRadius;
                     CountdownDuration = GameConfig.Bomb.StandardBombCountdown;
@@ -51,6 +55,6 @@ namespace Rift.Components
                     break;
             }
         }
-        
+
     }
 }
