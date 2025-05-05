@@ -178,6 +178,13 @@
             "Type": "dds",
             "UI": true,
             "AddToArray": false
+        },
+        {
+            "Key": "TeamWater",
+            "Path": "TeamWater.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
         }
 
         

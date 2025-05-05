@@ -31,6 +31,7 @@ namespace Rift.Components.FiniteStateMachines
                     .Permit(EGameTrigger.StartTutorial, EGameState.Tutorial)
                     .Permit(EGameTrigger.LoadSettings, EGameState.Settings)
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
+                    .Permit(EGameTrigger.LoadFinal, EGameState.Stats)
                     .OnEntry(() => {
                          Logger.Leroy("Game").Information("Entered Menu State");
                          GameState.Singleton.ResetGame();

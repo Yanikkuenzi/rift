@@ -129,39 +129,43 @@ public class TeamScreen : IScreenBase{
     }   
 
     private void DrawTeamBlocks()
-    {
+{
     var fireTex = AssetLoader.Singleton.GetImGuiPointer("TeamFire");
+    var waterTex = AssetLoader.Singleton.GetImGuiPointer("TeamWater");
 
     ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
                                     ImGuiWindowFlags.NoResize |
                                     ImGuiWindowFlags.NoMove |
                                     ImGuiWindowFlags.NoBackground |
+                                    ImGuiWindowFlags.NoInputs |
                                     ImGuiWindowFlags.NoScrollbar;
+
 
     // Define reference resolution (e.g., 1920x1080)
     float referenceWidth = 1920f;
     float referenceHeight = 1080f;
 
     // Get the current screen resolution
-    float screenWidth = DX11Params.Singleton.Width;  // Actual screen width
-    float screenHeight = DX11Params.Singleton.Height; // Actual screen height
+    float screenWidth = DX11Params.Singleton.Width;
+    float screenHeight = DX11Params.Singleton.Height;
 
-    // Calculate scaling factors based on the current screen resolution
+    // Calculate scaling factors
     float scaleX = screenWidth / referenceWidth;
     float scaleY = screenHeight / referenceHeight;
 
-    // Define the size of the images in reference resolution (e.g., 512x512 at 1920x1080)
-    float referenceImageSize = 512f;  // 512x512 image in reference resolution
+    // Define image size in reference resolution (1024x1536)
+    float referenceImageWidth = 768f;
+    float referenceImageHeight = 1152f;
 
     // Calculate scaled image size
-    float imageSizeWidth = referenceImageSize * scaleX;  // Scaled width
-    float imageSizeHeight = referenceImageSize * scaleY; // Scaled height
+    float imageSizeWidth = referenceImageWidth * scaleX;
+    float imageSizeHeight = referenceImageHeight * scaleY;
 
-    // Define offset (e.g., 150px offset at 1920x1080) and scale it
-    float referenceOffset = 150f;  // Reference offset at 1920x1080
-    float offset = referenceOffset * scaleX;  // Scaled offset based on screen width
+    // Define and scale offset
+    float referenceOffset = 200f;
+    float offset = referenceOffset * scaleX;
 
-    // Calculate positions for the left and right images, closer to the center
+    // Calculate positions
     Vector2 leftCenter = new Vector2((screenWidth / 2f) - (imageSizeWidth * 1.5f) + offset, (screenHeight / 2f) - (imageSizeHeight / 2f));
     Vector2 rightCenter = new Vector2((screenWidth / 2f) + (imageSizeWidth * 0.5f) - offset, (screenHeight / 2f) - (imageSizeHeight / 2f));
 
@@ -176,9 +180,9 @@ public class TeamScreen : IScreenBase{
     ImGui.SetNextWindowPos(rightCenter, ImGuiCond.Always);
     ImGui.SetNextWindowSize(new Vector2(imageSizeWidth, imageSizeHeight), ImGuiCond.Always);
     ImGui.Begin("RightImage", windowFlags);
-    ImGui.Image(fireTex, new Vector2(imageSizeWidth, imageSizeHeight));
+    ImGui.Image(waterTex, new Vector2(imageSizeWidth, imageSizeHeight));
     ImGui.End();
-    }
+}
 
  private void DrawPlayerController()
 {
@@ -205,17 +209,17 @@ public class TeamScreen : IScreenBase{
     float scaleY = screenHeight / referenceHeight;
 
     // Set the image size to 64x64
-    float imageSizeWidth = 128f * scaleX;
-    float imageSizeHeight = 128f * scaleY;
+    float imageSizeWidth = 150f * scaleX;
+    float imageSizeHeight = 150f * scaleY;
 
     // Define vertical spacing between controllers
-    float verticalSpacing = 80f * scaleY;
+    float verticalSpacing = 150f * scaleY;
 
     // Define starting position for player controllers
-    Vector2 startPos = new Vector2(screenWidth / 2f - imageSizeWidth / 2f, screenHeight * 0.4f * scaleY);
+    Vector2 startPos = new Vector2(screenWidth / 2f - imageSizeWidth / 2f, screenHeight * 0.25f * scaleY);
 
     // Define horizontal shift amount based on the team
-    float teamShift = 250f * scaleX;
+    float teamShift = 560f * scaleX;
 
     // Loop through all players to draw their controllers
     foreach (Players player in Enum.GetValues(typeof(Players)))
@@ -253,11 +257,13 @@ public class TeamScreen : IScreenBase{
         Logger.Leroy("TeamScreen").Information($"Drawing Player {player}, Team: {team}, Position: {playerControllerPos}");
 
         // Draw the controller
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0, 0));
         ImGui.SetNextWindowPos(playerControllerPos, ImGuiCond.Always);
         ImGui.SetNextWindowSize(new Vector2(imageSizeWidth, imageSizeHeight), ImGuiCond.Always);
         ImGui.Begin($"PlayerController{player}", windowFlags);
         ImGui.Image(controllerTex, new Vector2(imageSizeWidth, imageSizeHeight));
         ImGui.End();
+        ImGui.PopStyleVar();
     }
 }
 
