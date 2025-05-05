@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
 using Rift.Enums;
 using DefaultEcs;
+using Rift.UpdateSystem.Systems;
 
 
 namespace Rift.Components.FiniteStateMachines
@@ -145,7 +146,7 @@ namespace Rift.Components.FiniteStateMachines
                     break;
 
                     case EGameState.TeamChoice:
-                         if(CheckInputPressedAllPlayers(Keys.Space, Buttons.Start))
+                         if(CheckInputPressedAllPlayers(Keys.Space, Buttons.Start) && CanStartGame())
                          {
                               Fire(EGameTrigger.StartGame);
                          }
@@ -264,22 +265,24 @@ namespace Rift.Components.FiniteStateMachines
           }
 
           private bool CanStartGame()
-          {
-               var characters = _world.GetEntities().With<CharacterComponent>().AsEnumerable();
-               int water = 0, fire = 0, unassigned = 0;
+{
+    int water = 0, fire = 0, unassigned = 0;
 
-               foreach (var entity in characters)
-               {
-                    switch (entity.Get<CharacterComponent>().Team)
-                    {
-                         case Teams.WaterTeam: water++; break;
-                         case Teams.FireTeam: fire++; break;
-                         case Teams.Unassigned: unassigned++; break;
-                    }
-               }
+    foreach (var player in Enum.GetValues(typeof(Players)))
+    {
+        var character = PlayerServices.Singleton.GetCharacterComponent((Players)player);
 
-               return (water == 2 && fire == 2) || (water == 1 && fire == 1 && unassigned == 2);
-          }
+        switch (character.Team)
+        {
+            case Teams.WaterTeam: water++; break;
+            case Teams.FireTeam: fire++; break;
+            case Teams.Unassigned: unassigned++; break;
+        }
+    }
+
+    return (water == 2 && fire == 2) || (water == 1 && fire == 1 && unassigned == 2);
+}
+
 
           
 
