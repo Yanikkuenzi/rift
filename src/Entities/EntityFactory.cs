@@ -16,6 +16,7 @@ using System.Collections.Generic;
 
 using Vector2 = System.Numerics.Vector2;
 using Rift.Loaders;
+using Assimp;
 
 public static class EntityFactory
 {
@@ -91,8 +92,8 @@ public static class EntityFactory
         entity.Set(animationComponent);
         entity.Set(speedStateMachineComponent);
 
-        if (team == Teams.FireTeam) SetHaloEffect(entity, true, new Vector3(1.0f, 0.5f, 0.3f), 1.0f, 2.0f);
-        else if (team == Teams.WaterTeam) SetHaloEffect(entity, true, new Vector3(0.3f, 0.5f, 1.0f), 1.0f, 2.0f);
+        if (team == Teams.FireTeam) SetHaloEffect(entity, true, new Vector3(1.0f, 0.5f, 0.3f), 1.0f, 2.0f, false);
+        else if (team == Teams.WaterTeam) SetHaloEffect(entity, true, new Vector3(0.3f, 0.5f, 1.0f), 1.0f, 2.0f, false);
 
         if (!physicsSimulation.hasShape("character"))
         {
@@ -172,7 +173,6 @@ public static class EntityFactory
     public static Entity CreateBomb(Vector3 position, Matrix4x4 rotation, Vector3 scale, Rift.Enums.BombTypes bombType, RenderComponent renderComponent)
     {
         string physicsShapeKey = "bomb";
-        string material = "BombMaterial";
         Logger.Yanik("Bomb").Information($"Create bomb entity at {position} with scale {scale}");
         var physicsSimulation = PhysicsSimulation.Singleton;
         if (!physicsSimulation.hasShape(physicsShapeKey))
@@ -200,8 +200,10 @@ public static class EntityFactory
         targetEntity.Set(targetInstanceRenderComponent);
         targetEntity.Set(targetMovementComponent);
         targetEntity.Set(targetRenderKey);
-        SetHaloEffect(targetEntity, true, new Vector3(0.6f, 0.4f, 0.3f), 1.0f, 1.0f);
+        
 
+        string material = "SelectiveYellow";
+        if (bombType == BombTypes.RiverBomb) material = "GiantsOrange";
 
         var bombEntity = CreateEmptyEntity();
         var transformComponent = new TransformComponent(position, rotation, scale);
@@ -218,6 +220,8 @@ public static class EntityFactory
         bombEntity.Set(stateMachineComponent);
         bombEntity.Set(movementComponent);
         bombEntity.Set(itemComponent);
+        if (bombType == BombTypes.StandardBomb) SetHaloEffect(bombEntity, true, new Vector3(1.0f,0.9f,0.0f), 1.0f, 1.0f);
+        else if (bombType == BombTypes.RiverBomb) SetHaloEffect(bombEntity, true, new Vector3(1.0f, 1.0f, 0.3f), 2.0f, 1.0f);
 
         physicsSimulation.AddKinematicEntity(bombEntity, physicsShapeKey, position, CollisionLayerMask.Sensor, PhysicsObjectType.Bomb);
 
@@ -286,7 +290,7 @@ public static class EntityFactory
 
     public static Entity CreateParticle(Vector3 position, Vector3 scale,
                                         Vector3 velocity, float lifetime, 
-                                        string material = "DarkGray", bool affectedByGravity = true)
+                                        string material = "DarkGray", bool affectedByGravity = true, string meshkey = "cube")
     {
         string physicsShapeKey = "particle";
         var physicsSimulation = PhysicsSimulation.Singleton;
@@ -296,7 +300,7 @@ public static class EntityFactory
         ParticleComponent particleComponent = new ParticleComponent();
         TransformComponent transformComponent = new TransformComponent(position, Matrix4x4.Identity, scale);
         ParticleStateMachineComponent stateMachineComponent = new ParticleStateMachineComponent(lifetime);
-        RenderComponent renderComponent = new RenderComponent("cube", "MatBlinn");
+        RenderComponent renderComponent = new RenderComponent(meshkey, "MatBlinn");
         RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
         MovementComponent movementComponent = new MovementComponent();
         movementComponent.Velocity = velocity;
@@ -350,11 +354,13 @@ public static class EntityFactory
         entity.Dispose();
     }
 
-    public static void SetHaloEffect(this Entity entity, bool enabled, Vector3 color, float intensity = 1.0f, float radius = 1.0f)
+    public static void SetHaloEffect(this Entity entity, bool enabled, Vector3 color, float intensity = 1.0f, float radius = 1.0f, bool flickerEnabled = true)
     {
         if (!entity.Has<HaloComponent>())
         {
-            entity.Set(new HaloComponent(color, intensity, radius));
+            var halo = new HaloComponent(color, intensity, radius);
+            halo.FlickerEnabled = flickerEnabled;
+            entity.Set(halo);
         }
         else
         {
@@ -363,6 +369,7 @@ public static class EntityFactory
             halo.Intensity = intensity;
             halo.Radius = radius;
             halo.IsEnabled = enabled;
+            halo.FlickerEnabled = flickerEnabled;
             entity.Set(halo);
         }
     }

@@ -36,6 +36,12 @@ namespace GameLab.RenderSystem.Systems.DeferredRenderSystem.Extras
         public Vector4 HaloObjectIDs_55, HaloObjectIDs_56, HaloObjectIDs_57, HaloObjectIDs_58, HaloObjectIDs_59;
         public Vector4 HaloObjectIDs_60, HaloObjectIDs_61, HaloObjectIDs_62, HaloObjectIDs_63, HaloObjectIDs_64;
         public Vector4 HaloObjectIDs_65, HaloObjectIDs_66, HaloObjectIDs_67, HaloObjectIDs_68, HaloObjectIDs_69;
+        public Vector4 HaloObjectIDs_70, HaloObjectIDs_71, HaloObjectIDs_72, HaloObjectIDs_73, HaloObjectIDs_74;
+        public Vector4 HaloObjectIDs_75, HaloObjectIDs_76, HaloObjectIDs_77, HaloObjectIDs_78, HaloObjectIDs_79;
+        public Vector4 HaloObjectIDs_80, HaloObjectIDs_81, HaloObjectIDs_82, HaloObjectIDs_83, HaloObjectIDs_84;
+        public Vector4 HaloObjectIDs_85, HaloObjectIDs_86, HaloObjectIDs_87, HaloObjectIDs_88, HaloObjectIDs_89;
+        public Vector4 HaloObjectIDs_90, HaloObjectIDs_91, HaloObjectIDs_92, HaloObjectIDs_93, HaloObjectIDs_94;
+        public Vector4 HaloObjectIDs_95, HaloObjectIDs_96, HaloObjectIDs_97, HaloObjectIDs_98, HaloObjectIDs_99;
         #endregion
         
         #region HaloColors
@@ -53,6 +59,12 @@ namespace GameLab.RenderSystem.Systems.DeferredRenderSystem.Extras
         public Vector4 HaloColors_55, HaloColors_56, HaloColors_57, HaloColors_58, HaloColors_59;
         public Vector4 HaloColors_60, HaloColors_61, HaloColors_62, HaloColors_63, HaloColors_64;
         public Vector4 HaloColors_65, HaloColors_66, HaloColors_67, HaloColors_68, HaloColors_69;
+        public Vector4 HaloColors_70, HaloColors_71, HaloColors_72, HaloColors_73, HaloColors_74;
+        public Vector4 HaloColors_75, HaloColors_76, HaloColors_77, HaloColors_78, HaloColors_79;
+        public Vector4 HaloColors_80, HaloColors_81, HaloColors_82, HaloColors_83, HaloColors_84;
+        public Vector4 HaloColors_85, HaloColors_86, HaloColors_87, HaloColors_88, HaloColors_89;
+        public Vector4 HaloColors_90, HaloColors_91, HaloColors_92, HaloColors_93, HaloColors_94;
+        public Vector4 HaloColors_95, HaloColors_96, HaloColors_97, HaloColors_98, HaloColors_99;
         #endregion
         
         public int HaloCount;
@@ -64,7 +76,7 @@ namespace GameLab.RenderSystem.Systems.DeferredRenderSystem.Extras
     public class HaloRenderSystem : ISystem<GameTime>
     {
         private World _world;
-        private const int MAX_HALOS = 70; 
+        private const int MAX_HALOS = 100; 
         private HaloBufferData _bufferData;
         
         private Random _random;
@@ -72,6 +84,7 @@ namespace GameLab.RenderSystem.Systems.DeferredRenderSystem.Extras
         private float[] _flickerSpeeds;
         private Vector4[] _originalPositions;
         private Vector4[] _originalColors;
+        private bool[] _flickerStates;
         private float _totalTime;
         
         private const float MIN_FLICKER_SPEED = 1.0f;
@@ -98,17 +111,19 @@ namespace GameLab.RenderSystem.Systems.DeferredRenderSystem.Extras
             _flickerSpeeds = new float[MAX_HALOS];
             _originalPositions = new Vector4[MAX_HALOS];
             _originalColors = new Vector4[MAX_HALOS];
+            _flickerStates = new bool[MAX_HALOS];
             _totalTime = 0.0f;
             
             for (int i = 0; i < MAX_HALOS; i++)
             {
-                _flickerPhases[i] = (float)_random.NextDouble() * MathF.PI * 2.0f; // Random phase offset
+                _flickerPhases[i] = (float)_random.NextDouble() * MathF.PI * 2.0f;
                 _flickerSpeeds[i] = MIN_FLICKER_SPEED + (float)_random.NextDouble() * (MAX_FLICKER_SPEED - MIN_FLICKER_SPEED);
                 
                 SetHaloObjectID(i, Vector4.Zero);
                 SetHaloColor(i, Vector4.Zero);
                 _originalPositions[i] = Vector4.Zero;
                 _originalColors[i] = Vector4.Zero;
+                _flickerStates[i] = true;
             }
             
             ID3D11Device device = DX11Params.Singleton.Device;
@@ -131,6 +146,7 @@ namespace GameLab.RenderSystem.Systems.DeferredRenderSystem.Extras
         }
         
         public bool IsEnabled { get; set; } = true;
+        public bool FlickerEnabled { get; set; } = true;
         
         public float FlickerAmount { get; set; } = 1.0f; 
         public float PulseSpeed { get; set; } = 1.0f;    
@@ -154,8 +170,6 @@ namespace GameLab.RenderSystem.Systems.DeferredRenderSystem.Extras
                 var transform = entity.Get<TransformComponent>();
                 var halo = entity.Get<HaloComponent>();
                 
-                Logger.Maddie("Halos").Information("Found a halo entity");
-                
                 if (halo.IsEnabled && _bufferData.HaloCount < MAX_HALOS)
                 {
                     Vector4 position = new Vector4(
@@ -172,60 +186,60 @@ namespace GameLab.RenderSystem.Systems.DeferredRenderSystem.Extras
                     _originalPositions[_bufferData.HaloCount] = position;
                     _originalColors[_bufferData.HaloCount] = color;
                     
+                    _flickerStates[_bufferData.HaloCount] = halo.FlickerEnabled;
+                    
                     _bufferData.HaloCount++;
                 }
             }
             
-            if (_bufferData.HaloCount == 0)
-            {
-                Logger.Maddie("Halos").Information("No halos found, adding test halo");
-                
-                Vector4 testPosition = new Vector4(0, 1, 0, 20.0f);  
-                Vector4 testColor = new Vector4(1, 0, 0, 20.0f);     
-                
-                _originalPositions[0] = testPosition;
-                _originalColors[0] = testColor;
-                
-                _bufferData.HaloCount = 1;
-            }
-            
-            ApplyFlickerEffect();
+            ApplyEffects();
             
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
             
             try
             {
                 BufferManager.Singleton.UpdateConstantBuffer(context, "HaloBuffer", _bufferData);
-                Logger.Maddie("Halos").Information($"Updated buffer with {_bufferData.HaloCount} halos");
             }
             catch (Exception ex)
             {
-                Logger.Maddie("Halos").Error($"Failed to update buffer: {ex.Message}");
             }
         }
         
-        private void ApplyFlickerEffect()
+        private void ApplyEffects()
         {
             for (int i = 0; i < _bufferData.HaloCount; i++)
             {
-                float time = _totalTime * _flickerSpeeds[i];
-                float flickerValue = MathF.Sin(time + _flickerPhases[i]) * 0.5f + 0.5f; // Range 0-1
-                
-                float noiseAmount = 0.1f * ((float)_random.NextDouble() * 2.0f - 1.0f);
-                flickerValue = MathF.Max(0, MathF.Min(1, flickerValue + noiseAmount * FlickerAmount));
-                
-                float radiusModifier = MIN_RADIUS_MODIFIER + flickerValue * (MAX_RADIUS_MODIFIER - MIN_RADIUS_MODIFIER);
-                float intensityModifier = MIN_INTENSITY_MODIFIER + flickerValue * (MAX_INTENSITY_MODIFIER - MIN_INTENSITY_MODIFIER);
-                
-                Vector4 position = _originalPositions[i];
-                Vector4 color = _originalColors[i];
-                
-                position.W *= radiusModifier;
-                color.W *= intensityModifier;
-                
-                SetHaloObjectID(i, position);
-                SetHaloColor(i, color);
+                if (_flickerStates[i] && FlickerEnabled)
+                {
+                    ApplyFlickerToHalo(i);
+                }
+                else
+                {
+                    SetHaloObjectID(i, _originalPositions[i]);
+                    SetHaloColor(i, _originalColors[i]);
+                }
             }
+        }
+        
+        private void ApplyFlickerToHalo(int index)
+        {
+            float time = _totalTime * _flickerSpeeds[index];
+            float flickerValue = MathF.Sin(time + _flickerPhases[index]) * 0.5f + 0.5f;
+            
+            float noiseAmount = 0.1f * ((float)_random.NextDouble() * 2.0f - 1.0f);
+            flickerValue = MathF.Max(0, MathF.Min(1, flickerValue + noiseAmount * FlickerAmount));
+            
+            float radiusModifier = MIN_RADIUS_MODIFIER + flickerValue * (MAX_RADIUS_MODIFIER - MIN_RADIUS_MODIFIER);
+            float intensityModifier = MIN_INTENSITY_MODIFIER + flickerValue * (MAX_INTENSITY_MODIFIER - MIN_INTENSITY_MODIFIER);
+            
+            Vector4 position = _originalPositions[index];
+            Vector4 color = _originalColors[index];
+            
+            position.W *= radiusModifier;
+            color.W *= intensityModifier;
+            
+            SetHaloObjectID(index, position);
+            SetHaloColor(index, color);
         }
         
         private void SetHaloObjectID(int index, Vector4 value)
@@ -302,6 +316,36 @@ namespace GameLab.RenderSystem.Systems.DeferredRenderSystem.Extras
                 case 67: _bufferData.HaloObjectIDs_67 = value; break;
                 case 68: _bufferData.HaloObjectIDs_68 = value; break;
                 case 69: _bufferData.HaloObjectIDs_69 = value; break;
+                case 70: _bufferData.HaloObjectIDs_70 = value; break;
+                case 71: _bufferData.HaloObjectIDs_71 = value; break;
+                case 72: _bufferData.HaloObjectIDs_72 = value; break;
+                case 73: _bufferData.HaloObjectIDs_73 = value; break;
+                case 74: _bufferData.HaloObjectIDs_74 = value; break;
+                case 75: _bufferData.HaloObjectIDs_75 = value; break;
+                case 76: _bufferData.HaloObjectIDs_76 = value; break;
+                case 77: _bufferData.HaloObjectIDs_77 = value; break;
+                case 78: _bufferData.HaloObjectIDs_78 = value; break;
+                case 79: _bufferData.HaloObjectIDs_79 = value; break;
+                case 80: _bufferData.HaloObjectIDs_80 = value; break;
+                case 81: _bufferData.HaloObjectIDs_81 = value; break;
+                case 82: _bufferData.HaloObjectIDs_82 = value; break;
+                case 83: _bufferData.HaloObjectIDs_83 = value; break;
+                case 84: _bufferData.HaloObjectIDs_84 = value; break;
+                case 85: _bufferData.HaloObjectIDs_85 = value; break;
+                case 86: _bufferData.HaloObjectIDs_86 = value; break;
+                case 87: _bufferData.HaloObjectIDs_87 = value; break;
+                case 88: _bufferData.HaloObjectIDs_88 = value; break;
+                case 89: _bufferData.HaloObjectIDs_89 = value; break;
+                case 90: _bufferData.HaloObjectIDs_90 = value; break;
+                case 91: _bufferData.HaloObjectIDs_91 = value; break;
+                case 92: _bufferData.HaloObjectIDs_92 = value; break;
+                case 93: _bufferData.HaloObjectIDs_93 = value; break;
+                case 94: _bufferData.HaloObjectIDs_94 = value; break;
+                case 95: _bufferData.HaloObjectIDs_95 = value; break;
+                case 96: _bufferData.HaloObjectIDs_96 = value; break;
+                case 97: _bufferData.HaloObjectIDs_97 = value; break;
+                case 98: _bufferData.HaloObjectIDs_98 = value; break;
+                case 99: _bufferData.HaloObjectIDs_99 = value; break;
             }
         }
         
@@ -379,6 +423,36 @@ namespace GameLab.RenderSystem.Systems.DeferredRenderSystem.Extras
                 case 67: _bufferData.HaloColors_67 = value; break;
                 case 68: _bufferData.HaloColors_68 = value; break;
                 case 69: _bufferData.HaloColors_69 = value; break;
+                case 70: _bufferData.HaloColors_70 = value; break;
+                case 71: _bufferData.HaloColors_71 = value; break;
+                case 72: _bufferData.HaloColors_72 = value; break;
+                case 73: _bufferData.HaloColors_73 = value; break;
+                case 74: _bufferData.HaloColors_74 = value; break;
+                case 75: _bufferData.HaloColors_75 = value; break;
+                case 76: _bufferData.HaloColors_76 = value; break;
+                case 77: _bufferData.HaloColors_77 = value; break;
+                case 78: _bufferData.HaloColors_78 = value; break;
+                case 79: _bufferData.HaloColors_79 = value; break;
+                case 80: _bufferData.HaloColors_80 = value; break;
+                case 81: _bufferData.HaloColors_81 = value; break;
+                case 82: _bufferData.HaloColors_82 = value; break;
+                case 83: _bufferData.HaloColors_83 = value; break;
+                case 84: _bufferData.HaloColors_84 = value; break;
+                case 85: _bufferData.HaloColors_85 = value; break;
+                case 86: _bufferData.HaloColors_86 = value; break;
+                case 87: _bufferData.HaloColors_87 = value; break;
+                case 88: _bufferData.HaloColors_88 = value; break;
+                case 89: _bufferData.HaloColors_89 = value; break;
+                case 90: _bufferData.HaloColors_90 = value; break;
+                case 91: _bufferData.HaloColors_91 = value; break;
+                case 92: _bufferData.HaloColors_92 = value; break;
+                case 93: _bufferData.HaloColors_93 = value; break;
+                case 94: _bufferData.HaloColors_94 = value; break;
+                case 95: _bufferData.HaloColors_95 = value; break;
+                case 96: _bufferData.HaloColors_96 = value; break;
+                case 97: _bufferData.HaloColors_97 = value; break;
+                case 98: _bufferData.HaloColors_98 = value; break;
+                case 99: _bufferData.HaloColors_99 = value; break;
             }
         }
         

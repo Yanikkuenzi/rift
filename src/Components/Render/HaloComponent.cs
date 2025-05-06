@@ -9,17 +9,19 @@ namespace Rift.Components.Render
 {
     public class HaloComponent
     {
-        public Vector3 Color;     
-        public float Intensity;   
-        public bool IsEnabled;     
-        public float Radius;       
-        
-        public HaloComponent(Vector3 color, float intensity = 1.0f, float radius = 2.0f)
-        {
-            Color = color;
-            Intensity = intensity;
-            Radius = radius;
-            IsEnabled = true;
-        }
+    public Vector3 Color { get; set; }
+    public float Intensity { get; set; }
+    public float Radius { get; set; }
+    public bool IsEnabled { get; set; }
+    public bool FlickerEnabled { get; set; } = true;
+    
+    public HaloComponent(Vector3 color, float intensity = 1.0f, float radius = 1.0f)
+    {
+        Color = color;
+        Intensity = intensity;
+        Radius = radius;
+        IsEnabled = true;
+        FlickerEnabled = true;
+    }
     }
 }

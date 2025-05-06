@@ -43,28 +43,28 @@ namespace Rift.UpdateSystem.Systems
             var renderInstance = entity.Get<RenderInstanceComponent>();
 
             bombFsm.UpdateState(gameTime);
-
+            
             if (bomb.BombType == Enums.BombTypes.StandardBomb)
             {
                 if (bombFsm.IsCountdownActive)
                 {
-                    renderInstance.changeMaterial("BombForgeEmission");
+                    renderInstance.changeMaterial("GiantsOrange");
                 }
                 else
                 {
-                    renderInstance.changeMaterial("BombMaterial");
+                    renderInstance.changeMaterial("SelectiveYellow");
                 }
             }
 
-            if (bomb.BombType == Enums.BombTypes.StandardBomb)
+            if (bomb.BombType == Enums.BombTypes.RiverBomb)
             {
                 if (bombFsm.IsCountdownActive)
                 {
-                    renderInstance.changeMaterial("BombForgeEmission");
+                    renderInstance.changeMaterial("VividRed");
                 }
                 else
                 {
-                    renderInstance.changeMaterial("BombMaterial");
+                    renderInstance.changeMaterial("GiantsOrange");
                 }
             }
 

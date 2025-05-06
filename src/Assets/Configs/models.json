@@ -94,14 +94,14 @@
       },
       { 
         "Key": "orb_forge",
-        "Path": "orb_forge.obj",
+        "Path": "orb_forge_new.obj",
         "Animation": false,
         "Skeletal": false
 
       },
       { 
         "Key": "bomb_forge",
-        "Path": "anvil.obj",
+        "Path": "bomb_forge.obj",
         "Animation": false,
         "Skeletal": false
 
@@ -345,7 +345,7 @@
       },
       { 
         "Key": "bomb",
-        "Path": "Items/bomb.obj",
+        "Path": "Items/bomb2.obj",
         "Animation": false,
         "Skeletal": false
 
@@ -432,6 +432,24 @@
       { 
         "Key": "floor",
         "Path": "floor.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "debuff_water",
+        "Path": "debuff_water.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "debuff_fire",
+        "Path": "debuff_fire.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "fountain_head",
+        "Path": "Decorations/fountain_head.obj",
         "Animation": false,
         "Skeletal": false
       }

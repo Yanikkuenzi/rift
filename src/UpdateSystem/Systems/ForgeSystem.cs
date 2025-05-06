@@ -67,7 +67,8 @@ namespace Rift.UpdateSystem.Systems
                         break;
                     case ForgeState.Crafting:
                         if (particleSystemFSM.CurrentState == ParticleSystemState.Idle) particleSystemFSM.Fire(ParticleSystemTrigger.Activate);
-                        forge.ParticleSystem.Get<ParticleSystemComponent>().Material = "Yellow";
+                        if (forge.ForgeType == Enums.ForgeTypes.BombForge) forge.ParticleSystem.Get<ParticleSystemComponent>().Material = "SelectiveYellow";
+                        else forge.ParticleSystem.Get<ParticleSystemComponent>().Material = "DarkGreenGlow";
                         break;
                     case ForgeState.Warm:
                         if (particleSystemFSM.CurrentState == ParticleSystemState.Idle) particleSystemFSM.Fire(ParticleSystemTrigger.Activate);
@@ -77,7 +78,7 @@ namespace Rift.UpdateSystem.Systems
 
                 // Check if color change after state transition
                 // Maybe in the future add a color when crafting is done (short 1-2 seconds indicator)
-                ProcessColorChanges(stateMachine, renderInstance);
+                ProcessColorChanges(forge, stateMachine, renderInstance);
 
                 // Check if coal needs to be removed from buffer and destroyed
                 ProcessCoalRemoval(stateMachine, forge);
@@ -100,30 +101,28 @@ namespace Rift.UpdateSystem.Systems
         }
 
         // Processes the color change triggers
-        private void ProcessColorChanges(ForgeStateMachineComponent stateMachine, RenderInstanceComponent renderInstance)
+        private void ProcessColorChanges(ForgeComponent forgeComponent, ForgeStateMachineComponent stateMachine, RenderInstanceComponent renderInstance)
         {
-            if (stateMachine.changeColorCold)
-            {
-                renderInstance.changeMaterial("ForgeBase");
-                stateMachine.changeColorCold = false;
-            }
 
-            if (stateMachine.changeColorWarm)
-            {
-                renderInstance.changeMaterial("Orange");
-                stateMachine.changeColorWarm = false;
-            }
+            if (forgeComponent.ForgeType == Enums.ForgeTypes.BasicForge) {
+                if (stateMachine.changeColorFull)
+                {
+                    renderInstance.changeMaterial("DarkGreenGlow");
+                    stateMachine.changeColorFull = false;
+                } else {
+                    renderInstance.changeMaterial("SubtleGreen");
 
-            if (stateMachine.changeColorCrafting)
-            {
-                renderInstance.changeMaterial("Yellow");
-                stateMachine.changeColorCrafting = false;
-            }
+                }
+            } else {
+                if (stateMachine.changeColorFull)
+                {
+                    renderInstance.changeMaterial("GiantsOrange");
+                    stateMachine.changeColorFull = false;
+                } else {
+                    renderInstance.changeMaterial("SubtleYellow");
 
-            if (stateMachine.changeColorFull)
-            {
-                renderInstance.changeMaterial("Red");
-                stateMachine.changeColorFull = false;
+                }
+
             }
         }
 
@@ -162,7 +161,7 @@ namespace Rift.UpdateSystem.Systems
                     Entity craftedItem = EntityFactory.CreateItem(
                         pos,
                         Matrix.Identity,
-                        new Vector3(0.5f),
+                        new Vector3(0.3f),
                         pos,
                         "item",
                         "DarkGreenGlow",
