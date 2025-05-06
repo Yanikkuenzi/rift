@@ -452,7 +452,15 @@
         "Path": "Decorations/fountain_head.obj",
         "Animation": false,
         "Skeletal": false
+      },
+      { 
+        "Key": "stunned",
+        "Path": "stunned.obj",
+        "Animation": false,
+        "Skeletal": false
       }
+      
+
       
       
       

@@ -337,6 +337,35 @@ public static class EntityFactory
         return entity;
     }
 
+    public static Entity CreateStunnedIndicator(CharacterComponent character, TransformComponent transform, Entity player) {
+        
+        Entity stunnedIndicator = CreateEmptyEntity();
+        RenderComponent renderComponent = new RenderComponent("stunned", "MatBlinn");
+        RenderInstanceComponent renderInstanceComponent;
+        StunnedIndicatorComponent stunnedIndicatorComponent = new StunnedIndicatorComponent(player);
+        renderInstanceComponent = new RenderInstanceComponent(renderComponent, "ShiningYellow");
+        
+        RenderKeyComponent renderKey = new RenderKeyComponent();
+        renderKey.renderComponent = renderComponent;
+
+        TransformComponent transformStrunned = new TransformComponent(
+            transform.Position + new Vector3(0, 2.0f, 0), 
+            Matrix4x4.Identity,
+            new Vector3(1f) 
+        );
+
+        MovementComponent movementComponent = new MovementComponent();
+    
+        character.StunnedIndicator = stunnedIndicator;
+
+        stunnedIndicator.Set(renderKey);
+        stunnedIndicator.Set(transformStrunned);
+        stunnedIndicator.Set(movementComponent);
+        stunnedIndicator.Set(renderInstanceComponent);
+        stunnedIndicator.Set(stunnedIndicatorComponent);
+        return stunnedIndicator;
+    }
+
 
     public static void DestroyCharacter(Entity entity)
     {

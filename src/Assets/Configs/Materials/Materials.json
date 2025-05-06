@@ -518,6 +518,18 @@
           "AmbientOcclusion": 1.0,
           "Emission": { "X": 0.05, "Y": 0.28, "Z": 0.1 }
         }
+      },
+      {
+        "Key": "ShiningYellow",
+        "Data": {
+          "Albedo": { "X": 1.0, "Y": 0.95, "Z": 0.2 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.9, "Y": 0.9, "Z": 0.6 },
+          "Shininess": 32.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.8, "Y": 0.75, "Z": 0.2 }
+        }
       }
     ]
   }
