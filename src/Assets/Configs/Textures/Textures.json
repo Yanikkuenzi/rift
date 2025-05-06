@@ -164,6 +164,35 @@
             "UI": true,
             "AddToArray": false
         }
+        ,
+        {
+            "Key": "TeamFire",
+            "Path": "TeamFire.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "Controller",
+            "Path": "Controller.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "TeamWater",
+            "Path": "TeamWater.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "Start",
+            "Path": "Start.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        }
 
         
     ]

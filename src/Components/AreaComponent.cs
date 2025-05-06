@@ -15,6 +15,7 @@ using DefaultEcs;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Rift.UpdateSystem.Systems;
 
 
 
@@ -208,7 +209,7 @@ namespace Rift.Components
                 _physicsSimulation.AddStaticEntity(entityTerrain, "terrainBox", new Vector3(terrainTransformComponent.Position.X, terrainTransformComponent.Position.Y, terrainTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
             }
         }
-        private void CreatePlayers()
+        /* private void CreatePlayers()
         {
             string material;
             string name1;
@@ -265,7 +266,88 @@ namespace Rift.Components
             EntityFactory.CreateCharacterEntity(playerTransformComponent2.Position, Matrix.Identity,
                                                 playerTransformComponent2.Scale, name2, player_2, material,
                                                 characterRenderComponent, team, _area_type == Enums.Areas.Fire);
-        }
+        } */
+
+        private void CreatePlayers()
+        {
+            string material;
+            string name1 = "";
+            string name2 = "";
+            Teams team;
+
+            switch (_area_type)
+            {
+                case Enums.Areas.Fire:
+                    material = "Red";
+                    team = Teams.FireTeam;
+                    name1 = "Fi'ya";
+                    name2 = "Fi'yo";
+                    break;
+                case Enums.Areas.Water:
+                    material = "Blue";
+                    team = Teams.WaterTeam;
+                    name1 = "Woo'a";
+                    name2 = "Woo'o";
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException("area_type", _area_type, null);
+            }
+
+            RenderComponent characterRenderComponent = new RenderComponent(
+                "cube",
+                "MatBlinn"
+            );
+
+            var player1Pos = _itemGrid.GetCoordinates(20, 13);
+            var player2Pos = _itemGrid.GetCoordinates(20, 17);
+
+            TransformComponent playerTransformComponent1 = new TransformComponent(
+                new Vector3(_position_offest.X + player1Pos.X, _position_offest.Y + player1Pos.Y + 4, _position_offest.Z + player1Pos.Z),
+                Matrix.Identity,
+                new Vector3(0.75f)
+            );
+
+            TransformComponent playerTransformComponent2 = new TransformComponent(
+                new Vector3(_position_offest.X + player2Pos.X, _position_offest.Y + player2Pos.Y + 4, _position_offest.Z + player2Pos.Z),
+                Matrix.Identity,
+                new Vector3(0.75f)
+            );
+
+            var characters = PlayerServices.Singleton.GetCharactersInTeam(team);
+
+            if (characters.Count >= 1)
+            {
+                EntityFactory.CreateCharacterEntity(
+                    playerTransformComponent1.Position, 
+                    Matrix.Identity,
+                    playerTransformComponent1.Scale, 
+                    name1, 
+                    characters[0].Player, 
+                    material,
+                    characterRenderComponent,
+                    characters[0],
+                    team, 
+                    true
+                );
+            }
+
+            if (characters.Count >= 2)
+            {
+                EntityFactory.CreateCharacterEntity(
+                    playerTransformComponent2.Position, 
+                    Matrix.Identity,
+                    playerTransformComponent2.Scale, 
+                    name2, 
+                    characters[1].Player, 
+                    material,
+                    characterRenderComponent, 
+                    characters[1],
+                    team, 
+                    _area_type == Enums.Areas.Fire
+                );
+            }
+}
+
         private void CreateForges()
         {
             RenderComponent OrbForgesRenderComponent = new RenderComponent(

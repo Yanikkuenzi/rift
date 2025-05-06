@@ -24,6 +24,7 @@ public class GameHUD : IScreenBase {
     public override void Draw(GameTime gameTime)
     {
         DrawProgressbar();
+        Logger.Leroy("UI").Information("Fire Progress: {0}, Water Progress: {1}", currentFireProgress, currentWaterProgress);
     }
 
     public override void Update(GameTime gameTime)
