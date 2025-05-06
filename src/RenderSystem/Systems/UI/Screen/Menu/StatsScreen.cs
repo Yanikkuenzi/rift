@@ -1,7 +1,8 @@
 using ImGuiNET;
 using Microsoft.Xna.Framework;
-using Vector2 = System.Numerics.Vector2;
-using Vector4 = System.Numerics.Vector4;
+using Rift.Components.FiniteStateMachines;
+using Rift.RenderSystem.Utils;
+
 
 using Rift.Components.FiniteStateMachines;
 public class StatsScreen : IScreenBase{
@@ -14,35 +15,7 @@ public class StatsScreen : IScreenBase{
 
     public override void Draw(GameTime gameTime)
     {
-    // Get draw list to draw directly on the screen
-var drawList = ImGui.GetBackgroundDrawList();
-
-// You can use screen coordinates to place your text
-Vector2 basePosition = new Vector2(50, 50); // Top-left corner of stats screen
-float lineHeight = 20f;
-
-// Gather stats
-var stats = HUDDataCollector.Singleton;
-
-string[] lines = new string[]
-{
-    $"Fire Progress: {stats.FireProgress}",
-    $"Water Progress: {stats.WaterProgress}",
-    $"Bombs Crafted (Fire): {stats.BombsCraftedFireTeam}",
-    $"Bombs Crafted (Water): {stats.BombsCraftedWaterTeam}",
-    $"Small Orbs (Fire): {stats.SmallOrbFireTeam}",
-    $"Small Orbs (Water): {stats.SmallOrbWaterTeam}",
-    $"Large Orbs (Fire): {stats.LargeOrbFireTeam}",
-    $"Large Orbs (Water): {stats.LargeOrbWaterTeam}",
-};
-
-// Draw each line
-for (int i = 0; i < lines.Length; i++)
-{
-    drawList.AddText(basePosition + new Vector2(0, i * lineHeight), 
-                     ImGui.GetColorU32(new Vector4(1f, 1f, 1f, 1f)), 
-                     lines[i]);
-    }
+        DrawStatsOverlay();
     }
 
     public override void Update(GameTime gameTime)
@@ -58,6 +31,62 @@ for (int i = 0; i < lines.Length; i++)
         }
         
     }
+
+    public void DrawStatsOverlay()
+{
+    ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
+                                   ImGuiWindowFlags.NoResize |
+                                   ImGuiWindowFlags.NoMove |
+                                   ImGuiWindowFlags.NoBackground |
+                                   ImGuiWindowFlags.NoScrollbar;
+
+    float screenWidth = DX11Params.Singleton.Width;
+    float screenHeight = DX11Params.Singleton.Height;
+
+    float fontScale = 4f;
+    float lineHeight = 30f * fontScale;
+
+    var stats = HUDDataCollector.Singleton;
+
+    string[] lines = new string[]
+    {
+        $"Fire Progress: {stats.FireProgress}",
+        $"Water Progress: {stats.WaterProgress}",
+        $"Bombs Crafted (Fire): {stats.BombsCraftedFireTeam}",
+        $"Bombs Crafted (Water): {stats.BombsCraftedWaterTeam}",
+        $"Small Orbs (Fire): {stats.SmallOrbFireTeam}",
+        $"Small Orbs (Water): {stats.SmallOrbWaterTeam}",
+        $"Large Orbs (Fire): {stats.LargeOrbFireTeam}",
+        $"Large Orbs (Water): {stats.LargeOrbWaterTeam}",
+    };
+
+    float totalTextHeight = lines.Length * lineHeight;
+
+    ImGui.SetNextWindowPos(new System.Numerics.Vector2(0, 0));
+    ImGui.SetNextWindowSize(new System.Numerics.Vector2(screenWidth, screenHeight));
+    ImGui.Begin("StatsOverlay", windowFlags);
+
+    ImGui.SetWindowFontScale(fontScale);
+
+    float startY = (screenHeight - totalTextHeight) / 2f;
+
+    for (int i = 0; i < lines.Length; i++)
+    {
+        string line = lines[i];
+        var textSize = ImGui.CalcTextSize(line); // This already includes scale when using SetWindowFontScale
+        float posX = (screenWidth - textSize.X) / 2f;
+        float posY = startY + i * lineHeight;
+
+        ImGui.SetCursorPos(new System.Numerics.Vector2(posX, posY));
+        ImGui.TextUnformatted(line);
+    }
+
+    ImGui.SetWindowFontScale(1.0f);
+    ImGui.End();
+}
+
+
+
 
     
 }

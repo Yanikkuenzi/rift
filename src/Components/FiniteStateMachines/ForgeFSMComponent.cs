@@ -169,10 +169,10 @@ namespace Rift.Components.FiniteStateMachines
                     UpdateStateCrafting(gameTime);
                     break;
                 case ForgeState.Finished:
-                    UpdateStateFinished(IsOutputBufferFull);
+                    UpdateStateFinished(gameTime, IsOutputBufferFull);
                     break;
                 case ForgeState.Full:
-                    UpdateStateFull(IsOutputBufferFull);
+                    UpdateStateFull(gameTime, IsOutputBufferFull);
                     break;
                 case ForgeState.Paused:
                     // Remain paused until unpause event occurs
@@ -227,6 +227,8 @@ namespace Rift.Components.FiniteStateMachines
 
         private void UpdateStateCrafting(GameTime gameTime)
         {
+            _coalTimer += gameTime.ElapsedGameTime.TotalSeconds;
+
             float timePassed = (float)gameTime.ElapsedGameTime.TotalSeconds;
             if (_spedUpTimer > 0)
                 timePassed *= GameConfig.Effects.CraftingSpeedMultiplier;
@@ -240,8 +242,10 @@ namespace Rift.Components.FiniteStateMachines
             }
         }
 
-        private void UpdateStateFinished(bool isOutputBufferFull)
+        private void UpdateStateFinished(GameTime gameTime, bool isOutputBufferFull)
         {
+            _coalTimer += gameTime.ElapsedGameTime.TotalSeconds;
+
             // If output full, wait until space is available, else change back to warm state
             if (isOutputBufferFull)
             {
@@ -253,8 +257,10 @@ namespace Rift.Components.FiniteStateMachines
             }
         }
 
-        private void UpdateStateFull(bool isOutputBufferFull)
+        private void UpdateStateFull(GameTime gameTime, bool isOutputBufferFull)
         {
+            _coalTimer += gameTime.ElapsedGameTime.TotalSeconds;
+
             // Change back to warm state if output has available space
             if (!isOutputBufferFull)
             {

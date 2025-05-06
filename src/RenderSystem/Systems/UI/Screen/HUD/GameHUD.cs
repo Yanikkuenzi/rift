@@ -98,13 +98,12 @@ public class GameHUD : IScreenBase {
 
         // --- Left (normal) ---
         float leftX = 22f * scaleX;
-        float bottomY = screenHeight - imageSize.Y - (10f * scaleY);
+        float bottomY = screenHeight - imageSize.Y - (35f * scaleY);
 
         ImGui.SetNextWindowPos(new Vector2(leftX, bottomY), ImGuiCond.Always);
         ImGui.SetNextWindowSize(imageSize, ImGuiCond.Always);
 
         ImGui.Begin("LeftProgressBar", windowFlags);
-
         ImGui.Image(
             emptyBarTex,
             imageSize,
