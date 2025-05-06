@@ -68,16 +68,36 @@ public class PlayerServices {
     }
 
     public List<CharacterComponent> GetCharactersInTeam(Teams team)
-{
-    List<CharacterComponent> teamMembers = new List<CharacterComponent>();
+    {
+        List<CharacterComponent> teamMembers = new List<CharacterComponent>();
 
-    if (characterComponent1.Team == team) teamMembers.Add(characterComponent1);
-    if (characterComponent2.Team == team) teamMembers.Add(characterComponent2);
-    if (characterComponent3.Team == team) teamMembers.Add(characterComponent3);
-    if (characterComponent4.Team == team) teamMembers.Add(characterComponent4);
+        if (characterComponent1.Team == team) teamMembers.Add(characterComponent1);
+        if (characterComponent2.Team == team) teamMembers.Add(characterComponent2);
+        if (characterComponent3.Team == team) teamMembers.Add(characterComponent3);
+        if (characterComponent4.Team == team) teamMembers.Add(characterComponent4);
 
-    return teamMembers;
-}
+        return teamMembers;
+    }
+
+    public bool CanStartGame()
+    {
+        int water = 0, fire = 0, unassigned = 0;
+
+        foreach (var player in Enum.GetValues(typeof(Players)))
+        {
+            var character = GetCharacterComponent((Players)player);
+
+            switch (character.Team)
+            {
+                case Teams.WaterTeam: water++; break;
+                case Teams.FireTeam: fire++; break;
+                case Teams.Unassigned: unassigned++; break;
+            }
+        }
+
+        return (water == 2 && fire == 2) || (water == 1 && fire == 1 && unassigned == 2);
+    }
+
 
 
 

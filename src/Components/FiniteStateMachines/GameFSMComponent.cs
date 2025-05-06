@@ -146,7 +146,7 @@ namespace Rift.Components.FiniteStateMachines
                     break;
 
                     case EGameState.TeamChoice:
-                         if(CheckInputPressedAllPlayers(Keys.Space, Buttons.Start) && CanStartGame())
+                         if(CheckInputPressedAllPlayers(Keys.Space, Buttons.Start) && PlayerServices.Singleton.CanStartGame())
                          {
                               Fire(EGameTrigger.StartGame);
                          }
@@ -264,24 +264,7 @@ namespace Rift.Components.FiniteStateMachines
           return inputPressed;
           }
 
-          private bool CanStartGame()
-{
-    int water = 0, fire = 0, unassigned = 0;
-
-    foreach (var player in Enum.GetValues(typeof(Players)))
-    {
-        var character = PlayerServices.Singleton.GetCharacterComponent((Players)player);
-
-        switch (character.Team)
-        {
-            case Teams.WaterTeam: water++; break;
-            case Teams.FireTeam: fire++; break;
-            case Teams.Unassigned: unassigned++; break;
-        }
-    }
-
-    return (water == 2 && fire == 2) || (water == 1 && fire == 1 && unassigned == 2);
-}
+         
 
 
           

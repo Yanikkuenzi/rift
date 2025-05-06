@@ -185,6 +185,13 @@
             "Type": "dds",
             "UI": true,
             "AddToArray": false
+        },
+        {
+            "Key": "Start",
+            "Path": "Start.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
         }
 
         

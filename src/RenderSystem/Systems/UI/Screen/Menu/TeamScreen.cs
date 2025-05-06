@@ -13,6 +13,7 @@ using Rift.Loaders;
 using ImGuiNET;
 using Rift.RenderSystem.Utils;
 using Vector2 = System.Numerics.Vector2;
+using System.Drawing.Text;
 
 
 
@@ -29,6 +30,9 @@ public class TeamScreen : IScreenBase{
     {
         DrawTeamBlocks();
         DrawPlayerController();
+        if (PlayerServices.Singleton.CanStartGame()){
+            DrawStartGameButton();
+        }
         
     
     }
@@ -189,88 +193,139 @@ public class TeamScreen : IScreenBase{
     ImGui.End();
 }
 
- private void DrawPlayerController()
-{
-    var controllerTex = AssetLoader.Singleton.GetImGuiPointer("Controller");
-
-    ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
-                                ImGuiWindowFlags.NoResize |
-                                ImGuiWindowFlags.NoMove |
-                                ImGuiWindowFlags.NoBackground |
-                                ImGuiWindowFlags.NoScrollbar |
-                                ImGuiWindowFlags.NoInputs;
-
-
-    // Define reference resolution (e.g., 1920x1080)
-    float referenceWidth = 1920f;
-    float referenceHeight = 1080f;
-
-    // Get the current screen resolution
-    float screenWidth = DX11Params.Singleton.Width;
-    float screenHeight = DX11Params.Singleton.Height;
-
-    // Calculate scaling factors based on the current screen resolution
-    float scaleX = screenWidth / referenceWidth;
-    float scaleY = screenHeight / referenceHeight;
-
-    // Set the image size to 64x64
-    float imageSizeWidth = 150f * scaleX;
-    float imageSizeHeight = 150f * scaleY;
-
-    // Define vertical spacing between controllers
-    float verticalSpacing = 150f * scaleY;
-
-    // Define starting position for player controllers
-    Vector2 startPos = new Vector2(screenWidth / 2f - imageSizeWidth / 2f, screenHeight * 0.25f * scaleY);
-
-    // Define horizontal shift amount based on the team
-    float teamShift = 560f * scaleX;
-
-    // Loop through all players to draw their controllers
-    foreach (Players player in Enum.GetValues(typeof(Players)))
-    {
-        // Get the player's character component and team
-        CharacterComponent character = PlayerServices.Singleton.GetCharacterComponent(player);
-        Teams team = character.Team;
-
-        // Calculate horizontal position adjustment based on team
-        float horizontalOffset = 0f;
-        switch (team)
+    private void DrawPlayerController()
         {
-            case Teams.WaterTeam:
-                horizontalOffset = -teamShift; // Move to the left for Water team
-                break;
-            case Teams.FireTeam:
-                horizontalOffset = teamShift; // Move to the right for Fire team
-                break;
-            case Teams.Unassigned:
-                horizontalOffset = 0f; // No offset for Unassigned
-                break;
+        var controllerTex = AssetLoader.Singleton.GetImGuiPointer("Controller");
+
+        ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
+                                    ImGuiWindowFlags.NoResize |
+                                    ImGuiWindowFlags.NoMove |
+                                    ImGuiWindowFlags.NoBackground |
+                                    ImGuiWindowFlags.NoScrollbar |
+                                    ImGuiWindowFlags.NoInputs;
+
+
+        // Define reference resolution (e.g., 1920x1080)
+        float referenceWidth = 1920f;
+        float referenceHeight = 1080f;
+
+        // Get the current screen resolution
+        float screenWidth = DX11Params.Singleton.Width;
+        float screenHeight = DX11Params.Singleton.Height;
+
+        // Calculate scaling factors based on the current screen resolution
+        float scaleX = screenWidth / referenceWidth;
+        float scaleY = screenHeight / referenceHeight;
+
+        // Set the image size to 64x64
+        float imageSizeWidth = 150f * scaleX;
+        float imageSizeHeight = 150f * scaleY;
+
+        // Define vertical spacing between controllers
+        float verticalSpacing = 150f * scaleY;
+
+        // Define starting position for player controllers
+        Vector2 startPos = new Vector2(screenWidth / 2f - imageSizeWidth / 2f, screenHeight * 0.25f * scaleY);
+
+        // Define horizontal shift amount based on the team
+        float teamShift = 560f * scaleX;
+
+        // Loop through all players to draw their controllers
+        foreach (Players player in Enum.GetValues(typeof(Players)))
+        {
+            // Get the player's character component and team
+            CharacterComponent character = PlayerServices.Singleton.GetCharacterComponent(player);
+            Teams team = character.Team;
+
+            // Calculate horizontal position adjustment based on team
+            float horizontalOffset = 0f;
+            switch (team)
+            {
+                case Teams.WaterTeam:
+                    horizontalOffset = -teamShift; // Move to the left for Water team
+                    break;
+                case Teams.FireTeam:
+                    horizontalOffset = teamShift; // Move to the right for Fire team
+                    break;
+                case Teams.Unassigned:
+                    horizontalOffset = 0f; // No offset for Unassigned
+                    break;
+            }
+
+            // Calculate player-specific vertical offset based on the player enum value
+            // This ensures each player has a consistent vertical placement regardless of team
+            float verticalOffset = verticalSpacing * (int)player;
+
+            // Define the position for each player
+            Vector2 playerControllerPos = new Vector2(
+                startPos.X + horizontalOffset, 
+                startPos.Y + verticalOffset
+            );
+
+            // For debugging: print the player's current team and position
+        
+
+            // Draw the controller
+            ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0, 0));
+            ImGui.SetNextWindowPos(playerControllerPos, ImGuiCond.Always);
+            ImGui.SetNextWindowSize(new Vector2(imageSizeWidth, imageSizeHeight), ImGuiCond.Always);
+            ImGui.Begin($"PlayerController{player}", windowFlags);
+            ImGui.Image(controllerTex, new Vector2(imageSizeWidth, imageSizeHeight));
+            ImGui.End();
+            ImGui.PopStyleVar();
+            }
+
+            
         }
 
-        // Calculate player-specific vertical offset based on the player enum value
-        // This ensures each player has a consistent vertical placement regardless of team
-        float verticalOffset = verticalSpacing * (int)player;
+    private void DrawStartGameButton(){
+        var startTex = AssetLoader.Singleton.GetImGuiPointer("Start");
 
-        // Define the position for each player
-        Vector2 playerControllerPos = new Vector2(
-            startPos.X + horizontalOffset, 
-            startPos.Y + verticalOffset
-        );
+    
 
-        // For debugging: print the player's current team and position
-       
+        ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
+                                    ImGuiWindowFlags.NoResize |
+                                    ImGuiWindowFlags.NoMove |
+                                    ImGuiWindowFlags.NoBackground |
+                                    ImGuiWindowFlags.NoScrollbar |
+                                    ImGuiWindowFlags.NoInputs;
 
-        // Draw the controller
+
+        // Define reference resolution (e.g., 1920x1080)
+        float referenceWidth = 1920f;
+        float referenceHeight = 1080f;
+
+        // Get the current screen resolution
+        float screenWidth = DX11Params.Singleton.Width;
+        float screenHeight = DX11Params.Singleton.Height;
+
+        // Calculate scaling factors based on the current screen resolution
+        float scaleX = screenWidth / referenceWidth;
+        float scaleY = screenHeight / referenceHeight;
+
+        // Button size in reference resolution
+        float referenceImageWidth = 274f;
+        float referenceImageHeight = 117f;
+
+        // Scaled button size
+        float imageSizeWidth = referenceImageWidth * scaleX;
+        float imageSizeHeight = referenceImageHeight * scaleY;
+
+        // Center-bottom position
+        float posX = (screenWidth - imageSizeWidth) / 2f;
+        float posY = screenHeight - imageSizeHeight - (50f * scaleY); // Optional bottom margin
+
+        Vector2 position = new Vector2(posX, posY);
+
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0, 0));
-        ImGui.SetNextWindowPos(playerControllerPos, ImGuiCond.Always);
+        ImGui.SetNextWindowPos(position, ImGuiCond.Always);
         ImGui.SetNextWindowSize(new Vector2(imageSizeWidth, imageSizeHeight), ImGuiCond.Always);
-        ImGui.Begin($"PlayerController{player}", windowFlags);
-        ImGui.Image(controllerTex, new Vector2(imageSizeWidth, imageSizeHeight));
+        ImGui.Begin("StartGameButton", windowFlags);
+        ImGui.Image(startTex, new Vector2(imageSizeWidth, imageSizeHeight));
         ImGui.End();
         ImGui.PopStyleVar();
+
     }
-}
 
 
 
