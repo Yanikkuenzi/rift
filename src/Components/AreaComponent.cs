@@ -343,7 +343,7 @@ namespace Rift.Components
                     characterRenderComponent, 
                     characters[1],
                     team, 
-                    _area_type == Enums.Areas.Fire
+                    true
                 );
             }
 }
