@@ -13,6 +13,9 @@ using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Config;
 using Vector3 = System.Numerics.Vector3;
+using Rift.Components.Render;
+using Quaternion = System.Numerics.Quaternion;
+using Matrix = System.Numerics.Matrix4x4;
 
 // Yanik - Update
 namespace Rift.UpdateSystem.Systems
@@ -225,6 +228,23 @@ namespace Rift.UpdateSystem.Systems
                     closeDeposit
                     );
             }
+
+            bool isStunned = stateMachine.CurrentState == PlayerState.Stunned;
+            bool hasStunnedIndicator = character.StunnedIndicator.HasValue;
+
+            if (isStunned && !hasStunnedIndicator)
+            {
+                EntityFactory.CreateStunnedIndicator(character,transform, entity);
+            }
+            else if (!isStunned && hasStunnedIndicator)
+            {
+                if (character.StunnedIndicator.Value.IsAlive)
+                {
+                    character.StunnedIndicator.Value.Dispose();
+                }
+                character.StunnedIndicator = null;
+            }
+
 
             // Update statemachine depending on controller
             stateMachine.UpdateState(controller, gameTime, entity);

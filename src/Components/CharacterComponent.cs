@@ -14,6 +14,8 @@ namespace Rift.Components
         public Entity? Bomb { get; set; }
         public Enums.Teams Team { get; set; }
 
+        public Entity? StunnedIndicator { get; set; } = null;
+
         public CharacterComponent(Enums.Players player, Enums.Teams team, string name, int speed)
         {
             Player = player;

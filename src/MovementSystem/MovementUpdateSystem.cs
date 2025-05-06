@@ -9,6 +9,7 @@ using Matrix = System.Numerics.Matrix4x4;
 using Rift.Components;
 
 using Vector3 = System.Numerics.Vector3;
+using System.ComponentModel.DataAnnotations;
 
 public class MovementUpdateSystem : AEntitySetSystem<GameTime>
 {
@@ -75,7 +76,16 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
                 var entityTransf = entity.Get<TransformComponent>();
                 Quaternion rotationIncrement = Quaternion.CreateFromAxisAngle(Vector3.UnitY, 0.5f * deltaTime);
                 entityTransf.Rotation = Quaternion.Multiply(entityTransf.Rotation, rotationIncrement);
-    
+            }
+            if (entity.Has<StunnedIndicatorComponent>()) {
+                Logger.Maddie("Stunn Effect").Information("Hi i am updating the stun movement");
+                
+                var entityTransf = entity.Get<TransformComponent>();
+                var stunnedIndicator = entity.Get<StunnedIndicatorComponent>();
+                Quaternion rotationIncrement = Quaternion.CreateFromAxisAngle(Vector3.UnitY, 2f * deltaTime);
+                entityTransf.Rotation = Quaternion.Multiply(entityTransf.Rotation, rotationIncrement);
+                var parentPos = stunnedIndicator.ParentEntity.Get<TransformComponent>().Position;
+                entityTransf.Position = new Vector3(parentPos.X, parentPos.Y + 2.0f, parentPos.Z);
 
             }
         }
