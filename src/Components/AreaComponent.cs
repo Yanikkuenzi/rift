@@ -694,11 +694,11 @@ namespace Rift.Components
             if (_area_type == Areas.Water) {
                 effectStationRenderComponent = new RenderComponent("debuff_water", "MatBlinn");
                 effectStationRenderInstanceComponent = new RenderInstanceComponent(effectStationRenderComponent, "VividBlue");
-                EntityFactory.SetHaloEffect(effectStation, true, new Vector3(1f,0.8f,0.3f), 1f, 2f, false);
+                EntityFactory.SetHaloEffect(effectStation, true, new Vector3(0.3f,0.8f,1f) , 1f, 2f, false);
             } else {
                 effectStationRenderComponent = new RenderComponent("debuff_fire", "MatBlinn");
                 effectStationRenderInstanceComponent = new RenderInstanceComponent(effectStationRenderComponent, "VividRed");
-                EntityFactory.SetHaloEffect(effectStation, true, new Vector3(0.3f,0.8f,1f), 1f, 2f, false);
+                EntityFactory.SetHaloEffect(effectStation, true, new Vector3(1f,0.8f,0.3f) , 1f, 2f, false);
             }
             RenderKeyComponent renderKey;
             renderKey.renderComponent = effectStationRenderComponent;

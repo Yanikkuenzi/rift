@@ -72,13 +72,11 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
                 }
             }
             if (entity.Has<EffectComponent>()) {
-                Logger.Maddie("Prettyness").Information("Updatingeffects");
-    
                 var entityTransf = entity.Get<TransformComponent>();
-                Matrix rotationMatrix = Matrix.CreateRotationY(0.5f * deltaTime); // ortationspeed = 0.5f radians
-                Matrix currentRotationMatrix = Matrix.CreateFromQuaternion(entityTransf.Rotation);
-                Matrix combinedRotation = currentRotationMatrix*rotationMatrix;
-                entityTransf.Rotation = Quaternion.CreateFromRotationMatrix(combinedRotation);
+                Quaternion rotationIncrement = Quaternion.CreateFromAxisAngle(Vector3.UnitY, 0.5f * deltaTime);
+                entityTransf.Rotation = Quaternion.Multiply(entityTransf.Rotation, rotationIncrement);
+    
+
             }
         }
     }
