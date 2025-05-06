@@ -42,8 +42,8 @@ namespace Rift.UpdateSystem.Systems
                 //terrainComponent.UpdateTerrain(dt, transform.Position);
                 if (stateMachine.CurrentState == TerrainState.Destroyed)
                 {
-                    EntityFactory.DestroyTerrain(entity);
                     Logger.Aimen("Terrain").Information("Destroying terrain");
+                    EntityFactory.DestroyTerrain(entity);
 
                     if (terrainComponent.TerrainType == Enums.Terrain.HasItem)
                     {
@@ -76,6 +76,8 @@ namespace Rift.UpdateSystem.Systems
                             throw new Exception($"Failed to place item {itemType} at {transformComponent.Position} in area {area._area_type}");
                         }
                     }
+
+
                 }
 
             }

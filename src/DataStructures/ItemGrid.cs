@@ -123,7 +123,7 @@ namespace Rift.DataStructures
         public Vector3[] GenerateTerrain()
         {
             TerrainGenerator terrainGenerator = TerrainGenerator.Singleton;
-            return terrainGenerator.GenerateTerrain(Grid, AreaType, GameConfig.Area.TerrainFillFactor);
+            return terrainGenerator.GenerateTerrain(Grid, multiCellMap, AreaType, GameConfig.Area.TerrainFillFactor);
         }
 
         public bool ClearTerrain()
@@ -184,6 +184,9 @@ namespace Rift.DataStructures
         public (bool, Vector3) PlaceEntity(Entity entity, Vector3 position, float width = 1, float height = 1)
         {
             var (row, col) = GetNearestCell(position);
+
+            Logger.Aimen("Grid").Information($"Placing entity at {row}, {col}.");
+
             return PlaceEntity(entity, row, col, width, height);
         }
 
@@ -254,6 +257,8 @@ namespace Rift.DataStructures
         public bool RemoveEntity(Vector3 position)
         {
             var (row, col) = GetNearestCell(position);
+
+            Logger.Aimen("Grid").Information($"Removing entity at {row}, {col}.");
 
             if (Grid[row, col].hasSecondaryItem)
             {
