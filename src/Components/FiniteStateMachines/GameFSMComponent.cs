@@ -122,6 +122,7 @@ namespace Rift.Components.FiniteStateMachines
                     .Permit(EGameTrigger.LoadFinal, EGameState.Final)
                     .OnEntry(() => {
                          Logger.Leroy("Game").Information("Entered Stats State");
+                         GameState.Singleton.DestroyMap();
                     });
                
                _stateMachine.Configure(EGameState.ExitGame)

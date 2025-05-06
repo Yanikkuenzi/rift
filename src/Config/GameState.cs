@@ -72,6 +72,11 @@ public class GameState {
         MapServices.Singleton.DestroyAll();
     }
 
+    public void DestroyMap(){
+        ItemServices.Singleton.DestroyAll();
+        MapServices.Singleton.DestroyAll();
+    }
+
     // public Entity GetEntity(int entityId){
     //     if (!hasWorld){
     //         throw new Exception("A world has not been set");
