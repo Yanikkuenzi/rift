@@ -225,7 +225,7 @@ public class TeamScreen : IScreenBase{
         float verticalSpacing = 150f * scaleY;
 
         // Define starting position for player controllers
-        Vector2 startPos = new Vector2(screenWidth / 2f - imageSizeWidth / 2f, screenHeight * 0.25f * scaleY);
+        Vector2 startPos = new Vector2(screenWidth / 2f - imageSizeWidth / 2f, screenHeight * 0.2f * scaleY);
 
         // Define horizontal shift amount based on the team
         float teamShift = 560f * scaleX;
