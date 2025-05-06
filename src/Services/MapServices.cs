@@ -353,8 +353,11 @@ public class MapServices
         foreach (var entity in _world.GetEntities().With<RenderKeyComponent>().AsEnumerable())
             entity.Dispose();
 
+        foreach (var entity in _world.GetEntities().With<PointLightComponent>().AsEnumerable())
+            entity.Dispose();
+
 
     }
 
-    
+
 }

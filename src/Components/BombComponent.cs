@@ -15,7 +15,7 @@ namespace Rift.Components
 
         public float ExplosionRadius { get; private set; }
 
-        public float TerrainDestructionRadius { get; private set; } = GameConfig.Bomb.terrainDestructionRadius;
+        public float TerrainDestructionRadius { get; private set; } = GameConfig.Bomb.TerrainDestructionRadius;
         public float EffectDuration { get; private set; }
 
         public float CountdownDuration { get; private set; }

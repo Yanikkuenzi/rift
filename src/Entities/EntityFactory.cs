@@ -343,6 +343,55 @@ public static class EntityFactory
         entity.Dispose();
     }
 
+
+
+    public static Entity CreateTerrain(Vector3 position, Matrix4x4 rotation, Vector3 scale, RenderComponent renderComponent, RenderInstanceComponent renderInstanceComponent)
+    {
+
+        Random random = new Random();
+
+        var physicsShapeKey = "terrainBox";
+        var physicsSimulation = PhysicsSimulation.Singleton;
+        if (!physicsSimulation.hasShape(physicsShapeKey))
+        {
+            Box terrainBox = new Box(scale.X, scale.Y, scale.Z);
+            physicsSimulation.AddShape(physicsShapeKey, terrainBox);
+        }
+
+        Terrain terrainType = Terrain.Normal;
+
+        var spawnChance = random.NextDouble();
+        if (spawnChance <= GameConfig.Item.TerrainDropChance)
+        {
+            terrainType = Terrain.HasItem;
+        }
+
+
+        var entityTerrain = _world.CreateEntity();
+        var transformComponent = new TransformComponent(position, rotation, scale);
+        TerrainComponent terrainComponent = new TerrainComponent(position, scale, terrainType);
+        TerrainStateMachineComponent terrainStateMachineComponent = new TerrainStateMachineComponent();
+
+        entityTerrain.Set(transformComponent);
+        entityTerrain.Set(terrainStateMachineComponent);
+        entityTerrain.Set(renderInstanceComponent);
+        entityTerrain.Set(terrainComponent);
+
+        var renderKey = new RenderKeyComponent();
+        renderKey.renderComponent = renderComponent;
+        entityTerrain.Set(renderKey);
+
+        if (!physicsSimulation.hasShape("terrainBox"))
+        {
+            Box terrainBox = new Box(transformComponent.Scale.X, transformComponent.Scale.Y, transformComponent.Scale.Z);
+            physicsSimulation.AddShape("terrainBox", terrainBox);
+        }
+
+        physicsSimulation.AddStaticEntity(entityTerrain, "terrainBox", new Vector3(transformComponent.Position.X, transformComponent.Position.Y, transformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+
+        return entityTerrain;
+    }
+
     public static void DestroyTerrain(Entity entity)
     {
 

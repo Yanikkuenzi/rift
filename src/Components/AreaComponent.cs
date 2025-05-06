@@ -181,26 +181,8 @@ namespace Rift.Components
                             new Vector3(0.95f)
                 );
 
-                TerrainComponent terrainComponent = new TerrainComponent(terrainTransformComponent.Position, terrainTransformComponent.Scale);
-                TerrainStateMachineComponent terrainStateMachineComponent = new TerrainStateMachineComponent();
-
-                var entityTerrain = _world.CreateEntity();
-                entityTerrain.Set(terrainTransformComponent);
-                entityTerrain.Set(terrainStateMachineComponent);
-                entityTerrain.Set(renderInstanceComponent);
-                entityTerrain.Set(terrainComponent);
-
-                var renderKey = new RenderKeyComponent();
-                renderKey.renderComponent = terrainRenderComponent;
-                entityTerrain.Set(renderKey);
-
-                if (!_physicsSimulation.hasShape("terrainBox"))
-                {
-                    Box terrainBox = new Box(terrainTransformComponent.Scale.X, terrainTransformComponent.Scale.Y, terrainTransformComponent.Scale.Z);
-                    _physicsSimulation.AddShape("terrainBox", terrainBox);
-                }
-
-                _physicsSimulation.AddStaticEntity(entityTerrain, "terrainBox", new Vector3(terrainTransformComponent.Position.X, terrainTransformComponent.Position.Y, terrainTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+                Entity item = EntityFactory.CreateTerrain(terrainTransformComponent.Position, Matrix.Identity,
+                                                 terrainTransformComponent.Scale, terrainRenderComponent, renderInstanceComponent);
             }
         }
         private void CreatePlayers()

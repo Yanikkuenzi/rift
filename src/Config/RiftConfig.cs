@@ -51,6 +51,7 @@ namespace Rift.Config
         {
             // Number of seconds an item stays on the map before it disappears
             public static float DefaultItemDuration = 30.0f;
+            public static float TerrainDropChance = 1f; // Chance of dropping an item when terrain is destroyed
 
             public static class Coal
             {
@@ -138,8 +139,7 @@ namespace Rift.Config
 
             public static float StandardBombRadius = 10.0f;
             public static float RiverBombRadius = 5.0f;
-
-            public static float terrainDestructionRadius = 3.0f; // Radius of the terrain destruction effect
+            public static float TerrainDestructionRadius = 3.0f; // Radius of the terrain destruction effect
 
             public static float ExplosionDuration = 0.5f; // Same for both types of bombs
 

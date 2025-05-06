@@ -161,7 +161,6 @@ namespace Rift.DataStructures
                         Grid = oldGridCopy;
                         Logger.Aimen("Grid").Error($"Entity {entity} is out of bounds at {r}, {c}.");
                         throw new ArgumentOutOfRangeException($"Entity {entity} is out of bounds at {r}, {c}.");
-                        return (false, new Vector3(0, 0, 0));
                     }
 
                     bool added = Grid[r, c].PlaceItem(entity);
