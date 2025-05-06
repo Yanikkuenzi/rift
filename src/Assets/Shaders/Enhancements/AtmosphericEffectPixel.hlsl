@@ -22,8 +22,8 @@ cbuffer AOParams : register(b4)
 
 cbuffer HaloParams : register(b6)
 {
-    float4 HaloObjectIDs[70];      
-    float4 HaloColors[70];         
+    float4 HaloObjectIDs[100];      
+    float4 HaloColors[100];         
     int HaloCount;              
     float3 _haloBufferPadding;     
 }

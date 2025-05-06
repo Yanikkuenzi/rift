@@ -180,7 +180,7 @@ namespace Rift.Components
                             meshKey,
                             "MatBlinn"
                 );
-                string[] materials = new string[] { "LightGrey", "LightGrey", "MediumGrey", "MediumGrey"};
+                string[] materials = new string[] { "DarkGrey", "DarkGrey", "MediumGrey", "MediumGrey"};
                 if (_area_type == Areas.Fire) materials = [.. materials, "GiantsOrange"];
                 else if (_area_type == Areas.Water) materials = [.. materials, "VividBlue"];
                 RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(terrainRenderComponent, materials[random.Next(materials.Length)]);
@@ -313,7 +313,6 @@ namespace Rift.Components
             ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge, team);
             ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BombForge, team);
 
-            // Create particle systems to visualize that the forge has coal
             Entity ps1 = EntityFactory.CreateParticleSystem(transformComponentForge1.Position + 4*Vector3.UnitY /* pos */, 
                                                             Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
                                                             2f /* particleLifetime */, .1f /* scale */, Single.MaxValue /* systemLifetime */,
@@ -338,13 +337,16 @@ namespace Rift.Components
             forgeComponent2.ParticleSystem = ps2;
 
 
-            RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "ForgeBase");
-            RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(OrbForgesRenderComponent, "ForgeBase");
+            RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "MediumGrey");
+            RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(BombForgesRenderComponent, "SubtleYellow");
 
             var renderKey = new RenderKeyComponent();
             renderKey.renderComponent = OrbForgesRenderComponent;
             entityForge1.Set(renderKey);
-            entityForge2.Set(renderKey);
+
+            var renderKey2 = new RenderKeyComponent();
+            renderKey2.renderComponent = BombForgesRenderComponent;
+            entityForge2.Set(renderKey2);
 
             List<StatusBar> statusBarsForge1;
             List<StatusBar> statusBarsForge2;
@@ -398,12 +400,15 @@ namespace Rift.Components
             entityForge1.Set(forgeComponent1);
             entityForge1.Set(forgeFSM1);
             entityForge1.Set(statusBarComponentForge1);
+            EntityFactory.SetHaloEffect(entityForge1, true, new Vector3(0.5f,1.0f,0.5f), 1.0f, 2.0f);
 
             entityForge2.Set(transformComponentForge2);
             entityForge2.Set(renderForgeInstanceComponent2);
             entityForge2.Set(forgeComponent2);
             entityForge2.Set(forgeFSM2);
             entityForge2.Set(statusBarComponentForge2);
+            EntityFactory.SetHaloEffect(entityForge2, true, new Vector3(1.0f,1.0f,0.0f), 1.0f, 2.0f);
+
             if (!_physicsSimulation.hasShape("forgeBox"))
             {
                 Box forgeBox = new Box(transformComponentForge1.Scale.X, transformComponentForge1.Scale.Y, transformComponentForge1.Scale.Z);
@@ -414,62 +419,6 @@ namespace Rift.Components
             _physicsSimulation.AddStaticEntity(entityForge1, "forgeBox", new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y, transformComponentForge1.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
             _physicsSimulation.AddStaticEntity(entityForge2, "forgeBox", new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y, transformComponentForge2.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Forge);
 
-
-            // Create orb above second forge
-
-            var entityOrb = _world.CreateEntity();
-
-            TransformComponent transformComponentOrb = new TransformComponent(
-                    new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y + 6.0f, transformComponentForge1.Position.Z),
-                    Matrix.Identity,
-                    new Vector3(0.7f)
-            );
-            //TODO : add bomb and orb meshes
-            RenderComponent orbRenderComponent = new RenderComponent("orb1", "MatBlinn");
-            RenderInstanceComponent renderOrbInstanceComponent = new RenderInstanceComponent(orbRenderComponent, "GreenGlow");
-            entityOrb.Set(transformComponentOrb);
-            entityOrb.Set(renderOrbInstanceComponent);
-
-            var renderKey2 = new RenderKeyComponent();
-            renderKey2.renderComponent = orbRenderComponent;
-            entityOrb.Set(renderKey2);
-
-            // Create bomb above second forge
-            var entityBomb = _world.CreateEntity();
-            TransformComponent transformComponentBomb = new TransformComponent(
-                    new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y + 6.0f, transformComponentForge2.Position.Z),
-                    Matrix.Identity,
-                    new Vector3(1f)
-            );
-            RenderComponent bombRenderComponent = new RenderComponent("bomb", "MatBlinn");
-            RenderInstanceComponent renderBombInstanceComponent = new RenderInstanceComponent(bombRenderComponent, "BombForgeEmission");
-            entityBomb.Set(transformComponentBomb);
-            entityBomb.Set(renderBombInstanceComponent);
-
-            var renderKey3 = new RenderKeyComponent();
-            renderKey3.renderComponent = bombRenderComponent;
-            entityBomb.Set(renderKey3);
-
-            PointLightComponent orbLightComponent = new PointLightComponent(
-                new Vector3(transformComponentForge1.Position.X, transformComponentForge1.Position.Y + 2.0f, transformComponentForge1.Position.Z),
-                new Vector3(0.2f, 0.4f, 1.0f), // Blue light color
-                5.0f,                          // Intensity
-                15.0f                          // Range
-            );
-
-            var orbLightEntity = _world.CreateEntity();
-            orbLightEntity.Set(orbLightComponent);
-
-            // Add point light above bomb forge
-            PointLightComponent bombLightComponent = new PointLightComponent(
-                new Vector3(transformComponentForge2.Position.X, transformComponentForge2.Position.Y + 2.0f, transformComponentForge2.Position.Z),
-                new Vector3(1.0f, 0.3f, 0.1f), // Red-orange light color
-                5.0f,                          // Intensity
-                15.0f                          // Range
-            );
-
-            var bombLightEntity = _world.CreateEntity();
-            bombLightEntity.Set(bombLightComponent);
 
             //-------------------------------------- Deposit station creation ------------------------------------
             
@@ -524,10 +473,10 @@ namespace Rift.Components
                             new Vector3(1.5f)
             );
 
-            RenderInstanceComponent renderDepositOrbInstanceComponent1 = new RenderInstanceComponent(depositStation, "ForgeBase");
-            RenderInstanceComponent renderDepositOrbInstanceComponent2 = new RenderInstanceComponent(depositStation, "ForgeBase");
-            RenderInstanceComponent renderDepositBombInstanceComponent1 = new RenderInstanceComponent(depositStation, "ForgeBase");
-            RenderInstanceComponent renderDepositBombInstanceComponent2 = new RenderInstanceComponent(depositStation, "ForgeBase");
+            RenderInstanceComponent renderDepositOrbInstanceComponent1 = new RenderInstanceComponent(depositStation, "LightGrey");
+            RenderInstanceComponent renderDepositOrbInstanceComponent2 = new RenderInstanceComponent(depositStation, "LightGrey");
+            RenderInstanceComponent renderDepositBombInstanceComponent1 = new RenderInstanceComponent(depositStation, "LightGrey");
+            RenderInstanceComponent renderDepositBombInstanceComponent2 = new RenderInstanceComponent(depositStation, "LightGrey");
 
             DepositComponent depositComponentOrb1 = new DepositComponent();
             depositComponentOrb1.ForgeEntity = entityForge1;
@@ -643,7 +592,7 @@ namespace Rift.Components
 
         public void CreateEffectStations() {
             Entity effectStation = _world.CreateEntity();
-            Vector3 effectStationPos = _itemGrid.PlaceEntity(effectStation, 0, _area_type == Areas.Water ? 0 : (int)_itemGrid.Cols - 1).Item2 + Vector3.UnitY;
+            Vector3 effectStationPos = _itemGrid.PlaceEntity(effectStation, _itemGrid.Rows-2, _area_type == Areas.Water ? (int)(_itemGrid.Cols/2f - 2f): (int)(_itemGrid.Cols/2f + 1)).Item2 + Vector3.UnitY;
 
             // This is hella nasty but there is a bug in the itemgrid system that fuckes up the positioning
             // In a perfect world, I would've fixed the bug but here we are...
@@ -657,8 +606,18 @@ namespace Rift.Components
 
             EffectStateMachineComponent effectStationFSM = new EffectStateMachineComponent();
             EffectComponent effectComponent = new EffectComponent();
-            RenderComponent effectStationRenderComponent = new RenderComponent("cube", "MatBlinn");
-            RenderInstanceComponent effectStationRenderInstanceComponent = new RenderInstanceComponent(effectStationRenderComponent, "Cyan");
+            RenderComponent effectStationRenderComponent;
+            RenderInstanceComponent effectStationRenderInstanceComponent;
+            MovementComponent effectMovement = new MovementComponent();
+            if (_area_type == Areas.Water) {
+                effectStationRenderComponent = new RenderComponent("debuff_water", "MatBlinn");
+                effectStationRenderInstanceComponent = new RenderInstanceComponent(effectStationRenderComponent, "VividBlue");
+                EntityFactory.SetHaloEffect(effectStation, true, new Vector3(1f,0.8f,0.3f), 1f, 2f, false);
+            } else {
+                effectStationRenderComponent = new RenderComponent("debuff_fire", "MatBlinn");
+                effectStationRenderInstanceComponent = new RenderInstanceComponent(effectStationRenderComponent, "VividRed");
+                EntityFactory.SetHaloEffect(effectStation, true, new Vector3(0.3f,0.8f,1f), 1f, 2f, false);
+            }
             RenderKeyComponent renderKey;
             renderKey.renderComponent = effectStationRenderComponent;
 
@@ -667,6 +626,8 @@ namespace Rift.Components
             effectStation.Set(effectComponent);
             effectStation.Set(renderKey);
             effectStation.Set(effectStationRenderInstanceComponent);
+            effectStation.Set(effectMovement);
+            
             
             if (!_physicsSimulation.hasShape("effectStation"))
             {
@@ -687,8 +648,8 @@ namespace Rift.Components
 
             CreatePlayers();
             CreateForges();
-            CreateTerrain();
             CreateEffectStations();
+            CreateTerrain();
         }
     }
 }

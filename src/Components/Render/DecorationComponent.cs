@@ -92,6 +92,7 @@ namespace Rift.Components.Render
             AddCaveFloor();
             //AddStalagmites();
             AddCornerBoulders();
+            AddFountainHead();
             //AddGodHeads();
             //AddGravel();
             //AddGravelFloor();
@@ -425,7 +426,6 @@ namespace Rift.Components.Render
 
         private void AddGodHeads() {
             float mapWidth = GameConfig.Map.MapDepth;
-            float mapDepth = GameConfig.Map.MapWidth;
 
             float margin = 5.8f;
 
@@ -482,6 +482,49 @@ namespace Rift.Components.Render
             flames.Set(renderKeyFlames);
 
         }
+
+        private void AddFountainHead() {
+            float mapWidth = GameConfig.Map.MapDepth;
+
+            float margin = 5.8f;
+
+            Vector3 abyssosPos = new Vector3(-mapWidth/2f , 6.5f,+margin);
+            Vector3 ignisPos = new Vector3(-mapWidth/2f , 6.5f, -margin);
+
+            RenderComponent fountainHeadRender = new RenderComponent("fountain_head", "MatBlinn");
+            RenderInstanceComponent fountainHeadInstance = new RenderInstanceComponent(fountainHeadRender, "DarkGrey");
+
+            TransformComponent leftTransform = new TransformComponent(
+                            abyssosPos,
+                            Matrix.Identity,
+                            new Vector3(4f)
+                        );
+            TransformComponent rightTransform = new TransformComponent(
+                            ignisPos,
+                            Matrix.Identity,
+                            new Vector3(4f)
+                        );
+            var left = _world.CreateEntity();
+            left.Set(leftTransform);
+            left.Set(fountainHeadInstance);
+            var water = _world.CreateEntity();
+            water.Set(leftTransform);
+            water.Set(fountainHeadInstance);
+
+            var renderKeyLeft = new RenderKeyComponent();
+            renderKeyLeft.renderComponent = fountainHeadRender;
+            left.Set(renderKeyLeft);
+
+            var right = _world.CreateEntity();
+            right.Set(rightTransform);
+            right.Set(fountainHeadInstance);
+                        
+            var renderKeyRight = new RenderKeyComponent();
+            renderKeyRight.renderComponent = fountainHeadRender;
+            right.Set(renderKeyRight);
+
+        }
+    
     }
 
     

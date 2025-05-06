@@ -3,6 +3,9 @@ using DefaultEcs;
 using DefaultEcs.System;
 using Microsoft.Xna.Framework;
 
+using Quaternion = System.Numerics.Quaternion;
+using Matrix = System.Numerics.Matrix4x4;
+
 using Rift.Components;
 
 using Vector3 = System.Numerics.Vector3;
@@ -67,6 +70,15 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
                                                 Vector3.UnitY +
                                                 _itemOffset * transform.Forward;
                 }
+            }
+            if (entity.Has<EffectComponent>()) {
+                Logger.Maddie("Prettyness").Information("Updatingeffects");
+    
+                var entityTransf = entity.Get<TransformComponent>();
+                Matrix rotationMatrix = Matrix.CreateRotationY(0.5f * deltaTime); // ortationspeed = 0.5f radians
+                Matrix currentRotationMatrix = Matrix.CreateFromQuaternion(entityTransf.Rotation);
+                Matrix combinedRotation = currentRotationMatrix*rotationMatrix;
+                entityTransf.Rotation = Quaternion.CreateFromRotationMatrix(combinedRotation);
             }
         }
     }

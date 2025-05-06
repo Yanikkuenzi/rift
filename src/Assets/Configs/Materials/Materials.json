@@ -450,13 +450,13 @@
       {
         "Key": "SelectiveYellow",
         "Data": {
-          "Albedo": { "X": 1.0, "Y": 0.722, "Z": 0.0 },
+          "Albedo": { "X": 1.0, "Y": 0.85, "Z": 0.2 },
           "Opacity": 1.0,
           "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
-          "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.3 },
-          "Shininess": 16.0,
+          "SpecularAlbedo": { "X": 0.3, "Y": 0.3, "Z": 0.2 },
+          "Shininess": 14.0,
           "AmbientOcclusion": 1.0,
-          "Emission": { "X": 0.35, "Y": 0.25, "Z": 0.0 }
+          "Emission": { "X": 0.3, "Y": 0.22, "Z": 0.05 }
         }
       },
       {
@@ -493,6 +493,30 @@
           "Shininess": 16.0,
           "AmbientOcclusion": 1.0,
           "Emission": { "X": 0.5, "Y": 0.1, "Z": 0.0 }
+        }
+      },
+      {
+        "Key": "SubtleYellow",
+        "Data": {
+          "Albedo": { "X": 0.35, "Y": 0.33, "Z": 0.15 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.25, "Y": 0.25, "Z": 0.2 },
+          "Shininess": 16.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.32, "Y": 0.26, "Z": 0.04 }
+        }
+      },
+      {
+        "Key": "SubtleGreen",
+        "Data": {
+          "Albedo": { "X": 0.25, "Y": 0.35, "Z": 0.28 },
+          "Opacity": 1.0,
+          "Normal": { "X": 0.0, "Y": 1.0, "Z": 0.0 },
+          "SpecularAlbedo": { "X": 0.2, "Y": 0.25, "Z": 0.2 },
+          "Shininess": 15.0,
+          "AmbientOcclusion": 1.0,
+          "Emission": { "X": 0.05, "Y": 0.28, "Z": 0.1 }
         }
       }
     ]

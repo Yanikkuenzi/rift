@@ -7,7 +7,10 @@ using System;
 using DefaultEcs.System;
 using DefaultEcs;
 using Vector3 = System.Numerics.Vector3;
+using Quaternion = System.Numerics.Quaternion;
 using MathNet.Numerics.Distributions;
+
+using Matrix = System.Numerics.Matrix4x4;
 using System.Collections.Generic;
 
 namespace Rift.UpdateSystem.Systems
@@ -18,6 +21,8 @@ namespace Rift.UpdateSystem.Systems
         private World _world;
         private Categorical _smallOrbEffectDist;
         private Categorical _largeOrbEffectDist;
+        private float _rotationSpeed = 0.5f; // Rotation speed in radians per second
+        
         public EffectSystem(World world) : base(world.GetEntities()
                                                     .With<EffectStateMachineComponent>()
                                                     .With<EffectComponent>()
@@ -33,12 +38,15 @@ namespace Rift.UpdateSystem.Systems
 
         protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
         {
+            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            
             foreach (var effectStationEntity in entities)
             {
                 if (!effectStationEntity.IsAlive) continue;
+                
+                
                 ProcessNearbyCharacters(effectStationEntity);
             }
-
         }
 
         private void ProcessNearbyCharacters(Entity effectStationEntity)
