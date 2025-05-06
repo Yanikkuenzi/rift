@@ -311,30 +311,30 @@ namespace Rift.UpdateSystem.Systems
         {
             bool switchOres = (((int)(timer / 1.5f)) & 1) == 0;
 
-            int totalFramesCoal = 6; // ignore empty sprite
+            //int totalFramesCoal = 6; // ignore empty sprite
             int totalFramesCrafting = 7;
 
-            float progressCoal = (float)(stateMachine._coalTimer / GameConfig.Forge.heatDuration);
+            //float progressCoal = (float)(stateMachine._coalTimer / GameConfig.Forge.heatDuration);
             float progressCrafting = (float)(stateMachine._craftingTimer / GameConfig.Forge.craftingDuration);
 
-            progressCoal = Math.Clamp(progressCoal, 0f, 1f);
+            //progressCoal = Math.Clamp(progressCoal, 0f, 1f);
             progressCrafting = Math.Clamp(progressCrafting, 0f, 1f);
 
             // Inverted row index
-            int frameCoal = totalFramesCoal - (int)(progressCoal * totalFramesCoal);
+            //int frameCoal = totalFramesCoal - (int)(progressCoal * totalFramesCoal);
 
             // Normal row index
             int frameCrafting = (int)(progressCrafting * totalFramesCrafting);
 
-            frameCoal = Math.Clamp(frameCoal, 1, totalFramesCoal);
+            //frameCoal = Math.Clamp(frameCoal, 1, totalFramesCoal);
             frameCrafting = Math.Clamp(frameCrafting, 0, totalFramesCrafting - 1);
 
             // Set up both timers 
             if (stateMachine.CurrentState == ForgeState.Cold) {
-                statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, 0);
+                //statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, 0);
                 statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, 0);
             } else {
-                statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, frameCoal);
+                //statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, frameCoal);
                 statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, frameCrafting);
             }
 

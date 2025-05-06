@@ -14,7 +14,7 @@ public class StatusBarComponent {
 }
 
 public class StatusBar{
-    public bool    IsActive       { get; private set; } = true;
+    public bool    IsActive       { get; set; } = true;
     public float   Scale          { get; }
     public Vector3 Position       { get; }
     public Matrix4x4 LocalTransform { get; private set; }
