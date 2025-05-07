@@ -138,7 +138,7 @@
         },
         {
             "Key": "BackgroundMain",
-            "Path": "BackgroundMain.dds",
+            "Path": "BackgroundStartTry1.dds",
             "Type": "dds",
             "UI": true,
             "AddToArray": false
