@@ -28,13 +28,6 @@ namespace Rift.UpdateSystem.Systems
 
         protected override void Update(GameTime gameTime, in Entity entity)
         {
-            ForgeComponent? forgeComponent = null;
-            foreach (Entity forge in Rift.World.GetEntities().With<ForgeComponent>().AsEnumerable()) {
-                ForgeComponent fc = forge.Get<ForgeComponent>();
-                if (fc.Team == Enums.Teams.FireTeam || fc.ForgeType == Enums.ForgeTypes.BasicForge) continue;
-                forgeComponent = fc;
-            }
-
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
             var physicsSimulation = PhysicsSimulation.Singleton;
 
