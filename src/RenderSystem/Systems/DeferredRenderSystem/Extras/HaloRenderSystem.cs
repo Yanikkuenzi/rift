@@ -1,21 +1,16 @@
 using System;
-using System.Numerics;
 using System.Runtime.InteropServices;
 using DefaultEcs;
 using DefaultEcs.System;
 using Microsoft.Xna.Framework;
 using Rift.Components;
 using Rift.Components.Render;
-using Rift.Loaders;
 using Rift.RenderSystem.Utils;
-using Vortice.Direct3D;
-using Vortice.DXGI;
 using Vortice.Direct3D11;
 using Vector4 = System.Numerics.Vector4;
-using Vector3 = System.Numerics.Vector3;
-using System.Collections.Generic;
-using MapMode = Vortice.Direct3D11.MapMode;
 
+//maddie
+//render system for the little glowy halos awww
 namespace GameLab.RenderSystem.Systems.DeferredRenderSystem.Extras
 {
     [StructLayout(LayoutKind.Sequential)]

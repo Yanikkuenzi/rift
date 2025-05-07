@@ -110,7 +110,7 @@ namespace Rift.UpdateSystem.Systems
                     renderInstance.changeMaterial("DarkGreenGlow");
                     stateMachine.changeColorFull = false;
                 } else {
-                    renderInstance.changeMaterial("SubtleGreen");
+                    renderInstance.changeMaterial("DarkGrayGreen");
 
                 }
             } else {
@@ -119,7 +119,7 @@ namespace Rift.UpdateSystem.Systems
                     renderInstance.changeMaterial("GiantsOrange");
                     stateMachine.changeColorFull = false;
                 } else {
-                    renderInstance.changeMaterial("SubtleYellow");
+                    renderInstance.changeMaterial("DarkGrayYellow");
 
                 }
 

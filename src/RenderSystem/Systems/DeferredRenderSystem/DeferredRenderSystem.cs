@@ -20,6 +20,7 @@ using Vector3 = System.Numerics.Vector3;
 using Vector4 = System.Numerics.Vector4;
 using DefaultEcs.System;
 using DefaultEcs;
+using Vortice.DXGI;
 namespace Rift.RenderSystem.Systems.DeferredRenderSystem
 {
     public class DeferredRenderSystem : ISystem<GameTime>
@@ -69,6 +70,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
 
             CreateDirectionalLightMatrix();
             InitializeLightSourceBuffer();
+            CreateMultiPassRenderTargets();
 
             _lightUpdateSystem = new ActionSystem<GameTime>(UpdateLightBuffer);
             _cameraUpdateSystem = new ActionSystem<GameTime>(UpdateCameraBuffer);
@@ -137,6 +139,21 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
             BufferManager.Singleton.createConstantBuffer<Vector4>(device, "ShadowLightPosition", BufferDesc);
 
         }
+
+        private void CreateMultiPassRenderTargets()
+    {
+        int width = (int)DX11Params.Singleton.Width;
+        int height = (int)DX11Params.Singleton.Height;
+    
+        RenderTargetManager.Singleton.CreateRenderTarget("baseEffects", 
+            width, height, Format.R16G16B16A16_Float);
+    
+        RenderTargetManager.Singleton.CreateRenderTarget("bloomEffectsPass", 
+            width/4, height/4, Format.R16G16B16A16_Float);
+    
+        RenderTargetManager.Singleton.CreateRenderTarget("postProcessing", 
+            width, height, Format.R16G16B16A16_Float);
+    }
 
         public void Dispose()
         {

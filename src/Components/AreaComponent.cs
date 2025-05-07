@@ -419,8 +419,8 @@ namespace Rift.Components
             forgeComponent2.ParticleSystem = ps2;
 
 
-            RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "MediumGrey");
-            RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(BombForgesRenderComponent, "SubtleYellow");
+            RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "DarkGrayGreen");
+            RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(BombForgesRenderComponent, "DarkGrayYellow");
 
             var renderKey = new RenderKeyComponent();
             renderKey.renderComponent = OrbForgesRenderComponent;
@@ -485,14 +485,14 @@ namespace Rift.Components
             entityForge1.Set(forgeComponent1);
             entityForge1.Set(forgeFSM1);
             entityForge1.Set(statusBarComponentForge1);
-            EntityFactory.SetHaloEffect(entityForge1, true, new Vector3(0.5f,1.0f,0.5f), 1.0f, 2.0f, false);
+            EntityFactory.SetHaloEffect(entityForge1, true, new Vector3(0.9f,1.0f,0.9f), 1.0f, 2.0f, false);
 
             entityForge2.Set(transformComponentForge2);
             entityForge2.Set(renderForgeInstanceComponent2);
             entityForge2.Set(forgeComponent2);
             entityForge2.Set(forgeFSM2);
             entityForge2.Set(statusBarComponentForge2);
-            EntityFactory.SetHaloEffect(entityForge2, true, new Vector3(1.0f,1.0f,0.0f), 1.0f, 2.0f, false);
+            EntityFactory.SetHaloEffect(entityForge2, true, new Vector3(1.0f,1.0f,0.8f), 1.0f, 2.0f, false);
 
             if (!_physicsSimulation.hasShape("forgeBox"))
             {

@@ -44,7 +44,10 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem.LightPass
                 //_beginDrawIndirectLight,
                 //new IBLEnvMapRenderSystem(),
                 _beginDrawAccumulateLight,
-                new HDRGammaRenderSystem()
+                //new HDRGammaRenderSystem(),
+                new BaseEffectsRenderSystem(),
+                new HaloBloomRenderSystem(),       
+                new PostProcessRenderSystem()
             );
 
         }

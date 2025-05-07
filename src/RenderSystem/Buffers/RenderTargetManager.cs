@@ -198,7 +198,7 @@ class RenderTargetManager{
         var dummyTexture = device.CreateTexture2D(dummyRTDesc);
 
         var ShadowMapDSV = device.CreateDepthStencilView(depthTexture, dsvDesc);
-        var ShadowDebugRTV = device.CreateRenderTargetView(dummyTexture); // store this
+        var ShadowDebugRTV = device.CreateRenderTargetView(dummyTexture); 
         var ShadowMapSRV = device.CreateShaderResourceView(depthTexture, srvDesc);
         var ShadowDebugSRV = device.CreateShaderResourceView(dummyTexture);
 
@@ -224,6 +224,83 @@ class RenderTargetManager{
             shaderResources.Add("gDepth", depthSRV);
         }
     
+    }
+
+    public void CreateRenderTarget(string name, int width, int height, Format format)
+    {
+        ID3D11Device device = DX11Params.Singleton.Device;
+    
+        Texture2DDescription textureDesc = new Texture2DDescription
+        {
+            Width = (uint)width,
+            Height = (uint)height,
+            MipLevels = 1,
+            ArraySize = 1,
+            Format = format,
+            SampleDescription = new SampleDescription(1, 0),
+            Usage = ResourceUsage.Default,
+            BindFlags = BindFlags.RenderTarget | BindFlags.ShaderResource,
+            CPUAccessFlags = CpuAccessFlags.None,
+            MiscFlags = ResourceOptionFlags.None
+        };
+    
+        ID3D11Texture2D texture = device.CreateTexture2D(textureDesc);
+    
+        RenderTargetViewDescription rtvDesc = new RenderTargetViewDescription
+        {
+            Format = format,
+            ViewDimension = RenderTargetViewDimension.Texture2D,
+            Texture2D = new Texture2DRenderTargetView { MipSlice = 0 }
+        };
+    
+        ID3D11RenderTargetView rtv = device.CreateRenderTargetView(texture, rtvDesc);
+    
+        ShaderResourceViewDescription srvDesc = new ShaderResourceViewDescription
+        {
+            Format = format,
+            ViewDimension = ShaderResourceViewDimension.Texture2D,
+            Texture2D = new Texture2DShaderResourceView { MipLevels = 1, MostDetailedMip = 0 }
+        };
+    
+        ID3D11ShaderResourceView srv = device.CreateShaderResourceView(texture, srvDesc);
+    
+        if (renderTargets.ContainsKey(name))
+        {
+            renderTargets[name].Release();
+            renderTargets[name] = rtv;
+        }
+        else
+        {
+            renderTargets.Add(name, rtv);
+        }
+    
+        if (shaderResources.ContainsKey(name))
+        {
+            shaderResources[name].Release();
+            shaderResources[name] = srv;
+        }
+        else
+        {
+            shaderResources.Add(name, srv);
+        }
+    
+        texture.Release();
+    }
+
+    public void SetRenderTarget(ID3D11DeviceContext context, string name)
+    {
+        if (name == null)
+        {
+            context.OMSetRenderTargets(DX11Params.Singleton.BackBufferRTV, gBuffer.GetDepthStencil());
+            return;
+        }
+    
+        if (!renderTargets.TryGetValue(name, out ID3D11RenderTargetView rtv))
+        {
+            throw new Exception($"RenderTarget with key '{name}' not found.");
+        }
+    
+        context.OMSetRenderTargets(rtv, gBuffer.GetDepthStencil());
     }
 
 

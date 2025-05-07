@@ -230,6 +230,30 @@
             "Entry": "PS",
             "Type": "ps_5_0",
             "Compiled": false
+        },
+        {
+            "Key": "baseEffects",
+            "Path": "LightingPass",
+            "FileName": "BaseEffectsPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "bloomEffectsPass",
+            "Path": "LightingPass",
+            "FileName": "HaloBloomEffectsPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
+        },
+        {
+            "Key": "postProcessing",
+            "Path": "LightingPass",
+            "FileName": "PostProcessPixel",
+            "Entry": "PS",
+            "Type": "ps_5_0",
+            "Compiled": false
         }
 
 

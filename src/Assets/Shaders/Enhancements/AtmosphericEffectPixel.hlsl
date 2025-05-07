@@ -1,3 +1,4 @@
+//made by maddie - not used anymore but was the basis for making the pretty effects - now split into different shaders for performance
 struct PS_INPUT
 {
     float4 PositionCS : SV_POSITION;
@@ -206,7 +207,7 @@ float4 PS(PS_INPUT input) : SV_Target
     float rayLength = length(LightPosition - input.TexCoords);
     
     float ray = 0.0;
-    for(int i = 0; i < 32; i++)
+    for(int i = 0; i < 16; i++)
     {
         float2 samplePos = input.TexCoords + rayDir * (float(i) / 32.0) * 0.2;
         ray += pow(1.0 - min(1.0, length(samplePos - LightPosition) * 10.0), 8.0) * (1.0 - float(i) / 32.0);
