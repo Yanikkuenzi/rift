@@ -105,9 +105,23 @@ namespace Rift.DataStructures
             int row = (int)((2 * x + Height - CellHeight) / (2 * CellHeight));
             int col = (int)((-2 * z + Width - CellWidth) / (2 * CellWidth));
 
-            if (row < 0 || row >= Rows || col < 0 || col >= Cols)
+
+            // clamp the row and col to be within the bounds of the grid
+            if (row < 0)
             {
-                return (-1, -1);
+                row = 0;
+            }
+            else if (row >= Rows)
+            {
+                row = Rows - 1;
+            }
+            if (col < 0)
+            {
+                col = 0;
+            }
+            else if (col >= Cols)
+            {
+                col = Cols - 1;
             }
 
             return (row, col);
@@ -123,7 +137,20 @@ namespace Rift.DataStructures
         public Vector3[] GenerateTerrain()
         {
             TerrainGenerator terrainGenerator = TerrainGenerator.Singleton;
-            return terrainGenerator.GenerateTerrain(Grid, AreaType, GameConfig.Area.TerrainFillFactor);
+            return terrainGenerator.GenerateTerrain(Grid, multiCellMap, AreaType, GameConfig.Area.TerrainFillFactor);
+        }
+
+        public bool ClearTerrain()
+        {
+            for (int i = 0; i < Rows; i++)
+            {
+                for (int j = 0; j < Cols; j++)
+                {
+                    Grid[i, j].RemoveItem();
+                }
+            }
+
+            return true;
         }
 
         public (bool, Vector3) PlaceEntity(Entity entity, int row, int col, float width = 1, float height = 1)
@@ -148,7 +175,6 @@ namespace Rift.DataStructures
                         Grid = oldGridCopy;
                         Logger.Aimen("Grid").Error($"Entity {entity} is out of bounds at {r}, {c}.");
                         throw new ArgumentOutOfRangeException($"Entity {entity} is out of bounds at {r}, {c}.");
-                        return (false, new Vector3(0, 0, 0));
                     }
 
                     bool added = Grid[r, c].PlaceItem(entity);
@@ -172,6 +198,9 @@ namespace Rift.DataStructures
         public (bool, Vector3) PlaceEntity(Entity entity, Vector3 position, float width = 1, float height = 1)
         {
             var (row, col) = GetNearestCell(position);
+
+            Logger.Aimen("Grid").Information($"Placing entity at {row}, {col}.");
+
             return PlaceEntity(entity, row, col, width, height);
         }
 
@@ -200,7 +229,7 @@ namespace Rift.DataStructures
             }
             else
             {
-                Logger.Aimen("Grid").Error($"Could not place secondary entity at {row}, {col}.");
+                //Logger.Aimen("Grid").Error($"Could not place secondary entity at {row}, {col}.");
                 return (false, new Vector3(0, 0, 0));
             }
         }
@@ -243,11 +272,7 @@ namespace Rift.DataStructures
         {
             var (row, col) = GetNearestCell(position);
 
-            if (row < 0 || row >= Rows || col < 0 || col >= Cols)
-            {
-                Logger.Yanik("Grid").Error($"Entity is out of bounds at {row}, {col}.");
-                return false;
-            }
+            Logger.Aimen("Grid").Information($"Removing entity at {row}, {col}.");
 
             if (Grid[row, col].hasSecondaryItem)
             {

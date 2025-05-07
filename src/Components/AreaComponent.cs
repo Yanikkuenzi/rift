@@ -16,9 +16,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Rift.UpdateSystem.Systems;
-
-
-
+using Rift.Loaders;
+using BoundingBox = BepuUtilities.BoundingBox;
 
 namespace Rift.Components
 {
@@ -97,14 +96,14 @@ namespace Rift.Components
                           new Vector3(fireAreaPositionOffset.X, fireAreaPositionOffset.Y - 1, fireAreaPositionOffset.Z),
                           Matrix.Identity,
                           new Vector3(GameConfig.Area.TeamAreaDepth / 2, 1f, GameConfig.Area.TeamAreaWidth / 2)
-                          //new Vector3(1f)
+            //new Vector3(1f)
             );
 
             TransformComponent waterAreaTransformComponent = new TransformComponent(
                             new Vector3(waterAreaPositionOffset.X, waterAreaPositionOffset.Y - 1, waterAreaPositionOffset.Z),
                             Matrix.Identity,
                             new Vector3(GameConfig.Area.TeamAreaDepth / 2, 1f, GameConfig.Area.TeamAreaWidth / 2)
-                            //new Vector3(1f)
+            //new Vector3(1f)
             );
 
             TransformComponent mixedAreaTransformComponent = new TransformComponent(
@@ -122,7 +121,7 @@ namespace Rift.Components
 
             var water = world.CreateEntity();
             water.Set(WaterAreaInstance);
-           water.Set(waterRenderInstanceComponent);
+            water.Set(waterRenderInstanceComponent);
             water.Set(waterAreaTransformComponent);
             water.Set(mapRenderKey);
 
@@ -181,7 +180,7 @@ namespace Rift.Components
                             meshKey,
                             "MatBlinn"
                 );
-                string[] materials = new string[] { "DarkGrey", "DarkGrey", "MediumGrey", "MediumGrey"};
+                string[] materials = new string[] { "DarkGrey", "DarkGrey", "MediumGrey", "MediumGrey" };
                 if (_area_type == Areas.Fire) materials = [.. materials, "GiantsOrange"];
                 else if (_area_type == Areas.Water) materials = [.. materials, "VividBlue"];
                 RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(terrainRenderComponent, materials[random.Next(materials.Length)]);
@@ -192,21 +191,8 @@ namespace Rift.Components
                             new Vector3(0.7f, 2.5f, 0.7f)
                 );
 
-                var entityTerrain = _world.CreateEntity();
-                entityTerrain.Set(terrainTransformComponent);
-                entityTerrain.Set(renderInstanceComponent);
-
-                var renderKey = new RenderKeyComponent();
-                renderKey.renderComponent = terrainRenderComponent;
-                entityTerrain.Set(renderKey);
-
-                if (!_physicsSimulation.hasShape("terrainBox"))
-                {
-                    Box terrainBox = new Box(terrainTransformComponent.Scale.X, terrainTransformComponent.Scale.Y, terrainTransformComponent.Scale.Z);
-                    _physicsSimulation.AddShape("terrainBox", terrainBox);
-                }
-
-                _physicsSimulation.AddStaticEntity(entityTerrain, "terrainBox", new Vector3(terrainTransformComponent.Position.X, terrainTransformComponent.Position.Y, terrainTransformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+                Entity item = EntityFactory.CreateTerrain(terrainTransformComponent.Position, Matrix.Identity,
+                                                 terrainTransformComponent.Scale, terrainRenderComponent, renderInstanceComponent);
             }
         }
         /* private void CreatePlayers()
@@ -318,15 +304,15 @@ namespace Rift.Components
             if (characters.Count >= 1)
             {
                 EntityFactory.CreateCharacterEntity(
-                    playerTransformComponent1.Position, 
+                    playerTransformComponent1.Position,
                     Matrix.Identity,
-                    playerTransformComponent1.Scale, 
-                    name1, 
-                    characters[0].Player, 
+                    playerTransformComponent1.Scale,
+                    name1,
+                    characters[0].Player,
                     material,
                     characterRenderComponent,
                     characters[0],
-                    team, 
+                    team,
                     true
                 );
             }
@@ -334,19 +320,19 @@ namespace Rift.Components
             if (characters.Count >= 2)
             {
                 EntityFactory.CreateCharacterEntity(
-                    playerTransformComponent2.Position, 
+                    playerTransformComponent2.Position,
                     Matrix.Identity,
-                    playerTransformComponent2.Scale, 
-                    name2, 
-                    characters[1].Player, 
+                    playerTransformComponent2.Scale,
+                    name2,
+                    characters[1].Player,
                     material,
-                    characterRenderComponent, 
+                    characterRenderComponent,
                     characters[1],
-                    team, 
+                    team,
                     true
                 );
             }
-}
+        }
 
         private void CreateForges()
         {
@@ -367,15 +353,18 @@ namespace Rift.Components
             var entityForge2 = _world.CreateEntity();
             var forge1Pos = Vector3.Zero;
             var forge2Pos = Vector3.Zero;
-            
-            if (_area_type == Areas.Water) {
-                forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, (int)(GameConfig.Area.TeamAreaWidth*0.77)).Item2;
-                forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, (int)(GameConfig.Area.TeamAreaWidth*0.23)).Item2;
-                
-            } else if (_area_type == Areas.Fire) {
-                
-                forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, (int)(GameConfig.Area.TeamAreaWidth*0.23)).Item2;
-                forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, (int)(GameConfig.Area.TeamAreaWidth*0.77)).Item2;
+
+            if (_area_type == Areas.Water)
+            {
+                forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.77)).Item2;
+                forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.23)).Item2;
+
+            }
+            else if (_area_type == Areas.Fire)
+            {
+
+                forge1Pos = _itemGrid.PlaceEntity(entityForge1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.23)).Item2;
+                forge2Pos = _itemGrid.PlaceEntity(entityForge2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.77)).Item2;
 
             }
 
@@ -395,7 +384,7 @@ namespace Rift.Components
             ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge, team);
             ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BombForge, team);
 
-            Entity ps1 = EntityFactory.CreateParticleSystem(transformComponentForge1.Position + 2*Vector3.UnitY /* pos */, 
+            Entity ps1 = EntityFactory.CreateParticleSystem(transformComponentForge1.Position + 2 * Vector3.UnitY /* pos */,
                                                             Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
                                                             2f /* particleLifetime */, .1f /* scale */, Single.MaxValue /* systemLifetime */,
                                                             1f /* speedSpread */, MathF.PI / 2 - 0.01f /* directionSpread */,
@@ -403,7 +392,7 @@ namespace Rift.Components
                                                             _area_type == Areas.Fire ? "RedFire" : "BlueFire" /* material */,
                                                             false /* affectedByGravity */);
 
-            Entity ps2 = EntityFactory.CreateParticleSystem(transformComponentForge2.Position + 2*Vector3.UnitY /* pos */, 
+            Entity ps2 = EntityFactory.CreateParticleSystem(transformComponentForge2.Position + 2 * Vector3.UnitY /* pos */,
                                                             Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
                                                             2f /* particleLifetime */, .1f /* scale */, Single.MaxValue /* systemLifetime */,
                                                             1f /* speedSpread */, MathF.PI / 2 - 0.01f /* directionSpread */,
@@ -487,14 +476,14 @@ namespace Rift.Components
             entityForge1.Set(forgeComponent1);
             entityForge1.Set(forgeFSM1);
             entityForge1.Set(statusBarComponentForge1);
-            EntityFactory.SetHaloEffect(entityForge1, true, new Vector3(0.5f,1.0f,0.5f), 1.0f, 2.0f, false);
+            EntityFactory.SetHaloEffect(entityForge1, true, new Vector3(0.5f, 1.0f, 0.5f), 1.0f, 2.0f, false);
 
             entityForge2.Set(transformComponentForge2);
             entityForge2.Set(renderForgeInstanceComponent2);
             entityForge2.Set(forgeComponent2);
             entityForge2.Set(forgeFSM2);
             entityForge2.Set(statusBarComponentForge2);
-            EntityFactory.SetHaloEffect(entityForge2, true, new Vector3(1.0f,1.0f,0.0f), 1.0f, 2.0f, false);
+            EntityFactory.SetHaloEffect(entityForge2, true, new Vector3(1.0f, 1.0f, 0.0f), 1.0f, 2.0f, false);
 
             if (!_physicsSimulation.hasShape("forgeBox"))
             {
@@ -508,37 +497,40 @@ namespace Rift.Components
 
 
             //-------------------------------------- Deposit station creation ------------------------------------
-            
+
             var entityDepositOrb1 = _world.CreateEntity();
             var entityDepositOrb2 = _world.CreateEntity();
             var entityDepositBomb1 = _world.CreateEntity();
             var entityDepositBomb2 = _world.CreateEntity();
 
-            RenderComponent depositStation =  new RenderComponent(
+            RenderComponent depositStation = new RenderComponent(
                            "deposit_station",
                            "MatBlinn"
            );
 
-           
+
             var deposit_orb1 = Vector3.Zero;
             var deposit_orb2 = Vector3.Zero;
             var deposit_bomb1 = Vector3.Zero;
             var deposit_bomb2 = Vector3.Zero;
 
-            if (_area_type == Areas.Fire) {
+            if (_area_type == Areas.Fire)
+            {
                 deposit_orb1 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.35)).Item2;
-                deposit_orb2 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.45)).Item2; 
-                deposit_bomb1 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb1,0, (int)(GameConfig.Area.TeamAreaWidth * 0.55)).Item2;
-                deposit_bomb2 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb2,0, (int)(GameConfig.Area.TeamAreaWidth * 0.65)).Item2;
-
-            } else if (_area_type == Areas.Water) {
-                deposit_orb1 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.65)).Item2;
-                deposit_orb2 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.55)).Item2;
-                deposit_bomb1 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb1,0, (int)(GameConfig.Area.TeamAreaWidth * 0.45)).Item2;
-                deposit_bomb2 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb2,0, (int)(GameConfig.Area.TeamAreaWidth * 0.35)).Item2;
+                deposit_orb2 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.45)).Item2;
+                deposit_bomb1 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.55)).Item2;
+                deposit_bomb2 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.65)).Item2;
 
             }
-            
+            else if (_area_type == Areas.Water)
+            {
+                deposit_orb1 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.65)).Item2;
+                deposit_orb2 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.55)).Item2;
+                deposit_bomb1 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.45)).Item2;
+                deposit_bomb2 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.35)).Item2;
+
+            }
+
             TransformComponent transformDepositOrb1 = new TransformComponent(
                             new Vector3(_position_offest.X + deposit_orb1.X, _position_offest.Y + deposit_orb1.Y, _position_offest.Z + deposit_orb1.Z),
                             Matrix.Identity,
@@ -584,7 +576,7 @@ namespace Rift.Components
             entityDepositOrb2.Set(renderDepositOrbInstanceComponent2);
             entityDepositOrb2.Set(transformDepositOrb2);
             entityDepositOrb2.Set(depositComponentOrb2);
-            
+
             entityDepositBomb1.Set(renderDepositBombInstanceComponent1);
             entityDepositBomb1.Set(transformDepositBomb1);
             entityDepositBomb1.Set(depositComponentBomb1);
@@ -609,7 +601,7 @@ namespace Rift.Components
             renderKeyDeposit4.renderComponent = depositStation;
             entityDepositBomb2.Set(renderKeyDeposit4);
 
-             if (!_physicsSimulation.hasShape("depositBox"))
+            if (!_physicsSimulation.hasShape("depositBox"))
             {
                 Box depositBox = new Box(transformDepositOrb1.Scale.X, transformDepositOrb1.Scale.Y, transformDepositOrb1.Scale.Z);
                 _physicsSimulation.AddShape("depositBox", depositBox);
@@ -643,6 +635,7 @@ namespace Rift.Components
                        );
 
 
+
             Vector3 position = new Vector3(_position_offest.X, _position_offest.Y, _position_offest.Z);
 
             var entityAltar = _world.CreateEntity();
@@ -664,22 +657,26 @@ namespace Rift.Components
             entityAltar.Set(altarComponent);
             entityAltar.Set(altarFSM);
 
+            //BoundingBox bbox = ModelLoader.Singleton.GetBoundingBox(altarRenderComponent.modelName);
+            //Vector3 center = (bbox.Min + bbox.Max) / 2;
+            //Vector3 size = bbox.Max - bbox.Min;
 
             var renderKey = new RenderKeyComponent();
             renderKey.renderComponent = altarRenderComponent;
             entityAltar.Set(renderKey);
 
-            Box altarBox = new Box(transformComponentAltar.Scale.X, transformComponentAltar.Scale.Y, transformComponentAltar.Scale.Z);
-            _physicsSimulation.AddShape("altarBox", altarBox);
+            //Box altarBox = new Box(size.X, size.Y, size.Z);
+            //_physicsSimulation.AddShape("altarBox", altarBox);
 
-            _physicsSimulation.AddStaticEntity(entityAltar, "altarBox", new Vector3(transformComponentAltar.Position.X, transformComponentAltar.Position.Y, transformComponentAltar.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+            _physicsSimulation.AddStaticMeshEntity(entityAltar, "altarBox", new Vector3(transformComponentAltar.Position.X, transformComponentAltar.Position.Y, transformComponentAltar.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
             CreateTerrain();
         }
 
-        public void CreateEffectStations() {
+        public void CreateEffectStations()
+        {
             Entity effectStation = _world.CreateEntity();
-            Vector3 effectStationPos = _itemGrid.PlaceEntity(effectStation, _itemGrid.Rows-2, _area_type == Areas.Water ? (int)(_itemGrid.Cols/2f - 2f): (int)(_itemGrid.Cols/2f + 1)).Item2 + Vector3.UnitY;
+            Vector3 effectStationPos = _itemGrid.PlaceEntity(effectStation, _itemGrid.Rows - 2, _area_type == Areas.Water ? (int)(_itemGrid.Cols / 2f - 2f) : (int)(_itemGrid.Cols / 2f + 1)).Item2 + Vector3.UnitY;
 
             // This is hella nasty but there is a bug in the itemgrid system that fuckes up the positioning
             // In a perfect world, I would've fixed the bug but here we are...
@@ -696,14 +693,17 @@ namespace Rift.Components
             RenderComponent effectStationRenderComponent;
             RenderInstanceComponent effectStationRenderInstanceComponent;
             MovementComponent effectMovement = new MovementComponent();
-            if (_area_type == Areas.Water) {
+            if (_area_type == Areas.Water)
+            {
                 effectStationRenderComponent = new RenderComponent("debuff_water", "MatBlinn");
                 effectStationRenderInstanceComponent = new RenderInstanceComponent(effectStationRenderComponent, "VividBlue");
-                EntityFactory.SetHaloEffect(effectStation, true, new Vector3(0.3f,0.8f,1f) , 1f, 2f, false);
-            } else {
+                EntityFactory.SetHaloEffect(effectStation, true, new Vector3(0.3f, 0.8f, 1f), 1f, 2f, false);
+            }
+            else
+            {
                 effectStationRenderComponent = new RenderComponent("debuff_fire", "MatBlinn");
                 effectStationRenderInstanceComponent = new RenderInstanceComponent(effectStationRenderComponent, "VividRed");
-                EntityFactory.SetHaloEffect(effectStation, true, new Vector3(1f,0.8f,0.3f) , 1f, 2f, false);
+                EntityFactory.SetHaloEffect(effectStation, true, new Vector3(1f, 0.8f, 0.3f), 1f, 2f, false);
             }
             RenderKeyComponent renderKey;
             renderKey.renderComponent = effectStationRenderComponent;
@@ -714,11 +714,11 @@ namespace Rift.Components
             effectStation.Set(renderKey);
             effectStation.Set(effectStationRenderInstanceComponent);
             effectStation.Set(effectMovement);
-            
-            
+
+
             if (!_physicsSimulation.hasShape("effectStation"))
             {
-                Box effectStationBox = new Box(1,1,1);
+                Box effectStationBox = new Box(1, 1, 1);
                 _physicsSimulation.AddShape("effectStation", effectStationBox);
             }
             _physicsSimulation.AddStaticEntity(effectStation, "effectStation",

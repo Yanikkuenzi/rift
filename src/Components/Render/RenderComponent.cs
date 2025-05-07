@@ -9,7 +9,8 @@ namespace Rift.Components.Render
     /// <summary>
     /// Used to group renderinstance components by Rendercomponent in DefaultECS
     /// </summary>
-    public struct RenderKeyComponent{
+    public struct RenderKeyComponent
+    {
         public RenderComponent renderComponent;
     }
     public class RenderComponent
@@ -21,6 +22,8 @@ namespace Rift.Components.Render
         public string VertexShader;
         public string InputLayout;
 
+        public string modelName;
+
 
         public uint IndexCount;
 
@@ -29,10 +32,10 @@ namespace Rift.Components.Render
         public MaterialData Material;
 
         public bool HasMaterial { get; private set; } = false;
-        
+
         public RenderComponent(string modelName, string shaderName)
         {
-
+            this.modelName = modelName;
             AssetLoader assetLoader = AssetLoader.Singleton;
             IndexCount = assetLoader.GetIndexCount(modelName);
             VertexBuffer = assetLoader.GetVertexBuffer(modelName);

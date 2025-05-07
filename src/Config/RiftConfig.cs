@@ -51,6 +51,7 @@ namespace Rift.Config
         {
             // Number of seconds an item stays on the map before it disappears
             public static float DefaultItemDuration = 30.0f;
+            public static float TerrainDropChance = 1f; // Chance of dropping an item when terrain is destroyed
 
             public static class Coal
             {
@@ -138,14 +139,15 @@ namespace Rift.Config
 
             public static float StandardBombRadius = 10.0f;
             public static float RiverBombRadius = 5.0f;
+            public static float TerrainDestructionRadius = 3.0f; // Radius of the terrain destruction effect
 
             public static float ExplosionDuration = 0.5f; // Same for both types of bombs
 
             public static float StandardBombEffectDuration = 3.0f;
             public static float RiverBombEffectDuration = 20.0f;
-            public static float AimingSpeed = 20.0f; // How fast does the target move while aiming
-            public static float ThrowHeight = 4.0f; // How fast does the target move while aiming
-            public static float LaunchSpeed = 25.0f; // How fast does the bomb fly
+            public static float AimingSpeed = 25.0f; // How fast does the target move while aiming
+            //public static float ThrowHeight = 4.0f; // How fast does the target move while aiming
+            public static float LaunchSpeed = 10.0f; // How fast does the bomb fly
 
         }
 
@@ -199,9 +201,9 @@ namespace Rift.Config
             public static uint materialTextureHeight = 512;
             public static uint materialTextureWidth = 512;
             public static uint materialTextureMipLevels = 1;
-            public static int materialTextureFormat = (int) Format.BC7_UNorm_SRgb;
-            public static int materialNormalFormat = (int) Format.BC5_UNorm;
-            public static int MetalRoughnessAOFormat = (int) Format.BC4_UNorm;
+            public static int materialTextureFormat = (int)Format.BC7_UNorm_SRgb;
+            public static int materialNormalFormat = (int)Format.BC5_UNorm;
+            public static int MetalRoughnessAOFormat = (int)Format.BC4_UNorm;
         }
         public static class Effects
         {
