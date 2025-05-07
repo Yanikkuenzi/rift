@@ -361,6 +361,7 @@ namespace Rift.Loaders
                     List<int> indexList = new List<int>();
 
                     foreach (var face in mesh.Faces){
+                        if (face.IndexCount != 3) continue;
                         indexList.Add(face.Indices[0]);
                         indexList.Add(face.Indices[1]);
                         indexList.Add(face.Indices[2]);
