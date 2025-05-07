@@ -13,6 +13,7 @@ using System.CodeDom.Compiler;
 using System.Windows.Forms.Design;
 using DefaultEcs;
 using Rift.Config;
+using Rift.Loaders;
 
 public class PhysicsSimulation
 {
@@ -176,6 +177,45 @@ public class PhysicsSimulation
 
     }
 
+    // This method also adds a static entity, but hitbox is a mesh, not a box.
+    public StaticHandle AddStaticMeshEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
+    {
+
+        var vertices = ModelLoader.Singleton.GetVertices("altar");
+        var indices = ModelLoader.Singleton.GetFaceIndices("altar");
+
+        Mesh meshCollider = MeshHitboxUtils.CreateMeshCollider(vertices, indices, _bufferPool);
+
+        // this will be moved, currently testing with alter hitbox
+        if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
+        {
+            AddShape("altarBox", meshCollider);
+
+            //throw new Exception($"Shape '{shapeKey}' not found in cache!");
+        }
+
+        shapeIndex = _shapeIndexCache["altarBox"];
+
+        Logger.Aimen("Hitbox").Information($"Shape '{shapeIndex}' found in cache!");
+
+        StaticDescription staticBodyDescription = new StaticDescription(
+            startPosition,
+            startRotation,
+            shapeIndex
+        );
+
+        StaticHandle handle = PhysicsSim.Statics.Add(staticBodyDescription);
+
+        _staticBodyToEntityMap.Add(handle, entity);
+
+        PhysicsObjectTypes[handle] = objectType;
+        LayerMask[handle] = layerMask;
+
+        StaticPhysicsComponent component = new StaticPhysicsComponent(this, handle);
+        entity.Set(component);
+        return handle;
+    }
+
     public void RemoveCollisionLayer(StaticHandle reference, CollisionLayerMask toRemove)
     {
         CollisionLayerMask original = LayerMask[reference];
@@ -278,6 +318,27 @@ public class PhysicsSimulation
         return _shapeIndexCache.ContainsKey(key);
     }
 
+    /*  public BoundingBox ComputeAABBFromMesh(Model model)
+     {
+         Vector3 min = new Vector3(float.MaxValue);
+         Vector3 max = new Vector3(float.MinValue);
 
+         foreach (ModelMesh mesh in model.Meshes)
+         {
+             foreach (ModelMeshPart part in mesh.MeshParts)
+             {
+                 VertexPositionNormalTexture[] vertices = new VertexPositionNormalTexture[part.NumVertices];
+                 part.VertexBuffer.GetData(vertices);
+
+                 foreach (var vertex in vertices)
+                 {
+                     min = Vector3.Min(min, vertex.Position);
+                     max = Vector3.Max(max, vertex.Position);
+                 }
+             }
+         }
+
+         return new BoundingBox(min, max);
+     } */
 
 }

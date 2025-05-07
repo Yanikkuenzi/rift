@@ -19,7 +19,8 @@ namespace Rift.UpdateSystem.Systems
         public ParticleSystem(World world)
             : base(world.GetEntities().With<ParticleComponent>()
                                     .With<TransformComponent>()
-                                    .With<ParticleStateMachineComponent>().AsSet()) {
+                                    .With<ParticleStateMachineComponent>().AsSet())
+        {
             Logger.Yanik("Particle").Information("ParticleSystem created");
             _physicsSimulation = PhysicsSimulation.Singleton;
         }
@@ -28,13 +29,15 @@ namespace Rift.UpdateSystem.Systems
         {
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-            foreach (Entity entity in entities) {
+            foreach (Entity entity in entities)
+            {
                 if (!entity.IsAlive) continue;
                 var stateMachine = entity.Get<ParticleStateMachineComponent>();
                 stateMachine.UpdateState(gameTime);
                 // UpdateSprite(entity);
 
-                if (stateMachine.CurrentState == ParticleState.Expired) {
+                if (stateMachine.CurrentState == ParticleState.Expired)
+                {
                     var dynamicComponent = entity.Get<DynamicPhysicsComponent>();
                     _physicsSimulation.PhysicsSim.Bodies.Remove(dynamicComponent.Body.Handle);
                     _physicsSimulation.RemoveDynamicPhysicsEntity(entity);
@@ -49,12 +52,10 @@ namespace Rift.UpdateSystem.Systems
             StatusBarComponent statusBar = entity.Get<StatusBarComponent>();
             ParticleStateMachineComponent particleFSM = entity.Get<ParticleStateMachineComponent>();
             float lifeLeftFraction = 1f - Math.Clamp(particleFSM.Timer / particleFSM.Lifetime, 0, 1);
-            
+
             int cur_idx = (int)(max_idx * lifeLeftFraction);
             statusBar.StatusBars[0].SpriteIndex = new Vector2(0, cur_idx);
             statusBar.StatusBars[0].SetLocalTransform();
         }
-
-
     }
 }
