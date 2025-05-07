@@ -12,6 +12,7 @@ using BepuPhysics.Collidables;
 using DefaultEcs;
 using DefaultEcs.System;
 using Rift.AudioSystem;
+using Rift.Enums;
 using System.Numerics;
 
 namespace Rift.UpdateSystem.Systems
@@ -52,10 +53,11 @@ namespace Rift.UpdateSystem.Systems
 
                 bool coalBufferEmpty = forge.IsCoalBufferEmpty();
                 bool itemBufferFull = forge.IsItemBufferFull();
+                bool itemBufferEmpty = forge.IsItemBufferEmpty();
                 bool outputBufferFull = forge.IsOutputBufferFull();
 
                 // Update FSM of forge
-                stateMachine.UpdateState(gameTime, coalBufferEmpty, itemBufferFull, outputBufferFull);
+                stateMachine.UpdateState(gameTime, coalBufferEmpty, itemBufferFull, itemBufferEmpty, outputBufferFull);
 
                 // Update the forge particle system
                 ParticleSystemStateMachineComponent particleSystemFSM = forge.ParticleSystem.Get<ParticleSystemStateMachineComponent>();
@@ -211,6 +213,14 @@ namespace Rift.UpdateSystem.Systems
                     forge.AddToOutputBuffer(slot, craftedItem);
                     Logger.Samuel($"Forge: {forge}").Information($"crafted large orb");
                 }
+
+                ItemComponent item1 = forge.RemoveFromItemBuffer();
+                ItemComponent item2 = forge.RemoveFromItemBuffer();
+                ItemStateMachineComponent itemState1 = forge.RemoveFromItemBufferStates();
+                ItemStateMachineComponent itemState2 = forge.RemoveFromItemBufferStates();
+                itemState1.Fire(ItemTrigger.ForgeDestroy);
+                itemState2.Fire(ItemTrigger.ForgeDestroy);
+                stateMachine._craftingTimer = 0;
     
                 FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.OrbForgeDone, transform.Position);
             }
@@ -218,8 +228,8 @@ namespace Rift.UpdateSystem.Systems
             // Bomb forge item creation
             if (forge.ForgeType == Enums.ForgeTypes.BombForge)
             {
-                // Check for standard bomb recipe and create item
-                if (forge.HasItemCombination(Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.Iron))
+                // Check for standard bomb recipe and create item (now only iron)
+                if (forge.HasItem(Enums.ItemTypes.Iron))
                 {
                     RenderComponent renderComponent = new RenderComponent("bomb", "MatBlinn");
 
@@ -246,47 +256,54 @@ namespace Rift.UpdateSystem.Systems
                     Logger.Samuel($"Forge: {forge}").Information($"crafted standard bomb");
                 }
 
-                // Check for river bomb recipe and create item
-                if (forge.HasItemCombination(Enums.ItemTypes.Diamond, Enums.ItemTypes.Iron))
-                {
-                    RenderComponent renderComponent = new RenderComponent("bomb", "MatBlinn");
+                // // Check for river bomb recipe and create item
+                // if (forge.HasItemCombination(Enums.ItemTypes.Diamond, Enums.ItemTypes.Iron))
+                // {
+                //     RenderComponent renderComponent = new RenderComponent("bomb", "MatBlinn");
 
-                    Vector3 pos = GetPositionOutput(forge.deposit1, forge.deposit2, forge, stateMachine);
+                //     Vector3 pos = GetPositionOutput(forge.deposit1, forge.deposit2, forge, stateMachine);
 
-                    int slot = forge.IsOutputBufferEmpty(0) ? 0 : 1;
+                //     int slot = forge.IsOutputBufferEmpty(0) ? 0 : 1;
 
-                    var physicsSimulation = PhysicsSimulation.Singleton;
-                    Box bombBox = new Box(pos.X, pos.Y, pos.Z);
-                    physicsSimulation.AddShape("bomb", bombBox);
+                //     var physicsSimulation = PhysicsSimulation.Singleton;
+                //     Box bombBox = new Box(pos.X, pos.Y, pos.Z);
+                //     physicsSimulation.AddShape("bomb", bombBox);
 
-                    Entity craftedBomb = EntityFactory.CreateBomb(
-                        pos,
-                        Matrix.Identity,
-                        new Vector3(0.5f),
-                        Enums.BombTypes.RiverBomb,
-                        renderComponent
-                    );
+                //     Entity craftedBomb = EntityFactory.CreateBomb(
+                //         pos,
+                //         Matrix.Identity,
+                //         new Vector3(0.5f),
+                //         Enums.BombTypes.RiverBomb,
+                //         renderComponent
+                //     );
 
-                    // Prevent item from being picked up without interacting with forge
+                //     // Prevent item from being picked up without interacting with forge
 
-                            BombStateMachineComponent craftedBombFSM = craftedBomb.Get<BombStateMachineComponent>();
-                            craftedBombFSM.lockedForge = true;
+                //             BombStateMachineComponent craftedBombFSM = craftedBomb.Get<BombStateMachineComponent>();
+                //             craftedBombFSM.lockedForge = true;
 
-                    forge.AddToOutputBuffer(slot, craftedBomb);
-                    Logger.Samuel($"Forge: {forge}").Information($"crafted river bomb");
-                }
+                //     forge.AddToOutputBuffer(slot, craftedBomb);
+                //     Logger.Samuel($"Forge: {forge}").Information($"crafted river bomb");
+                // }
+
+                ItemComponent item1 = forge.RemoveFromItemBuffer();
+                ItemStateMachineComponent itemState1 = forge.RemoveFromItemBufferStates();
+                itemState1.Fire(ItemTrigger.ForgeDestroy);
+                stateMachine._craftingTimer = 0;
+
                 FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.BombForgeDone, transform.Position);
 
             }
 
+
             // Remove items from input buffer and destroy them after crafting is done
-            ItemComponent item1 = forge.RemoveFromItemBuffer();
-            ItemComponent item2 = forge.RemoveFromItemBuffer();
-            ItemStateMachineComponent itemState1 = forge.RemoveFromItemBufferStates();
-            ItemStateMachineComponent itemState2 = forge.RemoveFromItemBufferStates();
-            itemState1.Fire(ItemTrigger.ForgeDestroy);
-            itemState2.Fire(ItemTrigger.ForgeDestroy);
-            stateMachine._craftingTimer = 0;
+            // ItemComponent item1 = forge.RemoveFromItemBuffer();
+            // ItemComponent item2 = forge.RemoveFromItemBuffer();
+            // ItemStateMachineComponent itemState1 = forge.RemoveFromItemBufferStates();
+            // ItemStateMachineComponent itemState2 = forge.RemoveFromItemBufferStates();
+            // itemState1.Fire(ItemTrigger.ForgeDestroy);
+            // itemState2.Fire(ItemTrigger.ForgeDestroy);
+            // stateMachine._craftingTimer = 0;
         }
 
         // Position output item
@@ -368,22 +385,22 @@ namespace Rift.UpdateSystem.Systems
                 }
             } else {
                 if (forge.IsItemBufferEmpty()) {
-                    statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
-                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 1);
-                    statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 4);
-                } else if (!forge.IsItemBufferFull()) {
-                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(0, 5);
+                    //statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
+                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 3);
+                    //statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 4);
+                } else {
+                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(0, 3);
 
-                    var ore = forge.HasItem(Enums.ItemTypes.Iron)        ? Enums.ItemTypes.Iron
+                    /*var ore = forge.HasItem(Enums.ItemTypes.Iron)        ? Enums.ItemTypes.Iron
                             : forge.HasItem(Enums.ItemTypes.CrystalWeak)   ? Enums.ItemTypes.CrystalWeak
                             : forge.HasItem(Enums.ItemTypes.Diamond) ? Enums.ItemTypes.Diamond
-                            : (Enums.ItemTypes)(-1);
+                            : (Enums.ItemTypes)(-1);*/
 
-                    var (idx3, idx5A, idx5B) = GetBombForgeOreCombos(ore);
+                    //var (idx3, idx5A, idx5B) = GetBombForgeOreCombos(ore);
 
-                    statusBarComponent.StatusBars[3].SpriteIndex = idx3;
-                    statusBarComponent.StatusBars[5].SpriteIndex = switchOres ? idx5A : idx5B;
-                } else {
+                    //statusBarComponent.StatusBars[3].SpriteIndex = idx3;
+                    //statusBarComponent.StatusBars[5].SpriteIndex = switchOres ? idx5A : idx5B;
+                } /*else {
                     var (t1, t2) = forge.GetItemBufferTypes();
 
                     Vector2 oreType1 = GetOrePrimaryIndex((Enums.ItemTypes)t1);
@@ -392,10 +409,10 @@ namespace Rift.UpdateSystem.Systems
                     statusBarComponent.StatusBars[3].SpriteIndex = oreType1;
                     statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 5);
                     statusBarComponent.StatusBars[5].SpriteIndex = oreType2;
-                }
+                }*/
             }
 
-            // Recompute sprite transform
+            // Recompute sprite transform, 2 is speech bubble
             statusBarComponent.StatusBars[0].SetLocalTransform();
             statusBarComponent.StatusBars[1].SetLocalTransform();
 

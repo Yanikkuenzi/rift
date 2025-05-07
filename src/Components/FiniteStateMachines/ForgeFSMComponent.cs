@@ -155,7 +155,7 @@ namespace Rift.Components.FiniteStateMachines
         }
 
         // Main FSM state transition method
-        public void UpdateState(GameTime gameTime, bool IsCoalBufferEmpty, bool IsItemBufferFull, bool IsOutputBufferFull)
+        public void UpdateState(GameTime gameTime, bool IsCoalBufferEmpty, bool IsItemBufferFull, bool itemBufferEmpty, bool IsOutputBufferFull)
         {
             switch (CurrentState)
             {
@@ -163,7 +163,7 @@ namespace Rift.Components.FiniteStateMachines
                     UpdateStateCold(IsCoalBufferEmpty);
                     break;
                 case ForgeState.Warm:
-                    UpdateStateWarm(gameTime, IsCoalBufferEmpty, IsItemBufferFull);
+                    UpdateStateWarm(gameTime, IsCoalBufferEmpty, IsItemBufferFull, itemBufferEmpty);
                     break;
                 case ForgeState.Crafting:
                     UpdateStateCrafting(gameTime);
@@ -196,7 +196,7 @@ namespace Rift.Components.FiniteStateMachines
             }
         }
 
-        private void UpdateStateWarm(GameTime gameTime, bool isCoalBufferEmpty, bool isItemBufferFull)
+        private void UpdateStateWarm(GameTime gameTime, bool isCoalBufferEmpty, bool isItemBufferFull, bool itemBufferEmpty)
         {
             _coalTimer += gameTime.ElapsedGameTime.TotalSeconds;
 
@@ -217,10 +217,19 @@ namespace Rift.Components.FiniteStateMachines
             }
             else
             {
-                // If item buffer full and forge warm, change to crafting state
-                if (isItemBufferFull)
+                if (Forge == Enums.ForgeTypes.BasicForge)
                 {
-                    Fire(ForgeTrigger.TakeItems);
+                    // If item buffer full and forge warm, change to crafting state
+                    if (isItemBufferFull)
+                    {
+                        Fire(ForgeTrigger.TakeItems);
+                    }
+                } else {
+                    // Bomb forge only accepts one item
+                    if (!itemBufferEmpty)
+                    {
+                        Fire(ForgeTrigger.TakeItems);
+                    }
                 }
             }
         }
@@ -412,23 +421,23 @@ namespace Rift.Components.FiniteStateMachines
             PlayerStateMachineComponent stateMachine, ItemComponent item)
         {
             // Allowed items to be combined with iron
-            var allowedRecipe = new[] { Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.Diamond };
+            //var allowedRecipe = new[] { Enums.ItemTypes.CrystalWeak, Enums.ItemTypes.Diamond };
 
             // Check if correct item
-            if (item.ItemType == Enums.ItemTypes.Iron || item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.Diamond)
+            if (item.ItemType == Enums.ItemTypes.Iron /*|| item.ItemType == Enums.ItemTypes.CrystalWeak || item.ItemType == Enums.ItemTypes.Diamond*/)
             {
-                if (forge.IsItemBufferFull())
+                if (!forge.IsItemBufferEmpty())
                 {
                     Logger.Samuel($"Bomb Forge {forgeId}").Information($"item input buffer is full");
                 }
                 else
                 {
                     // Prevent duplicate items in item buffer
-                    if (IsValidOreCombination(forge, item.ItemType, allowedRecipe))
-                    {
+                    //if (IsValidOreCombination(forge, item.ItemType, allowedRecipe))
+                    //{
                         PlaceOreItem(character, forgeId, forge, stateMachine, item);
                         Logger.Samuel($"Player {characterId}").Information($"added {item.ItemType} to bomb forge {forgeId}");
-                    }
+                    //}
                 }
             }
         }

@@ -33,7 +33,7 @@ public class Rift : Game
     // private GBuffer _gBuffer;
     private DX11Params _dx11Params;
     private CameraBuffer _camera;
-    private World _world;
+    public static World World;
 
     private MovementSystemManager _movementSystem;
 
@@ -113,14 +113,14 @@ public class Rift : Game
 
         MaterialLoader.Initialize();
         AssetLoader.Initialize();
-        GameState.Initialize(_world);
+        GameState.Initialize(World);
 
         //DebugScreen.Initialize(_world); // must be done before all other render systems
-        ItemServices.Initialize(_world);
-        ForgeServices.Initialize(_world);
-        MapServices.Initialize(_world);
+        ItemServices.Initialize(World);
+        ForgeServices.Initialize(World);
+        MapServices.Initialize(World);
         DecorationComponent.Initialize();
-        FMODManager.Initialize(_world);
+        FMODManager.Initialize(World);
         PlayerServices.Initialize();
 
         _dx11Params = DX11Params.Singleton;
@@ -137,17 +137,17 @@ public class Rift : Game
 
         _graphics.ApplyChanges();
 
-        _world = new World();
+        World = new World();
         InitializeSingletons();
 
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
 
-        _renderSystem = new FullPassRenderer(_world, _camera);
-        _movementSystem = new MovementSystemManager(_world);
+        _renderSystem = new FullPassRenderer(World, _camera);
+        _movementSystem = new MovementSystemManager(World);
 
 
-        EntityFactory.Initialize(_world);
-        MapServices.InitializeWorld(_world);
+        EntityFactory.Initialize(World);
+        MapServices.InitializeWorld(World);
 
         // Create shared render component
 
@@ -165,7 +165,7 @@ public class Rift : Game
 
         _graphics.ApplyChanges();
 
-        _world = new World();
+        World = new World();
         InitializeSingletons();
 
 
@@ -173,11 +173,11 @@ public class Rift : Game
         _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
 
 
-        _renderSystem = new FullPassRenderer(_world, _camera);
-        _movementSystem = new MovementSystemManager(_world);
+        _renderSystem = new FullPassRenderer(World, _camera);
+        _movementSystem = new MovementSystemManager(World);
 
 
-        EntityFactory.Initialize(_world);
+        EntityFactory.Initialize(World);
 
         // Create shared render component
         RenderComponent renderComponent = new RenderComponent(
@@ -212,7 +212,7 @@ public class Rift : Game
             1.0f,
             9.0f);
 
-        var entity1 = _world.CreateEntity();
+        var entity1 = World.CreateEntity();
         entity1.Set(pl1);
 
         PointLightComponent pl2 = new PointLightComponent(
@@ -221,7 +221,7 @@ public class Rift : Game
             1.0f,
             9.0f);
 
-        var entity2 = _world.CreateEntity();
+        var entity2 = World.CreateEntity();
         entity2.Set(pl2);
 
         PointLightComponent pl3 = new PointLightComponent(
@@ -230,7 +230,7 @@ public class Rift : Game
             1.0f,
             9.0f);
 
-        var entity3 = _world.CreateEntity();
+        var entity3 = World.CreateEntity();
         entity3.Set(pl3);
 
 
@@ -240,7 +240,7 @@ public class Rift : Game
             1.0f,
             9.0f);
 
-        var entity4 = _world.CreateEntity();
+        var entity4 = World.CreateEntity();
         entity4.Set(pl4);
 
 
@@ -281,7 +281,7 @@ public class Rift : Game
 
                 RenderInstanceComponent renderInstance = new RenderInstanceComponent(renderComponent, MaterialName);
 
-                Entity entity = _world.CreateEntity();
+                Entity entity = World.CreateEntity();
                 entity.Set(renderKey);
                 entity.Set(transform);
                 entity.Set(renderInstance);

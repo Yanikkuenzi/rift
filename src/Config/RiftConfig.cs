@@ -40,7 +40,7 @@ namespace Rift.Config
 
         public static class Forge
         {
-            public static float heatDuration = 20f;
+            public static float heatDuration = 20;
 
             // for now 1 simple value, might add new ones depending on items
             public static float craftingDuration = 10f;

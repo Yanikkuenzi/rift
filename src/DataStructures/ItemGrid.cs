@@ -243,6 +243,12 @@ namespace Rift.DataStructures
         {
             var (row, col) = GetNearestCell(position);
 
+            if (row < 0 || row >= Rows || col < 0 || col >= Cols)
+            {
+                Logger.Yanik("Grid").Error($"Entity is out of bounds at {row}, {col}.");
+                return false;
+            }
+
             if (Grid[row, col].hasSecondaryItem)
             {
                 return RemoveSecondaryEntity(row, col);

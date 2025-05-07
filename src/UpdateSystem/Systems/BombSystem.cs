@@ -28,7 +28,6 @@ namespace Rift.UpdateSystem.Systems
 
         protected override void Update(GameTime gameTime, in Entity entity)
         {
-
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
             var physicsSimulation = PhysicsSimulation.Singleton;
 
@@ -136,10 +135,7 @@ namespace Rift.UpdateSystem.Systems
                         entity.Remove<DynamicPhysicsComponent>();
                     }
 
-                    bomb.TargetEntity.Disable();
-                    bomb.TargetEntity.Dispose();
-                    entity.Disable();
-                    entity.Dispose();
+                    EntityFactory.DestoryItem(entity);
                     break;
                 case BombState.Aiming:
                     // Show the target while aiming
