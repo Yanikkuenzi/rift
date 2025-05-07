@@ -105,9 +105,23 @@ namespace Rift.DataStructures
             int row = (int)((2 * x + Height - CellHeight) / (2 * CellHeight));
             int col = (int)((-2 * z + Width - CellWidth) / (2 * CellWidth));
 
-            if (row < 0 || row >= Rows || col < 0 || col >= Cols)
+
+            // clamp the row and col to be within the bounds of the grid
+            if (row < 0)
             {
-                return (-1, -1);
+                row = 0;
+            }
+            else if (row >= Rows)
+            {
+                row = Rows - 1;
+            }
+            if (col < 0)
+            {
+                col = 0;
+            }
+            else if (col >= Cols)
+            {
+                col = Cols - 1;
             }
 
             return (row, col);
