@@ -23,6 +23,14 @@
             "ImgType": "dds",
             "ImgSize": {"X": 2140.0, "Y": 1120.0},
             "SpriteSize": {"X": 2140.0, "Y": 1120.0}
+        },
+        {
+            "Key": "SmallSpeechBubbleStatusBar",
+            "Path": "SpriteSheets",
+            "FileName": "smallSpeechBubble",
+            "ImgType": "dds",
+            "ImgSize": {"X": 714.0, "Y": 1120.0},
+            "SpriteSize": {"X": 714.0, "Y": 1120.0}
         }
     ]
 

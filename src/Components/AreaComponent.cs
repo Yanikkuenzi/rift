@@ -395,7 +395,7 @@ namespace Rift.Components
             ForgeComponent forgeComponent1 = new ForgeComponent(Enums.ForgeTypes.BasicForge, team);
             ForgeComponent forgeComponent2 = new ForgeComponent(Enums.ForgeTypes.BombForge, team);
 
-            Entity ps1 = EntityFactory.CreateParticleSystem(transformComponentForge1.Position + 4*Vector3.UnitY /* pos */, 
+            Entity ps1 = EntityFactory.CreateParticleSystem(transformComponentForge1.Position + 2*Vector3.UnitY /* pos */, 
                                                             Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
                                                             2f /* particleLifetime */, .1f /* scale */, Single.MaxValue /* systemLifetime */,
                                                             1f /* speedSpread */, MathF.PI / 2 - 0.01f /* directionSpread */,
@@ -403,7 +403,7 @@ namespace Rift.Components
                                                             _area_type == Areas.Fire ? "RedFire" : "BlueFire" /* material */,
                                                             false /* affectedByGravity */);
 
-            Entity ps2 = EntityFactory.CreateParticleSystem(transformComponentForge2.Position + 4*Vector3.UnitY /* pos */, 
+            Entity ps2 = EntityFactory.CreateParticleSystem(transformComponentForge2.Position + 2*Vector3.UnitY /* pos */, 
                                                             Vector3.UnitY /* direction */, 1f /* speed */, 50f /* spawnRate */,
                                                             2f /* particleLifetime */, .1f /* scale */, Single.MaxValue /* systemLifetime */,
                                                             1f /* speedSpread */, MathF.PI / 2 - 0.01f /* directionSpread */,
@@ -439,18 +439,18 @@ namespace Rift.Components
                 new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
                 new StatusBar(new Vector3(0f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false),
                 new StatusBar(new Vector3(0, 8.25f, 0), 2.5f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
-                new StatusBar(new Vector3(-2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // left
-                new StatusBar(new Vector3(0, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // middle
-                new StatusBar(new Vector3(2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true) // right
+                new StatusBar(new Vector3(-2, 14.65f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // left
+                new StatusBar(new Vector3(0, 14.65f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // middle
+                new StatusBar(new Vector3(2, 14.65f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true) // right
                 };
 
                 statusBarsForge2 = new List<StatusBar> {
                 new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
-                new StatusBar(new Vector3(0f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false),
-                new StatusBar(new Vector3(0, 8.25f, 0), 2.5f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
-                new StatusBar(new Vector3(-2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // left
-                new StatusBar(new Vector3(0, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // middle
-                new StatusBar(new Vector3(2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true) // right
+                new StatusBar(new Vector3(0f, 4.75f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false),
+                new StatusBar(new Vector3(1, 9.5f, 0), 1.55f, "SpeechBubbleStatusBar", new Vector2(0, 0), true, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(-2, 13.95f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // left
+                new StatusBar(new Vector3(0, 13.95f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true), // middle
+                new StatusBar(new Vector3(2, 13.95f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true) // right
                 };
             }
             else
@@ -459,23 +459,25 @@ namespace Rift.Components
                 new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
                 new StatusBar(new Vector3(0f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false),
                 new StatusBar(new Vector3(0, 8.25f, 0), 2.5f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
-                new StatusBar(new Vector3(2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
-                new StatusBar(new Vector3(0, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
-                new StatusBar(new Vector3(-2, 14.8f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true)
+                new StatusBar(new Vector3(2, 14.65f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(0, 14.65f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(-2, 14.65f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true)
                 };
 
                 statusBarsForge2 = new List<StatusBar> {
                 new StatusBar(new Vector3(3.5f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false, MathF.PI * 0.5f),
-                new StatusBar(new Vector3(0f, 5f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false),
-                new StatusBar(new Vector3(0, 8.25f, 0), 2.5f, "SpeechBubbleStatusBar", new Vector2(0, 0), true),
-                new StatusBar(new Vector3(2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
-                new StatusBar(new Vector3(0, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
-                new StatusBar(new Vector3(-2, 14.1f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true)
+                new StatusBar(new Vector3(0f, 4.75f, 0), 0.5f, "StatusBar", new Vector2(0, 0), false),
+                new StatusBar(new Vector3(1, 9.5f, 0), 1.55f, "SpeechBubbleStatusBar", new Vector2(0, 0), true, MathF.PI * 0.5f),
+                new StatusBar(new Vector3(2, 13.95f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(0, 13.95f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true),
+                new StatusBar(new Vector3(-2, 13.95f, 8), 1.0f, "OreStatusBar", new Vector2(0, 0), true)
                 };
             }
 
             statusBarsForge1[0].IsActive = false;
             statusBarsForge2[0].IsActive = false;
+            statusBarsForge2[3].IsActive = false;
+            statusBarsForge2[5].IsActive = false;
 
             var statusBarComponentForge1 = new StatusBarComponent(statusBarsForge1);
             var statusBarComponentForge2 = new StatusBarComponent(statusBarsForge2);
