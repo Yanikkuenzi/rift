@@ -40,10 +40,10 @@ namespace Rift.Config
 
         public static class Forge
         {
-            public static float heatDuration = 20000000f;
+            public static float heatDuration = 20;
 
             // for now 1 simple value, might add new ones depending on items
-            public static float craftingDuration = .1f;
+            public static float craftingDuration = 10f;
         }
 
 
@@ -108,7 +108,7 @@ namespace Rift.Config
             public const int MiddleAreaGridCols = 10;
 
             public const float TerrainFillFactor = 0.6f;
-            public static float SpawnInterval = 1f;
+            public static float SpawnInterval = 10f;
             //public static float SpawnChance = 0.8f;
         }
 
