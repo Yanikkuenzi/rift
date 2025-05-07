@@ -12,6 +12,7 @@ using BepuPhysics.Collidables;
 using DefaultEcs;
 using DefaultEcs.System;
 using Rift.AudioSystem;
+using Rift.Enums;
 using System.Numerics;
 
 namespace Rift.UpdateSystem.Systems

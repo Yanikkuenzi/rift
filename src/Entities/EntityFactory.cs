@@ -232,8 +232,6 @@ public static class EntityFactory
     public static void DestoryItem(Entity entity)
     {
         Logger.Maddie("Destroying Item").Information("destroyed");
-
-
         var transformComponent = entity.Get<TransformComponent>();
 
         AreaComponent area = AreaComponent.GetAreaetAreaOfGlobalPosition(transformComponent.Position);
