@@ -171,16 +171,28 @@ namespace Rift.UpdateSystem.Systems
                 {
                     var playerFSM = nearbyEntity.entity.Get<PlayerStateMachineComponent>();
                     playerFSM.Stun();
-                    Logger.Maddie("Bomb").Information($"Player stunned!");
+                    Logger.Aimen("Bomb").Information($"Player stunned!");
                 }
 
                 if (nearbyEntity.entity.Has<ItemStateMachineComponent>())
                 {
                     var itemFSM = nearbyEntity.entity.Get<ItemStateMachineComponent>();
                     itemFSM.Fire(ItemTrigger.DestroyItem);
-                    Logger.Maddie("Bomb").Information($"Item Destroyed!");
+                    Logger.Aimen("Bomb").Information($"Item Destroyed!");
                 }
 
+            }
+
+            var terrainEntities = physicsSimulation.GetAllNearbyEntitiesSphere(bombPosition, bomb.TerrainDestructionRadius);
+
+            foreach (var nearbyEntity in terrainEntities)
+            {
+                if (nearbyEntity.entity.Has<TerrainStateMachineComponent>())
+                {
+                    var terrainFSM = nearbyEntity.entity.Get<TerrainStateMachineComponent>();
+                    terrainFSM.Fire(TerrainTrigger.Destroy);
+                    Logger.Aimen("Bomb").Information($"Terrain Destroyed!");
+                }
             }
 
         }

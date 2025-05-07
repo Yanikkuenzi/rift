@@ -60,7 +60,7 @@ public class TerrainGenerator
         return used;
     }
 
-    public Vector3[] GenerateTerrain(Cell[,] grid, Rift.Enums.Areas area, float fillFactor = 0.8f, int treeCount = 30, int maxBranchLength = 10)
+    public Vector3[] GenerateTerrain(Cell[,] grid, Dictionary<(int, int), List<(int, int)>> multiCellMap, Rift.Enums.Areas area, float fillFactor = 0.8f, int treeCount = 30, int maxBranchLength = 10)
     {
         int rows = grid.GetLength(0);
         int cols = grid.GetLength(1);
@@ -97,6 +97,7 @@ public class TerrainGenerator
                 // Place terrain
                 used[current.X, current.Y] = true;
                 grid[current.X, current.Y].isOccupied = true;
+                multiCellMap[(current.X, current.Y)] = new List<(int, int)> { (current.X, current.Y) };
 
                 Cell newCell = grid[current.X, current.Y];
                 terrain.Add(new Vector3(newCell.x_pos, 0, newCell.y_pos));
@@ -110,6 +111,7 @@ public class TerrainGenerator
                     {
                         used[side.X, side.Y] = true;
                         grid[side.X, side.Y].isOccupied = true;
+                        multiCellMap[(current.X, current.Y)] = new List<(int, int)> { (current.X, current.Y) };
                         newCell = grid[current.X, current.Y];
                         terrain.Add(new Vector3(newCell.x_pos, 0, newCell.y_pos));
                         terrainPlaced++;
@@ -130,6 +132,7 @@ public class TerrainGenerator
                 }
             }
         }
+
 
         return terrain.ToArray();
     }

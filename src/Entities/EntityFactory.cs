@@ -47,9 +47,12 @@ public static class EntityFactory
         var entity = CreateEmptyEntity();
 
         var animationComponent = new AnimationRuntimeComponent("Character", true, 1);
-        if (team == Teams.FireTeam){
+        if (team == Teams.FireTeam)
+        {
             animationComponent.MaterialIndex = AssetLoader.Singleton.GetMaterialIndex("Red");
-        }else{
+        }
+        else
+        {
             animationComponent.MaterialIndex = AssetLoader.Singleton.GetMaterialIndex("Blue");
 
         }
@@ -155,7 +158,7 @@ public static class EntityFactory
         if (itemType == ItemTypes.OrbSmall) SetHaloEffect(entity, true, new Vector3(0.3f, 1.0f, 0.3f), 1.5f, 1.0f);
         if (itemType == ItemTypes.OrbLarge) SetHaloEffect(entity, true, new Vector3(0.5f, 1.0f, 0.5f), 2f, 1.0f);
         if (itemType == ItemTypes.Diamond) SetHaloEffect(entity, true, new Vector3(1.0f, 1.0f, 1.0f), 2.0f, 1.0f);
-        if (itemType == ItemTypes.Coal || itemType == ItemTypes.Iron)SetHaloEffect(entity, true, new Vector3(1.0f, 1.0f, 1.0f), 0.5f, 1.0f);
+        if (itemType == ItemTypes.Coal || itemType == ItemTypes.Iron) SetHaloEffect(entity, true, new Vector3(1.0f, 1.0f, 1.0f), 0.5f, 1.0f);
         if (itemType == ItemTypes.CrystalStrong) SetHaloEffect(entity, true, new Vector3(1.0f, 0.5f, 0.4f), 1.5f, 1.0f);
         if (itemType == ItemTypes.CrystalWeak) SetHaloEffect(entity, true, new Vector3(0.3f, 0.6f, 0.9f), 1.0f, 1.0f);
 
@@ -200,7 +203,7 @@ public static class EntityFactory
         targetEntity.Set(targetInstanceRenderComponent);
         targetEntity.Set(targetMovementComponent);
         targetEntity.Set(targetRenderKey);
-        
+
 
         string material = "SelectiveYellow";
         if (bombType == BombTypes.RiverBomb) material = "GiantsOrange";
@@ -220,7 +223,7 @@ public static class EntityFactory
         bombEntity.Set(stateMachineComponent);
         bombEntity.Set(movementComponent);
         bombEntity.Set(itemComponent);
-        if (bombType == BombTypes.StandardBomb) SetHaloEffect(bombEntity, true, new Vector3(1.0f,0.9f,0.0f), 1.0f, 1.0f);
+        if (bombType == BombTypes.StandardBomb) SetHaloEffect(bombEntity, true, new Vector3(1.0f, 0.9f, 0.0f), 1.0f, 1.0f);
         else if (bombType == BombTypes.RiverBomb) SetHaloEffect(bombEntity, true, new Vector3(1.0f, 1.0f, 0.3f), 2.0f, 1.0f);
 
         physicsSimulation.AddKinematicEntity(bombEntity, physicsShapeKey, position, CollisionLayerMask.Sensor, PhysicsObjectType.Bomb);
@@ -259,7 +262,7 @@ public static class EntityFactory
         physicsSimulation.RemoveKinematicPhysicsEntity(entity);
         if (entity.Has<BombComponent>())
         {
-            Entity target  = entity.Get<BombComponent>().TargetEntity;
+            Entity target = entity.Get<BombComponent>().TargetEntity;
             target.Dispose();
         }
 
@@ -287,7 +290,7 @@ public static class EntityFactory
     }
 
     public static Entity CreateParticle(Vector3 position, Vector3 scale,
-                                        Vector3 velocity, float lifetime, 
+                                        Vector3 velocity, float lifetime,
                                         string material = "DarkGray", bool affectedByGravity = true, string meshkey = "cube")
     {
         string physicsShapeKey = "particle";
@@ -321,7 +324,7 @@ public static class EntityFactory
             Box particleBox = new Box(scale.X, scale.Y, scale.Z);
             physicsSimulation.AddShape(physicsShapeKey, particleBox);
         }
-        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.None, 
+        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.None,
                         affectedByGravity ? PhysicsObjectType.Particle : PhysicsObjectType.FloatingObject);
 
 
@@ -335,25 +338,26 @@ public static class EntityFactory
         return entity;
     }
 
-    public static Entity CreateStunnedIndicator(CharacterComponent character, TransformComponent transform, Entity player) {
-        
+    public static Entity CreateStunnedIndicator(CharacterComponent character, TransformComponent transform, Entity player)
+    {
+
         Entity stunnedIndicator = CreateEmptyEntity();
         RenderComponent renderComponent = new RenderComponent("stunned", "MatBlinn");
         RenderInstanceComponent renderInstanceComponent;
         StunnedIndicatorComponent stunnedIndicatorComponent = new StunnedIndicatorComponent(player);
         renderInstanceComponent = new RenderInstanceComponent(renderComponent, "ShiningYellow");
-        
+
         RenderKeyComponent renderKey = new RenderKeyComponent();
         renderKey.renderComponent = renderComponent;
 
         TransformComponent transformStrunned = new TransformComponent(
-            transform.Position + new Vector3(0, 2.0f, 0), 
+            transform.Position + new Vector3(0, 2.0f, 0),
             Matrix4x4.Identity,
-            new Vector3(1f) 
+            new Vector3(1f)
         );
 
         MovementComponent movementComponent = new MovementComponent();
-    
+
         character.StunnedIndicator = stunnedIndicator;
 
         stunnedIndicator.Set(renderKey);
@@ -399,5 +403,80 @@ public static class EntityFactory
             halo.FlickerEnabled = flickerEnabled;
             entity.Set(halo);
         }
+    }
+
+
+
+    public static Entity CreateTerrain(Vector3 position, Matrix4x4 rotation, Vector3 scale, RenderComponent renderComponent, RenderInstanceComponent renderInstanceComponent)
+    {
+
+        Random random = new Random();
+
+        var physicsShapeKey = "terrainBox";
+        var physicsSimulation = PhysicsSimulation.Singleton;
+        if (!physicsSimulation.hasShape(physicsShapeKey))
+        {
+            Box terrainBox = new Box(scale.X, scale.Y, scale.Z);
+            physicsSimulation.AddShape(physicsShapeKey, terrainBox);
+        }
+
+        Terrain terrainType = Terrain.Normal;
+
+        var spawnChance = random.NextDouble();
+        if (spawnChance <= GameConfig.Item.TerrainDropChance)
+        {
+            terrainType = Terrain.HasItem;
+        }
+
+
+        var entityTerrain = _world.CreateEntity();
+        var transformComponent = new TransformComponent(position, rotation, scale);
+        TerrainComponent terrainComponent = new TerrainComponent(position, scale, terrainType);
+        TerrainStateMachineComponent terrainStateMachineComponent = new TerrainStateMachineComponent();
+
+        entityTerrain.Set(transformComponent);
+        entityTerrain.Set(terrainStateMachineComponent);
+        entityTerrain.Set(renderInstanceComponent);
+        entityTerrain.Set(terrainComponent);
+
+        var renderKey = new RenderKeyComponent();
+        renderKey.renderComponent = renderComponent;
+        entityTerrain.Set(renderKey);
+
+        if (!physicsSimulation.hasShape("terrainBox"))
+        {
+            Box terrainBox = new Box(transformComponent.Scale.X, transformComponent.Scale.Y, transformComponent.Scale.Z);
+            physicsSimulation.AddShape("terrainBox", terrainBox);
+        }
+
+        physicsSimulation.AddStaticEntity(entityTerrain, "terrainBox", new Vector3(transformComponent.Position.X, transformComponent.Position.Y, transformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+
+        return entityTerrain;
+    }
+
+    public static void DestroyTerrain(Entity entity)
+    {
+
+        var transformComponent = entity.Get<TransformComponent>();
+
+        AreaComponent area = AreaComponent.GetAreaetAreaOfGlobalPosition(transformComponent.Position);
+        bool removed = area._itemGrid.RemoveEntity(transformComponent.Position);
+
+        if (!removed)
+        {
+            Logger.Aimen("Item").Error($"Failed to remove item {entity} from area {area._area_type}");
+            //throw new Exception($"Failed to remove item {entity} from area {area._area_type}");
+        }
+
+        Logger.Aimen("Destroying Terrain").Information("destroyed");
+
+        entity.Remove<TransformComponent>();
+        entity.Remove<TerrainComponent>();
+        entity.Remove<TerrainStateMachineComponent>();
+
+        var physicsSimulation = PhysicsSimulation.Singleton;
+        physicsSimulation.RemoveStaticPhysicsEntity(entity);
+
+        entity.Dispose();
     }
 }
