@@ -36,8 +36,15 @@ public class StartMenu : IScreenBase
         // Set up window parameters
         float screenWidth = DX11Params.Singleton.Width;
         float screenHeight = DX11Params.Singleton.Height;
-        float windowWidth = GameConfig.UI.scalingWidth * screenWidth / 7.0f;
-        float windowHeight = GameConfig.UI.scalingHeight * screenHeight / 1.5f;
+
+        float referenceWidth = 1920f;
+        float referenceHeight = 1000f;
+
+        float scaleX = screenWidth / referenceWidth;
+        float scaleY = screenHeight / referenceHeight;
+
+        float windowWidth = screenWidth / 5.0f;
+        float windowHeight = screenHeight / 1.5f;
         Vector2 buttonSize = new Vector2(windowWidth * 0.88f, windowHeight * 0.175f);
 
         // Draw background
