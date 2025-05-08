@@ -78,7 +78,7 @@ namespace Rift.UpdateSystem.Systems
             {
                 case Enums.ItemTypes.Coal:
                     itemSpawnChance = GameConfig.Item.Coal.SpawnChance;
-                    material = "Coal";
+                    material = "CharcoalGrey";
                     int rockIndex = random.Next(1, 6);
 
                     meshKey = $"rock{rockIndex}";
@@ -86,7 +86,7 @@ namespace Rift.UpdateSystem.Systems
                 case Enums.ItemTypes.Iron:
                     itemSpawnChance = GameConfig.Item.Iron.SpawnChance;
                     meshKey = "metal";
-                    material = "Metal";
+                    material = "MediumGrey";
 
                     break;
                 case Enums.ItemTypes.CrystalWeak:
