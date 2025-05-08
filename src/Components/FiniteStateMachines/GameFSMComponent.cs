@@ -111,7 +111,7 @@ namespace Rift.Components.FiniteStateMachines
                     });
                
                _stateMachine.Configure(EGameState.Final)
-                    .Permit(EGameTrigger.LoadGame, EGameState.Loading)
+                    .Permit(EGameTrigger.LoadGame, EGameState.TeamChoice)
                     .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
                     .OnEntry(() => {
@@ -180,13 +180,13 @@ namespace Rift.Components.FiniteStateMachines
                     break;
 
                     case EGameState.VictoryFire:
-                     if(CheckInputPressedAllPlayers(Keys.Space, Buttons.A)){
+                     if(CheckInputPressedAllPlayers(Keys.P, Buttons.Start)){
                          Fire(EGameTrigger.LoadFinal);
                     }
                     break;
 
                     case EGameState.VictoryWater:
-                    if(CheckInputPressedAllPlayers(Keys.Space, Buttons.A)){
+                    if(CheckInputPressedAllPlayers(Keys.P, Buttons.Start)){
                          Fire(EGameTrigger.LoadFinal);
                     }
                     break;
@@ -217,7 +217,7 @@ namespace Rift.Components.FiniteStateMachines
                     break;
 
                      case EGameState.Stats:
-                     if(CheckInputPressedAllPlayers(Keys.Space, Buttons.A)){
+                     if(CheckInputPressedAllPlayers(Keys.P, Buttons.Start)){
                          Fire(EGameTrigger.LoadFinal);
                     }
                     break;
