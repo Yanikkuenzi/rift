@@ -3,118 +3,236 @@ using Microsoft.Xna.Framework;
 using Rift.Config;
 using Rift.Components.FiniteStateMachines;
 using Rift.RenderSystem.Utils;
-using Microsoft.Xna.Framework.Audio;
 using Rift.AudioSystem;
-using Vector2 = System.Numerics.Vector2;
 using Rift.Loaders;
+using System.Numerics;
+using Vector2 = System.Numerics.Vector2;
 using Vector4 = System.Numerics.Vector4;
-public class StartMenu : IScreenBase{
-    public StartMenu() {
 
-    }
-
-  
-
-
-    public override void Draw(GameTime gameTime)
+public class StartMenu : IScreenBase
 {
-    // Set window flags to make the menu window cleaner
-    ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar | 
-                                  ImGuiWindowFlags.NoResize | 
-                                  ImGuiWindowFlags.NoMove | 
-                                  ImGuiWindowFlags.NoBackground |
-                                  ImGuiWindowFlags.NoScrollbar;
-    
-    // Center the window on screen
-    
-    float screenWidth = DX11Params.Singleton.Width; // 1500
-    float screenHeight = DX11Params.Singleton.Height; //2800
-
-    float windowWidth = GameConfig.UI.scalingWidth * screenWidth / 7.0f; // 400
-    float windowHeight = GameConfig.UI.scalingHeight * screenHeight / 1.5f; // 1000
-    Vector2 buttonSize = new Vector2(windowWidth * 0.88f, windowHeight * 0.175f);
-
-    var backgroundTex = AssetLoader.Singleton.GetImGuiPointer("BackgroundMain");
-
-    // Draw the background image first
-           ImGui.GetBackgroundDrawList().AddImage(
-            backgroundTex,
-            new Vector2(0, 0), // Top-left corner
-            new Vector2(screenWidth, screenHeight) // Bottom-right corner
-        );
-    
-
-    // Load textures for buttons
-    var startGameTex = AssetLoader.Singleton.GetImGuiPointer("UIStartGame");
-    var tutorialTex = AssetLoader.Singleton.GetImGuiPointer("UITutorial");
-    var optionsTex = AssetLoader.Singleton.GetImGuiPointer("UISettings");
-    var quitTex = AssetLoader.Singleton.GetImGuiPointer("UIQuitGame");
-    
-    // Set the position and size of the window
-    ImGui.SetNextWindowPos(new Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
-    ImGui.SetNextWindowSize(new Vector2(windowWidth, windowHeight));
-          
-    // Set the background color to transparent
-    ImGui.PushStyleColor(ImGuiCol.Button, new Vector4(0, 0, 0, 0));  
-    ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4(0f, 0f, 0f, 0f));  
-    ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4(0f, 0f, 0f, 0f));   
-
-
-    if (ImGui.Begin("StartMenu", windowFlags))
+    // Menu options
+    private enum MenuOption
     {
-        float cursorPosX = (ImGui.GetWindowWidth() - buttonSize.X) * 0.5f;
-
-        ImGui.SetCursorPosX(cursorPosX);
-        if (ImGui.ImageButton("StartGame", startGameTex, buttonSize))
-        {
-            GameState.GetGameStateFSM().Fire(EGameTrigger.LoadGame);
-            FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
-            Logger.Leroy("UI").Information("clicked start game button");
-        }
-
-        ImGui.Spacing();
-        ImGui.SetCursorPosX(cursorPosX);
-        if (ImGui.ImageButton("Tutorial", tutorialTex, buttonSize))
-        {
-            GameState.GetGameStateFSM().Fire(EGameTrigger.StartTutorial);
-            GameState.GetTutorialStateFSM().Fire(TutorialTrigger.Next);
-            Logger.Leroy("UI").Information("clicked Tutorial button");
-            FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
-          
-        }
-
-        ImGui.Spacing();
-        ImGui.SetCursorPosX(cursorPosX);
-        if (ImGui.ImageButton("Settings", optionsTex, buttonSize))
-        {   
-            GameState.GetGameStateFSM().Fire(EGameTrigger.LoadSettings);
-            Logger.Leroy("UI").Information("clicked options button");
-            FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
-          
-        }
-
-        ImGui.Spacing();
-        ImGui.SetCursorPosX(cursorPosX);
-        if (ImGui.ImageButton("QuitGame", quitTex, buttonSize))
-        {
-            Logger.Leroy("UI").Information("clicked quit game button");
-            GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
-            
-        }
-
-        ImGui.End();
+        StartGame = 0,
+        Tutorial = 1,
+        Settings = 2,
+        QuitGame = 3
     }
 
-    ImGui.PopStyleColor(3);
-}
+    private readonly string[] _buttonLabels = { "StartGame", "Tutorial", "Settings", "QuitGame" };
+    private int _selectedIndex = -1;
 
     public override void Update(GameTime gameTime)
     {
-        if (GameState.GetGameStateFSM().CurrentState == EGameState.Menu){
-            IsActive = true;
-        }else{
-            IsActive = false;
+        IsActive = GameState.GetGameStateFSM().CurrentState == EGameState.Menu;
+    }
+
+    public override void Draw(GameTime gameTime)
+    {
+        if (!IsActive) return;
+
+        // Set up window parameters
+        float screenWidth = DX11Params.Singleton.Width;
+        float screenHeight = DX11Params.Singleton.Height;
+        float windowWidth = GameConfig.UI.scalingWidth * screenWidth / 7.0f;
+        float windowHeight = GameConfig.UI.scalingHeight * screenHeight / 1.5f;
+        Vector2 buttonSize = new Vector2(windowWidth * 0.88f, windowHeight * 0.175f);
+
+        // Draw background
+        var backgroundTex = AssetLoader.Singleton.GetImGuiPointer("BackgroundMain");
+        ImGui.GetBackgroundDrawList().AddImage(
+            backgroundTex,
+            new Vector2(0, 0),
+            new Vector2(screenWidth, screenHeight)
+        );
+
+        // Configure window
+        ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar | 
+                                      ImGuiWindowFlags.NoResize | 
+                                      ImGuiWindowFlags.NoMove | 
+                                      ImGuiWindowFlags.NoBackground |
+                                      ImGuiWindowFlags.NoScrollbar;
+        
+        ImGui.SetNextWindowPos(new Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
+        ImGui.SetNextWindowSize(new Vector2(windowWidth, windowHeight));
+        
+        // Set transparent button styling and remove all possible outlines/borders
+        ImGui.PushStyleColor(ImGuiCol.Button, new Vector4(0, 0, 0, 0));  
+        ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4(0, 0, 0, 0));  
+        ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4(0, 0, 0, 0));
+        ImGui.PushStyleColor(ImGuiCol.Border, new Vector4(0, 0, 0, 0));
+        ImGui.PushStyleColor(ImGuiCol.BorderShadow, new Vector4(0, 0, 0, 0));
+        
+        // Remove all frame styling
+        ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0.0f);
+        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(0, 0));
+        
+        if (ImGui.Begin("StartMenu", windowFlags))
+        {
+            // Handle navigation input
+            HandleNavigation();
+            
+            // Draw all menu buttons
+            float cursorPosX = (ImGui.GetWindowWidth() - buttonSize.X) * 0.5f;
+            DrawMenuButtons(cursorPosX, buttonSize);
+            
+            ImGui.End();
+        }
+
+        // Pop all the style settings
+        ImGui.PopStyleColor(5);
+        ImGui.PopStyleVar(2);
+    }
+
+    private void HandleNavigation()
+    {
+        bool navActive = ImGui.GetIO().NavActive;
+        
+        // Handle controller/keyboard navigation
+        if (navActive)
+        {
+            bool upPressed = ImGui.IsKeyPressed(ImGuiKey.GamepadDpadUp) || ImGui.IsKeyPressed(ImGuiKey.UpArrow);
+            bool downPressed = ImGui.IsKeyPressed(ImGuiKey.GamepadDpadDown) || ImGui.IsKeyPressed(ImGuiKey.DownArrow);
+            
+            // Initialize selection if nothing selected
+            if (_selectedIndex == -1)
+            {
+                _selectedIndex = 0;
+            }
+            else if (upPressed)
+            {
+                // Navigate up with wrap-around
+                int previousIndex = _selectedIndex;
+                _selectedIndex = (_selectedIndex - 1 + _buttonLabels.Length) % _buttonLabels.Length;
+                
+                if (_selectedIndex != previousIndex)
+                {
+                    PlayNavigationSound();
+                }
+            }
+            else if (downPressed)
+            {
+                // Navigate down with wrap-around
+                int previousIndex = _selectedIndex;
+                _selectedIndex = (_selectedIndex + 1) % _buttonLabels.Length;
+                
+                if (_selectedIndex != previousIndex)
+                {
+                    PlayNavigationSound();
+                }
+            }
+        }
+    }
+
+    private void DrawMenuButtons(float cursorPosX, Vector2 buttonSize)
+    {
+        bool navActive = ImGui.GetIO().NavActive;
+        int newSelectedIndex = _selectedIndex;
+
+        // Draw each menu button
+        for (int i = 0; i < _buttonLabels.Length; i++)
+        {
+            MenuOption option = (MenuOption)i;
+            
+            // Add spacing between buttons (but not before the first one)
+            if (i > 0) ImGui.Spacing();
+            
+            // Set position for this button
+            ImGui.SetCursorPosX(cursorPosX);
+            
+            // Push unique ID for this button
+            ImGui.PushID(_buttonLabels[i]);
+            
+            // Determine if this button is focused
+            bool isButtonFocused = _selectedIndex == i && navActive;
+            
+            // Get the appropriate texture based on focus state
+            string textureName = GetButtonTexture(option, isButtonFocused);
+            var buttonTexture = AssetLoader.Singleton.GetImGuiPointer(textureName);
+            
+            // Draw the button and handle click
+            if (ImGui.ImageButton($"##{_buttonLabels[i]}", buttonTexture, buttonSize))
+            {
+                HandleButtonAction(option);
+            }
+            
+            // Check if this button is focused after rendering
+            if (ImGui.IsItemFocused())
+            {
+                newSelectedIndex = i;
+            }
+            
+            ImGui.PopID();
         }
         
+        // Update the selected button
+        if (_selectedIndex != newSelectedIndex && newSelectedIndex != -1)
+        {
+            _selectedIndex = newSelectedIndex;
+            PlayNavigationSound();
+        }
+    }
+
+    private string GetButtonTexture(MenuOption option, bool isFocused)
+    {
+        // Return the appropriate texture name based on the button and focus state
+        switch (option)
+        {
+            case MenuOption.StartGame:
+                return isFocused ? "UISettings" : "UIStartGame";
+                
+            case MenuOption.Tutorial:
+                return isFocused ? "UISettings" : "UITutorial";
+                
+            case MenuOption.Settings:
+                return isFocused ? "UITutorial" : "UISettings";
+                
+            case MenuOption.QuitGame:
+                return isFocused ? "UISettings" : "UIQuitGame";
+                
+            default:
+                return "UIStartGame";
+        }
+    }
+
+    private void HandleButtonAction(MenuOption option)
+    {
+        switch (option)
+        {
+            case MenuOption.StartGame:
+                GameState.GetGameStateFSM().Fire(EGameTrigger.LoadGame);
+                Logger.Leroy("UI").Information("clicked start game button");
+                PlayClickSound();
+                break;
+                
+            case MenuOption.Tutorial:
+                GameState.GetGameStateFSM().Fire(EGameTrigger.StartTutorial);
+                GameState.GetTutorialStateFSM().Fire(TutorialTrigger.Next);
+                Logger.Leroy("UI").Information("clicked Tutorial button");
+                PlayClickSound();
+                break;
+                
+            case MenuOption.Settings:
+                GameState.GetGameStateFSM().Fire(EGameTrigger.LoadSettings);
+                Logger.Leroy("UI").Information("clicked options button");
+                PlayClickSound();
+                break;
+                
+            case MenuOption.QuitGame:
+                Logger.Leroy("UI").Information("clicked quit game button");
+                GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
+                break;
+        }
+    }
+
+    private void PlayClickSound()
+    {
+        FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
+    }
+
+    private void PlayNavigationSound()
+    {
+        FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
     }
 }
