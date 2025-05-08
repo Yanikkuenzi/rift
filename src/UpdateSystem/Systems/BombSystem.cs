@@ -11,6 +11,7 @@ using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Rift.Components.Render;
 using Rift.Config;
+using Rift.RenderSystem.Buffers;
 using SharpGen.Runtime.Win32;
 using Vector3 = System.Numerics.Vector3;
 
@@ -140,6 +141,9 @@ namespace Rift.UpdateSystem.Systems
 
         public void triggerStandardExplodingEffects(Entity entity, BombComponent bomb, PhysicsSimulation physicsSimulation)
         {
+            var camera = CameraBuffer.Singleton;
+            camera.ShakeCameraEffect(GameConfig.Bomb.CameraShakeIntensity, GameConfig.Bomb.CameraShakeDuration);
+
             Logger.Maddie("Bomb").Information("Bomb effectes are triggering");
 
             triggerExplodingShockwave(entity, bomb, physicsSimulation);
@@ -183,7 +187,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     var terrainFSM = nearbyEntity.entity.Get<TerrainStateMachineComponent>();
                     terrainFSM.Fire(TerrainTrigger.Destroy);
-                    Logger.Aimen("Bomb").Information($"Terrain Destroyed!");
+                    //Logger.Aimen("Bomb").Information($"Terrain Destroyed!");
                 }
             }
 

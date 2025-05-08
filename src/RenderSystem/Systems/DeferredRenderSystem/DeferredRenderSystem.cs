@@ -36,7 +36,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
 
         private ShadowMapComputeSystem _shadowMapComputeSystem;
 
-        private Vector3 _lightPosition= new Vector3(-2, 4, -1); // Initial position
+        private Vector3 _lightPosition = new Vector3(-2, 4, -1); // Initial position
         private Vector3 _lightTarget = new Vector3(0, 0, 0);
         private Vector3 _lightUp = System.Numerics.Vector3.UnitY;
         private Matrix4x4 LightModelViewMatrix;
@@ -60,7 +60,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
                         World world
                         )
         {
-        
+
             _camera = cameraBuffer;
 
             MaterialPassRenderSystem = new MaterialPassRenderSystem(world);
@@ -82,7 +82,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
                 _skyBoxRenderSystem,
 
                 LightPassRenderSystem.LightPassSystem
-                //_atmosphericEffectRenderSystem
+            //_atmosphericEffectRenderSystem
 
             );
 
@@ -93,16 +93,18 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
             // DebugScreen.Singleton.Register("nearPlane", () => nearPlane, v => nearPlane = v);
             // DebugScreen.Singleton.Register("farPlane", () => farPlane, v => farPlane = v);
         }
-        public void UpdateCameraBuffer(GameTime gameTime){
+        public void UpdateCameraBuffer(GameTime gameTime)
+        {
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
-            _camera.UpdateCameraBuffer(context);
+            _camera.UpdateCameraBuffer(gameTime, context);
         }
 
-        public void UpdateLightBuffer(GameTime gameTime){
+        public void UpdateLightBuffer(GameTime gameTime)
+        {
             ID3D11DeviceContext context = DX11Params.Singleton.Context;
             CreateDirectionalLightMatrix();
             BufferManager.Singleton.UpdateConstantBuffer(context, "ShadowLightPosition", new Vector4(_lightPosition, GameConfig.Graphics.shadowMapResolution));
-            BufferManager.Singleton.UpdateConstantBuffer(context, "LightModelViewMatrix",LightModelViewMatrix);
+            BufferManager.Singleton.UpdateConstantBuffer(context, "LightModelViewMatrix", LightModelViewMatrix);
         }
 
         public void CreateDirectionalLightMatrix()
@@ -114,23 +116,24 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
                 _lightUp
             );
 
-       
-        LightProjectionMatrix = Matrix4x4.CreateOrthographicOffCenter(
-            -orthoSize, orthoSize,
-            -orthoSize, orthoSize,
-            nearPlane, farPlane
-        );
 
-            LightModelViewMatrix = Matrix4x4.Transpose(LightViewMatrix * LightProjectionMatrix );
+            LightProjectionMatrix = Matrix4x4.CreateOrthographicOffCenter(
+                -orthoSize, orthoSize,
+                -orthoSize, orthoSize,
+                nearPlane, farPlane
+            );
+
+            LightModelViewMatrix = Matrix4x4.Transpose(LightViewMatrix * LightProjectionMatrix);
 
         }
 
-        private void InitializeLightSourceBuffer(){
+        private void InitializeLightSourceBuffer()
+        {
             BufferDescription BufferDesc = new BufferDescription
             {
-                Usage = ResourceUsage.Dynamic,                
-                BindFlags = BindFlags.ConstantBuffer,         
-                CPUAccessFlags = CpuAccessFlags.Write,        
+                Usage = ResourceUsage.Dynamic,
+                BindFlags = BindFlags.ConstantBuffer,
+                CPUAccessFlags = CpuAccessFlags.Write,
                 MiscFlags = ResourceOptionFlags.None,
                 StructureByteStride = 0
             };
@@ -141,19 +144,19 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
         }
 
         private void CreateMultiPassRenderTargets()
-    {
-        int width = (int)DX11Params.Singleton.Width;
-        int height = (int)DX11Params.Singleton.Height;
-    
-        RenderTargetManager.Singleton.CreateRenderTarget("baseEffects", 
-            width, height, Format.R16G16B16A16_Float);
-    
-        RenderTargetManager.Singleton.CreateRenderTarget("bloomEffectsPass", 
-            width/4, height/4, Format.R16G16B16A16_Float);
-    
-        RenderTargetManager.Singleton.CreateRenderTarget("postProcessing", 
-            width, height, Format.R16G16B16A16_Float);
-    }
+        {
+            int width = (int)DX11Params.Singleton.Width;
+            int height = (int)DX11Params.Singleton.Height;
+
+            RenderTargetManager.Singleton.CreateRenderTarget("baseEffects",
+                width, height, Format.R16G16B16A16_Float);
+
+            RenderTargetManager.Singleton.CreateRenderTarget("bloomEffectsPass",
+                width / 4, height / 4, Format.R16G16B16A16_Float);
+
+            RenderTargetManager.Singleton.CreateRenderTarget("postProcessing",
+                width, height, Format.R16G16B16A16_Float);
+        }
 
         public void Dispose()
         {
@@ -165,7 +168,7 @@ namespace Rift.RenderSystem.Systems.DeferredRenderSystem
             if (!IsEnabled)
                 return;
 
-                
+
             _deferredRenderSystem.Update(state);
         }
     }

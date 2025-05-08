@@ -1,27 +1,35 @@
-﻿using Microsoft.Xna.Framework.Input;
+﻿using Microsoft.Xna.Framework;
 using Rift.RenderSystem.Utils;
 using System;
 using System.Numerics;
-using System.Runtime.InteropServices;
 using Vortice.Direct3D11;
+using Vector3 = System.Numerics.Vector3;
+using Vector4 = System.Numerics.Vector4;
 
 namespace Rift.RenderSystem.Buffers
 {
     public class CameraBuffer
     {
 
-        public static CameraBuffer Singleton { get; private set; } = new CameraBuffer(null, 1.0f);
+        private static CameraBuffer _instance;
+        public static CameraBuffer Singleton
+        {
+            get
+            {
+                if (_instance == null)
+                {
+                    throw new System.Exception("CameraBuffer not Initialized");
+                }
+                return _instance;
+            }
+        }
         public static void Initialize(ID3D11Device device, float aspectRatio)
         {
-            if (Singleton == null)
+            if (_instance != null)
             {
-                Singleton = new CameraBuffer(device, aspectRatio);
+                throw new InvalidOperationException("CameraBuffer Is already Initialized");
             }
-            else
-            {
-                Singleton._aspectRatio = aspectRatio;
-                Singleton.InitializeCameraMatrices(aspectRatio);
-            }
+            _instance = new CameraBuffer(device, aspectRatio);
         }
 
         public Matrix4x4 WorldMatrix { get; private set; } = Matrix4x4.Identity;
@@ -34,6 +42,12 @@ namespace Rift.RenderSystem.Buffers
         private Vector3 _cameraTarget = new Vector3(0, 0, 0);
         private Vector3 _cameraUp = Vector3.UnitY;
         private float _cameraSpeed = 10.0f;
+
+        private float _shakeIntensity = 0.7f;
+        private float _shakeDuration = 1f;
+        private float _shakeTimer = 1f; // in seconds
+
+        private Random _rng = new Random();
 
         private float _aspectRatio;
         public CameraBuffer(ID3D11Device device, float aspectRatio)
@@ -62,13 +76,24 @@ namespace Rift.RenderSystem.Buffers
 
             WorldMatrix = Matrix4x4.Identity;
 
-            UpdateCameraBuffer(DX11Params.Singleton.Context);
+            //UpdateCameraBuffer(DX11Params.Singleton.Context);
         }
 
-        public void UpdateCameraBuffer(ID3D11DeviceContext context)
+        public void UpdateCameraBuffer(GameTime gameTime, ID3D11DeviceContext context)
         {
+            Vector3 finalCameraPosition = CameraPosition;
 
-            ViewMatrix = Matrix4x4.CreateLookAt(CameraPosition, _cameraTarget, _cameraUp);
+            if (_shakeTimer < _shakeDuration)
+            {
+                float offsetX = ((float)_rng.NextDouble() * 2 - 1) * _shakeIntensity;
+                float offsetY = ((float)_rng.NextDouble() * 2 - 1) * _shakeIntensity;
+                float offsetZ = ((float)_rng.NextDouble() * 2 - 1) * _shakeIntensity;
+
+                finalCameraPosition += new Vector3(offsetX, offsetY, offsetZ);
+                _shakeTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            }
+
+            ViewMatrix = Matrix4x4.CreateLookAt(finalCameraPosition, _cameraTarget, _cameraUp);
             Matrix4x4.Invert(ViewMatrix, out var camWorld);
             CameraWorldMatrix = camWorld;
 
@@ -79,13 +104,12 @@ namespace Rift.RenderSystem.Buffers
                 100f
             );
 
-
             Matrix4x4 viewProjection = Matrix4x4.Transpose(ViewMatrix * ProjectionMatrix);
             Matrix4x4 cameraWorld = Matrix4x4.Transpose(CameraWorldMatrix);
 
             BufferManager.Singleton.UpdateConstantBuffer(context, "cameraProjection", viewProjection);
             BufferManager.Singleton.UpdateConstantBuffer(context, "cameraWorld", cameraWorld);
-            BufferManager.Singleton.UpdateConstantBuffer(context, "cameraPosition", new Vector4(CameraPosition, 0));
+            BufferManager.Singleton.UpdateConstantBuffer(context, "cameraPosition", new Vector4(finalCameraPosition, 0));
         }
 
         private void InitializeConstantBuffer(ID3D11Device device)
@@ -102,6 +126,13 @@ namespace Rift.RenderSystem.Buffers
             BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "cameraProjection", bufferDesc);
             BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "cameraWorld", bufferDesc);
             BufferManager.Singleton.createConstantBuffer<Vector4>(device, "cameraPosition", bufferDesc); // bytewidth must be aligned
+        }
+
+        public void ShakeCameraEffect(float intensity, float duration)
+        {
+            _shakeIntensity = intensity;
+            _shakeDuration = duration;
+            _shakeTimer = 0f;
         }
     }
 }

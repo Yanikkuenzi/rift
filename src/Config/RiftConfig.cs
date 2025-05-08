@@ -55,7 +55,7 @@ namespace Rift.Config
         {
             // Number of seconds an item stays on the map before it disappears
             public static float DefaultItemDuration = 30.0f;
-            public static float TerrainDropChance = 1f; // Chance of dropping an item when terrain is destroyed
+            public static float TerrainDropChance = 0.3f; // Chance of dropping an item when terrain is destroyed
 
             public static class Coal
             {
@@ -153,6 +153,9 @@ namespace Rift.Config
             //public static float ThrowHeight = 4.0f; // How fast does the target move while aiming
             public static float LaunchSpeed = 30.0f; // How fast does the bomb fly
 
+            public static float CameraShakeDuration = 0.5f; // Duration of the camera shake effect
+            public static float CameraShakeIntensity = 0.5f; // Intensity of the camera shake effect
+
         }
 
         public static class Audio
@@ -201,7 +204,7 @@ namespace Rift.Config
             public static bool skyBoxEnabled = true;
             public static uint shadowMapResolution = 512;
             public static uint screenWidthDefault = 1920;
-            public static uint screenHeightDefault = 1080;
+            public static uint screenHeightDefault = 1000;
             public static uint materialTextureHeight = 512;
             public static uint materialTextureWidth = 512;
             public static uint materialTextureMipLevels = 1;
