@@ -81,6 +81,13 @@
             "AddToArray": false
         },
         {
+            "Key": "UIFStartGame",
+            "Path": "UIFStartGame.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
             "Key": "TUT1Mov",
             "Path": "TUT1Mov.dds",
             "Type": "dds",

@@ -57,20 +57,26 @@ public class StartMenu : IScreenBase
         ImGui.SetNextWindowPos(new Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
         ImGui.SetNextWindowSize(new Vector2(windowWidth, windowHeight));
         
-        // Set transparent button styling and remove all possible outlines/borders
+        // Critical: Set the outline size to zero BEFORE creating the window
+        // This includes all borders, outlines, and frames
+        ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0.0f);
+        ImGui.PushStyleVar(ImGuiStyleVar.ChildBorderSize, 0.0f);
+        ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0.0f);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0.0f);
+        ImGui.PushStyleVar(ImGuiStyleVar.TabBorderSize, 0.0f);
+
+        // Set transparent button styling
         ImGui.PushStyleColor(ImGuiCol.Button, new Vector4(0, 0, 0, 0));  
         ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4(0, 0, 0, 0));  
         ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4(0, 0, 0, 0));
+        
+        // Make all possible borders transparent
         ImGui.PushStyleColor(ImGuiCol.Border, new Vector4(0, 0, 0, 0));
         ImGui.PushStyleColor(ImGuiCol.BorderShadow, new Vector4(0, 0, 0, 0));
-        
-        // Remove all frame styling
-        ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0.0f);
-        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(0, 0));
-        
+
         if (ImGui.Begin("StartMenu", windowFlags))
         {
-            // Handle navigation input
+            // Handle navigation
             HandleNavigation();
             
             // Draw all menu buttons
@@ -80,9 +86,9 @@ public class StartMenu : IScreenBase
             ImGui.End();
         }
 
-        // Pop all the style settings
+        // Pop all style modifications
         ImGui.PopStyleColor(5);
-        ImGui.PopStyleVar(2);
+        ImGui.PopStyleVar(5);
     }
 
     private void HandleNavigation()
@@ -180,7 +186,7 @@ public class StartMenu : IScreenBase
         switch (option)
         {
             case MenuOption.StartGame:
-                return isFocused ? "UISettings" : "UIStartGame";
+                return isFocused ? "UIFStartGame" : "UIStartGame";
                 
             case MenuOption.Tutorial:
                 return isFocused ? "UISettings" : "UITutorial";
