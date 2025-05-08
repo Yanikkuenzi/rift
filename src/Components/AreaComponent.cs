@@ -636,6 +636,7 @@ namespace Rift.Components
 
 
         }
+
         private void InitializeMiddleArea()
         {
             RenderComponent altarRenderComponent = new RenderComponent(
@@ -734,14 +735,15 @@ namespace Rift.Components
         public void CreateEffectStations()
         {
             Entity effectStation = _world.CreateEntity();
-            Vector3 effectStationPos = _itemGrid.PlaceEntity(effectStation, _itemGrid.Rows - 2, _area_type == Areas.Water ? (int)(_itemGrid.Cols / 2f - 2f) : (int)(_itemGrid.Cols / 2f + 1)).Item2 + Vector3.UnitY;
+            //Vector3 effectStationPos = _itemGrid.PlaceEntity(effectStation, _itemGrid.Rows - 2, _area_type == Areas.Water ? (int)(_itemGrid.Cols / 2f - 2f) : (int)(_itemGrid.Cols / 2f + 1)).Item2 + Vector3.UnitY;
 
+            Vector3 effectStationPos = _itemGrid.GetCoordinates(20, 15);
             // This is hella nasty but there is a bug in the itemgrid system that fuckes up the positioning
             // In a perfect world, I would've fixed the bug but here we are...
             effectStationPos.Z *= 2.5f;
 
             TransformComponent effectStationTransformComponent = new TransformComponent(
-                effectStationPos,
+                effectStationPos + _position_offest,
                 Matrix.Identity,
                 new Vector3(1)
             );
