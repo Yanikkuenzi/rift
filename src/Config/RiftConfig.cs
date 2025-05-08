@@ -44,6 +44,8 @@ namespace Rift.Config
 
             // for now 1 simple value, might add new ones depending on items
             public static float craftingDuration = 10f;
+
+            public static float bombCraftingDuration = 6f;
         }
 
 

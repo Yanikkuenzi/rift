@@ -243,11 +243,19 @@ namespace Rift.Components.FiniteStateMachines
                 timePassed *= GameConfig.Effects.CraftingSpeedMultiplier;
             
             _craftingTimer += timePassed;
-
-            // If crafting done, change to finished state
-            if (_craftingTimer >= GameConfig.Forge.craftingDuration)
-            {
-                Fire(ForgeTrigger.PutItem);
+            
+            if (Forge == Enums.ForgeTypes.BasicForge) {
+                 // If crafting done, change to finished state
+                if (_craftingTimer >= GameConfig.Forge.craftingDuration)
+                {
+                    Fire(ForgeTrigger.PutItem);
+                }
+            } else {
+                // If crafting done, change to finished state
+                if (_craftingTimer >= GameConfig.Forge.bombCraftingDuration)
+                {
+                    Fire(ForgeTrigger.PutItem);
+                }
             }
         }
 
