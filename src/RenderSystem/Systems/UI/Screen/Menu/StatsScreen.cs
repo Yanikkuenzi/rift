@@ -3,8 +3,6 @@ using Microsoft.Xna.Framework;
 using Rift.Components.FiniteStateMachines;
 using Rift.RenderSystem.Utils;
 
-
-using Rift.Components.FiniteStateMachines;
 public class StatsScreen : IScreenBase{
 
     

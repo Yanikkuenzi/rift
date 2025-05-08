@@ -3,6 +3,8 @@ using Microsoft.Xna.Framework;
 using Rift.Config;
 using Rift.Components.FiniteStateMachines;
 using Rift.RenderSystem.Utils;
+using Rift.Loaders;
+using Vector2 = System.Numerics.Vector2;
 public class VictoryScreen : IScreenBase{
 
     private EGameState _winner;
@@ -19,6 +21,15 @@ public class VictoryScreen : IScreenBase{
     
     ImGui.SetNextWindowPos(new System.Numerics.Vector2(0, 0));
     ImGui.SetNextWindowSize(windowSize);
+    var backgroundTex = AssetLoader.Singleton.GetImGuiPointer("BackgroundMain");
+    float screenWidth = DX11Params.Singleton.Width; 
+    float screenHeight = DX11Params.Singleton.Height;
+
+    ImGui.GetBackgroundDrawList().AddImage(
+            backgroundTex,
+            new Vector2(0, 0), // Top-left corner
+            new Vector2(screenWidth, screenHeight) // Bottom-right corner
+    );
     
     var windowFlags = ImGuiWindowFlags.NoTitleBar | 
                       ImGuiWindowFlags.NoResize | 
