@@ -112,6 +112,16 @@ public struct CustomNarrowPhaseCallbacks : INarrowPhaseCallbacks
                 SpringSettings = new SpringSettings(30, 1)
             };
         }
+        else if ((typeA == PhysicsObjectType.Terrain && typeB != PhysicsObjectType.Terrain) || (typeB == PhysicsObjectType.Terrain && typeA != PhysicsObjectType.Terrain))
+        {
+            // Collision for Player
+            pairMaterial = new PairMaterialProperties
+            {
+                FrictionCoefficient = 0.001f,
+                MaximumRecoveryVelocity = 0f,
+                SpringSettings = new SpringSettings(30, 2)
+            };
+        }
         else
         {
             //Logger.Aimen("Physics").Information("DEFAULT FRICTION");
@@ -124,8 +134,7 @@ public struct CustomNarrowPhaseCallbacks : INarrowPhaseCallbacks
             };
         }
 
-
-        return true; ;
+        return true;
     }
 
     public void Dispose()

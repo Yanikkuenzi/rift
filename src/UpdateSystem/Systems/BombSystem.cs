@@ -188,7 +188,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     var terrainFSM = nearbyEntity.entity.Get<TerrainStateMachineComponent>();
                     terrainFSM.Fire(TerrainTrigger.Destroy);
-                    //Logger.Aimen("Bomb").Information($"Terrain Destroyed!");
+                    Logger.Aimen("Bomb").Information($"Terrain Destroyed!");
                 }
             }
 

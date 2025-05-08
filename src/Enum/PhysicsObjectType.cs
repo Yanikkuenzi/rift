@@ -15,4 +15,5 @@ public enum PhysicsObjectType
     Particle = 10,
     FloatingObject = 11,
     Deposit = 12,
+    Terrain = 13,
 }
