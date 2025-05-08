@@ -16,6 +16,7 @@ using System.Collections.Generic;
 
 using Vector2 = System.Numerics.Vector2;
 using Rift.Loaders;
+using Rift.Enums;
 using Assimp;
 
 public static class EntityFactory
@@ -173,7 +174,7 @@ public static class EntityFactory
 
     }
 
-    public static Entity CreateBomb(Vector3 position, Matrix4x4 rotation, Vector3 scale, Rift.Enums.BombTypes bombType, RenderComponent renderComponent)
+    public static Entity CreateBomb(Vector3 position, Matrix4x4 rotation, Vector3 scale, BombTypes bombType, RenderComponent renderComponent, Teams team)
     {
         string physicsShapeKey = "bomb";
         Logger.Yanik("Bomb").Information($"Create bomb entity at {position} with scale {scale}");
@@ -190,10 +191,11 @@ public static class EntityFactory
         var targetEntity = CreateEmptyEntity();
         // Initialize target at the center of the map
         var targetComponent = new TargetComponent();
-        var targetTransformComponent = new TransformComponent(Vector3.UnitY, Matrix4x4.Identity, new Vector3(10f, .1f, 10f));
+        var targetTransformComponent = new TransformComponent(Vector3.UnitY*1.25f, Matrix4x4.Identity, new Vector3(9f, 1f, 9f));
         var targetMovementComponent = new MovementComponent(GameConfig.Bomb.AimingSpeed);
-        var targetRenderComponent = new RenderComponent("cube", "MatBlinn");
-        var targetInstanceRenderComponent = new RenderInstanceComponent(targetRenderComponent, "Red");
+        var targetRenderComponent = new RenderComponent("bullseye", "MatBlinn");
+        var targetInstanceRenderComponent = new RenderInstanceComponent(targetRenderComponent, "VividBlue");
+        if (team == Teams.FireTeam) targetInstanceRenderComponent = new RenderInstanceComponent(targetRenderComponent, "VividRed");
         targetInstanceRenderComponent.IsVisible = false;
         var targetRenderKey = new RenderKeyComponent();
         targetRenderKey.renderComponent = targetRenderComponent;

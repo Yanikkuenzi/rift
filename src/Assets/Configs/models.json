@@ -458,6 +458,12 @@
         "Path": "stunned.obj",
         "Animation": false,
         "Skeletal": false
+      },
+      { 
+        "Key": "bullseye",
+        "Path": "bullseye.obj",
+        "Animation": false,
+        "Skeletal": false
       }
       
 

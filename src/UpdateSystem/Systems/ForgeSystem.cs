@@ -246,7 +246,8 @@ namespace Rift.UpdateSystem.Systems
                         Matrix.Identity,
                         new Vector3(0.7f),
                         Enums.BombTypes.StandardBomb,
-                        renderComponent
+                        renderComponent,
+                        forge.Team
                     );
                     // Prevent item from being picked up without interacting with forge
                     BombStateMachineComponent craftedBombFSM = craftedBomb.Get<BombStateMachineComponent>();
