@@ -341,26 +341,36 @@ namespace Rift.UpdateSystem.Systems
 
             //float progressCoal = (float)(stateMachine._coalTimer / GameConfig.Forge.heatDuration);
             float progressCrafting = (float)(stateMachine._craftingTimer / GameConfig.Forge.craftingDuration);
+            float bombProgressCrafting = (float)(stateMachine._craftingTimer / GameConfig.Forge.bombCraftingDuration);
+
 
             //progressCoal = Math.Clamp(progressCoal, 0f, 1f);
             progressCrafting = Math.Clamp(progressCrafting, 0f, 1f);
+            bombProgressCrafting = Math.Clamp(bombProgressCrafting, 0f, 1f);
 
             // Inverted row index
             //int frameCoal = totalFramesCoal - (int)(progressCoal * totalFramesCoal);
 
             // Normal row index
             int frameCrafting = (int)(progressCrafting * totalFramesCrafting);
+            int bombFrameCrafting = (int)(bombProgressCrafting* totalFramesCrafting);
 
             //frameCoal = Math.Clamp(frameCoal, 1, totalFramesCoal);
             frameCrafting = Math.Clamp(frameCrafting, 0, totalFramesCrafting - 1);
+            bombFrameCrafting = Math.Clamp(bombFrameCrafting, 0, totalFramesCrafting - 1);
 
             // Set up both timers 
             if (stateMachine.CurrentState == ForgeState.Cold) {
                 //statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, 0);
                 statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, 0);
             } else {
-                //statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, frameCoal);
-                statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, frameCrafting);
+                if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
+                    //statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, frameCoal);
+                    statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, frameCrafting);
+                } else {
+                    //statusBarComponent.StatusBars[0].SpriteIndex = new Vector2(0, frameCoal);
+                    statusBarComponent.StatusBars[1].SpriteIndex = new Vector2(0, bombFrameCrafting);
+                }
             }
 
             // Set up warm state ore statusbars (currently hard-coded)
