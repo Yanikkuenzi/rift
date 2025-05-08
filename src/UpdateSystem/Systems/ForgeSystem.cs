@@ -366,7 +366,7 @@ namespace Rift.UpdateSystem.Systems
             // Set up warm state ore statusbars (currently hard-coded)
             if (forge.ForgeType == Enums.ForgeTypes.BasicForge) {
                 if (forge.IsItemBufferEmpty()) {
-                    statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
+                    statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 0);
                     statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 1);
                     statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 2);
                 } else if (!forge.IsItemBufferFull()) {
@@ -394,10 +394,10 @@ namespace Rift.UpdateSystem.Systems
             } else {
                 if (forge.IsItemBufferEmpty()) {
                     //statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
-                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 3);
+                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 0);
                     //statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 4);
                 } else {
-                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(0, 3);
+                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(0, 0);
 
                     /*var ore = forge.HasItem(Enums.ItemTypes.Iron)        ? Enums.ItemTypes.Iron
                             : forge.HasItem(Enums.ItemTypes.CrystalWeak)   ? Enums.ItemTypes.CrystalWeak
@@ -435,23 +435,23 @@ namespace Rift.UpdateSystem.Systems
             switch (ore)
             {
                 case Enums.ItemTypes.Iron:
-                    return ( new Vector2(0, 3),
+                    return ( new Vector2(0, 0),
                             new Vector2(1, 1),
                             new Vector2(1, 2) );
 
                 case Enums.ItemTypes.CrystalWeak:
                     return ( new Vector2(0, 1),
-                            new Vector2(1, 3),
-                            new Vector2(1, 3) );
+                            new Vector2(1, 0),
+                            new Vector2(1, 0) );
 
                 case Enums.ItemTypes.CrystalStrong:
                     return ( new Vector2(0, 2),
-                            new Vector2(1, 3),
-                            new Vector2(1, 3) );
+                            new Vector2(1, 0),
+                            new Vector2(1, 0) );
 
                 default:
                     // fallback to “cold” icons if somehow no ore
-                    return ( new Vector2(1, 3),
+                    return ( new Vector2(1, 0),
                             new Vector2(1, 2),
                             new Vector2(1, 2) );
             }
@@ -463,23 +463,23 @@ namespace Rift.UpdateSystem.Systems
             switch (ore)
             {
                 case Enums.ItemTypes.Iron:
-                    return ( new Vector2(0, 3),
+                    return ( new Vector2(0, 0),
                             new Vector2(1, 1),
                             new Vector2(1, 4) );
 
                 case Enums.ItemTypes.CrystalWeak:
                     return ( new Vector2(0, 1),
-                            new Vector2(1, 3),
-                            new Vector2(1, 3) );
+                            new Vector2(1, 0),
+                            new Vector2(1, 0) );
 
                 case Enums.ItemTypes.Diamond:
                     return ( new Vector2(0, 4),
-                            new Vector2(1, 3),
-                            new Vector2(1, 3) );
+                            new Vector2(1, 0),
+                            new Vector2(1, 0) );
 
                 default:
                     // fallback to “cold” icons if somehow no ore
-                    return ( new Vector2(1, 3),
+                    return ( new Vector2(1, 0),
                             new Vector2(1, 1),
                             new Vector2(1, 1) );
             }
@@ -489,7 +489,7 @@ namespace Rift.UpdateSystem.Systems
         {
             return oreType switch
             {
-                Enums.ItemTypes.Iron          => new Vector2(0, 3),
+                Enums.ItemTypes.Iron          => new Vector2(0, 0),
                 Enums.ItemTypes.CrystalWeak   => new Vector2(0, 1),
                 Enums.ItemTypes.CrystalStrong => new Vector2(0, 2),
                 Enums.ItemTypes.Diamond       => new Vector2(0, 4),
