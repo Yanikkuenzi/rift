@@ -6,7 +6,11 @@ using Rift.Components;
 using Rift.Components.FiniteStateMachines;
 using Vector3 = System.Numerics.Vector3;
 using Matrix = System.Numerics.Matrix4x4;
+using Quaternion = System.Numerics.Quaternion;
+
 using Rift.Components.Render;
+using Rift.RenderSystem.Buffers;
+using Rift.Config;
 
 
 
@@ -37,9 +41,13 @@ namespace Rift.UpdateSystem.Systems
             {
                 if (!entity.IsAlive) continue;
                 var stateMachine = entity.Get<TerrainStateMachineComponent>();
+                var statemachine = entity.Get<TerrainStateMachineComponent>();
                 var terrainComponent = entity.Get<TerrainComponent>();
                 var transformComponent = entity.Get<TransformComponent>();
+
+                statemachine.UpdateState(gameTime, entity);
                 //terrainComponent.UpdateTerrain(dt, transform.Position);
+
                 if (stateMachine.CurrentState == TerrainState.Destroyed)
                 {
                     //Logger.Aimen("Terrain").Information("Destroying terrain");
@@ -76,8 +84,24 @@ namespace Rift.UpdateSystem.Systems
                             throw new Exception($"Failed to place item {itemType} at {transformComponent.Position} in area {area._area_type}");
                         }
                     }
+                }
 
+                if (stateMachine.convertToStatic)
+                {
+                    PhysicsSimulation physicsSimulation = PhysicsSimulation.Singleton;
 
+                    if (entity.Has<DynamicPhysicsComponent>())
+                    {
+                        physicsSimulation.RemoveDynamicPhysicsEntity(entity);
+                        entity.Remove<MovementComponent>();
+                    }
+                    transformComponent.Update(new Vector3(transformComponent.Position.X, 1.0f, transformComponent.Position.Z));
+                    physicsSimulation.AddStaticEntity(entity, "terrainBox", new Vector3(transformComponent.Position.X, 1.0f, transformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+
+                    var camera = CameraBuffer.Singleton;
+                    camera.ShakeCameraEffect(GameConfig.Bomb.CameraShakeIntensity, GameConfig.Bomb.CameraShakeDuration);
+
+                    stateMachine.convertToStatic = false;
                 }
 
             }

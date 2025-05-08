@@ -317,6 +317,7 @@ namespace Rift.UpdateSystem.Systems
             transform.Update(newPosition); // Reset position to a safe location
             bodyReference.Pose.Position = transform.Position; // Update physics body position
             movement.Velocity = Vector3.Zero; // Reset velocity
+            bodyReference.Velocity.Linear = Vector3.Zero; // Reset physics body velocity
         }
     }
 

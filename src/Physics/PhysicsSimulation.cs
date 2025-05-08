@@ -48,7 +48,7 @@ public class PhysicsSimulation
     {
     }
     public Simulation PhysicsSim;
-    private BufferPool _bufferPool;
+    public BufferPool _bufferPool;
 
     private CustomPoseIntegratorCallbacks _customPoseIntegratorCallbacks;
     private CustomNarrowPhaseCallbacks _customNarrowPhaseCallbacks;
@@ -107,6 +107,11 @@ public class PhysicsSimulation
         {
             CollidableDescriptionValue = 5f; // Because bombs can be fast, we need to set a higher value for the collision detection.
             inverseMass = 1.0f / 1f; // Bombs are lighter than the player, so we need to set a lower value for the mass.
+        }
+        else if (shapeKey == "character")
+        {
+            CollidableDescriptionValue = 1f; // Because the player is slow, we need to set a lower value for the collision detection.
+            inverseMass = 1.0f / 1f; // The player is heavier than the bombs, so we need to set a higher value for the mass.
         }
         // Create a dynamic body using the preloaded shape
         BodyDescription bodyDescription = BodyDescription.CreateDynamic(
@@ -178,23 +183,21 @@ public class PhysicsSimulation
     }
 
     // This method also adds a static entity, but hitbox is a mesh, not a box.
-    public StaticHandle AddStaticMeshEntity(Entity entity, string shapeKey, Vector3 startPosition, Quaternion startRotation, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
+    public StaticHandle AddStaticMeshEntity(Entity entity, string shapeKey, string modelName, Vector3 startPosition, Quaternion startRotation, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
     {
 
-        var vertices = ModelLoader.Singleton.GetVertices("altar");
-        var indices = ModelLoader.Singleton.GetFaceIndices("altar");
+        var vertices = ModelLoader.Singleton.GetVertices(modelName);
+        var indices = ModelLoader.Singleton.GetFaceIndices(modelName);
 
         Mesh meshCollider = MeshHitboxUtils.CreateMeshCollider(vertices, indices, _bufferPool);
 
         // this will be moved, currently testing with alter hitbox
         if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
         {
-            AddShape("altarBox", meshCollider);
-
-            //throw new Exception($"Shape '{shapeKey}' not found in cache!");
+            AddShape(shapeKey, meshCollider);
         }
 
-        shapeIndex = _shapeIndexCache["altarBox"];
+        shapeIndex = _shapeIndexCache[shapeKey];
 
         Logger.Aimen("Hitbox").Information($"Shape '{shapeIndex}' found in cache!");
 
