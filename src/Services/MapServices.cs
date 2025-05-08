@@ -221,7 +221,7 @@ public class MapServices
         AreaComponent.WaterAreaInstance.InitializeArea();
         AreaComponent.MiddleAreaInstance.InitializeArea();
 
-        AddBoundary();
+        //AddBoundary();
         AddLightening();
     }
 

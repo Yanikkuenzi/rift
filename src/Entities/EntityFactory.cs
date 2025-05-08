@@ -62,6 +62,7 @@ public static class EntityFactory
         var movementComponent = new MovementComponent(GameConfig.Player.BaseMovementSpeed);
         var stateMachineComponent = new PlayerStateMachineComponent(entity, characterComponent);
         var speedStateMachineComponent = new PlayerSpeedStateMachineComponent();
+        var fallingStateMachineComponent = new PlayerFallingStateMachineComponent();
         stateMachineComponent.animationRuntime = animationComponent;
         speedStateMachineComponent.animationRuntime = animationComponent;
         if (isGamePad)
@@ -95,6 +96,7 @@ public static class EntityFactory
         entity.Set(characterComponent);
         entity.Set(animationComponent);
         entity.Set(speedStateMachineComponent);
+        entity.Set(fallingStateMachineComponent);
 
         if (team == Teams.FireTeam) SetHaloEffect(entity, true, new Vector3(1.0f, 0.5f, 0.3f), 1.0f, 2.0f, false);
         else if (team == Teams.WaterTeam) SetHaloEffect(entity, true, new Vector3(0.3f, 0.5f, 1.0f), 1.0f, 2.0f, false);
@@ -191,7 +193,7 @@ public static class EntityFactory
         var targetEntity = CreateEmptyEntity();
         // Initialize target at the center of the map
         var targetComponent = new TargetComponent();
-        var targetTransformComponent = new TransformComponent(Vector3.UnitY*1.25f, Matrix4x4.Identity, new Vector3(9f, 1f, 9f));
+        var targetTransformComponent = new TransformComponent(Vector3.UnitY * 1.25f, Matrix4x4.Identity, new Vector3(9f, 1f, 9f));
         var targetMovementComponent = new MovementComponent(GameConfig.Bomb.AimingSpeed);
         var targetRenderComponent = new RenderComponent("bullseye", "MatBlinn");
         var targetInstanceRenderComponent = new RenderInstanceComponent(targetRenderComponent, "VividBlue");

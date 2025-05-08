@@ -42,7 +42,7 @@ namespace Rift.UpdateSystem.Systems
                 //terrainComponent.UpdateTerrain(dt, transform.Position);
                 if (stateMachine.CurrentState == TerrainState.Destroyed)
                 {
-                    Logger.Aimen("Terrain").Information("Destroying terrain");
+                    //Logger.Aimen("Terrain").Information("Destroying terrain");
                     EntityFactory.DestroyTerrain(entity);
 
                     if (terrainComponent.TerrainType == Enums.Terrain.HasItem)

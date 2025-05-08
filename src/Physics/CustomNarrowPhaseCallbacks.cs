@@ -95,7 +95,7 @@ public struct CustomNarrowPhaseCallbacks : INarrowPhaseCallbacks
             //Logger.Aimen("Physics").Information("BOMB FRICTION");
             pairMaterial = new PairMaterialProperties
             {
-                FrictionCoefficient = 6f,
+                FrictionCoefficient = 10f,
                 MaximumRecoveryVelocity = 10f,
                 SpringSettings = new SpringSettings(30, 1)
             };

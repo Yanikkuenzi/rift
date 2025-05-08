@@ -101,11 +101,11 @@ public class PhysicsSimulation
             throw new Exception($"Shape '{shapeKey}' not found in cache!");
         }
 
-        var CollidableDescriptionValue = 0.01f;
+        var CollidableDescriptionValue = 1f;
         var inverseMass = 1.0f;
         if (shapeKey == "bomb")
         {
-            CollidableDescriptionValue = 1f; // Because bombs can be fast, we need to set a higher value for the collision detection.
+            CollidableDescriptionValue = 5f; // Because bombs can be fast, we need to set a higher value for the collision detection.
             inverseMass = 1.0f / 1f; // Bombs are lighter than the player, so we need to set a lower value for the mass.
         }
         // Create a dynamic body using the preloaded shape
