@@ -114,6 +114,7 @@ namespace Rift.UpdateSystem.Systems
             Teams team = characterComponent.Team;
             PlayerStateMachineComponent playerFSMComponent = character.Get<PlayerStateMachineComponent>();
             bool depositedSmallOrb = itemComponent.ItemType == ItemTypes.OrbSmall;
+            HUDDataCollector.Singleton.TrackEffects(characterComponent, depositedSmallOrb);
 
             ApplyEffect(GetEffectType(depositedSmallOrb), character);
 

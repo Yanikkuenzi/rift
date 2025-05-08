@@ -6,7 +6,7 @@ using Rift.RenderSystem.Utils;
 using Vector2 = System.Numerics.Vector2;
 using Vector4 = System.Numerics.Vector4;
 using Rift.Loaders;
-using Rift.Loaders;
+
 using Rift.AudioSystem;
 public class RestartScreen : IScreenBase{
 

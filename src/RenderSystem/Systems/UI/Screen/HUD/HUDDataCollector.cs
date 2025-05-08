@@ -2,6 +2,37 @@
 // This is i cheaky class for the Demo, find a better way to gather the data
 // of things we want to display
 using System;
+using DefaultEcs;
+using Rift.Components;
+using Rift.UpdateSystem.Systems;
+using Rift.Enums;
+using Rift.Config;
+
+
+
+public class PlayerStats {
+    public string Name;
+    public int BombsThrown;
+    public int BombsHit;
+    public int SmallOrbs;
+    public int LargeOrbs;
+    public int SmallEffects;
+    public int LargeEffects;
+    public int Stunned; 
+    public PlayerStats(string name) {
+        Name = name;
+        BombsThrown = 0;
+        BombsHit = 0;
+        Stunned = 0;
+        SmallOrbs = 0;
+        LargeOrbs = 0;
+        SmallEffects = 0;
+        LargeEffects = 0;
+    }
+
+  
+}
+
 
 public class HUDDataCollector{
 
@@ -10,74 +41,102 @@ public class HUDDataCollector{
     public int FireProgress = 0;
     public int WaterProgress = 0;
 
-    public int BombsCraftedWaterTeam = 0;
 
-    public int BombsCraftedFireTeam = 0; 
 
-    public int SmallOrbFireTeam = 0;
-
-    public int SmallOrbWaterTeam = 0;
-
-    public int LargeOrbFireTeam = 0;
-
-    public int LargeOrbWaterTeam = 0;
+    public PlayerStats[] PlayerStatsArray = new PlayerStats[4];
 
      public static HUDDataCollector Singleton{
             get{
                 if (_instance == null){
-                    throw new System.Exception("GBuffer not Initialized");
+                    _instance = new HUDDataCollector();
                 }
                 return _instance;
             }
         }
 
-        private HUDDataCollector(){
+         private HUDDataCollector() {
+        for (int i = 0; i < PlayerStatsArray.Length; i++) {
+            PlayerStatsArray[i] = new PlayerStats($"Player {i + 1}");
         }
+    }
 
+       
+        private PlayerStats findPlayerStats(CharacterComponent characterComponent){
+            switch (characterComponent.Name){
+                case "Player1":
+                    return PlayerStatsArray[0];
+                case "Player2":
+                    return PlayerStatsArray[1];
+                case "Player3":
+                    return PlayerStatsArray[2];
+                case "Player4":
+                    return PlayerStatsArray[3];
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+        }
         public void UpdateFireProgress(int amount) {
-            FireProgress += amount;;
+        FireProgress += amount;
         }
 
         public void UpdateWaterProgress(int amount) {
             WaterProgress += amount;
         }
 
-        public void TrackBombsCrafted(Rift.Enums.Teams team){
-
+        public void TrackSmallOrbs(CharacterComponent characterComponent){
+            PlayerStats playerStats = findPlayerStats(characterComponent);
+            playerStats.SmallOrbs += GameConfig.Crystal.WeakPoints;
         }
 
-        public void TrackSmallOrbs(Rift.Enums.Teams team){
-            if(team == Rift.Enums.Teams.FireTeam){
-                SmallOrbFireTeam++;
-            }
-            else{
-                SmallOrbWaterTeam++;
-            }
+        public void TrackLargeOrbs(CharacterComponent characterComponent){
+            PlayerStats playerStats = findPlayerStats(characterComponent);
+            playerStats.LargeOrbs += GameConfig.Crystal.StrongPoints;
+        }
+        public void TrackStunned(CharacterComponent characterComponent){
+            PlayerStats playerStats = findPlayerStats(characterComponent);
+            playerStats.Stunned++;
+        }
+        public void TrackBombsThrown(CharacterComponent characterComponent){
+            PlayerStats playerStats = findPlayerStats(characterComponent);
+            playerStats.BombsThrown++;
         }
 
-        public void TrackLargeOrbs(Rift.Enums.Teams team){
-            if(team == Rift.Enums.Teams.FireTeam){
-                LargeOrbFireTeam++;
+        public void TrackBombsHit(CharacterComponent characterComponent){
+            PlayerStats playerStats = findPlayerStats(characterComponent);
+            playerStats.BombsHit++;
+        }
+
+        public void TrackEffects(CharacterComponent characterComponent, bool isSmallEffect){
+            if (isSmallEffect){
+                TrackSmallEffects(characterComponent);
+            }else{
+                TrackLargeEffects(characterComponent);
             }
-            else{
-                LargeOrbWaterTeam++;
-            }
+        }
+        public void TrackSmallEffects(CharacterComponent characterComponent){
+            PlayerStats playerStats = findPlayerStats(characterComponent);
+            playerStats.SmallEffects++;
+        }
+
+        public void TrackLargeEffects(CharacterComponent characterComponent){
+            PlayerStats playerStats = findPlayerStats(characterComponent);
+            playerStats.LargeEffects++;
         }
 
         public void Reset(){
-        
         FireProgress = 0;
         WaterProgress = 0;
-        
-        BombsCraftedWaterTeam = 0;
-        BombsCraftedFireTeam = 0; 
-        
-        SmallOrbFireTeam = 0;
-        SmallOrbWaterTeam = 0;
-        
-        LargeOrbFireTeam = 0;
-        LargeOrbWaterTeam = 0;
 
-        }
+        foreach (var playerStats in PlayerStatsArray) {
+            playerStats.BombsThrown = 0;
+            playerStats.BombsHit = 0;
+            playerStats.Stunned = 0;
+            playerStats.SmallOrbs = 0;
+            playerStats.LargeOrbs = 0;
+            playerStats.SmallEffects = 0;
+            playerStats.LargeEffects = 0;
+    }
+}
+
        
 }

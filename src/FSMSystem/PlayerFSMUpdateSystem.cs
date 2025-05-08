@@ -147,6 +147,7 @@ namespace Rift.UpdateSystem.Systems
             }
             }
 
+
             // Update Controller State
             controller.Update();
             // Update direction of movement component. Here the movement of player is updated
@@ -271,6 +272,7 @@ namespace Rift.UpdateSystem.Systems
             BombComponent bomb = character.Bomb.Value.Get<BombComponent>();
             MovementComponent movement = bomb.TargetEntity.Get<MovementComponent>();
             controller.UpdateAim(movement);
+
         }
     }
 
