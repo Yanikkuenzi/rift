@@ -2,6 +2,9 @@ using ImGuiNET;
 using Microsoft.Xna.Framework;
 using Rift.Components.FiniteStateMachines;
 using Rift.RenderSystem.Utils;
+using System;
+
+
 
 public class StatsScreen : IScreenBase{
 
@@ -30,7 +33,7 @@ public class StatsScreen : IScreenBase{
         
     }
 
-    public void DrawStatsOverlay()
+   public void DrawStatsOverlay()
 {
     ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
                                    ImGuiWindowFlags.NoResize |
@@ -40,25 +43,7 @@ public class StatsScreen : IScreenBase{
 
     float screenWidth = DX11Params.Singleton.Width;
     float screenHeight = DX11Params.Singleton.Height;
-
-    float fontScale = 4f;
-    float lineHeight = 30f * fontScale;
-
-    var stats = HUDDataCollector.Singleton;
-
-    string[] lines = new string[]
-    {
-        $"Fire Progress: {stats.FireProgress}",
-        $"Water Progress: {stats.WaterProgress}",
-        $"Bombs Crafted (Fire): {stats.BombsCraftedFireTeam}",
-        $"Bombs Crafted (Water): {stats.BombsCraftedWaterTeam}",
-        $"Small Orbs (Fire): {stats.SmallOrbFireTeam}",
-        $"Small Orbs (Water): {stats.SmallOrbWaterTeam}",
-        $"Large Orbs (Fire): {stats.LargeOrbFireTeam}",
-        $"Large Orbs (Water): {stats.LargeOrbWaterTeam}",
-    };
-
-    float totalTextHeight = lines.Length * lineHeight;
+    float fontScale = 3.0f;
 
     ImGui.SetNextWindowPos(new System.Numerics.Vector2(0, 0));
     ImGui.SetNextWindowSize(new System.Numerics.Vector2(screenWidth, screenHeight));
@@ -66,22 +51,49 @@ public class StatsScreen : IScreenBase{
 
     ImGui.SetWindowFontScale(fontScale);
 
-    float startY = (screenHeight - totalTextHeight) / 2f;
+    var statsArray = HUDDataCollector.Singleton.PlayerStatsArray;
+    float tableWidth = screenWidth * 0.85f;
+    float centerX = (screenWidth - tableWidth) / 2f;
 
-    for (int i = 0; i < lines.Length; i++)
+    ImGui.SetCursorPos(new System.Numerics.Vector2(centerX, screenHeight * 0.2f));
+
+    if (ImGui.BeginTable("PlayerStatsTable", statsArray.Length, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg, new System.Numerics.Vector2(tableWidth, 0)))
     {
-        string line = lines[i];
-        var textSize = ImGui.CalcTextSize(line); // This already includes scale when using SetWindowFontScale
-        float posX = (screenWidth - textSize.X) / 2f;
-        float posY = startY + i * lineHeight;
+        // Header row - player names
+        ImGui.TableNextRow();
+        for (int i = 0; i < statsArray.Length; i++)
+        {
+            ImGui.TableSetColumnIndex(i);
+            ImGui.Text(statsArray[i].Name);
+        }
 
-        ImGui.SetCursorPos(new System.Numerics.Vector2(posX, posY));
-        ImGui.TextUnformatted(line);
+        void AddRow(string label, Func<PlayerStats, int> statGetter)
+        {
+            ImGui.TableNextRow();
+            for (int i = 0; i < statsArray.Length; i++)
+            {
+                ImGui.TableSetColumnIndex(i);
+                ImGui.Text($"{label}: {statGetter(statsArray[i])}");
+            }
+        }
+
+        // Stats rows
+        //AddRow("Bombs Thrown", ps => ps.BombsThrown);
+        //AddRow("Bombs Hit", ps => ps.BombsHit);
+        AddRow("Small Orbs", ps => ps.SmallOrbs);
+        AddRow("Large Orbs", ps => ps.LargeOrbs);
+        AddRow("Small Effects", ps => ps.SmallEffects);
+        AddRow("Large Effects", ps => ps.LargeEffects);
+        AddRow("Stunned", ps => ps.Stunned);
+
+        ImGui.EndTable();
     }
 
     ImGui.SetWindowFontScale(1.0f);
     ImGui.End();
 }
+
+
 
 
 

@@ -167,6 +167,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     var playerFSM = nearbyEntity.entity.Get<PlayerStateMachineComponent>();
                     playerFSM.Stun();
+                    HUDDataCollector.Singleton.TrackStunned(nearbyEntity.entity.Get<CharacterComponent>());
                     Logger.Aimen("Bomb").Information($"Player stunned!");
                 }
 
@@ -208,6 +209,7 @@ namespace Rift.UpdateSystem.Systems
 
             foreach (var character in nearbyCharacters)
             {
+            
                 // Find direction from bomb to target
                 var targetPosition = character.entity.Get<TransformComponent>().Position;
                 Vector3 pushDirection = Vector3.Normalize(targetPosition - bombPosition);

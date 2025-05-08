@@ -4,6 +4,7 @@ using DefaultEcs;
 using Rift.AudioSystem;
 using Rift.Components.FiniteStateMachines;
 
+
 public class GameState {
 
     private GameStateMachineComponent GameStateFSM;
@@ -70,6 +71,7 @@ public class GameState {
         HUDDataCollector.Singleton.Reset();
         ItemServices.Singleton.DestroyAll();
         MapServices.Singleton.DestroyAll();
+        _instance.TutorialFSM.Fire(TutorialTrigger.SetInactive);
     }
 
     public void DestroyMap(){

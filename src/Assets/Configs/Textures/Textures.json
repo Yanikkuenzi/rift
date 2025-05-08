@@ -32,7 +32,7 @@
             "AddToArray": true
         },
         {
-            "Key": "UIMainMenu",
+            "Key": "UIMainMenu", 
             "Path": "UIMainMenu.dds",
             "Type": "dds",
             "UI": true,
@@ -76,6 +76,69 @@
         {
             "Key": "UITutorial",
             "Path": "UITutorial.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UIStory",
+            "Path": "UIStory.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UIFMainMenu", 
+            "Path": "UIFMainMenu.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UIFQuitGame",
+            "Path": "UIFQuitGame.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UIFRestartGame",
+            "Path": "UIFRestartGame.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UIFResume",
+            "Path": "UIFResume.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UIFSettings",
+            "Path": "UIFSettings.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UIFStartGame",
+            "Path": "UIFStartGame.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UIFTutorial",
+            "Path": "UIFTutorial.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "UIFStory",
+            "Path": "UIFStory.dds",
             "Type": "dds",
             "UI": true,
             "AddToArray": false
