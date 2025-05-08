@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using Rift.Enums;
 using DefaultEcs;
 using Rift.UpdateSystem.Systems;
+using Rift.AudioSystem;
+using Rift.Config;
 
 
 namespace Rift.Components.FiniteStateMachines
@@ -52,6 +54,7 @@ namespace Rift.Components.FiniteStateMachines
                     .Permit(EGameTrigger.StartGame, EGameState.Loading)
                     .OnEntry(() => {
                          Logger.Leroy("Game").Information("Entered Character State");
+                         FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
                          Fire(EGameTrigger.StartGame);});
 
                

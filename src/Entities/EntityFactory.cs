@@ -159,9 +159,9 @@ public static class EntityFactory
         if (itemType == ItemTypes.OrbSmall) SetHaloEffect(entity, true, new Vector3(0.3f, 1.0f, 0.3f), 1.5f, 1.0f);
         if (itemType == ItemTypes.OrbLarge) SetHaloEffect(entity, true, new Vector3(0.5f, 1.0f, 0.5f), 2f, 1.0f);
         if (itemType == ItemTypes.Diamond) SetHaloEffect(entity, true, new Vector3(1.0f, 1.0f, 1.0f), 2.0f, 1.0f);
-        if (itemType == ItemTypes.Coal || itemType == ItemTypes.Iron) SetHaloEffect(entity, true, new Vector3(1.0f, 1.0f, 1.0f), 0.5f, 1.0f);
+        if (itemType == ItemTypes.Coal || itemType == ItemTypes.Iron) SetHaloEffect(entity, true, new Vector3(1.0f, 1.3f, 1.0f), 0.5f, 1.0f);
         if (itemType == ItemTypes.CrystalStrong) SetHaloEffect(entity, true, new Vector3(1.0f, 0.5f, 0.4f), 1.5f, 1.0f);
-        if (itemType == ItemTypes.CrystalWeak) SetHaloEffect(entity, true, new Vector3(0.3f, 0.6f, 0.9f), 1.0f, 1.0f);
+        if (itemType == ItemTypes.CrystalWeak) SetHaloEffect(entity, true, new Vector3(0.3f, 0.6f, 0.9f), 1.3f, 1.0f);
 
 
         var renderKey = new RenderKeyComponent();
@@ -206,14 +206,15 @@ public static class EntityFactory
         targetEntity.Set(targetMovementComponent);
         targetEntity.Set(targetRenderKey);
 
-
-        string material = "SelectiveYellow";
-        if (bombType == BombTypes.RiverBomb) material = "GiantsOrange";
+        var material = "BrightPurple";
+        if (team == Teams.FireTeam) material = "SelectiveYellow";
+        //if (bombType == BombTypes.RiverBomb) material = "GiantsOrange";
 
         var bombEntity = CreateEmptyEntity();
         var transformComponent = new TransformComponent(position, rotation, scale);
         var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
         var itemComponent = new BombComponent(bombType, targetEntity);
+        itemComponent.material = material;
         var stateMachineComponent = new BombStateMachineComponent(itemComponent.CountdownDuration, itemComponent.ExplosionDuration);
         var movementComponent = new MovementComponent();
         var renderKey = new RenderKeyComponent();
@@ -225,8 +226,8 @@ public static class EntityFactory
         bombEntity.Set(stateMachineComponent);
         bombEntity.Set(movementComponent);
         bombEntity.Set(itemComponent);
-        if (bombType == BombTypes.StandardBomb) SetHaloEffect(bombEntity, true, new Vector3(1.0f, 0.9f, 0.0f), 1.0f, 1.0f);
-        else if (bombType == BombTypes.RiverBomb) SetHaloEffect(bombEntity, true, new Vector3(1.0f, 1.0f, 0.3f), 2.0f, 1.0f);
+        if (team == Teams.WaterTeam) SetHaloEffect(bombEntity, true, new Vector3(1.0f, 0.3f, 0.8f), 1.0f, 1.0f);
+        else SetHaloEffect(bombEntity, true, new Vector3(1.0f, 1.0f, 0.3f), 1.0f, 1.0f);
 
         physicsSimulation.AddKinematicEntity(bombEntity, physicsShapeKey, position, CollisionLayerMask.Sensor, PhysicsObjectType.Bomb);
 
@@ -293,7 +294,7 @@ public static class EntityFactory
 
     public static Entity CreateParticle(Vector3 position, Vector3 scale,
                                         Vector3 velocity, float lifetime,
-                                        string material = "DarkGray", bool affectedByGravity = true, string meshkey = "cube")
+                                        string material = "DarkGray", bool affectedByGravity = true, string meshkey = "orb1")
     {
         string physicsShapeKey = "particle";
         var physicsSimulation = PhysicsSimulation.Singleton;

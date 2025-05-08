@@ -42,7 +42,7 @@ namespace Rift.UpdateSystem.Systems
             var renderInstance = entity.Get<RenderInstanceComponent>();
 
             bombFsm.UpdateState(gameTime);
-            
+            /**
             if (bomb.BombType == Enums.BombTypes.StandardBomb)
             {
                 if (bombFsm.IsCountdownActive)
@@ -53,19 +53,8 @@ namespace Rift.UpdateSystem.Systems
                 {
                     renderInstance.changeMaterial("SelectiveYellow");
                 }
-            }
+            }**/
 
-            if (bomb.BombType == Enums.BombTypes.RiverBomb)
-            {
-                if (bombFsm.IsCountdownActive)
-                {
-                    renderInstance.changeMaterial("VividRed");
-                }
-                else
-                {
-                    renderInstance.changeMaterial("GiantsOrange");
-                }
-            }
 
             // Hide the target, only show it when aiming
             bomb.TargetEntity.Get<RenderInstanceComponent>().IsVisible = false;
@@ -94,6 +83,7 @@ namespace Rift.UpdateSystem.Systems
                         if (bomb.BombType == Enums.BombTypes.StandardBomb)
                         {
                             triggerStandardExplodingEffects(entity, bomb, physicsSimulation);
+                            
                             // Show explosion animation using particles
                             EntityFactory.CreateParticleSystem(entity.Get<TransformComponent>().Position,
                                                                 Vector3.UnitY,  // Particle direction
@@ -105,7 +95,8 @@ namespace Rift.UpdateSystem.Systems
                                                                 5f,             // Particle speed spread
                                                                 (float)Math.PI / 2 - .01f, // Direction spread [radians]
                                                                 1f,             // Particle lifetime spread [s]
-                                                                .05f);          // Particle scale spread
+                                                                .05f,           // Particle scale spread
+                                                                bomb.material);          
                         }
                         else if (bomb.BombType == Enums.BombTypes.RiverBomb)
                         {

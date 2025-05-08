@@ -31,7 +31,7 @@ float4 PS(PS_INPUT input) : SV_Target
     float Contrast = 1.2;        
     float Saturation = 1.3;      
     float3 ColorTint = float3(1.0, 1.02, 1.05);
-    float Brightness = 1.3;      
+    float Brightness = 1.4;      
    
     color_with_vignette = (color_with_vignette - 0.5f) * Contrast + 0.5f;
     color_with_vignette = AdjustSaturation(color_with_vignette, Saturation);

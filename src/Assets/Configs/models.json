@@ -464,7 +464,27 @@
         "Path": "bullseye.obj",
         "Animation": false,
         "Skeletal": false
+      },
+      { 
+        "Key": "mother",
+        "Path": "Decorations/mother.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "water_staff",
+        "Path": "Decorations/water_staff.obj",
+        "Animation": false,
+        "Skeletal": false
+      },
+      { 
+        "Key": "fire_staff",
+        "Path": "Decorations/fire_staff.obj",
+        "Animation": false,
+        "Skeletal": false
       }
+      
+      
       
 
       

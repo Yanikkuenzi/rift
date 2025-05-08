@@ -69,8 +69,11 @@ namespace Rift.UpdateSystem.Systems
                         break;
                     case ForgeState.Crafting:
                         if (particleSystemFSM.CurrentState == ParticleSystemState.Idle) particleSystemFSM.Fire(ParticleSystemTrigger.Activate);
-                        if (forge.ForgeType == Enums.ForgeTypes.BombForge) forge.ParticleSystem.Get<ParticleSystemComponent>().Material = "SelectiveYellow";
-                        else forge.ParticleSystem.Get<ParticleSystemComponent>().Material = "DarkGreenGlow";
+                        if (forge.ForgeType == Enums.ForgeTypes.BombForge) {
+                            if (forge.Team == Teams.FireTeam) forge.ParticleSystem.Get<ParticleSystemComponent>().Material = "SelectiveYellow";
+                            else forge.ParticleSystem.Get<ParticleSystemComponent>().Material = "BrightPurple";
+                        }
+                        else forge.ParticleSystem.Get<ParticleSystemComponent>().Material = "GreenGlow";
                         break;
                     case ForgeState.Warm:
                         if (particleSystemFSM.CurrentState == ParticleSystemState.Idle) particleSystemFSM.Fire(ParticleSystemTrigger.Activate);
@@ -105,23 +108,27 @@ namespace Rift.UpdateSystem.Systems
         // Processes the color change triggers
         private void ProcessColorChanges(ForgeComponent forgeComponent, ForgeStateMachineComponent stateMachine, RenderInstanceComponent renderInstance)
         {
-
-            if (forgeComponent.ForgeType == Enums.ForgeTypes.BasicForge) {
+            
+            if (forgeComponent.Team == Teams.FireTeam) {
+            
                 if (stateMachine.changeColorFull)
                 {
-                    renderInstance.changeMaterial("DarkGreenGlow");
+                    renderInstance.changeMaterial("RedFire");
                     stateMachine.changeColorFull = false;
                 } else {
-                    renderInstance.changeMaterial("DarkGrayGreen");
+
+                    if (forgeComponent.ForgeType == Enums.ForgeTypes.BasicForge) renderInstance.changeMaterial("VividRed");
+                    else renderInstance.changeMaterial("GiantsOrange");
 
                 }
             } else {
                 if (stateMachine.changeColorFull)
                 {
-                    renderInstance.changeMaterial("GiantsOrange");
+                    renderInstance.changeMaterial("BlueFire");
                     stateMachine.changeColorFull = false;
                 } else {
-                    renderInstance.changeMaterial("DarkGrayYellow");
+                    if (forgeComponent.ForgeType == Enums.ForgeTypes.BasicForge) renderInstance.changeMaterial("VividBlue");
+                    else renderInstance.changeMaterial("ElectricBlue");
 
                 }
 

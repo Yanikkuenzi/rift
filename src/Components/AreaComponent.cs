@@ -407,10 +407,14 @@ namespace Rift.Components
             forgeComponent1.ParticleSystem = ps1;
             forgeComponent2.ParticleSystem = ps2;
 
-
-            RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "DarkGrayGreen");
-            RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(BombForgesRenderComponent, "DarkGrayYellow");
-
+            RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "VividBlue");
+            RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(BombForgesRenderComponent, "ElectricBlue");
+        
+            if (team == Teams.FireTeam) {
+                renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "VividRed");
+                renderForgeInstanceComponent2 = new RenderInstanceComponent(BombForgesRenderComponent, "GiantsOrange");
+            }
+            
             var renderKey = new RenderKeyComponent();
             renderKey.renderComponent = OrbForgesRenderComponent;
             entityForge1.Set(renderKey);
@@ -476,14 +480,15 @@ namespace Rift.Components
             entityForge1.Set(forgeComponent1);
             entityForge1.Set(forgeFSM1);
             entityForge1.Set(statusBarComponentForge1);
-            EntityFactory.SetHaloEffect(entityForge1, true, new Vector3(0.9f,1.0f,0.9f), 1.0f, 2.0f, false);
-
+            if (team == Teams.FireTeam) EntityFactory.SetHaloEffect(entityForge1, true, new Vector3(0.9f,1.0f,0.5f), 1.0f, 2.0f, false);
+            else EntityFactory.SetHaloEffect(entityForge1, true, new Vector3(0.9f,0.5f,0.9f), 1.0f, 2.0f, false);
             entityForge2.Set(transformComponentForge2);
             entityForge2.Set(renderForgeInstanceComponent2);
             entityForge2.Set(forgeComponent2);
             entityForge2.Set(forgeFSM2);
             entityForge2.Set(statusBarComponentForge2);
-            EntityFactory.SetHaloEffect(entityForge2, true, new Vector3(1.0f,1.0f,0.8f), 1.0f, 2.0f, false);
+            if (team == Teams.FireTeam) EntityFactory.SetHaloEffect(entityForge2, true, new Vector3(0.9f,1.0f,0.5f), 1.0f, 2.0f, false);
+            else EntityFactory.SetHaloEffect(entityForge2, true, new Vector3(0.9f,0.5f,0.9f), 1.0f, 2.0f, false);
 
             if (!_physicsSimulation.hasShape("forgeBox"))
             {
@@ -636,7 +641,7 @@ namespace Rift.Components
 
 
 
-            Vector3 position = new Vector3(_position_offest.X, _position_offest.Y, _position_offest.Z);
+            Vector3 position = new Vector3(_position_offest.X, _position_offest.Y-1.0f, _position_offest.Z);
 
             var entityAltar = _world.CreateEntity();
 
@@ -657,6 +662,7 @@ namespace Rift.Components
             entityAltar.Set(altarComponent);
             entityAltar.Set(altarFSM);
 
+
             //BoundingBox bbox = ModelLoader.Singleton.GetBoundingBox(altarRenderComponent.modelName);
             //Vector3 center = (bbox.Min + bbox.Max) / 2;
             //Vector3 size = bbox.Max - bbox.Min;
@@ -665,10 +671,61 @@ namespace Rift.Components
             renderKey.renderComponent = altarRenderComponent;
             entityAltar.Set(renderKey);
 
-            //Box altarBox = new Box(size.X, size.Y, size.Z);
-            //_physicsSimulation.AddShape("altarBox", altarBox);
+            Box altarBox = new Box(3f,3f,3f);
+            _physicsSimulation.AddShape("altarBox", altarBox);
 
             _physicsSimulation.AddStaticMeshEntity(entityAltar, "altarBox", new Vector3(transformComponentAltar.Position.X, transformComponentAltar.Position.Y, transformComponentAltar.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+
+            ///------ DECORATION ON TOP -------------------------------------------
+            var motherEntity = _world.CreateEntity();
+            Vector3 motherPos = new Vector3(_position_offest.X, _position_offest.Y+4.0f, _position_offest.Z);
+            RenderComponent motherRenderComponent = new RenderComponent(
+                                       "mother",
+                                       "MatBlinn"
+            );
+            RenderInstanceComponent motherRenderInstanceComponent = new RenderInstanceComponent(motherRenderComponent, "White");
+            TransformComponent transformComponentMother = new TransformComponent(
+                        motherPos,
+                        Matrix.Identity,
+                        new Vector3(5f, 5f, 5f)
+            );
+            motherEntity.Set(motherRenderInstanceComponent);
+            motherEntity.Set(transformComponentMother);
+
+            var renderKeymother = new RenderKeyComponent();
+            renderKeymother.renderComponent = motherRenderComponent;
+            motherEntity.Set(renderKeymother);
+
+            var waterStaffEntity = _world.CreateEntity();
+            //Vector3 motherPos = new Vector3(_position_offest.X+0.5f, _position_offest.Y+4.0f, _position_offest.Z+0.5f);
+            RenderComponent waterStaffRenderComponent = new RenderComponent(
+                                       "water_staff",
+                                       "MatBlinn"
+            );
+            RenderInstanceComponent waterStaffRenderInstanceComponent = new RenderInstanceComponent(waterStaffRenderComponent, "VividBlue");
+            
+            waterStaffEntity.Set(waterStaffRenderInstanceComponent);
+            waterStaffEntity.Set(transformComponentMother);
+
+            var renderKeywaterStaff = new RenderKeyComponent();
+            renderKeywaterStaff.renderComponent = waterStaffRenderComponent;
+            waterStaffEntity.Set(renderKeywaterStaff);
+
+            var fireStaffEntity = _world.CreateEntity();
+            //Vector3 motherPos = new Vector3(_position_offest.X+0.5f, _position_offest.Y+4.0f, _position_offest.Z+0.5f);
+            RenderComponent fireStaffRenderComponent = new RenderComponent(
+                                       "fire_staff",
+                                       "MatBlinn"
+            );
+            RenderInstanceComponent fireStaffRenderInstanceComponent = new RenderInstanceComponent(fireStaffRenderComponent, "VividRed");
+            fireStaffEntity.Set(fireStaffRenderInstanceComponent);
+            fireStaffEntity.Set(transformComponentMother);
+
+            var renderKeyFireStaff = new RenderKeyComponent();
+            renderKeyFireStaff.renderComponent = fireStaffRenderComponent;
+            fireStaffEntity.Set(renderKeyFireStaff);
+
+            // --- END OF DECORATION ---------
 
             CreateTerrain();
         }

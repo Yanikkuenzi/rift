@@ -22,6 +22,8 @@ namespace Rift.Components
         public float ExplosionDuration { get; private set; } = GameConfig.Bomb.ExplosionDuration;
         public Entity TargetEntity { get; set; } // Used to aim the bomb
 
+        public string material = "SelectiveYellow";
+
 
         public BombComponent(Enums.BombTypes bombType, Entity targetEntity)
         {
