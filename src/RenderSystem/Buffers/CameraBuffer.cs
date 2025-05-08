@@ -9,6 +9,21 @@ namespace Rift.RenderSystem.Buffers
 {
     public class CameraBuffer
     {
+
+        public static CameraBuffer Singleton { get; private set; } = new CameraBuffer(null, 1.0f);
+        public static void Initialize(ID3D11Device device, float aspectRatio)
+        {
+            if (Singleton == null)
+            {
+                Singleton = new CameraBuffer(device, aspectRatio);
+            }
+            else
+            {
+                Singleton._aspectRatio = aspectRatio;
+                Singleton.InitializeCameraMatrices(aspectRatio);
+            }
+        }
+
         public Matrix4x4 WorldMatrix { get; private set; } = Matrix4x4.Identity;
         public Matrix4x4 ViewMatrix { get; private set; }
         public Matrix4x4 ProjectionMatrix { get; private set; }
@@ -19,7 +34,7 @@ namespace Rift.RenderSystem.Buffers
         private Vector3 _cameraTarget = new Vector3(0, 0, 0);
         private Vector3 _cameraUp = Vector3.UnitY;
         private float _cameraSpeed = 10.0f;
-        
+
         private float _aspectRatio;
         public CameraBuffer(ID3D11Device device, float aspectRatio)
         {

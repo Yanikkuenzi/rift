@@ -36,6 +36,8 @@ namespace Rift.Config
             public static float FastSpeedMultiplier = 2.5f;
 
             public static float SpeedChangeDuration = 20f;
+
+            public static float RespawnDuration = 5f; // Duration of the respawn effect
         }
 
         public static class Forge
@@ -149,7 +151,7 @@ namespace Rift.Config
             public static float RiverBombEffectDuration = 20.0f;
             public static float AimingSpeed = 25.0f; // How fast does the target move while aiming
             //public static float ThrowHeight = 4.0f; // How fast does the target move while aiming
-            public static float LaunchSpeed = 10.0f; // How fast does the bomb fly
+            public static float LaunchSpeed = 30.0f; // How fast does the bomb fly
 
         }
 
@@ -198,8 +200,8 @@ namespace Rift.Config
             public static string skyBoxName = "Sky";
             public static bool skyBoxEnabled = true;
             public static uint shadowMapResolution = 512;
-            public static uint screenWidthDefault = 2560;
-            public static uint screenHeightDefault = 1440;
+            public static uint screenWidthDefault = 1920;
+            public static uint screenHeightDefault = 1080;
             public static uint materialTextureHeight = 512;
             public static uint materialTextureWidth = 512;
             public static uint materialTextureMipLevels = 1;

@@ -11,6 +11,7 @@ using Quaternion = System.Numerics.Quaternion;
 using DefaultEcs.System;
 using DefaultEcs;
 using System;
+using Rift.Components.FiniteStateMachines;
 
 namespace Rift;
 public class DynamicBodyTransformUpdateSystem : AEntitySetSystem<GameTime>

@@ -27,11 +27,13 @@ namespace Rift.UpdateSystem.Systems
             .With<MovementComponent>()
             .With<PlayerStateMachineComponent>()
             .With<PlayerSpeedStateMachineComponent>()
+            .With<PlayerFallingStateMachineComponent>()
             .WithEither<KeyboardControllerComponent>()
             .Or<GamepadControllerComponent>()
             .Or<ForgeComponent>()
             .AsSet()
-            ) {
+            )
+        {
         }
 
 
@@ -140,11 +142,11 @@ namespace Rift.UpdateSystem.Systems
             var deposits = physicsSimulation.GetAllNearbyEntitiesSphere(transform.Position, 2f, PhysicsObjectType.Deposit);
             foreach (var nearbyEntity in deposits)
             {
-            if (nearbyEntity.entity.Has<DepositComponent>() && !closeDeposit.HasValue)
-            {
-                closeDeposit = nearbyEntity.entity;
-                break;
-            }
+                if (nearbyEntity.entity.Has<DepositComponent>() && !closeDeposit.HasValue)
+                {
+                    closeDeposit = nearbyEntity.entity;
+                    break;
+                }
             }
 
             // Update Controller State
@@ -212,12 +214,13 @@ namespace Rift.UpdateSystem.Systems
                     );
             }
 
-            if (closeDeposit.HasValue) {
+            if (closeDeposit.HasValue)
+            {
                 var depositComponent = closeDeposit.Value.Get<DepositComponent>();
                 var forge = depositComponent.ForgeEntity;
                 // grab the real ForgeComponent + FSM from forgeE
                 var forgeComp = forge.Get<ForgeComponent>();
-                var forgeFsm  = forge.Get<ForgeStateMachineComponent>();
+                var forgeFsm = forge.Get<ForgeStateMachineComponent>();
 
                 controller.UpdateDeposit(
                     character,
@@ -234,7 +237,7 @@ namespace Rift.UpdateSystem.Systems
 
             if (isStunned && !hasStunnedIndicator)
             {
-                EntityFactory.CreateStunnedIndicator(character,transform, entity);
+                EntityFactory.CreateStunnedIndicator(character, transform, entity);
             }
             else if (!isStunned && hasStunnedIndicator)
             {
@@ -253,6 +256,14 @@ namespace Rift.UpdateSystem.Systems
 
             // Update speed statemachine
             entity.Get<PlayerSpeedStateMachineComponent>().UpdateState(gameTime);
+            entity.Get<PlayerFallingStateMachineComponent>().UpdateState(gameTime);
+
+            PlayerFallingStateMachineComponent fallingState = entity.Get<PlayerFallingStateMachineComponent>();
+            if (fallingState.spawn)
+            {
+                handleFallingOffMap(entity, transform, movement, character);
+                fallingState.spawn = false;
+            }
 
             AimBomb(controller, character);
         }
@@ -271,6 +282,41 @@ namespace Rift.UpdateSystem.Systems
             BombComponent bomb = character.Bomb.Value.Get<BombComponent>();
             MovementComponent movement = bomb.TargetEntity.Get<MovementComponent>();
             controller.UpdateAim(movement);
+        }
+
+        protected void handleFallingOffMap(Entity entity, TransformComponent transform, MovementComponent movement, CharacterComponent characterComponent)
+        {
+            Logger.Aimen("handleFallingOff").Information($"Character {entity} fell off the map. Resetting position.");
+
+
+
+            DynamicPhysicsComponent physics = entity.Get<DynamicPhysicsComponent>();
+            var bodyHandle = physics.Body.Handle;
+            var physicsSimulation = PhysicsSimulation.Singleton;
+            var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
+
+            Vector3 newPosition = new Vector3(0, 20, 0);
+
+            if (characterComponent.Team == Enums.Teams.FireTeam)
+            {
+                var tempNewPosition = AreaComponent.FireAreaInstance._itemGrid.GetCoordinates(20, 15);
+                newPosition = new Vector3(tempNewPosition.X + AreaComponent.FireAreaInstance._position_offest.X, 10, tempNewPosition.Z + AreaComponent.FireAreaInstance._position_offest.Z);
+            }
+            else if (characterComponent.Team == Enums.Teams.WaterTeam)
+            {
+                var tempNewPosition = AreaComponent.WaterAreaInstance._itemGrid.GetCoordinates(20, 15);
+                newPosition = new Vector3(tempNewPosition.X + AreaComponent.WaterAreaInstance._position_offest.X, 10, tempNewPosition.Z + AreaComponent.WaterAreaInstance._position_offest.Z);
+            }
+            else
+            {
+                Logger.Aimen("handleFallingOff").Error($"Character {entity} has no team. Cannot reset position.");
+            }
+
+            entity.Enable<HaloComponent>();
+
+            transform.Update(newPosition); // Reset position to a safe location
+            bodyReference.Pose.Position = transform.Position; // Update physics body position
+            movement.Velocity = Vector3.Zero; // Reset velocity
         }
     }
 

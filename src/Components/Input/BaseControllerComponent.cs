@@ -72,7 +72,7 @@ public abstract class BaseControllerComponent
         // Cheat bombs debugging. Remove later
         if (WasCheatBombsPressed)
         {
-            RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
+            /* RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
             Vector3 pos = new Vector3(15f, 2f, 0f);
 
             Box itemBox = new Box(pos.X, pos.Y, pos.Z);
@@ -88,24 +88,26 @@ public abstract class BaseControllerComponent
                 "DarkGreenGlow",
                 Enums.ItemTypes.OrbSmall,
                 renderComponent
-            );
+            ); */
+
             Logger.Yanik("Cheat").Information("Cheated an orb");
 
-            // RenderComponent renderComponent = new RenderComponent(
-            //     "bomb",
-            //     "MatBlinn");
+            RenderComponent renderComponent = new RenderComponent(
+                "bomb",
+                "MatBlinn");
 
-            // Vector3 pos = new Vector3(15f, 2f, 0f);
+            Vector3 pos = new Vector3(15f, 2f, 0f);
 
-            // EntityFactory.CreateBomb(
-            //     pos,
-            //     Matrix.Identity,
-            //     new Vector3(0.5f),
-            //     Enums.BombTypes.StandardBomb,
-            //     renderComponent
-            //     );
+            EntityFactory.CreateBomb(
+                pos,
+                Matrix.Identity,
+                new Vector3(0.5f),
+                Enums.BombTypes.StandardBomb,
+                renderComponent,
+                Enums.Teams.FireTeam
+                );
 
-            // Logger.Yanik("Cheat").Information("Cheated a bomb");
+            Logger.Yanik("Cheat").Information("Cheated a bomb");
         }
     }
 
@@ -122,7 +124,8 @@ public abstract class BaseControllerComponent
     public void Update(PlayerStateMachineComponent stateMachine, BombStateMachineComponent bombState, Entity bombId, Vector3 position)
     {
 
-        if (WasInteractPressed) {
+        if (WasInteractPressed)
+        {
             Logger.Yanik("Bomb").Information($"Trying to pick up bomb {bombId}");
             bombState.Update(stateMachine, bombId);
             if (stateMachine.IsCarrying) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PickUp, position);

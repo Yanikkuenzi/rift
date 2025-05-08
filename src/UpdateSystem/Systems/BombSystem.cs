@@ -40,8 +40,9 @@ namespace Rift.UpdateSystem.Systems
             var bomb = entity.Get<BombComponent>();
             var bombFsm = entity.Get<BombStateMachineComponent>();
             var renderInstance = entity.Get<RenderInstanceComponent>();
+            var transform = entity.Get<TransformComponent>();
 
-            bombFsm.UpdateState(gameTime);
+            bombFsm.UpdateState(gameTime, transform);
             /**
             if (bomb.BombType == Enums.BombTypes.StandardBomb)
             {
@@ -83,7 +84,7 @@ namespace Rift.UpdateSystem.Systems
                         if (bomb.BombType == Enums.BombTypes.StandardBomb)
                         {
                             triggerStandardExplodingEffects(entity, bomb, physicsSimulation);
-                            
+
                             // Show explosion animation using particles
                             EntityFactory.CreateParticleSystem(entity.Get<TransformComponent>().Position,
                                                                 Vector3.UnitY,  // Particle direction
@@ -96,7 +97,7 @@ namespace Rift.UpdateSystem.Systems
                                                                 (float)Math.PI / 2 - .01f, // Direction spread [radians]
                                                                 1f,             // Particle lifetime spread [s]
                                                                 .05f,           // Particle scale spread
-                                                                bomb.material);          
+                                                                bomb.material);
                         }
                         else if (bomb.BombType == Enums.BombTypes.RiverBomb)
                         {
@@ -335,7 +336,7 @@ namespace Rift.UpdateSystem.Systems
             {
                 // No solution: the target is too far or launch speed is too small
                 // increase the launch speed
-                ComputeBallisticVelocityConstantSpeed(start, target, gravityMagnitude, launchSpeed * 1.2f, out launchVelocity);
+                ComputeBallisticVelocityConstantSpeed(start, target, gravityMagnitude, launchSpeed * 1.5f, out launchVelocity);
                 return true;
             }
 
