@@ -21,7 +21,8 @@ public class StartMenu : IScreenBase
     }
 
     private readonly string[] _buttonLabels = { "StartGame", "Tutorial", "Settings", "QuitGame" };
-    private int _selectedIndex = -1;
+    private int _selectedIndex = 0; // Initialize to first option
+    private bool _isActionTriggered = false;
 
     public override void Update(GameTime gameTime)
     {
@@ -57,19 +58,13 @@ public class StartMenu : IScreenBase
         ImGui.SetNextWindowPos(new Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
         ImGui.SetNextWindowSize(new Vector2(windowWidth, windowHeight));
         
-        // Critical: Set the outline size to zero BEFORE creating the window
-        // This includes all borders, outlines, and frames
+        // Critical: Set all outline sizes to zero
         ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0.0f);
         ImGui.PushStyleVar(ImGuiStyleVar.ChildBorderSize, 0.0f);
         ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0.0f);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0.0f);
         ImGui.PushStyleVar(ImGuiStyleVar.TabBorderSize, 0.0f);
 
-        // Set transparent button styling
-        ImGui.PushStyleColor(ImGuiCol.Button, new Vector4(0, 0, 0, 0));  
-        ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4(0, 0, 0, 0));  
-        ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4(0, 0, 0, 0));
-        
         // Make all possible borders transparent
         ImGui.PushStyleColor(ImGuiCol.Border, new Vector4(0, 0, 0, 0));
         ImGui.PushStyleColor(ImGuiCol.BorderShadow, new Vector4(0, 0, 0, 0));
@@ -87,8 +82,15 @@ public class StartMenu : IScreenBase
         }
 
         // Pop all style modifications
-        ImGui.PopStyleColor(5);
+        ImGui.PopStyleColor(2);
         ImGui.PopStyleVar(5);
+
+        // Handle action if triggered
+        if (_isActionTriggered)
+        {
+            HandleButtonAction((MenuOption)_selectedIndex);
+            _isActionTriggered = false;
+        }
     }
 
     private void HandleNavigation()
@@ -100,13 +102,10 @@ public class StartMenu : IScreenBase
         {
             bool upPressed = ImGui.IsKeyPressed(ImGuiKey.GamepadDpadUp) || ImGui.IsKeyPressed(ImGuiKey.UpArrow);
             bool downPressed = ImGui.IsKeyPressed(ImGuiKey.GamepadDpadDown) || ImGui.IsKeyPressed(ImGuiKey.DownArrow);
+            bool selectPressed = ImGui.IsKeyPressed(ImGuiKey.GamepadFaceDown) || ImGui.IsKeyPressed(ImGuiKey.Enter) || 
+                                ImGui.IsKeyPressed(ImGuiKey.Space) || ImGui.IsKeyPressed(ImGuiKey.GamepadStart);
             
-            // Initialize selection if nothing selected
-            if (_selectedIndex == -1)
-            {
-                _selectedIndex = 0;
-            }
-            else if (upPressed)
+            if (upPressed)
             {
                 // Navigate up with wrap-around
                 int previousIndex = _selectedIndex;
@@ -128,14 +127,18 @@ public class StartMenu : IScreenBase
                     PlayNavigationSound();
                 }
             }
+            
+            // Check for selection input
+            if (selectPressed)
+            {
+                _isActionTriggered = true;
+                PlayClickSound();
+            }
         }
     }
 
     private void DrawMenuButtons(float cursorPosX, Vector2 buttonSize)
     {
-        bool navActive = ImGui.GetIO().NavActive;
-        int newSelectedIndex = _selectedIndex;
-
         // Draw each menu button
         for (int i = 0; i < _buttonLabels.Length; i++)
         {
@@ -150,52 +153,56 @@ public class StartMenu : IScreenBase
             // Push unique ID for this button
             ImGui.PushID(_buttonLabels[i]);
             
-            // Determine if this button is focused
-            bool isButtonFocused = _selectedIndex == i && navActive;
+            // Determine if this button is the current selection
+            bool isSelected = _selectedIndex == i;
             
-            // Get the appropriate texture based on focus state
-            string textureName = GetButtonTexture(option, isButtonFocused);
+            // Get the appropriate texture based on selection state
+            string textureName = GetButtonTexture(option, isSelected);
             var buttonTexture = AssetLoader.Singleton.GetImGuiPointer(textureName);
             
-            // Draw the button and handle click
-            if (ImGui.ImageButton($"##{_buttonLabels[i]}", buttonTexture, buttonSize))
+            // Save cursor position before invisible button
+            Vector2 buttonPos = ImGui.GetCursorPos();
+            
+            // Create invisible button for mouse interaction (same size as image)
+            ImGui.InvisibleButton(_buttonLabels[i], buttonSize);
+            
+            // Draw the image at the original saved position
+            ImGui.SetCursorPos(buttonPos);
+            ImGui.Image(buttonTexture, buttonSize);
+            
+            // Handle mouse hover and click
+            if (ImGui.IsItemHovered() && _selectedIndex != i)
             {
-                HandleButtonAction(option);
+                _selectedIndex = i;
+                PlayNavigationSound();
             }
             
-            // Check if this button is focused after rendering
-            if (ImGui.IsItemFocused())
+            if (ImGui.IsItemClicked())
             {
-                newSelectedIndex = i;
+                HandleButtonAction(option);
+                PlayClickSound();
             }
             
             ImGui.PopID();
         }
-        
-        // Update the selected button
-        if (_selectedIndex != newSelectedIndex && newSelectedIndex != -1)
-        {
-            _selectedIndex = newSelectedIndex;
-            PlayNavigationSound();
-        }
     }
 
-    private string GetButtonTexture(MenuOption option, bool isFocused)
+    private string GetButtonTexture(MenuOption option, bool isSelected)
     {
-        // Return the appropriate texture name based on the button and focus state
+        // Return the appropriate texture name based on the button and selection state
         switch (option)
         {
             case MenuOption.StartGame:
-                return isFocused ? "UIFStartGame" : "UIStartGame";
+                return isSelected ? "UIFStartGame" : "UIStartGame";
                 
             case MenuOption.Tutorial:
-                return isFocused ? "UISettings" : "UITutorial";
+                return isSelected ? "UIFTutorial" : "UITutorial";
                 
             case MenuOption.Settings:
-                return isFocused ? "UITutorial" : "UISettings";
+                return isSelected ? "UIFSettings" : "UISettings";
                 
             case MenuOption.QuitGame:
-                return isFocused ? "UISettings" : "UIQuitGame";
+                return isSelected ? "UIFQuitGame" : "UIQuitGame";
                 
             default:
                 return "UIStartGame";
@@ -209,20 +216,17 @@ public class StartMenu : IScreenBase
             case MenuOption.StartGame:
                 GameState.GetGameStateFSM().Fire(EGameTrigger.LoadGame);
                 Logger.Leroy("UI").Information("clicked start game button");
-                PlayClickSound();
                 break;
                 
             case MenuOption.Tutorial:
                 GameState.GetGameStateFSM().Fire(EGameTrigger.StartTutorial);
                 GameState.GetTutorialStateFSM().Fire(TutorialTrigger.Next);
                 Logger.Leroy("UI").Information("clicked Tutorial button");
-                PlayClickSound();
                 break;
                 
             case MenuOption.Settings:
                 GameState.GetGameStateFSM().Fire(EGameTrigger.LoadSettings);
                 Logger.Leroy("UI").Information("clicked options button");
-                PlayClickSound();
                 break;
                 
             case MenuOption.QuitGame:
