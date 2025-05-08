@@ -11,7 +11,7 @@
         {
             "Key": "OreStatusBar",
             "Path": "SpriteSheets",
-            "FileName": "OreStatusBar2",
+            "FileName": "OreStatusBarNew2",
             "ImgType": "dds",
             "ImgSize": {"X": 1280.0, "Y": 3840.0},
             "SpriteSize": {"X": 640.0, "Y": 640.0}
