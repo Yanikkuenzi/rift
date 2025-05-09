@@ -1,7 +1,7 @@
-# Blender 3.4.1 MTL File: 'bomb.blend'
+# Blender 3.4.1 MTL File: 'SYMBOLS.blend'
 # www.blender.org
 
-newmtl SVGMat
+newmtl SVGMat.002
 Ns 360.000000
 Ka 1.000000 1.000000 1.000000
 Kd 0.000000 0.000000 0.000000

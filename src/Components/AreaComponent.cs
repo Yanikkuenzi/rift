@@ -745,7 +745,7 @@ namespace Rift.Components
             TransformComponent effectStationTransformComponent = new TransformComponent(
                 effectStationPos,
                 Matrix.Identity,
-                new Vector3(1)
+                new Vector3(1.4f)
             );
 
             EffectStateMachineComponent effectStationFSM = new EffectStateMachineComponent();
