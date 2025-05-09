@@ -302,12 +302,12 @@ namespace Rift.UpdateSystem.Systems
             if (characterComponent.Team == Enums.Teams.FireTeam)
             {
                 var tempNewPosition = AreaComponent.FireAreaInstance._itemGrid.GetCoordinates(20, 15);
-                newPosition = new Vector3(tempNewPosition.X + AreaComponent.FireAreaInstance._position_offest.X, 10, tempNewPosition.Z + AreaComponent.FireAreaInstance._position_offest.Z);
+                newPosition = new Vector3(tempNewPosition.X + AreaComponent.FireAreaInstance._position_offset.X, 10, tempNewPosition.Z + AreaComponent.FireAreaInstance._position_offset.Z);
             }
             else if (characterComponent.Team == Enums.Teams.WaterTeam)
             {
                 var tempNewPosition = AreaComponent.WaterAreaInstance._itemGrid.GetCoordinates(20, 15);
-                newPosition = new Vector3(tempNewPosition.X + AreaComponent.WaterAreaInstance._position_offest.X, 10, tempNewPosition.Z + AreaComponent.WaterAreaInstance._position_offest.Z);
+                newPosition = new Vector3(tempNewPosition.X + AreaComponent.WaterAreaInstance._position_offset.X, 10, tempNewPosition.Z + AreaComponent.WaterAreaInstance._position_offset.Z);
             }
             else
             {

@@ -68,7 +68,7 @@ namespace Rift.Components
 
         public World _world;
         public Enums.Areas _area_type { get; private set; }
-        public Vector3 _position_offest = new Vector3(0, 0, 0);
+        public Vector3 _position_offset = new Vector3(0, 0, 0);
         public bool SpawnTriggered { get; set; } = true;
         public ItemGrid _itemGrid { get; private set; } = null;
 
@@ -150,10 +150,10 @@ namespace Rift.Components
             }
         }
 
-        public AreaComponent(Enums.Areas area_type, Vector3 position_offest, World world, bool spawnTriggered = true)
+        public AreaComponent(Enums.Areas area_type, Vector3 position_offset, World world, bool spawnTriggered = true)
         {
             _area_type = area_type;
-            _position_offest = position_offest;
+            _position_offset = position_offset;
             _world = world;
             SpawnTriggered = spawnTriggered;
             _itemGrid = new ItemGrid(area_type);
@@ -187,7 +187,7 @@ namespace Rift.Components
                 RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(terrainRenderComponent, materials[random.Next(materials.Length)]);
                 Vector3 position = positions[i];
                 TransformComponent terrainTransformComponent = new TransformComponent(
-                            new Vector3(position.X + _position_offest.X, position.Y + _position_offest.Y, position.Z + _position_offest.Z),
+                            new Vector3(position.X + _position_offset.X, position.Y + _position_offset.Y, position.Z + _position_offset.Z),
                             Matrix.Identity,
                             new Vector3(0.65f, 2.5f, 0.65f)
                 );
@@ -289,13 +289,13 @@ namespace Rift.Components
             var player2Pos = _itemGrid.GetCoordinates(20, 17);
 
             TransformComponent playerTransformComponent1 = new TransformComponent(
-                new Vector3(_position_offest.X + player1Pos.X, _position_offest.Y + player1Pos.Y + 4, _position_offest.Z + player1Pos.Z),
+                new Vector3(_position_offset.X + player1Pos.X, _position_offset.Y + player1Pos.Y + 4, _position_offset.Z + player1Pos.Z),
                 Matrix.Identity,
                 new Vector3(0.75f)
             );
 
             TransformComponent playerTransformComponent2 = new TransformComponent(
-                new Vector3(_position_offest.X + player2Pos.X, _position_offest.Y + player2Pos.Y + 4, _position_offest.Z + player2Pos.Z),
+                new Vector3(_position_offset.X + player2Pos.X, _position_offset.Y + player2Pos.Y + 4, _position_offset.Z + player2Pos.Z),
                 Matrix.Identity,
                 new Vector3(0.75f)
             );
@@ -370,12 +370,12 @@ namespace Rift.Components
             }
 
             TransformComponent transformComponentForge1 = new TransformComponent(
-                            new Vector3(_position_offest.X + forge1Pos.X, _position_offest.Y + forge1Pos.Y, _position_offest.Z + forge1Pos.Z),
+                            new Vector3(_position_offset.X + forge1Pos.X, _position_offset.Y + forge1Pos.Y, _position_offset.Z + forge1Pos.Z),
                             Matrix.Identity,
                             new Vector3(1.5f)
             );
             TransformComponent transformComponentForge2 = new TransformComponent(
-                            new Vector3(_position_offest.X + forge2Pos.X, _position_offest.Y + forge2Pos.Y, _position_offest.Z + forge2Pos.Z),
+                            new Vector3(_position_offset.X + forge2Pos.X, _position_offset.Y + forge2Pos.Y, _position_offset.Z + forge2Pos.Z),
                             Matrix.Identity,
                             new Vector3(1.5f)
             );
@@ -542,22 +542,22 @@ namespace Rift.Components
             }
 
             TransformComponent transformDepositOrb1 = new TransformComponent(
-                            new Vector3(_position_offest.X + deposit_orb1.X, _position_offest.Y + deposit_orb1.Y, _position_offest.Z + deposit_orb1.Z),
+                            new Vector3(_position_offset.X + deposit_orb1.X, _position_offset.Y + deposit_orb1.Y, _position_offset.Z + deposit_orb1.Z),
                             Matrix.Identity,
                             new Vector3(1.5f)
             );
             TransformComponent transformDepositOrb2 = new TransformComponent(
-                            new Vector3(_position_offest.X + deposit_orb2.X, _position_offest.Y + deposit_orb2.Y, _position_offest.Z + deposit_orb2.Z),
+                            new Vector3(_position_offset.X + deposit_orb2.X, _position_offset.Y + deposit_orb2.Y, _position_offset.Z + deposit_orb2.Z),
                             Matrix.Identity,
                             new Vector3(1.5f)
             );
             TransformComponent transformDepositBomb1 = new TransformComponent(
-                            new Vector3(_position_offest.X + deposit_bomb1.X, _position_offest.Y + deposit_bomb1.Y, _position_offest.Z + deposit_bomb1.Z),
+                            new Vector3(_position_offset.X + deposit_bomb1.X, _position_offset.Y + deposit_bomb1.Y, _position_offset.Z + deposit_bomb1.Z),
                             Matrix.Identity,
                             new Vector3(1.5f)
             );
             TransformComponent transformDepositBomb2 = new TransformComponent(
-                            new Vector3(_position_offest.X + deposit_bomb2.X, _position_offest.Y + deposit_bomb2.Y, _position_offest.Z + deposit_bomb2.Z),
+                            new Vector3(_position_offset.X + deposit_bomb2.X, _position_offset.Y + deposit_bomb2.Y, _position_offset.Z + deposit_bomb2.Z),
                             Matrix.Identity,
                             new Vector3(1.5f)
             );
@@ -647,7 +647,7 @@ namespace Rift.Components
 
 
 
-            Vector3 position = new Vector3(_position_offest.X, _position_offest.Y - 1.0f, _position_offest.Z);
+            Vector3 position = new Vector3(_position_offset.X, _position_offset.Y - 1.0f, _position_offset.Z);
 
             var entityAltar = _world.CreateEntity();
 
@@ -681,7 +681,7 @@ namespace Rift.Components
 
             ///------ DECORATION ON TOP -------------------------------------------
             var motherEntity = _world.CreateEntity();
-            Vector3 motherPos = new Vector3(_position_offest.X, _position_offest.Y + 4.0f, _position_offest.Z);
+            Vector3 motherPos = new Vector3(_position_offset.X, _position_offset.Y + 4.0f, _position_offset.Z);
             RenderComponent motherRenderComponent = new RenderComponent(
                                        "mother",
                                        "MatBlinn"
@@ -744,7 +744,7 @@ namespace Rift.Components
             effectStationPos.Z *= 2.5f;
 
             TransformComponent effectStationTransformComponent = new TransformComponent(
-                effectStationPos + _position_offest,
+                effectStationPos + _position_offset,
                 Matrix.Identity,
                 new Vector3(1.4f)
             );

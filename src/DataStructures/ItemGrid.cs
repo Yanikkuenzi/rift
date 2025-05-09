@@ -84,15 +84,15 @@ namespace Rift.DataStructures
             Vector3 positionOffset;
             if (AreaType == Enums.Areas.Fire)
             {
-                positionOffset = AreaComponent.FireAreaInstance._position_offest;
+                positionOffset = AreaComponent.FireAreaInstance._position_offset;
             }
             else if (AreaType == Enums.Areas.Water)
             {
-                positionOffset = AreaComponent.WaterAreaInstance._position_offest;
+                positionOffset = AreaComponent.WaterAreaInstance._position_offset;
             }
             else if (AreaType == Enums.Areas.Middle)
             {
-                positionOffset = AreaComponent.MiddleAreaInstance._position_offest;
+                positionOffset = AreaComponent.MiddleAreaInstance._position_offset;
             }
             else
             {
