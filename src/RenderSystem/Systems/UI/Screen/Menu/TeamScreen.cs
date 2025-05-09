@@ -28,6 +28,7 @@ public class TeamScreen : IScreenBase{
 
     public override void Draw(GameTime gameTime)
     {
+        DrawBackground();
         DrawTeamBlocks();
         DrawPlayerController();
         if (PlayerServices.Singleton.CanStartGame()){
@@ -35,6 +36,20 @@ public class TeamScreen : IScreenBase{
         }
         
     
+    }
+
+    private void DrawBackground()
+    {
+        var backgroundTex = AssetLoader.Singleton.GetImGuiPointer("TeamScreen");
+    
+        float screenWidth = DX11Params.Singleton.Width;
+        float screenHeight = DX11Params.Singleton.Height;
+    
+        ImGui.GetBackgroundDrawList().AddImage(
+        backgroundTex,
+        new Vector2(0, 0), 
+        new Vector2(screenWidth, screenHeight)
+        );
     }
 
     public override void Update(GameTime gameTime)

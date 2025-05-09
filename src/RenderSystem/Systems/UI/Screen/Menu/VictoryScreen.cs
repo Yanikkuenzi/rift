@@ -23,8 +23,8 @@ public class VictoryScreen : IScreenBase
     
     public VictoryScreen() 
     {
-        _fireVictoryImage = AssetLoader.Singleton.GetImGuiPointer("BackgroundMain");
-        _waterVictoryImage = AssetLoader.Singleton.GetImGuiPointer("BackgroundMain");
+        _fireVictoryImage = AssetLoader.Singleton.GetImGuiPointer("VictoryScreenFire");
+        _waterVictoryImage = AssetLoader.Singleton.GetImGuiPointer("VictoryScreenWater");
         
         _fireEffectImage = AssetLoader.Singleton.GetImGuiPointer("Fire_Symbol");
         _waterEffectImage = AssetLoader.Singleton.GetImGuiPointer("Water_Symbol");
@@ -220,7 +220,7 @@ public class VictoryScreen : IScreenBase
                          
         ImGui.Begin("Victory!", windowFlags);
        
-        string winnerText = _winner == EGameState.VictoryFire ? " Fire Wins!" : " Water Wins!";
+        string winnerText = _winner == EGameState.VictoryFire ? "Ignis has emprisonned Abyssos for all enternity" : "Abyssos has been liberated and is ready for vengeance";
         
         if (!_isAnimating || _animationTime > ANIMATION_DURATION * 0.8f)
         {
@@ -240,7 +240,7 @@ public class VictoryScreen : IScreenBase
             var textSize = ImGui.CalcTextSize(winnerText);
            
             float posX = (windowSize.X - textSize.X) * 0.5f;
-            float posY = (windowSize.Y - textSize.Y) * 0.8f;
+            float posY = (windowSize.Y - textSize.Y) * 0.67f;
            
             ImGui.SetCursorPos(new Vector2(posX, posY));
             
@@ -312,40 +312,5 @@ public class VictoryScreen : IScreenBase
     {
         return x < 0.5 ? 2 * x * x : 1 - (float)Math.Pow(-2 * x + 2, 2) / 2;
     }
-    
-    private float EaseOutBounce(float x)
-    {
-        const float n1 = 7.5625f;
-        const float d1 = 2.75f;
-        
-        if (x < 1 / d1)
-        {
-            return n1 * x * x;
-        }
-        else if (x < 2 / d1)
-        {
-            x -= 1.5f / d1;
-            return n1 * x * x + 0.75f;
-        }
-        else if (x < 2.5 / d1)
-        {
-            x -= 2.25f / d1;
-            return n1 * x * x + 0.9375f;
-        }
-        else
-        {
-            x -= 2.625f / d1;
-            return n1 * x * x + 0.984375f;
-        }
-    }
-    
-    private Vector2 RotatePoint(Vector2 point, float angle)
-    {
-        float cos = (float)Math.Cos(angle);
-        float sin = (float)Math.Sin(angle);
-        return new Vector2(
-            point.X * cos - point.Y * sin,
-            point.X * sin + point.Y * cos
-        );
-    }
+
 }

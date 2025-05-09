@@ -269,7 +269,30 @@
             "Type": "dds",
             "UI": true,
             "AddToArray": false
+        },
+        {
+            "Key": "TeamScreen",
+            "Path": "TeamScreenBg.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "VictoryScreenWater",
+            "Path": "VictoryScreenWater.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "VictoryScreenFire",
+            "Path": "VictoryScreenFire.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
         }
+
+
 
         
     ]

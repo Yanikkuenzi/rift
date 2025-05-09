@@ -1,8 +1,10 @@
 using ImGuiNET;
 using Microsoft.Xna.Framework;
 using Rift.Components.FiniteStateMachines;
+using Rift.Loaders;
 using Rift.RenderSystem.Utils;
 using System;
+using Vector2 = System.Numerics.Vector2;
 
 
 
@@ -16,6 +18,7 @@ public class StatsScreen : IScreenBase{
 
     public override void Draw(GameTime gameTime)
     {
+        DrawBackground();
         DrawStatsOverlay();
     }
 
@@ -31,6 +34,20 @@ public class StatsScreen : IScreenBase{
             IsActive = false;
         }
         
+    }
+
+    private void DrawBackground()
+    {
+        var backgroundTex = AssetLoader.Singleton.GetImGuiPointer("TeamScreen");
+    
+        float screenWidth = DX11Params.Singleton.Width;
+        float screenHeight = DX11Params.Singleton.Height;
+    
+        ImGui.GetBackgroundDrawList().AddImage(
+        backgroundTex,
+        new Vector2(0, 0), 
+        new Vector2(screenWidth, screenHeight)
+        );
     }
 
    public void DrawStatsOverlay()
