@@ -2,8 +2,8 @@ namespace Rift.Enums
 {
     public enum Teams
     {
-        FireTeam,
-        WaterTeam,
+        WaterTeam = 0,
+        FireTeam = 1,
         Unassigned
     }
 }

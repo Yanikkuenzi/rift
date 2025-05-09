@@ -37,10 +37,6 @@ namespace Rift.Components.FiniteStateMachines
 
         private double _dashTimer;
         private double _stunTimer;
-        private double _speedTimer;
-
-        // player reference
-        // public Enums.Players Player { get; private set; }
         public CharacterComponent Player { get; private set; }
         public Entity PlayerEntity { get; private set; }
 

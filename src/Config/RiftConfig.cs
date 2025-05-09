@@ -227,13 +227,18 @@ namespace Rift.Config
             // Probability mass from which the effect is chosen
             // Same order as in the enum, higher value means that
             // the effect is more likely to be chosen
-            public static double[] ProbabilityMassOrbSmall = [3, 1, 1, 3, 1, 0];
-            public static double[] ProbabilityMassOrbLarge = [0, 0, 0, 0, 4, 1];
+
+            // FreezeRiver, IncreasedPlayerSpeed, DecreasedPlayerSpeed, IncreasedCraftingSpeed,
+            // DeductPoints, DestroyItems, InvertControls
+            public static double[] ProbabilityMassOrbSmall = [2, 3, 3, 2, 1, 0, 3];
+            public static double[] ProbabilityMassOrbLarge = [0, 0, 0, 0, 4, 1, 0];
             // Change in crafting speed and duration of the effect
             public static float CraftingSpeedChangeDuration = 30f;
             public static float CraftingSpeedMultiplier = 3.0f;
             // Number of points deducted from the other team
             public static int PointsDeducted = 20;
+            // Time the inversion of the control lasts in seconds
+            public static float InvertDuration = 20f;
         }
     }
 }

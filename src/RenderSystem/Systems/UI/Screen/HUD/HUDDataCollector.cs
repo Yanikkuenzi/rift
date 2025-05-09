@@ -7,6 +7,8 @@ using Rift.Components;
 using Rift.UpdateSystem.Systems;
 using Rift.Enums;
 using Rift.Config;
+using System.Collections.Generic;
+using System.Numerics;
 
 
 
@@ -41,7 +43,8 @@ public class HUDDataCollector{
     public int FireProgress = 0;
     public int WaterProgress = 0;
 
-
+    public List<Vector2> ActiveEffectsWater = new List<Vector2>();
+    public List<Vector2> ActiveEffectsFire = new List<Vector2>();
 
     public PlayerStats[] PlayerStatsArray = new PlayerStats[4];
 
