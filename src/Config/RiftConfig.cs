@@ -210,7 +210,10 @@ namespace Rift.Config
             // Probability mass from which the effect is chosen
             // Same order as in the enum, higher value means that
             // the effect is more likely to be chosen
-            public static double[] ProbabilityMassOrbSmall = [3, 1, 1, 3, 1, 0];
+
+            // FreezeRiver, IncreasedPlayerSpeed, DecreasedPlayerSpeed, IncreasedCraftingSpeed,
+            // DeductPoints, DestroyItems
+            public static double[] ProbabilityMassOrbSmall = [2, 3, 3, 2, 1, 0];
             public static double[] ProbabilityMassOrbLarge = [0, 0, 0, 0, 4, 1];
             // Change in crafting speed and duration of the effect
             public static float CraftingSpeedChangeDuration = 30f;
