@@ -425,14 +425,6 @@ namespace Rift.Components
             renderKey2.renderComponent = BombForgesRenderComponent;
             entityForge2.Set(renderKey2);
 
-            // TODO: remove
-            Entity effectBar = _world.CreateEntity();
-            EffectBarComponent ebc = new EffectBarComponent(new Vector3(0, 0, 0), 1f, "EffectIcons", Teams.FireTeam, 0f);
-            TransformComponent tc = new TransformComponent(new Vector3(-5, 1, -5), Matrix.Identity, Vector3.One);
-            ebc.ActivateEffect(Effects.IncreasePlayerSpeed);
-            effectBar.Set(ebc);
-            effectBar.Set(tc);
-
             List<StatusBar> statusBarsForge1;
             List<StatusBar> statusBarsForge2;
 
