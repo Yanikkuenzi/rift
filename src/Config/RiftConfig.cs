@@ -36,6 +36,8 @@ namespace Rift.Config
             public static float FastSpeedMultiplier = 2.5f;
 
             public static float SpeedChangeDuration = 20f;
+
+            public static float RespawnDuration = 5f;
         }
 
         public static class Forge
@@ -44,6 +46,8 @@ namespace Rift.Config
 
             // for now 1 simple value, might add new ones depending on items
             public static float craftingDuration = 10f;
+
+            public static float bombCraftingDuration = 6f;
         }
 
 
@@ -148,6 +152,10 @@ namespace Rift.Config
             public static float AimingSpeed = 25.0f; // How fast does the target move while aiming
             //public static float ThrowHeight = 4.0f; // How fast does the target move while aiming
             public static float LaunchSpeed = 10.0f; // How fast does the bomb fly
+
+            public static float CameraShakeDuration = 0.5f; // Duration of the camera shake effect
+            public static float CameraShakeIntensity = 0.5f;
+
 
         }
 
