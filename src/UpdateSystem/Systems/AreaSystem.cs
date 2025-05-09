@@ -126,7 +126,7 @@ namespace Rift.UpdateSystem.Systems
             }
 
             TransformComponent itemTransformComponent = new TransformComponent(
-            new Vector3(area._position_offest.X + randomPosition.X, area._position_offest.Y + randomPosition.Y, area._position_offest.Z + randomPosition.Z),
+            new Vector3(area._position_offset.X + randomPosition.X, area._position_offset.Y + randomPosition.Y, area._position_offset.Z + randomPosition.Z),
             Matrix.Identity,
             scale
             );

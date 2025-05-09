@@ -32,7 +32,6 @@ namespace Rift.RenderSystem
         // private TextureRenderSystem _textureRenderer;
 
         private StatusBarRenderSystem _statusBarRenderSystem;
-        private EffectBarRenderSystem _effectBarRenderSystem;
 
         public FullPassRenderer(World world, CameraBuffer cameraBuffer)
         {
@@ -40,7 +39,6 @@ namespace Rift.RenderSystem
 
             _deferredRenderSystem = new DeferredRenderSystem(cameraBuffer, world);
             _statusBarRenderSystem = new StatusBarRenderSystem(world);
-            _effectBarRenderSystem = new EffectBarRenderSystem(world);
 
             _uiRenderSystem = new UIRenderSystem();
             CreateBuffers();
@@ -59,7 +57,6 @@ namespace Rift.RenderSystem
             // _textureRenderer.Draw();
 
             _statusBarRenderSystem.Update(gameTime);
-            _effectBarRenderSystem.Update(gameTime);
 
            //_debugRenderSystem.Draw(gameTime);
             _uiRenderSystem.Draw(gameTime);
