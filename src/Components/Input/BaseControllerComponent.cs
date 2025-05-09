@@ -18,6 +18,7 @@ public abstract class BaseControllerComponent
 
     public Vector3 Direction = Vector3.Zero;
     public Vector3 Aim = Vector3.One;
+    public float InvertDirectionTimer = 0f;
     public bool IsDashPressed { get; set; } = false;
     public bool IsInteractPressed { get; set; } = false;
     public bool IsForgeInteractPressed { get; set; } = false;
@@ -48,7 +49,7 @@ public abstract class BaseControllerComponent
         movementComponent.Velocity = Aim * movementComponent.Speed;
     }
 
-    public void UpdateDirection(MovementComponent movementComponent, TransformComponent transform)
+    public void UpdateDirection(MovementComponent movementComponent, TransformComponent transform, GameTime gameTime)
     {
 
         if (movementComponent == null)
@@ -57,21 +58,21 @@ public abstract class BaseControllerComponent
             return;
         }
 
-        if (movementComponent.isDashing)
-        {
-            movementComponent.Velocity = transform.Forward * movementComponent.Speed;
+        // Invert direction if effect is applied
+        if (InvertDirectionTimer > 0) {
+            InvertDirectionTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+            Direction *= -1;
         }
-        else
-        {
-            //Default when character is walking
+
+        if (movementComponent.isDashing) {
+            movementComponent.Velocity = transform.Forward * movementComponent.Speed;
+        } else {
             movementComponent.Velocity = Direction * movementComponent.Speed;
         }
 
 
-
         // Cheat bombs debugging. Remove later
-        if (WasCheatBombsPressed)
-        {
+        if (WasCheatBombsPressed) {
             /* RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
             Vector3 pos = new Vector3(15f, 2f, 0f);
 
@@ -113,8 +114,7 @@ public abstract class BaseControllerComponent
 
     public void Update(PlayerStateMachineComponent stateMachine, ItemStateMachineComponent itemState, Entity itemId, Vector3 position)
     {
-        if (WasInteractPressed)
-        {
+        if (WasInteractPressed) {
             itemState.Update(stateMachine, itemId);
             if (stateMachine.IsCarrying) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PickUp, position);
         }
@@ -146,6 +146,7 @@ public abstract class BaseControllerComponent
                         bombState.Fire(BombTrigger.Throw);
                         bombState.StartThrow = true;
                         stateMachine.DropItem();
+                        HUDDataCollector.Singleton.TrackBombsThrown(stateMachine.Player);
                         break;
                 }
             }

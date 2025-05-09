@@ -153,7 +153,7 @@ namespace Rift.UpdateSystem.Systems
             // Update Controller State
             controller.Update();
             // Update direction of movement component. Here the movement of player is updated
-            controller.UpdateDirection(movement, transform);
+            controller.UpdateDirection(movement, transform, gameTime);
 
             if (closeItem.HasValue)
             {

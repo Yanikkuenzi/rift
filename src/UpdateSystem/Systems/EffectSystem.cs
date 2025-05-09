@@ -7,11 +7,13 @@ using System;
 using DefaultEcs.System;
 using DefaultEcs;
 using Vector3 = System.Numerics.Vector3;
+using Vector2 = System.Numerics.Vector2;
 using Quaternion = System.Numerics.Quaternion;
 using MathNet.Numerics.Distributions;
 
 using Matrix = System.Numerics.Matrix4x4;
 using System.Collections.Generic;
+using Rift.Config;
 
 namespace Rift.UpdateSystem.Systems
 {
@@ -21,7 +23,17 @@ namespace Rift.UpdateSystem.Systems
         private World _world;
         private Categorical _smallOrbEffectDist;
         private Categorical _largeOrbEffectDist;
-        private float _rotationSpeed = 0.5f; // Rotation speed in radians per second
+        private int _n_effects = Enum.GetNames(typeof(Enums.Effects)).Length;
+        private float[,] _effectTimers;
+        private Dictionary<int, int> _effectToOffset = new Dictionary<int, int> {
+            {0,2},
+            {1,4},
+            {2,0},
+            {3,3},
+            {4,6},
+            {5,5},
+            {6,1},
+        };
         
         public EffectSystem(World world) : base(world.GetEntities()
                                                     .With<EffectStateMachineComponent>()
@@ -33,6 +45,7 @@ namespace Rift.UpdateSystem.Systems
             Random random = new Random();
             _smallOrbEffectDist = new Categorical(Config.GameConfig.Effects.ProbabilityMassOrbSmall, random);
             _largeOrbEffectDist = new Categorical(Config.GameConfig.Effects.ProbabilityMassOrbLarge, random);
+            _effectTimers = new float[2, _n_effects];
         }
 
 
@@ -43,9 +56,19 @@ namespace Rift.UpdateSystem.Systems
             foreach (var effectStationEntity in entities)
             {
                 if (!effectStationEntity.IsAlive) continue;
-                
-                
                 ProcessNearbyCharacters(effectStationEntity);
+                // Update remaining effect lifetime
+                for (int i = 0; i < 2; ++i) {
+                    // Select and clear the correct list
+                    var effectList = i == (int)Enums.Teams.WaterTeam ? 
+                                            ref HUDDataCollector.Singleton.ActiveEffectsWater : 
+                                            ref HUDDataCollector.Singleton.ActiveEffectsFire;
+                    effectList.Clear();
+                    for (int j = 0; j < _n_effects; ++j) {
+                        _effectTimers[i,j] = MathF.Max(_effectTimers[i,j] - deltaTime, 0);
+                        effectList.Add(new Vector2(i, _effectToOffset[j]));
+                    }
+                }
             }
         }
 
@@ -142,29 +165,54 @@ namespace Rift.UpdateSystem.Systems
         private void ApplyEffect(Effects effectType, Entity characterEntity)
         {
             CharacterComponent characterComponent = characterEntity.Get<CharacterComponent>();
+            Teams ownTeam = characterComponent.Team;
+            Teams oppTeam = characterComponent.Team == Teams.FireTeam ? Teams.WaterTeam : Teams.FireTeam;
             switch (effectType)
             {
                 case Effects.FreezeRiver:
-                    FreezeRiver(characterComponent.Team);
+                    FreezeRiver(oppTeam);
+                    _effectTimers[(int)oppTeam,(int)effectType] = GameConfig.Bomb.RiverBombEffectDuration;
                     break;
-                case Effects.DecreasedPlayerSpeed:
-                    DecreasePlayerSpeed(characterComponent.Team == Teams.FireTeam ? Teams.WaterTeam : Teams.FireTeam);
+                case Effects.DecreasePlayerSpeed:
+                    DecreasePlayerSpeed(oppTeam);
+                    _effectTimers[(int)oppTeam,(int)effectType] += GameConfig.Player.SpeedChangeDuration;
                     break;
-                case Effects.IncreasedPlayerSpeed:
-                    IncreasePlayerSpeed(characterComponent.Team);
+                case Effects.IncreasePlayerSpeed:
+                    IncreasePlayerSpeed(ownTeam);
+                    _effectTimers[(int)ownTeam,(int)effectType] += GameConfig.Player.SpeedChangeDuration;
                     break;
-                case Effects.IncreasedCraftingSpeed:
-                    IncreasedCraftingSpeed(characterComponent.Team);
+                case Effects.IncreaseCraftingSpeed:
+                    IncreasedCraftingSpeed(ownTeam);
+                    _effectTimers[(int)ownTeam,(int)effectType] += GameConfig.Effects.CraftingSpeedChangeDuration;
                     break;
                 case Effects.DeductPoints:
-                    DeductPoints(characterComponent.Team == Teams.FireTeam ? Teams.WaterTeam : Teams.FireTeam);
+                    DeductPoints(oppTeam);
+                    _effectTimers[(int)oppTeam,(int)effectType] += 5f;
                     break;
                 case Effects.DestroyItems:
-                    DestroyItems(characterComponent.Team == Teams.FireTeam ? Teams.WaterTeam : Teams.FireTeam);
+                    DestroyItems(oppTeam);
+                    _effectTimers[(int)oppTeam,(int)effectType] += 5f;
+                    break;
+                case Effects.InvertControls:
+                    InvertControls(oppTeam);
+                    _effectTimers[(int)oppTeam,(int)effectType] += GameConfig.Effects.InvertDuration;
                     break;
             }
         }
 
+        private void InvertControls(Teams team) {
+            foreach (Entity entity in _world.GetEntities()
+                            .With<CharacterComponent>().AsEnumerable())
+            {
+                // Don't affect own team
+                if (entity.Get<CharacterComponent>().Team != team) continue;
+                if (entity.Has<KeyboardControllerComponent>())
+                    entity.Get<KeyboardControllerComponent>().InvertDirectionTimer += Config.GameConfig.Effects.InvertDuration;
+                if (entity.Has<GamepadControllerComponent>())
+                    entity.Get<GamepadControllerComponent>().InvertDirectionTimer += Config.GameConfig.Effects.InvertDuration;
+                Logger.Yanik("Effect").Information($"Inverted controls");
+            }
+        }
 
         private void FreezeRiver(Teams team)
         {
@@ -172,7 +220,7 @@ namespace Rift.UpdateSystem.Systems
                             .With<RiverStateMachineComponent>().AsEnumerable())
             {
                 // Don't affect own river
-                if (entity.Get<RiverComponent>().Team == team) continue;
+                if (entity.Get<RiverComponent>().Team != team) continue;
 
                 var stateMachine = entity.Get<RiverStateMachineComponent>();
                 stateMachine.Fire(RiverTrigger.Block);

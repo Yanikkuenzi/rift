@@ -1,6 +1,14 @@
 {
     "SpriteSheets":[
         {
+            "Key": "EffectIcons",
+            "Path": "SpriteSheets",
+            "FileName": "EffectIcons",
+            "ImgType": "dds",
+            "ImgSize": {"X": 4480.0, "Y": 1280.0},
+            "SpriteSize": {"X": 640.0, "Y": 640.0}
+        },
+        {
             "Key": "StatusBar",
             "Path": "SpriteSheets",
             "FileName": "StatusBar",

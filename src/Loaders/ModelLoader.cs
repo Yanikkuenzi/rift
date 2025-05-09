@@ -571,12 +571,10 @@ namespace Rift.Loaders
 
         public uint GetIndexCount(string key)
         {
-
             if (!_indexCounts.TryGetValue(key, out uint count))
             {
                 Logger.Bruce("AssetLoader").Error($"Model key '{key}' not found.");
                 throw new KeyNotFoundException($"Model key '{key}' not found.");
-
             }
             return count;
         }

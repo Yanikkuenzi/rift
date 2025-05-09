@@ -32,15 +32,6 @@ public class GameState {
         }
     }
 
-    // private World _entityWorld;
-    // private bool hasWorld = false;
-
-    // public void SetWorld(World entityWorld) {
-    //     hasWorld = true;
-    //     _entityWorld = entityWorld;
-    // }
-
-
     private void InitalizeInternal(){
     }
 
@@ -79,12 +70,4 @@ public class GameState {
         MapServices.Singleton.DestroyAll();
     }
 
-    // public Entity GetEntity(int entityId){
-    //     if (!hasWorld){
-    //         throw new Exception("A world has not been set");
-    //     }
-    //     return _entityWorld.GetEntity(entityId);
-    // }
-
-    
 }
