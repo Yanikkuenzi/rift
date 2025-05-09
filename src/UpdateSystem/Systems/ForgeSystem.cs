@@ -398,7 +398,7 @@ namespace Rift.UpdateSystem.Systems
                     Vector2 oreType2 = GetOrePrimaryIndex((Enums.ItemTypes)t2);
 
                     statusBarComponent.StatusBars[3].SpriteIndex = oreType1;
-                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 5);
+                    statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(0, 5);
                     statusBarComponent.StatusBars[5].SpriteIndex = oreType2;
                 }
             } else {
