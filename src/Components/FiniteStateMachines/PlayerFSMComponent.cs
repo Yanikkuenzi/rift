@@ -56,13 +56,14 @@ namespace Rift.Components.FiniteStateMachines
         {
             PlayerEntity = playerEntity;
             Player = player;
-            
+
             // all state transitions
             _stateMachine.Configure(PlayerState.Idle)
                 .Permit(PlayerTrigger.StartWalk, PlayerState.Walking)
                 .Permit(PlayerTrigger.StartDash, PlayerState.Dashing)
                 .Permit(PlayerTrigger.StartStunn, PlayerState.Stunned)
-                .OnEntry(() => {
+                .OnEntry(() =>
+                {
                     Logger.Bruce($"Player {Player.Name}").Information("Entered Idle State");
 
                     if (IsCarrying) animationRuntime.SetAnimation("IdleCarry", true);
@@ -106,7 +107,7 @@ namespace Rift.Components.FiniteStateMachines
                         animationRuntime.SetAnimation("TorsoWalkNoCarry", true);
                     }
                     animationRuntime.SetSpeed(2.0f);
-                    
+
                 });
             _stateMachine.Configure(PlayerState.Stunned)
                 .Permit(PlayerTrigger.StopStunn, PlayerState.Idle)
@@ -171,7 +172,7 @@ namespace Rift.Components.FiniteStateMachines
                     _isBomb = true;
                     Player.Bomb = entity;
                     Logger.Maddie($"Player {Player.Name}").Information("Now Carrying a Bomb");
-                    
+
                     TransformComponent transformComponent = entity.Get<TransformComponent>();
                     AreaComponent area = AreaComponent.GetAreaetAreaOfGlobalPosition(transformComponent.Position);
                     area._itemGrid.RemoveEntity(transformComponent.Position);
@@ -257,7 +258,8 @@ namespace Rift.Components.FiniteStateMachines
         //     return speed;
         // }
 
-        public void Stun() {
+        public void Stun()
+        {
             if (IsCarrying && !IsBomb) ItemToDelete = Item;
             Fire(PlayerTrigger.StartStunn);
         }
@@ -287,9 +289,10 @@ namespace Rift.Components.FiniteStateMachines
                     break;
 
                 case PlayerState.Walking:
-                    if (controllerComponent.WasDashPressed && _canDash) {
+                    if (controllerComponent.WasDashPressed && _canDash)
+                    {
                         Fire(PlayerTrigger.StartDash);
-                        if (playerEntity.Get<CharacterComponent>().Team == Teams.FireTeam)FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.DashFire, playerEntity.Get<TransformComponent>().Position);
+                        if (playerEntity.Get<CharacterComponent>().Team == Teams.FireTeam) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.DashFire, playerEntity.Get<TransformComponent>().Position);
                         else FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.DashWater, playerEntity.Get<TransformComponent>().Position);
                         // Add particle system animation if player started dashing
                         Vector3 direction = -Vector3.Normalize(
@@ -343,18 +346,20 @@ namespace Rift.Components.FiniteStateMachines
                         Fire(PlayerTrigger.StopStunn);
                     }
                     break;
-                // TODO: Move this to other state machine
-                // case PlayerState.Slow:
-                // case PlayerState.Fast:
-                //     _speedTimer += gameTime.ElapsedGameTime.TotalSeconds;
-                //     if (_speedTimer >= GameConfig.Player.SpeedBuffDuration) Fire(PlayerTrigger.StartWalk);
-                //     break;
+                    // TODO: Move this to other state machine
+                    // case PlayerState.Slow:
+                    // case PlayerState.Fast:
+                    //     _speedTimer += gameTime.ElapsedGameTime.TotalSeconds;
+                    //     if (_speedTimer >= GameConfig.Player.SpeedBuffDuration) Fire(PlayerTrigger.StartWalk);
+                    //     break;
             }
         }
 
-        public void Update(MovementComponent movementComponent) {
+        public void Update(MovementComponent movementComponent)
+        {
             // Get movement speed based on state and buffs/debuffs
-            switch (CurrentState) {
+            switch (CurrentState)
+            {
                 case PlayerState.Stunned:
                     movementComponent.Speed = 0;
                     break;

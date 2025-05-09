@@ -188,11 +188,11 @@ namespace Rift.Components
                 TransformComponent terrainTransformComponent = new TransformComponent(
                             new Vector3(position.X + _position_offest.X, position.Y + _position_offest.Y, position.Z + _position_offest.Z),
                             Matrix.Identity,
-                            new Vector3(0.7f, 2.5f, 0.7f)
+                            new Vector3(0.65f, 2.5f, 0.65f)
                 );
 
                 Entity item = EntityFactory.CreateTerrain(terrainTransformComponent.Position, Matrix.Identity,
-                                                 terrainTransformComponent.Scale, terrainRenderComponent, renderInstanceComponent);
+                                                 terrainTransformComponent.Scale, terrainRenderComponent, renderInstanceComponent, false);
             }
         }
         /* private void CreatePlayers()
@@ -409,12 +409,13 @@ namespace Rift.Components
 
             RenderInstanceComponent renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "VividBlue");
             RenderInstanceComponent renderForgeInstanceComponent2 = new RenderInstanceComponent(BombForgesRenderComponent, "ElectricBlue");
-        
-            if (team == Teams.FireTeam) {
+
+            if (team == Teams.FireTeam)
+            {
                 renderForgeInstanceComponent1 = new RenderInstanceComponent(OrbForgesRenderComponent, "VividRed");
                 renderForgeInstanceComponent2 = new RenderInstanceComponent(BombForgesRenderComponent, "GiantsOrange");
             }
-            
+
             var renderKey = new RenderKeyComponent();
             renderKey.renderComponent = OrbForgesRenderComponent;
             entityForge1.Set(renderKey);
@@ -483,15 +484,15 @@ namespace Rift.Components
             entityForge1.Set(forgeComponent1);
             entityForge1.Set(forgeFSM1);
             entityForge1.Set(statusBarComponentForge1);
-            if (team == Teams.FireTeam) EntityFactory.SetHaloEffect(entityForge1, true, new Vector3(0.9f,1.0f,0.5f), 1.0f, 2.0f, false);
-            else EntityFactory.SetHaloEffect(entityForge1, true, new Vector3(0.9f,0.5f,0.9f), 1.0f, 2.0f, false);
+            if (team == Teams.FireTeam) EntityFactory.SetHaloEffect(entityForge1, true, new Vector3(0.9f, 1.0f, 0.5f), 1.0f, 2.0f, false);
+            else EntityFactory.SetHaloEffect(entityForge1, true, new Vector3(0.9f, 0.5f, 0.9f), 1.0f, 2.0f, false);
             entityForge2.Set(transformComponentForge2);
             entityForge2.Set(renderForgeInstanceComponent2);
             entityForge2.Set(forgeComponent2);
             entityForge2.Set(forgeFSM2);
             entityForge2.Set(statusBarComponentForge2);
-            if (team == Teams.FireTeam) EntityFactory.SetHaloEffect(entityForge2, true, new Vector3(0.9f,1.0f,0.5f), 1.0f, 2.0f, false);
-            else EntityFactory.SetHaloEffect(entityForge2, true, new Vector3(0.9f,0.5f,0.9f), 1.0f, 2.0f, false);
+            if (team == Teams.FireTeam) EntityFactory.SetHaloEffect(entityForge2, true, new Vector3(0.9f, 1.0f, 0.5f), 1.0f, 2.0f, false);
+            else EntityFactory.SetHaloEffect(entityForge2, true, new Vector3(0.9f, 0.5f, 0.9f), 1.0f, 2.0f, false);
 
             if (!_physicsSimulation.hasShape("forgeBox"))
             {
@@ -635,6 +636,7 @@ namespace Rift.Components
 
 
         }
+
         private void InitializeMiddleArea()
         {
             RenderComponent altarRenderComponent = new RenderComponent(
@@ -644,7 +646,7 @@ namespace Rift.Components
 
 
 
-            Vector3 position = new Vector3(_position_offest.X, _position_offest.Y-1.0f, _position_offest.Z);
+            Vector3 position = new Vector3(_position_offest.X, _position_offest.Y - 1.0f, _position_offest.Z);
 
             var entityAltar = _world.CreateEntity();
 
@@ -674,14 +676,11 @@ namespace Rift.Components
             renderKey.renderComponent = altarRenderComponent;
             entityAltar.Set(renderKey);
 
-            Box altarBox = new Box(3f,3f,3f);
-            _physicsSimulation.AddShape("altarBox", altarBox);
-
-            _physicsSimulation.AddStaticMeshEntity(entityAltar, "altarBox", new Vector3(transformComponentAltar.Position.X, transformComponentAltar.Position.Y, transformComponentAltar.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
+            _physicsSimulation.AddStaticMeshEntity(entityAltar, "altarBox", altarRenderComponent.modelName, new Vector3(transformComponentAltar.Position.X, transformComponentAltar.Position.Y, transformComponentAltar.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
             ///------ DECORATION ON TOP -------------------------------------------
             var motherEntity = _world.CreateEntity();
-            Vector3 motherPos = new Vector3(_position_offest.X, _position_offest.Y+4.0f, _position_offest.Z);
+            Vector3 motherPos = new Vector3(_position_offest.X, _position_offest.Y + 4.0f, _position_offest.Z);
             RenderComponent motherRenderComponent = new RenderComponent(
                                        "mother",
                                        "MatBlinn"
@@ -706,7 +705,7 @@ namespace Rift.Components
                                        "MatBlinn"
             );
             RenderInstanceComponent waterStaffRenderInstanceComponent = new RenderInstanceComponent(waterStaffRenderComponent, "VividBlue");
-            
+
             waterStaffEntity.Set(waterStaffRenderInstanceComponent);
             waterStaffEntity.Set(transformComponentMother);
 
@@ -736,14 +735,15 @@ namespace Rift.Components
         public void CreateEffectStations()
         {
             Entity effectStation = _world.CreateEntity();
-            Vector3 effectStationPos = _itemGrid.PlaceEntity(effectStation, _itemGrid.Rows - 2, _area_type == Areas.Water ? (int)(_itemGrid.Cols / 2f - 2f) : (int)(_itemGrid.Cols / 2f + 1)).Item2 + Vector3.UnitY;
+            //Vector3 effectStationPos = _itemGrid.PlaceEntity(effectStation, _itemGrid.Rows - 2, _area_type == Areas.Water ? (int)(_itemGrid.Cols / 2f - 2f) : (int)(_itemGrid.Cols / 2f + 1)).Item2 + Vector3.UnitY;
 
+            Vector3 effectStationPos = _itemGrid.GetCoordinates(20, 15);
             // This is hella nasty but there is a bug in the itemgrid system that fuckes up the positioning
             // In a perfect world, I would've fixed the bug but here we are...
             effectStationPos.Z *= 2.5f;
 
             TransformComponent effectStationTransformComponent = new TransformComponent(
-                effectStationPos,
+                effectStationPos + _position_offest,
                 Matrix.Identity,
                 new Vector3(1.4f)
             );

@@ -10,6 +10,9 @@ using Rift.Components;
 
 using Vector3 = System.Numerics.Vector3;
 using System.ComponentModel.DataAnnotations;
+using Rift.Components.FiniteStateMachines;
+using System.Numerics;
+using Rift.Components.Render;
 
 public class MovementUpdateSystem : AEntitySetSystem<GameTime>
 {
@@ -35,6 +38,7 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
         {
             if (!entity.IsAlive) continue;
             TransformComponent transform = entity.Get<TransformComponent>();
+            MovementComponent movement = entity.Get<MovementComponent>();
 
             if (entity.Has<TargetComponent>())
             {
@@ -43,8 +47,17 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
 
             if (entity.Has<CharacterComponent>())
             {
-                // Updating character position
                 CharacterComponent characterComponent = entity.Get<CharacterComponent>();
+
+                if (transform.Position.Y < -1f) // Handle Character falling off the map, reset position manually
+                {
+                    entity.Disable<HaloComponent>();
+                    PlayerFallingStateMachineComponent fallingstate = entity.Get<PlayerFallingStateMachineComponent>();
+                    fallingstate.Fire(PlayerFallingTrigger.Fall);
+                }
+
+                // Updating character position
+
                 Entity? itemMaybe = characterComponent.Item;
                 Entity? bombMaybe = characterComponent.Bomb;
                 // Player does not carry an item
@@ -60,7 +73,8 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
                 else if (bombMaybe.HasValue)
                 {
                     Entity bombEntity = bombMaybe.Value;
-                    if (!bombEntity.Has<TransformComponent>()) {
+                    if (!bombEntity.Has<TransformComponent>())
+                    {
                         bombMaybe = null;
                         continue;
                     }
@@ -72,14 +86,16 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
                                                 _itemOffset * transform.Forward;
                 }
             }
-            if (entity.Has<EffectComponent>()) {
+            if (entity.Has<EffectComponent>())
+            {
                 var entityTransf = entity.Get<TransformComponent>();
                 Quaternion rotationIncrement = Quaternion.CreateFromAxisAngle(Vector3.UnitY, 0.5f * deltaTime);
                 entityTransf.Rotation = Quaternion.Multiply(entityTransf.Rotation, rotationIncrement);
             }
-            if (entity.Has<StunnedIndicatorComponent>()) {
+            if (entity.Has<StunnedIndicatorComponent>())
+            {
                 Logger.Maddie("Stunn Effect").Information("Hi i am updating the stun movement");
-                
+
                 var entityTransf = entity.Get<TransformComponent>();
                 var stunnedIndicator = entity.Get<StunnedIndicatorComponent>();
                 Quaternion rotationIncrement = Quaternion.CreateFromAxisAngle(Vector3.UnitY, 2f * deltaTime);
@@ -90,4 +106,6 @@ public class MovementUpdateSystem : AEntitySetSystem<GameTime>
             }
         }
     }
+
+
 }

@@ -173,7 +173,7 @@ namespace Rift.DataStructures
                     if (r < 0 || r >= Rows || c < 0 || c >= Cols)
                     {
                         Grid = oldGridCopy;
-                        Logger.Aimen("Grid").Error($"Entity {entity} is out of bounds at {r}, {c}.");
+                        //Logger.Aimen("Grid").Error($"Entity {entity} is out of bounds at {r}, {c}.");
                         throw new ArgumentOutOfRangeException($"Entity {entity} is out of bounds at {r}, {c}.");
                     }
 
@@ -199,7 +199,7 @@ namespace Rift.DataStructures
         {
             var (row, col) = GetNearestCell(position);
 
-            Logger.Aimen("Grid").Information($"Placing entity at {row}, {col}.");
+            //Logger.Aimen("Grid").Information($"Placing entity at {row}, {col}.");
 
             return PlaceEntity(entity, row, col, width, height);
         }
@@ -248,7 +248,7 @@ namespace Rift.DataStructures
             }
             else
             {
-                Logger.Aimen("Grid").Error($"Could not find entity at {row}, {col}.");
+                //Logger.Aimen("Grid").Error($"Could not find entity at {row}, {col}.");
                 return false;
             }
         }
@@ -263,7 +263,7 @@ namespace Rift.DataStructures
             }
             else
             {
-                Logger.Aimen("Grid").Error($"Could not find secondary entity at {row}, {col}.");
+                //Logger.Aimen("Grid").Error($"Could not find secondary entity at {row}, {col}.");
                 return false;
             }
         }
@@ -272,7 +272,7 @@ namespace Rift.DataStructures
         {
             var (row, col) = GetNearestCell(position);
 
-            Logger.Aimen("Grid").Information($"Removing entity at {row}, {col}.");
+            //Logger.Aimen("Grid").Information($"Removing entity at {row}, {col}.");
 
             if (Grid[row, col].hasSecondaryItem)
             {

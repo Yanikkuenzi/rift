@@ -125,11 +125,13 @@ public class Rift : Game
 
         _dx11Params = DX11Params.Singleton;
         _physicsSimulation = PhysicsSimulation.Singleton;
+
+        CameraBuffer.Initialize(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
     }
 
     private void InitializeAimen()
     {
-        Logger.SetActiveUser("Aimen");
+        Logger.SetActiveUser("Leroy");
 
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = (int)GameConfig.Graphics.screenWidthDefault;
@@ -140,8 +142,7 @@ public class Rift : Game
         World = new World();
         InitializeSingletons();
 
-        _camera = new CameraBuffer(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
-
+        _camera = CameraBuffer.Singleton;
         _renderSystem = new FullPassRenderer(World, _camera);
         _movementSystem = new MovementSystemManager(World);
 

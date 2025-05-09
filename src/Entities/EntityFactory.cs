@@ -18,6 +18,8 @@ using Vector2 = System.Numerics.Vector2;
 using Rift.Loaders;
 using Rift.Enums;
 using Assimp;
+using BepuUtilities;
+using Mesh = BepuPhysics.Collidables.Mesh;
 
 public static class EntityFactory
 {
@@ -62,6 +64,7 @@ public static class EntityFactory
         var movementComponent = new MovementComponent(GameConfig.Player.BaseMovementSpeed);
         var stateMachineComponent = new PlayerStateMachineComponent(entity, characterComponent);
         var speedStateMachineComponent = new PlayerSpeedStateMachineComponent();
+        var fallingStateMachineComponent = new PlayerFallingStateMachineComponent();
         stateMachineComponent.animationRuntime = animationComponent;
         speedStateMachineComponent.animationRuntime = animationComponent;
         if (isGamePad)
@@ -95,9 +98,14 @@ public static class EntityFactory
         entity.Set(characterComponent);
         entity.Set(animationComponent);
         entity.Set(speedStateMachineComponent);
+        entity.Set(fallingStateMachineComponent);
 
         if (team == Teams.FireTeam) SetHaloEffect(entity, true, new Vector3(1.0f, 0.5f, 0.3f), 1.0f, 2.0f, false);
         else if (team == Teams.WaterTeam) SetHaloEffect(entity, true, new Vector3(0.3f, 0.5f, 1.0f), 1.0f, 2.0f, false);
+
+        var vertices = ModelLoader.Singleton.GetVertices(renderComponent.modelName);
+        var indices = ModelLoader.Singleton.GetFaceIndices(renderComponent.modelName);
+        Mesh mesh = MeshHitboxUtils.CreateMeshCollider(vertices, indices, physicsSimulation._bufferPool);
 
         if (!physicsSimulation.hasShape("character"))
         {
@@ -191,7 +199,7 @@ public static class EntityFactory
         var targetEntity = CreateEmptyEntity();
         // Initialize target at the center of the map
         var targetComponent = new TargetComponent();
-        var targetTransformComponent = new TransformComponent(Vector3.UnitY*1.25f, Matrix4x4.Identity, new Vector3(9f, 1f, 9f));
+        var targetTransformComponent = new TransformComponent(Vector3.UnitY * 1.25f, Matrix4x4.Identity, new Vector3(9f, 1f, 9f));
         var targetMovementComponent = new MovementComponent(GameConfig.Bomb.AimingSpeed);
         var targetRenderComponent = new RenderComponent("bullseye", "MatBlinn");
         var targetInstanceRenderComponent = new RenderInstanceComponent(targetRenderComponent, "VividBlue");
@@ -410,7 +418,7 @@ public static class EntityFactory
 
 
 
-    public static Entity CreateTerrain(Vector3 position, Matrix4x4 rotation, Vector3 scale, RenderComponent renderComponent, RenderInstanceComponent renderInstanceComponent)
+    public static Entity CreateTerrain(Vector3 position, Matrix4x4 rotation, Vector3 scale, RenderComponent renderComponent, RenderInstanceComponent renderInstanceComponent, bool initialGeneration)
     {
 
         Random random = new Random();
@@ -434,25 +442,48 @@ public static class EntityFactory
 
         var entityTerrain = _world.CreateEntity();
         var transformComponent = new TransformComponent(position, rotation, scale);
+
+        TerrainStateMachineComponent terrainStateMachineComponent;
         TerrainComponent terrainComponent = new TerrainComponent(position, scale, terrainType);
-        TerrainStateMachineComponent terrainStateMachineComponent = new TerrainStateMachineComponent();
+        MovementComponent movementComponent = new MovementComponent(GameConfig.Player.BaseMovementSpeed);
+
+
+        var vertices = ModelLoader.Singleton.GetVertices(renderComponent.modelName);
+        var indices = ModelLoader.Singleton.GetFaceIndices(renderComponent.modelName);
+
+        Mesh mesh = MeshHitboxUtils.CreateMeshCollider(vertices, indices, physicsSimulation._bufferPool);
+
+        if (!physicsSimulation.hasShape("terrainBox"))
+        {
+            Box terrainBox = new Box(transformComponent.Scale.X, transformComponent.Scale.Y, transformComponent.Scale.Z);
+            physicsSimulation.AddShape("terrainBox", mesh);
+        }
+
+        if (initialGeneration)
+        {
+            terrainStateMachineComponent = new TerrainStateMachineComponent(TerrainState.Blocked);
+            physicsSimulation.AddStaticEntity(entityTerrain, "terrainBox", new Vector3(transformComponent.Position.X, transformComponent.Position.Y, transformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Terrain);
+        }
+        else
+        {
+            transformComponent.Position = new Vector3(transformComponent.Position.X, transformComponent.Position.Y + 30f, transformComponent.Position.Z);
+            terrainStateMachineComponent = new TerrainStateMachineComponent(TerrainState.Falling);
+            physicsSimulation.AddDynamicEntity(entityTerrain, "terrainBox", new Vector3(transformComponent.Position.X, transformComponent.Position.Y, transformComponent.Position.Z), CollisionLayerMask.Environment, PhysicsObjectType.Terrain);
+            entityTerrain.Set(movementComponent);
+        }
 
         entityTerrain.Set(transformComponent);
         entityTerrain.Set(terrainStateMachineComponent);
         entityTerrain.Set(renderInstanceComponent);
         entityTerrain.Set(terrainComponent);
 
+
+
         var renderKey = new RenderKeyComponent();
         renderKey.renderComponent = renderComponent;
         entityTerrain.Set(renderKey);
 
-        if (!physicsSimulation.hasShape("terrainBox"))
-        {
-            Box terrainBox = new Box(transformComponent.Scale.X, transformComponent.Scale.Y, transformComponent.Scale.Z);
-            physicsSimulation.AddShape("terrainBox", terrainBox);
-        }
 
-        physicsSimulation.AddStaticEntity(entityTerrain, "terrainBox", new Vector3(transformComponent.Position.X, transformComponent.Position.Y, transformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Environment);
 
         return entityTerrain;
     }
