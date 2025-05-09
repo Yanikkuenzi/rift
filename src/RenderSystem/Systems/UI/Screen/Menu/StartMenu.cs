@@ -250,6 +250,6 @@ public class StartMenu : IScreenBase
 
     private void PlayNavigationSound()
     {
-        FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
+        FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.NavigationClick);
     }
 }

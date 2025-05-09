@@ -12,6 +12,8 @@ using MathNet.Numerics.Distributions;
 
 using Matrix = System.Numerics.Matrix4x4;
 using System.Collections.Generic;
+using Rift.AudioSystem;
+using Rift.Config;
 
 namespace Rift.UpdateSystem.Systems
 {
@@ -146,21 +148,27 @@ namespace Rift.UpdateSystem.Systems
             {
                 case Effects.FreezeRiver:
                     FreezeRiver(characterComponent.Team);
+                    FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.Debuff, characterEntity.Get<TransformComponent>().Position);
                     break;
                 case Effects.DecreasedPlayerSpeed:
                     DecreasePlayerSpeed(characterComponent.Team == Teams.FireTeam ? Teams.WaterTeam : Teams.FireTeam);
+                    FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.Debuff, characterEntity.Get<TransformComponent>().Position);
                     break;
                 case Effects.IncreasedPlayerSpeed:
                     IncreasePlayerSpeed(characterComponent.Team);
+                    FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PowerUp, characterEntity.Get<TransformComponent>().Position);
                     break;
                 case Effects.IncreasedCraftingSpeed:
+                    FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PowerUp, characterEntity.Get<TransformComponent>().Position);
                     IncreasedCraftingSpeed(characterComponent.Team);
                     break;
                 case Effects.DeductPoints:
                     DeductPoints(characterComponent.Team == Teams.FireTeam ? Teams.WaterTeam : Teams.FireTeam);
+                    FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.Debuff, characterEntity.Get<TransformComponent>().Position);
                     break;
                 case Effects.DestroyItems:
                     DestroyItems(characterComponent.Team == Teams.FireTeam ? Teams.WaterTeam : Teams.FireTeam);
+                    FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.Debuff, characterEntity.Get<TransformComponent>().Position);
                     break;
             }
         }

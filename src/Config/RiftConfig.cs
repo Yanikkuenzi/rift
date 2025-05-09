@@ -168,6 +168,7 @@ namespace Rift.Config
             // UI sounds
             public static string StandardClick = "event:/SFX/UI/StandardClick";
             public static string TutorialClick = "event:/SFX/UI/TutorialClick";
+            public static string NavigationClick = "event:/SFX/UI/NavigationClick";
 
 
             // Altar sounds
@@ -183,6 +184,14 @@ namespace Rift.Config
             public static string PickUp = "event:/SFX/Player/PickUp";
             public static string DashFire = "event:/SFX/Player/Dash";
             public static string DashWater = "event:/SFX/Player/DashWater";
+
+            // Rock sounds
+            public static string RocksFall = "event:/SFX/Rocks/RocksFall";
+            public static string RocksExplode = "event:/SFX/Rocks/RocksExplode";
+
+            //DebuffStatios
+            public static string Debuff = "event:/SFX/DebuffStations/Debuff";
+            public static string PowerUp = "event:/SFX/DebuffStations/PowerUp";
         }
 
         public static class UI

@@ -4,16 +4,19 @@ using Stateless;
 using Rift.Config;
 using System.Drawing.Text;
 using DefaultEcs;
+using Rift.AudioSystem;
 
 namespace Rift.Components.FiniteStateMachines
 {
     public enum TerrainState { Falling, Walkable, Blocked, Destroyed };
-    public enum TerrainTrigger { Block, Unblock, Destroy }
+    public enum TerrainTrigger { Block, Unblock, Destroy };
 
     public class TerrainStateMachineComponent : StateMachineComponent<TerrainState, TerrainTrigger>
     {
 
         public bool convertToStatic = false;
+        
+        private bool playedSFX = false;
 
         private float Epsilon = 0.0001f;
 
@@ -24,7 +27,7 @@ namespace Rift.Components.FiniteStateMachines
 
             _stateMachine.Configure(TerrainState.Walkable)
                 .Permit(TerrainTrigger.Block, TerrainState.Blocked)
-                .Permit(TerrainTrigger.Destroy, TerrainState.Destroyed);
+                .Permit(TerrainTrigger.Destroy, TerrainState.Destroyed).OnEntry(() => playedSFX = false);
 
             _stateMachine.Configure(TerrainState.Blocked)
                 .Permit(TerrainTrigger.Unblock, TerrainState.Walkable)
@@ -33,6 +36,7 @@ namespace Rift.Components.FiniteStateMachines
                 {
                     Logger.Yanik("Bomb").Information("Bomb is inactive (in deposit station)");
                     convertToStatic = true;
+                    playedSFX = false;
                 });
         }
 
@@ -42,6 +46,12 @@ namespace Rift.Components.FiniteStateMachines
 
             if (CurrentState == TerrainState.Falling)
             {
+                if (!playedSFX) 
+                {
+                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.RocksFall, 0.2f);
+                    playedSFX = true;
+                }
+
 
                 PhysicsSimulation physicsSimulation = PhysicsSimulation.Singleton;
                 var terrainComponent = entity.Get<TerrainComponent>();

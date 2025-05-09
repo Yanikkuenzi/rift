@@ -188,6 +188,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     var terrainFSM = nearbyEntity.entity.Get<TerrainStateMachineComponent>();
                     terrainFSM.Fire(TerrainTrigger.Destroy);
+                    FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.RocksExplode, nearbyEntity.entity.Get<TransformComponent>().Position,0.5f);
                     Logger.Aimen("Bomb").Information($"Terrain Destroyed!");
                 }
             }
