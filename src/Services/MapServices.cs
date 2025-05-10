@@ -215,7 +215,6 @@ public class MapServices
 
 
         AreaComponent.Initialize(_world); // Entry point to initialize each area and all entities in it like forge, altar, etc.
-        TerrainGenerator terrainGenerator = TerrainGenerator.Singleton;
 
         AreaComponent.FireAreaInstance.InitializeArea();
         AreaComponent.WaterAreaInstance.InitializeArea();

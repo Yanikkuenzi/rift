@@ -221,7 +221,7 @@ public static class EntityFactory
         var bombEntity = CreateEmptyEntity();
         var transformComponent = new TransformComponent(position, rotation, scale);
         var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
-        var itemComponent = new BombComponent(bombType, targetEntity);
+        var itemComponent = new BombComponent(bombType, targetEntity, team);
         itemComponent.material = material;
         var stateMachineComponent = new BombStateMachineComponent(itemComponent.CountdownDuration, itemComponent.ExplosionDuration);
         var movementComponent = new MovementComponent();
@@ -422,12 +422,12 @@ public static class EntityFactory
     {
 
         Random random = new Random();
-
+        Vector3 newScale = new Vector3(0.52f, 2.5f, 0.52f);
         var physicsShapeKey = "terrainBox";
         var physicsSimulation = PhysicsSimulation.Singleton;
         if (!physicsSimulation.hasShape(physicsShapeKey))
         {
-            Box terrainBox = new Box(scale.X, scale.Y, scale.Z);
+            Box terrainBox = new Box(newScale.X, newScale.Y, newScale.Z);
             physicsSimulation.AddShape(physicsShapeKey, terrainBox);
         }
 
@@ -440,37 +440,43 @@ public static class EntityFactory
         }
 
 
-        var entityTerrain = _world.CreateEntity();
-        var transformComponent = new TransformComponent(position, rotation, scale);
-
-        TerrainStateMachineComponent terrainStateMachineComponent;
-        TerrainComponent terrainComponent = new TerrainComponent(position, scale, terrainType);
-        MovementComponent movementComponent = new MovementComponent(GameConfig.Player.BaseMovementSpeed);
-
+        var entityTerrain = CreateEmptyEntity();
 
         var vertices = ModelLoader.Singleton.GetVertices(renderComponent.modelName);
         var indices = ModelLoader.Singleton.GetFaceIndices(renderComponent.modelName);
 
         Mesh mesh = MeshHitboxUtils.CreateMeshCollider(vertices, indices, physicsSimulation._bufferPool);
 
-        if (!physicsSimulation.hasShape("terrainBox"))
-        {
-            Box terrainBox = new Box(transformComponent.Scale.X, transformComponent.Scale.Y, transformComponent.Scale.Z);
-            physicsSimulation.AddShape("terrainBox", mesh);
-        }
+        TerrainStateMachineComponent terrainStateMachineComponent;
+        Vector3 SpawnPosition;
+
+
 
         if (initialGeneration)
         {
+            SpawnPosition = new Vector3(position.X, position.Y, position.Z);
             terrainStateMachineComponent = new TerrainStateMachineComponent(TerrainState.Blocked);
-            physicsSimulation.AddStaticEntity(entityTerrain, "terrainBox", new Vector3(transformComponent.Position.X, transformComponent.Position.Y, transformComponent.Position.Z), Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Terrain);
+            physicsSimulation.AddStaticEntity(entityTerrain, "terrainBox", SpawnPosition, Quaternion.Identity, CollisionLayerMask.Environment, PhysicsObjectType.Terrain);
         }
         else
         {
-            transformComponent.Position = new Vector3(transformComponent.Position.X, transformComponent.Position.Y + 30f, transformComponent.Position.Z);
+            MovementComponent movementComponent = new MovementComponent(GameConfig.Player.BaseMovementSpeed);
+
+            SpawnPosition = new Vector3(position.X, position.Y + 50f, position.Z);
             terrainStateMachineComponent = new TerrainStateMachineComponent(TerrainState.Falling);
-            physicsSimulation.AddDynamicEntity(entityTerrain, "terrainBox", renderComponent.modelName, new Vector3(transformComponent.Position.X, transformComponent.Position.Y, transformComponent.Position.Z), CollisionLayerMask.Environment, PhysicsObjectType.Terrain);
+            physicsSimulation.AddDynamicEntity(entityTerrain, "terrainBox", renderComponent.modelName, SpawnPosition, CollisionLayerMask.Environment, PhysicsObjectType.Terrain);
             entityTerrain.Set(movementComponent);
         }
+
+        if (!physicsSimulation.hasShape("terrainBox"))
+        {
+            Box terrainBox = new Box(newScale.X, newScale.Y, newScale.Z);
+            physicsSimulation.AddShape("terrainBox", mesh);
+        }
+
+
+        TerrainComponent terrainComponent = new TerrainComponent(SpawnPosition, newScale, terrainType);
+        var transformComponent = new TransformComponent(SpawnPosition, rotation, newScale);
 
         entityTerrain.Set(transformComponent);
         entityTerrain.Set(terrainStateMachineComponent);
