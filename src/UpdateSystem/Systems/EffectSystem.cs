@@ -40,6 +40,7 @@ namespace Rift.UpdateSystem.Systems
                                                     .With<EffectStateMachineComponent>()
                                                     .With<EffectComponent>()
                                                     .With<TransformComponent>()
+
                                                     .AsSet())
         {
             _world = world;
@@ -67,7 +68,12 @@ namespace Rift.UpdateSystem.Systems
                     effectList.Clear();
                     for (int j = 0; j < _n_effects; ++j) {
                         _effectTimers[i,j] = MathF.Max(_effectTimers[i,j] - deltaTime, 0);
-                        effectList.Add(new Vector2(i, _effectToOffset[j]));
+                          if (_effectTimers[i, j] > 0)
+                            {
+                                //Logger.Leroy("Effect").Information($"Effect {i} {j} is active for {_effectTimers[i,j]} seconds");
+                                //Logger.Leroy("Effect").Information($"effecttooffset {j} is {_effectToOffset[j]}");
+                                effectList.Add(new Vector2(_effectToOffset[j], i));
+                            }
                     }
                 }
             }
@@ -141,6 +147,7 @@ namespace Rift.UpdateSystem.Systems
             HUDDataCollector.Singleton.TrackEffects(characterComponent, depositedSmallOrb);
 
             ApplyEffect(GetEffectType(depositedSmallOrb), character);
+           ;
 
             // Visualize using particles
             EntityFactory.CreateParticleSystem(effectStationEntity.Get<TransformComponent>().Position + Vector3.UnitY/* pos */,
@@ -168,6 +175,7 @@ namespace Rift.UpdateSystem.Systems
             CharacterComponent characterComponent = characterEntity.Get<CharacterComponent>();
             Teams ownTeam = characterComponent.Team;
             Teams oppTeam = characterComponent.Team == Teams.FireTeam ? Teams.WaterTeam : Teams.FireTeam;
+            Logger.Leroy("Effect").Information($"Applying effect {effectType} to {characterComponent.Team}");
             switch (effectType)
             {
                 case Effects.FreezeRiver:

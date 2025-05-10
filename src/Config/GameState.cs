@@ -3,6 +3,7 @@ using System.Windows.Forms;
 using DefaultEcs;
 using Rift.AudioSystem;
 using Rift.Components.FiniteStateMachines;
+using Rift.UpdateSystem.Systems;
 
 
 public class GameState {
@@ -63,6 +64,7 @@ public class GameState {
         ItemServices.Singleton.DestroyAll();
         MapServices.Singleton.DestroyAll();
         _instance.TutorialFSM.Fire(TutorialTrigger.SetInactive);
+        PlayerServices.Singleton.ResetAllCharacters();
     }
 
     public void DestroyMap(){

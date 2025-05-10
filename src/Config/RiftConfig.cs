@@ -33,7 +33,7 @@ namespace Rift.Config
             public static float CarryingSpeedMultiplier = 0.7f;
             // Parameters for speed change effect
             public static float SlowSpeedMultiplier = 0.3f;
-            public static float FastSpeedMultiplier = 2.5f;
+            public static float FastSpeedMultiplier = 2.0f;
 
             public static float SpeedChangeDuration = 20f;
 

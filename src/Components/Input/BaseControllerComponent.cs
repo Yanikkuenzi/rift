@@ -73,8 +73,8 @@ public abstract class BaseControllerComponent
 
         // Cheat bombs debugging. Remove later
         if (WasCheatBombsPressed) {
-            /* RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
-            Vector3 pos = new Vector3(15f, 2f, 0f);
+            RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
+            Vector3 pos = new Vector3(0f, 2f, 23f);
 
             Box itemBox = new Box(pos.X, pos.Y, pos.Z);
             var physicsSimulation = PhysicsSimulation.Singleton;
@@ -89,11 +89,11 @@ public abstract class BaseControllerComponent
                 "DarkGreenGlow",
                 Enums.ItemTypes.OrbSmall,
                 renderComponent
-            ); */
+            );
 
             Logger.Yanik("Cheat").Information("Cheated an orb");
 
-            RenderComponent renderComponent = new RenderComponent(
+            /* RenderComponent renderComponent = new RenderComponent(
                 "bomb",
                 "MatBlinn");
 
@@ -106,7 +106,7 @@ public abstract class BaseControllerComponent
                 Enums.BombTypes.StandardBomb,
                 renderComponent,
                 Enums.Teams.FireTeam
-                );
+                ); */
 
             Logger.Yanik("Cheat").Information("Cheated a bomb");
         }

@@ -24,7 +24,7 @@ public class GameHUD : IScreenBase {
     public override void Draw(GameTime gameTime)
     {
         DrawProgressbar();
-        Logger.Leroy("UI").Information("Fire Progress: {0}, Water Progress: {1}", currentFireProgress, currentWaterProgress);
+        DrawEffectIcons();
     }
 
     public override void Update(GameTime gameTime)
@@ -174,4 +174,81 @@ public class GameHUD : IScreenBase {
 
         ImGui.End();
     }
+
+   
+private void DrawEffectIcons()
+{
+    var spriteSheet = AssetLoader.Singleton.GetImGuiPointer("EffectIcons");
+
+    ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
+                                    ImGuiWindowFlags.NoResize |
+                                    ImGuiWindowFlags.NoMove |
+                                    ImGuiWindowFlags.NoBackground |
+                                    ImGuiWindowFlags.NoScrollbar |
+                                    ImGuiWindowFlags.NoInputs;
+
+    float referenceWidth = 1920f;
+    float referenceHeight = 1000f;
+
+    float screenWidth = DX11Params.Singleton.Width;
+    float screenHeight = DX11Params.Singleton.Height;
+    float scaleX = screenWidth / referenceWidth;
+    float scaleY = screenHeight / referenceHeight;
+    float scale = Math.Min(scaleX, scaleY);
+
+    Vector2 iconSize = new Vector2(40, 40) * scale;
+
+    const int SPRITES_PER_ROW = 7;
+    const float ICON_WIDTH_UV = 1f / SPRITES_PER_ROW;
+    const float ICON_HEIGHT_UV = 0.5f;
+
+    // Shared height positioning with progress bar
+    Vector2 baseImageSize = new Vector2(600, 40);
+    Vector2 imageSize = new Vector2(baseImageSize.X * scaleX, baseImageSize.Y * scaleY);
+    float barY = screenHeight - imageSize.Y - (35f * scaleY);
+
+    // --- Water Team (left side) ---
+    float waterBarX = 10f * scaleX;
+    float waterIconStartX = waterBarX + imageSize.X + (10f * scaleX);
+
+    ImGui.SetNextWindowPos(new Vector2(waterIconStartX, barY + 5f * scaleY), ImGuiCond.Always); // slightly raised
+    ImGui.Begin("WaterIcons", windowFlags);
+
+    for (int i = 0; i < HUDDataCollector.Singleton.ActiveEffectsWater.Count; i++)
+    {
+        int index = (int)HUDDataCollector.Singleton.ActiveEffectsWater[i].X;
+
+        Vector2 uv0 = new Vector2(index * ICON_WIDTH_UV, 0f);
+        Vector2 uv1 = new Vector2((index + 1) * ICON_WIDTH_UV, ICON_HEIGHT_UV);
+
+        ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
+        ImGui.Image(spriteSheet, iconSize, uv0, uv1);
+    }
+
+    ImGui.End();
+
+    // --- Fire Team (right side) ---
+    float fireBarX = screenWidth - imageSize.X - (22f * scaleX);
+    float fireIconStartX = fireBarX - (HUDDataCollector.Singleton.ActiveEffectsFire.Count * (iconSize.X + 4f)) - (10f * scaleX);
+
+    ImGui.SetNextWindowPos(new Vector2(fireIconStartX, barY + 5 * scaleY), ImGuiCond.Always);
+    ImGui.Begin("FireIcons", windowFlags);
+
+    for (int i = 0; i < HUDDataCollector.Singleton.ActiveEffectsFire.Count; i++)
+    {
+        int index = (int)HUDDataCollector.Singleton.ActiveEffectsFire[i].X;
+
+        Vector2 uv0 = new Vector2(index * ICON_WIDTH_UV, ICON_HEIGHT_UV);
+        Vector2 uv1 = new Vector2((index + 1) * ICON_WIDTH_UV, 1f);
+
+        ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
+        ImGui.Image(spriteSheet, iconSize, uv0, uv1);
+    }
+
+    ImGui.End();
+}
+
+
+
+
 }

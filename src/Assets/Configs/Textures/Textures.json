@@ -290,6 +290,13 @@
             "Type": "dds",
             "UI": true,
             "AddToArray": false
+        },
+        {
+            "Key": "EffectIcons",
+            "Path": "EffectIcons.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
         }
 
 

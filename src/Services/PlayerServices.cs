@@ -98,6 +98,14 @@ public class PlayerServices {
         return (water == 2 && fire == 2) || (water == 1 && fire == 1 && unassigned == 2);
     }
 
+    public void ResetAllCharacters()
+    {
+        characterComponent1 = new CharacterComponent(Enums.Players.Player1, Enums.Teams.WaterTeam, "Player1", 1);
+        characterComponent2 = new CharacterComponent(Enums.Players.Player2, Enums.Teams.FireTeam, "Player2", 1); 
+        characterComponent3 = new CharacterComponent(Enums.Players.Player3, Enums.Teams.Unassigned, "Player3", 1);
+        characterComponent4 = new CharacterComponent(Enums.Players.Player4, Enums.Teams.Unassigned, "Player4", 1);
+    }
+
 
 
 
