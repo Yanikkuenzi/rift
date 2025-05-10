@@ -72,9 +72,7 @@ namespace Rift.Components.FiniteStateMachines
                 case PlayerSpeedState.Fast:
                     _timer += (float)gameTime.ElapsedGameTime.TotalSeconds;
                     if (_timer >= GameConfig.Player.SpeedChangeDuration)
-                    {
                         Fire(PlayerSpeedTrigger.StartNormal);
-                    }
                     break; 
             }
         }

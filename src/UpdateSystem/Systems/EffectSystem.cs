@@ -59,22 +59,23 @@ namespace Rift.UpdateSystem.Systems
             {
                 if (!effectStationEntity.IsAlive) continue;
                 ProcessNearbyCharacters(effectStationEntity);
-                // Update remaining effect lifetime
-                for (int i = 0; i < 2; ++i) {
-                    // Select and clear the correct list
-                    var effectList = i == (int)Enums.Teams.WaterTeam ? 
-                                            ref HUDDataCollector.Singleton.ActiveEffectsWater : 
-                                            ref HUDDataCollector.Singleton.ActiveEffectsFire;
-                    effectList.Clear();
-                    for (int j = 0; j < _n_effects; ++j) {
-                        _effectTimers[i,j] = MathF.Max(_effectTimers[i,j] - deltaTime, 0);
-                          if (_effectTimers[i, j] > 0)
-                            {
-                                //Logger.Leroy("Effect").Information($"Effect {i} {j} is active for {_effectTimers[i,j]} seconds");
-                                //Logger.Leroy("Effect").Information($"effecttooffset {j} is {_effectToOffset[j]}");
-                                effectList.Add(new Vector2(_effectToOffset[j], i));
-                            }
-                    }
+            }
+
+            // Update remaining effect lifetime
+            for (int i = 0; i < 2; ++i) {
+                // Select and clear the correct list
+                var effectList = i == (int)Enums.Teams.WaterTeam ? 
+                                        ref HUDDataCollector.Singleton.ActiveEffectsWater : 
+                                        ref HUDDataCollector.Singleton.ActiveEffectsFire;
+                effectList.Clear();
+                for (int j = 0; j < _n_effects; ++j) {
+                    _effectTimers[i,j] = MathF.Max(_effectTimers[i,j] - deltaTime, 0);
+                        if (_effectTimers[i, j] > 0)
+                        {
+                            //Logger.Leroy("Effect").Information($"Effect {i} {j} is active for {_effectTimers[i,j]} seconds");
+                            //Logger.Leroy("Effect").Information($"effecttooffset {j} is {_effectToOffset[j]}");
+                            effectList.Add(new Vector2(_effectToOffset[j], i));
+                        }
                 }
             }
         }
@@ -174,7 +175,8 @@ namespace Rift.UpdateSystem.Systems
         {
             CharacterComponent characterComponent = characterEntity.Get<CharacterComponent>();
             Teams ownTeam = characterComponent.Team;
-            Teams oppTeam = characterComponent.Team == Teams.FireTeam ? Teams.WaterTeam : Teams.FireTeam;
+            Teams oppTeam = ownTeam;
+            // Teams oppTeam = characterComponent.Team == Teams.FireTeam ? Teams.WaterTeam : Teams.FireTeam;
             Logger.Leroy("Effect").Information($"Applying effect {effectType} to {characterComponent.Team}");
             switch (effectType)
             {
