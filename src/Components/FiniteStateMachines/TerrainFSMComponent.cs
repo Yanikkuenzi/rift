@@ -61,8 +61,6 @@ namespace Rift.Components.FiniteStateMachines
                 var bodyHandle = physics.Body.Handle;
                 var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
 
-                Logger.Aimen("Terrain").Information("Speed of terrain: " + bodyReference.Velocity.Linear.Y);
-
                 if (/* (Math.Abs(bodyReference.Velocity.Linear.Y) < Epsilon && transformComponent.Position.Y < 10f) || */ transformComponent.Position.Y < 2f) // happens when terrain is on the ground
                 {
                     _stateMachine.Fire(TerrainTrigger.Block);

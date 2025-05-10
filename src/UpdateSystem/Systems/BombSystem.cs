@@ -193,13 +193,13 @@ namespace Rift.UpdateSystem.Systems
                     var terrainTransformComponent = nearbyEntity.entity.Get<TransformComponent>();
                     var area = AreaComponent.GetAreaetAreaOfGlobalPosition(terrainTransformComponent.Position);
 
-                    if ((area._area_type == Enums.Areas.Fire && bomb.Team == Enums.Teams.FireTeam) || (area._area_type == Enums.Areas.Water && bomb.Team == Enums.Teams.WaterTeam))
+                    if ((area._area_type == Enums.Areas.Water && bomb.Team == Enums.Teams.FireTeam) || (area._area_type == Enums.Areas.Fire && bomb.Team == Enums.Teams.WaterTeam))
                     {
-                        terrainFSM.Fire(TerrainTrigger.Destroy);
+                        Logger.Aimen("Bomb").Information($"Terrain not destroyed because of opposite team!");
                     }
                     else
                     {
-                        Logger.Aimen("Bomb").Information($"Terrain not destroyed because of opposite team!");
+                        terrainFSM.Fire(TerrainTrigger.Destroy);
                     }
                 }
             }

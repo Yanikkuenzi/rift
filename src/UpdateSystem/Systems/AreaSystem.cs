@@ -182,10 +182,10 @@ namespace Rift.UpdateSystem.Systems
 
         public void SpawnRocks(AreaComponent area, Random random)
         {
-            for (int i = 0; i < 5; i++)
+            Vector3[] positions = area._itemGrid.GenerateNewTerrain();
+            for (int i = 0; i < positions.Length; i++)
             {
-                Vector3 randomPosition = area._itemGrid.GetRandomFreePosition();
-
+                Vector3 position = positions[i];
                 int rockIndex = random.Next(1, 7);
                 string meshKey = $"bloc{rockIndex}";
 
@@ -198,13 +198,14 @@ namespace Rift.UpdateSystem.Systems
                 else if (area._area_type == Enums.Areas.Water) materials = [.. materials, "VividBlue"];
                 RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(terrainRenderComponent, materials[random.Next(materials.Length)]);
                 TransformComponent terrainTransformComponent = new TransformComponent(
-                            new Vector3(randomPosition.X + area._position_offset.X, randomPosition.Y + area._position_offset.Y, randomPosition.Z + area._position_offset.Z),
+                            new Vector3(position.X + area._position_offset.X, position.Y + area._position_offset.Y, position.Z + area._position_offset.Z),
                             Matrix.Identity,
-                            new Vector3(0.60f, 2.5f, 0.60f)
+                            new Vector3(0.50f, 2.5f, 0.50f)
                 );
 
                 EntityFactory.CreateTerrain(terrainTransformComponent.Position, Matrix.Identity,
                                                  terrainTransformComponent.Scale, terrainRenderComponent, renderInstanceComponent, false);
+
             }
         }
 

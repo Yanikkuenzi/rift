@@ -38,7 +38,7 @@ namespace Rift.RenderSystem.Buffers
         public Matrix4x4 ViewProjectionMatrix => ViewMatrix * ProjectionMatrix;
         public Matrix4x4 CameraWorldMatrix { get; private set; }
 
-        public Vector3 CameraPosition { get; private set; } = new Vector3(30, 50, 0); // Initial position
+        public Vector3 CameraPosition { get; private set; } = new Vector3(30, 53, 0); // Initial position
         private Vector3 _cameraTarget = new Vector3(0, 0, 0);
         private Vector3 _cameraUp = Vector3.UnitY;
         private float _cameraSpeed = 10.0f;
@@ -46,6 +46,10 @@ namespace Rift.RenderSystem.Buffers
         private float _shakeIntensity = 0.7f;
         private float _shakeDuration = 1f;
         private float _shakeTimer = 1f; // in seconds
+
+        private float _breathingTime = 0f;
+        private float _breathingAmplitude = 0.2f;
+        private float _breathingSpeed = 0.8f; // slower = more natural
 
         private Random _rng = new Random();
 
@@ -93,6 +97,17 @@ namespace Rift.RenderSystem.Buffers
                 _shakeTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
             }
 
+            _breathingTime += (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+            // Subtle sine wave offset
+            float breatheOffsetX = (float)Math.Sin(_breathingTime * _breathingSpeed * 0.5f) * _breathingAmplitude;
+            float breatheOffsetY = (float)Math.Sin(_breathingTime * _breathingSpeed) * _breathingAmplitude * 0.5f;
+            float breatheOffsetZ = (float)Math.Cos(_breathingTime * _breathingSpeed * 0.75f) * _breathingAmplitude;
+
+
+            finalCameraPosition += new Vector3(breatheOffsetX, breatheOffsetY, breatheOffsetZ);
+
+
             ViewMatrix = Matrix4x4.CreateLookAt(finalCameraPosition, _cameraTarget, _cameraUp);
             Matrix4x4.Invert(ViewMatrix, out var camWorld);
             CameraWorldMatrix = camWorld;
@@ -103,6 +118,10 @@ namespace Rift.RenderSystem.Buffers
                 0.1f,
                 100f
             );
+
+
+
+
 
             Matrix4x4 viewProjection = Matrix4x4.Transpose(ViewMatrix * ProjectionMatrix);
             Matrix4x4 cameraWorld = Matrix4x4.Transpose(CameraWorldMatrix);

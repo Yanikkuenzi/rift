@@ -112,10 +112,10 @@ namespace Rift.Config
             public const int MiddleAreaGridRows = 40;
             public const int MiddleAreaGridCols = 10;
 
-            public const float TerrainFillFactor = 0.6f;
+            public const float TerrainFillFactor = 0.7f;
             public static float SpawnInterval = 10f;
 
-            public static float RockSpawnInterval = 12f;
+            public static float RockSpawnInterval = 10f;
             public static float RockSpawnChance = 1f;
         }
 
@@ -145,7 +145,7 @@ namespace Rift.Config
 
             public static float StandardBombRadius = 10.0f;
             public static float RiverBombRadius = 5.0f;
-            public static float TerrainDestructionRadius = 3.0f; // Radius of the terrain destruction effect
+            public static float TerrainDestructionRadius = 4.0f; // Radius of the terrain destruction effect
 
             public static float ExplosionDuration = 0.5f; // Same for both types of bombs
 
