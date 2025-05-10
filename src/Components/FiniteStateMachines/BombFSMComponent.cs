@@ -121,7 +121,7 @@ namespace Rift.Components.FiniteStateMachines
 
                 case BombState.Thrown:
                     CountdownTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
-                    if ((CountdownTimer >= CountdownDuration && transform.Position.Y <= 3f) || transform.Position.Y < 0f)
+                    if ((CountdownTimer >= CountdownDuration && transform.Position.Y <= 3f) || transform.Position.Y < 0.75f)
                     {
                         if (transform.Position.Y < 0.7f)
                         {

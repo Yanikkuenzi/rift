@@ -110,14 +110,14 @@ public static class EntityFactory
         if (!physicsSimulation.hasShape("character"))
         {
             //Capsule characterCapsule = new Capsule(0.5f, 0.5f); // Height 2, radius 1
-            Box characterCapsule = new Box(scale.X, scale.Y, scale.Z); // Height 2, radius 1
+            Box characterCapsule = new Box(scale.X * 1.5f, scale.Y, scale.Z * 1.5f); // Height 2, radius 1
             physicsSimulation.AddShape("character", characterCapsule);
         }
 
         CollisionLayerMask collisionLayerMask = CollisionLayerMask.Character | CollisionLayerMask.Environment;
         collisionLayerMask |= team == Teams.FireTeam ? CollisionLayerMask.FireTeam : CollisionLayerMask.WaterTeam;
         Console.WriteLine($"Collision Layer Mask: {collisionLayerMask}");
-        physicsSimulation.AddDynamicEntity(entity, "character", position, collisionLayerMask, PhysicsObjectType.Character);
+        physicsSimulation.AddDynamicEntity(entity, "character", renderComponent.modelName, position, collisionLayerMask, PhysicsObjectType.Character);
         return entity;
     }
 
@@ -234,6 +234,8 @@ public static class EntityFactory
         bombEntity.Set(stateMachineComponent);
         bombEntity.Set(movementComponent);
         bombEntity.Set(itemComponent);
+        bombEntity.Set(renderComponent);
+
         if (team == Teams.WaterTeam) SetHaloEffect(bombEntity, true, new Vector3(1.0f, 0.3f, 0.8f), 1.0f, 1.0f);
         else SetHaloEffect(bombEntity, true, new Vector3(1.0f, 1.0f, 0.3f), 1.0f, 1.0f);
 
@@ -335,7 +337,7 @@ public static class EntityFactory
             Box particleBox = new Box(scale.X, scale.Y, scale.Z);
             physicsSimulation.AddShape(physicsShapeKey, particleBox);
         }
-        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, position, CollisionLayerMask.None,
+        physicsSimulation.AddDynamicEntity(entity, physicsShapeKey, renderComponent.modelName, position, CollisionLayerMask.None,
                         affectedByGravity ? PhysicsObjectType.Particle : PhysicsObjectType.FloatingObject);
 
 
@@ -416,8 +418,6 @@ public static class EntityFactory
         }
     }
 
-
-
     public static Entity CreateTerrain(Vector3 position, Matrix4x4 rotation, Vector3 scale, RenderComponent renderComponent, RenderInstanceComponent renderInstanceComponent, bool initialGeneration)
     {
 
@@ -468,7 +468,7 @@ public static class EntityFactory
         {
             transformComponent.Position = new Vector3(transformComponent.Position.X, transformComponent.Position.Y + 30f, transformComponent.Position.Z);
             terrainStateMachineComponent = new TerrainStateMachineComponent(TerrainState.Falling);
-            physicsSimulation.AddDynamicEntity(entityTerrain, "terrainBox", new Vector3(transformComponent.Position.X, transformComponent.Position.Y, transformComponent.Position.Z), CollisionLayerMask.Environment, PhysicsObjectType.Terrain);
+            physicsSimulation.AddDynamicEntity(entityTerrain, "terrainBox", renderComponent.modelName, new Vector3(transformComponent.Position.X, transformComponent.Position.Y, transformComponent.Position.Z), CollisionLayerMask.Environment, PhysicsObjectType.Terrain);
             entityTerrain.Set(movementComponent);
         }
 

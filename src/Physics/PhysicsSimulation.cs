@@ -94,12 +94,17 @@ public class PhysicsSimulation
     }
 
 
-    public void AddDynamicEntity(Entity entity, string shapeKey, Vector3 startPosition, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
+    public void AddDynamicEntity(Entity entity, string shapeKey, string modelName, Vector3 startPosition, CollisionLayerMask layerMask = CollisionLayerMask.None, PhysicsObjectType objectType = PhysicsObjectType.None)
     {
         if (!_shapeIndexCache.TryGetValue(shapeKey, out TypedIndex shapeIndex))
         {
             throw new Exception($"Shape '{shapeKey}' not found in cache!");
         }
+
+        var vertices = ModelLoader.Singleton.GetVertices(modelName);
+        var hull = MeshHitboxUtils.CreateConvexHull(vertices, _bufferPool, out var center);
+        var newShapeIndex = PhysicsSim.Shapes.Add(hull);
+
 
         var CollidableDescriptionValue = 1f;
         var inverseMass = 1.0f;
@@ -114,6 +119,14 @@ public class PhysicsSimulation
             inverseMass = 1.0f / 1f; // The player is heavier than the bombs, so we need to set a higher value for the mass.
         }
         // Create a dynamic body using the preloaded shape
+
+        /*BodyDescription bodyDescription = BodyDescription.CreateDynamic(
+          startPosition,
+          hull.ComputeInertia(mass: 1.0f), // Mass settings
+          new CollidableDescription(newShapeIndex, CollidableDescriptionValue),
+          new BodyActivityDescription(0.01f)
+      );*/
+
         BodyDescription bodyDescription = BodyDescription.CreateDynamic(
             startPosition,
             new BodyInertia { InverseMass = inverseMass }, // Mass settings

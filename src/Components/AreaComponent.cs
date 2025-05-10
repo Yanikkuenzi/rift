@@ -188,7 +188,7 @@ namespace Rift.Components
                 TransformComponent terrainTransformComponent = new TransformComponent(
                             new Vector3(position.X + _position_offest.X, position.Y + _position_offest.Y, position.Z + _position_offest.Z),
                             Matrix.Identity,
-                            new Vector3(0.65f, 2.5f, 0.65f)
+                            new Vector3(0.60f, 2.5f, 0.60f)
                 );
 
                 Entity item = EntityFactory.CreateTerrain(terrainTransformComponent.Position, Matrix.Identity,
