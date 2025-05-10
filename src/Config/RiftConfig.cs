@@ -151,7 +151,7 @@ namespace Rift.Config
             public static float RiverBombEffectDuration = 20.0f;
             public static float AimingSpeed = 25.0f; // How fast does the target move while aiming
             //public static float ThrowHeight = 4.0f; // How fast does the target move while aiming
-            public static float LaunchSpeed = 10.0f; // How fast does the bomb fly
+            public static float LaunchSpeed = 25.0f; // How fast does the bomb fly
 
             public static float CameraShakeDuration = 0.5f; // Duration of the camera shake effect
             public static float CameraShakeIntensity = 0.5f;
@@ -213,8 +213,8 @@ namespace Rift.Config
             public static string skyBoxName = "Sky";
             public static bool skyBoxEnabled = true;
             public static uint shadowMapResolution = 512;
-            public static uint screenWidthDefault = 2560;
-            public static uint screenHeightDefault = 1440;
+            public static uint screenWidthDefault = 1920;
+            public static uint screenHeightDefault = 1080;
             public static uint materialTextureHeight = 512;
             public static uint materialTextureWidth = 512;
             public static uint materialTextureMipLevels = 1;

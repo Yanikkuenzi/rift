@@ -70,7 +70,8 @@ namespace Rift.UpdateSystem.Systems
                             physicsSimulation.RemoveKinematicPhysicsEntity(entity);
                             entity.Remove<KinematicPhysicsComponent>();
                         }
-                        physicsSimulation.AddDynamicEntity(entity, "bomb", entity.Get<TransformComponent>().Position, CollisionLayerMask.Environment, PhysicsObjectType.Bomb);
+                        var renderComponent = entity.Get<RenderComponent>();
+                        physicsSimulation.AddDynamicEntity(entity, "bomb", renderComponent.modelName, entity.Get<TransformComponent>().Position, CollisionLayerMask.Environment, PhysicsObjectType.Bomb);
                         bombFsm.StartThrow = false;
 
                         Logger.Yanik("Bomb").Information($"Removed kinematic component from bomb and added dynamic");
@@ -210,7 +211,7 @@ namespace Rift.UpdateSystem.Systems
 
             foreach (var character in nearbyCharacters)
             {
-            
+
                 // Find direction from bomb to target
                 var targetPosition = character.entity.Get<TransformComponent>().Position;
                 Vector3 pushDirection = Vector3.Normalize(targetPosition - bombPosition);
