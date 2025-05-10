@@ -122,6 +122,11 @@ public struct CustomNarrowPhaseCallbacks : INarrowPhaseCallbacks
                 SpringSettings = new SpringSettings(30, 2)
             };
         }
+        else if (typeA == PhysicsObjectType.Terrain && typeB == PhysicsObjectType.Terrain)
+        {
+            pairMaterial = default;
+            return false;
+        }
         else
         {
             //Logger.Aimen("Physics").Information("DEFAULT FRICTION");

@@ -63,9 +63,8 @@ namespace Rift.Components.FiniteStateMachines
 
                 Logger.Aimen("Terrain").Information("Speed of terrain: " + bodyReference.Velocity.Linear.Y);
 
-                if (Math.Abs(bodyReference.Velocity.Linear.Y) < Epsilon && transformComponent.Position.Y < 10f) // happens when terrain is on the ground
+                if (/* (Math.Abs(bodyReference.Velocity.Linear.Y) < Epsilon && transformComponent.Position.Y < 10f) || */ transformComponent.Position.Y < 2f) // happens when terrain is on the ground
                 {
-                    transformComponent.Position = new System.Numerics.Vector3(transformComponent.Position.X, terrainComponent.Position.Y - 0.5f, transformComponent.Position.Z);
                     _stateMachine.Fire(TerrainTrigger.Block);
                 }
             }
