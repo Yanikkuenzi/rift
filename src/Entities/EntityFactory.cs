@@ -221,7 +221,7 @@ public static class EntityFactory
         var bombEntity = CreateEmptyEntity();
         var transformComponent = new TransformComponent(position, rotation, scale);
         var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);
-        var itemComponent = new BombComponent(bombType, targetEntity);
+        var itemComponent = new BombComponent(bombType, targetEntity, team);
         itemComponent.material = material;
         var stateMachineComponent = new BombStateMachineComponent(itemComponent.CountdownDuration, itemComponent.ExplosionDuration);
         var movementComponent = new MovementComponent();

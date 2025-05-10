@@ -15,7 +15,7 @@ namespace Rift.Components.FiniteStateMachines
     {
 
         public bool convertToStatic = false;
-        
+
         private bool playedSFX = false;
 
         private float Epsilon = 0.0001f;
@@ -46,7 +46,7 @@ namespace Rift.Components.FiniteStateMachines
 
             if (CurrentState == TerrainState.Falling)
             {
-                if (!playedSFX) 
+                if (!playedSFX)
                 {
                     FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.RocksFall, 0.2f);
                     playedSFX = true;

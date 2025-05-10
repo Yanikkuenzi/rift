@@ -1,4 +1,5 @@
 // Maddie
+using System;
 using System.Numerics;
 using DefaultEcs;
 using Microsoft.Xna.Framework;
@@ -13,6 +14,8 @@ namespace Rift.Components
 
         public Enums.BombEffects Effect { get; private set; } // we want to assign multiple possible effects to one bomb
 
+        public Enums.Teams Team { get; private set; } // we want to assign a team to
+
         public float ExplosionRadius { get; private set; }
 
         public float TerrainDestructionRadius { get; private set; } = GameConfig.Bomb.TerrainDestructionRadius;
@@ -25,10 +28,11 @@ namespace Rift.Components
         public string material = "SelectiveYellow";
 
 
-        public BombComponent(Enums.BombTypes bombType, Entity targetEntity)
+        public BombComponent(Enums.BombTypes bombType, Entity targetEntity, Enums.Teams team)
         {
             BombType = bombType;
             TargetEntity = targetEntity;
+            Team = team;
             SetAttributes(bombType);
         }
 
