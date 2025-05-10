@@ -175,8 +175,8 @@ namespace Rift.UpdateSystem.Systems
         {
             CharacterComponent characterComponent = characterEntity.Get<CharacterComponent>();
             Teams ownTeam = characterComponent.Team;
-            Teams oppTeam = ownTeam;
-            // Teams oppTeam = characterComponent.Team == Teams.FireTeam ? Teams.WaterTeam : Teams.FireTeam;
+            //Teams oppTeam = ownTeam;
+            Teams oppTeam = characterComponent.Team == Teams.FireTeam ? Teams.WaterTeam : Teams.FireTeam;
             Logger.Leroy("Effect").Information($"Applying effect {effectType} to {characterComponent.Team}");
             switch (effectType)
             {
