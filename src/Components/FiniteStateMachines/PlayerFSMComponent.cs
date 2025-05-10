@@ -192,11 +192,11 @@ namespace Rift.Components.FiniteStateMachines
         {
             if (IsCarrying)
             {
-                /* if (Player.Item.HasValue) {
+                if (Player.Item.HasValue && Player.Item.Value.Has<TransformComponent>()) {
                     Vector3 pos = Player.Item.Value.Get<TransformComponent>().Position;
                     pos.Y = 1;
                     Player.Item.Value.Get<TransformComponent>().Position = pos;
-                } */
+                } 
                 Player.Item = null;
                 Player.Bomb = null;
                 _isBomb = false;
