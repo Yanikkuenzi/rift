@@ -114,7 +114,9 @@ namespace Rift.Config
 
             public const float TerrainFillFactor = 0.6f;
             public static float SpawnInterval = 10f;
-            //public static float SpawnChance = 0.8f;
+
+            public static float RockSpawnInterval = 12f;
+            public static float RockSpawnChance = 1f;
         }
 
         public static class Crystal

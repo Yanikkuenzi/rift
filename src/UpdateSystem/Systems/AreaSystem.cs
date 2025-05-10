@@ -19,6 +19,8 @@ namespace Rift.UpdateSystem.Systems
     {
         private double lastSpawnTime = 0;
 
+        private double lastRockSpawnTime = 0;
+
         public AreaSystem(World world)
                     : base(world.GetEntities().With<AreaComponent>().AsSet())
         {
@@ -37,6 +39,27 @@ namespace Rift.UpdateSystem.Systems
                 SpawnItems(random, ref entities);
                 lastSpawnTime = currentTime;
             }
+
+            if (currentTime - lastRockSpawnTime >= GameConfig.Area.RockSpawnInterval)
+            {
+                foreach (var entity in entities)
+                {
+                    if (!entity.IsAlive) continue;
+                    var area = entity.Get<AreaComponent>();
+
+                    if ((area == null) || (!area.SpawnTriggered))
+                    {
+                        continue;
+                    }
+                    if (GameConfig.Area.RockSpawnChance <= random.NextDouble())
+                    {
+                        continue;
+                    }
+                    SpawnRocks(area, random);
+                }
+                lastRockSpawnTime = currentTime;
+            }
+
         }
 
         private void SpawnItems(Random random, ref readonly ReadOnlySpan<Entity> entities)
@@ -52,7 +75,7 @@ namespace Rift.UpdateSystem.Systems
                     continue;
                 }
 
-                
+
 
                 SpawnItem(Enums.ItemTypes.Coal, area, random);
                 SpawnItem(Enums.ItemTypes.Iron, area, random);
@@ -156,5 +179,34 @@ namespace Rift.UpdateSystem.Systems
                 throw new Exception($"Failed to place item {itemType} at {itemTransformComponent.Position} in area {area._area_type}");
             }
         }
+
+        public void SpawnRocks(AreaComponent area, Random random)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                Vector3 randomPosition = area._itemGrid.GetRandomFreePosition();
+
+                int rockIndex = random.Next(1, 7);
+                string meshKey = $"bloc{rockIndex}";
+
+                RenderComponent terrainRenderComponent = new RenderComponent(
+                            meshKey,
+                            "MatBlinn"
+                );
+                string[] materials = new string[] { "DarkGrey", "DarkGrey", "MediumGrey", "MediumGrey" };
+                if (area._area_type == Enums.Areas.Fire) materials = [.. materials, "GiantsOrange"];
+                else if (area._area_type == Enums.Areas.Water) materials = [.. materials, "VividBlue"];
+                RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(terrainRenderComponent, materials[random.Next(materials.Length)]);
+                TransformComponent terrainTransformComponent = new TransformComponent(
+                            new Vector3(randomPosition.X + area._position_offset.X, randomPosition.Y + area._position_offset.Y, randomPosition.Z + area._position_offset.Z),
+                            Matrix.Identity,
+                            new Vector3(0.60f, 2.5f, 0.60f)
+                );
+
+                EntityFactory.CreateTerrain(terrainTransformComponent.Position, Matrix.Identity,
+                                                 terrainTransformComponent.Scale, terrainRenderComponent, renderInstanceComponent, false);
+            }
+        }
+
     }
 }
