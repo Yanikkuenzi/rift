@@ -203,7 +203,7 @@ private void DrawEffectIcons()
     );
 
     const int SPRITES_PER_ROW = 7;
-    const float ICON_WIDTH_UV = 1f / SPRITES_PER_ROW;
+    const float ICON_WIDTH_UV = 0.142857f;
     const float ICON_HEIGHT_UV = 0.5f;
 
     // Tiny offset to avoid bleeding or cutting
