@@ -117,7 +117,9 @@ public class StatsScreen : IScreenBase{
         AddRow("Large Orbs", ps => ps.LargeOrbs);
         AddRow("Small Effects", ps => ps.SmallEffects);
         AddRow("Large Effects", ps => ps.LargeEffects);
+        AddRow("Bombs Thrown", ps => ps.BombsThrown);
         AddRow("Stunned", ps => ps.Stunned);
+
 
         ImGui.EndTable();
     }
