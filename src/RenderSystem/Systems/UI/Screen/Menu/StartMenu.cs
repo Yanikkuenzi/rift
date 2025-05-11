@@ -16,11 +16,12 @@ public class StartMenu : IScreenBase
     {
         StartGame = 0,
         Tutorial = 1,
-        Settings = 2,
-        QuitGame = 3
+        Story = 2,
+        Settings = 3,
+        QuitGame = 4
     }
 
-    private readonly string[] _buttonLabels = { "StartGame", "Tutorial", "Settings", "QuitGame" };
+    private readonly string[] _buttonLabels = { "StartGame", "Tutorial", "Story", "Settings", "QuitGame" };
     private int _selectedIndex = 0; // Initialize to first option
     private bool _isActionTriggered = false;
 
@@ -204,6 +205,9 @@ public class StartMenu : IScreenBase
                 
             case MenuOption.Tutorial:
                 return isSelected ? "UIFTutorial" : "UITutorial";
+
+            case MenuOption.Story:
+                return isSelected ? "UIFStory" : "UIStory";
                 
             case MenuOption.Settings:
                 return isSelected ? "UIFSettings" : "UISettings";
@@ -228,6 +232,11 @@ public class StartMenu : IScreenBase
             case MenuOption.Tutorial:
                 GameState.GetGameStateFSM().Fire(EGameTrigger.StartTutorial);
                 Logger.Leroy("UI").Information("clicked Tutorial button");
+                break;
+            
+            case MenuOption.Story:
+                GameState.GetGameStateFSM().Fire(EGameTrigger.LoadStory);
+                Logger.Leroy("UI").Information("clicked Story button");
                 break;
                 
             case MenuOption.Settings:
