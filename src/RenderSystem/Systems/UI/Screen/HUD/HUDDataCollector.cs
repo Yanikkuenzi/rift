@@ -9,6 +9,7 @@ using Rift.Enums;
 using Rift.Config;
 using System.Collections.Generic;
 using System.Numerics;
+using Rift.Enums;
 
 
 
@@ -20,6 +21,7 @@ public class PlayerStats {
     public int LargeOrbs;
     public int SmallEffects;
     public int LargeEffects;
+    public int DiamondEffects;
     public int Stunned; 
     public PlayerStats(string name) {
         Name = name;
@@ -109,12 +111,23 @@ public class HUDDataCollector{
             playerStats.BombsHit++;
         }
 
-        public void TrackEffects(CharacterComponent characterComponent, bool isSmallEffect){
-            if (isSmallEffect){
-                TrackSmallEffects(characterComponent);
-            }else{
-                TrackLargeEffects(characterComponent);
+        public void TrackEffects(CharacterComponent characterComponent, ItemTypes itemType){
+            switch(itemType) {
+                case ItemTypes.OrbSmall:
+                    TrackSmallEffects(characterComponent);
+                    break;
+                case ItemTypes.OrbLarge:
+                    TrackLargeEffects(characterComponent);
+                    break;
+                case ItemTypes.Diamond:
+                    TrackDiamondEffects(characterComponent);
+                    break;
             }
+        }
+        
+        private void TrackDiamondEffects(CharacterComponent characterComponent) {
+            PlayerStats playerStats = findPlayerStats(characterComponent);
+            playerStats.DiamondEffects++;
         }
         public void TrackSmallEffects(CharacterComponent characterComponent){
             PlayerStats playerStats = findPlayerStats(characterComponent);

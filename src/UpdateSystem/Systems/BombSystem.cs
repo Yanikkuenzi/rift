@@ -168,6 +168,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     var playerFSM = nearbyEntity.entity.Get<PlayerStateMachineComponent>();
                     playerFSM.Stun();
+                    nearbyEntity.entity.Get<VibrationStateMachineComponent>().Vibrate(.5);
                     HUDDataCollector.Singleton.TrackStunned(nearbyEntity.entity.Get<CharacterComponent>());
                     Logger.Aimen("Bomb").Information($"Player stunned!");
                 }
