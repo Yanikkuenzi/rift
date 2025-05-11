@@ -8,13 +8,21 @@ using Rift.Config;
 using Rift.RenderSystem.Utils;
 using System.Numerics;
 using Rift.AudioSystem;
+using System;
 
 
 public class TutorialScreen : IScreenBase{
 
     private TutorialState currentTutorialState = TutorialState.Inactive;
+     private float currentFireProgress = 0f;
+    private float currentWaterProgress = 0f;
+    
+    // Animation speed 
+    private const float ANIMATION_SPEED = 0.05f; // Units per second
 
     public TutorialScreen() {
+        currentFireProgress = HUDDataCollector.Singleton.FireProgress;
+        currentWaterProgress = HUDDataCollector.Singleton.WaterProgress;
 
     }
 
@@ -33,6 +41,7 @@ public class TutorialScreen : IScreenBase{
     public override void Draw(GameTime gameTime)
     {
         currentTutorialState = GameState.GetTutorialStateFSM().CurrentState;
+        DrawProgressbar();
 
         
 
@@ -96,6 +105,9 @@ public class TutorialScreen : IScreenBase{
         if (GameState.GetGameStateFSM().CurrentState == EGameState.Tutorial)
         {
             IsActive = true;
+             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            
+            UpdateProgressValues(deltaTime);
         }
 
         else{
@@ -104,70 +116,139 @@ public class TutorialScreen : IScreenBase{
         
     }
 
-    private void DrawRestartMenu()
+    private void UpdateProgressValues(float deltaTime)
     {
-         // Set window flags to make the menu window cleaner
-    ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar | 
-                                  ImGuiWindowFlags.NoResize | 
-                                  ImGuiWindowFlags.NoMove | 
-                                  ImGuiWindowFlags.NoBackground |
-                                  ImGuiWindowFlags.NoScrollbar;
-    
-    // Center the window on screen
-    
-     float screenWidth = DX11Params.Singleton.Width; // 1920
-    float screenHeight = DX11Params.Singleton.Height; //1080
-
-    float windowWidth = GameConfig.UI.scalingWidth * screenWidth / 7.0f; // 400
-    float windowHeight = GameConfig.UI.scalingHeight * screenHeight / 1.5f; // 1000
-    Vector2 buttonSize = new Vector2(windowWidth * 0.88f, windowHeight * 0.175f);
-
-    // Load textures for buttons
-    var restartGameTex = AssetLoader.Singleton.GetImGuiPointer("UIRestartGame");
-    var mainMenuTex = AssetLoader.Singleton.GetImGuiPointer("UIMainMenu");
-    var quitTex = AssetLoader.Singleton.GetImGuiPointer("UIQuitGame");
-    
-    // Using System.Numerics.Vector2 instead of Microsoft.Xna.Framework.Vector2
-    ImGui.SetNextWindowPos(new Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
-    ImGui.SetNextWindowSize(new Vector2(windowWidth, windowHeight));
-          
-    // Set the background color to transparent
-    ImGui.PushStyleColor(ImGuiCol.Button, new Vector4(0, 0, 0, 0));  
-    ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4(0f, 0f, 0f, 0f));  
-    ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4(0f, 0f, 0f, 0f));   
-
-
-    if (ImGui.Begin("RestartMenu", windowFlags))
-    {
-        float cursorPosX = (ImGui.GetWindowWidth() - buttonSize.X) * 0.5f;
-        float totalButtonHeight = buttonSize.Y * 2 + ImGui.GetStyle().ItemSpacing.Y; // 2 buttons + 1 spacing
-        float availableSpace = ImGui.GetWindowHeight();
-        float startPosY = (availableSpace - totalButtonHeight) * 0.5f;
-
-        ImGui.SetCursorPosY(startPosY); 
+        // Get target values
+        float targetFire = HUDDataCollector.Singleton.FireProgress;
+        float targetWater = HUDDataCollector.Singleton.WaterProgress;
         
-        ImGui.SetCursorPosX(cursorPosX);
-        if (ImGui.ImageButton("Main Menu", mainMenuTex, buttonSize))
-        {
-            GameState.GetGameStateFSM().Fire(EGameTrigger.LoadMenu);
-            GameState.GetTutorialStateFSM().Fire(TutorialTrigger.SetInactive);
-            FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
-            Logger.Leroy("UI").Information("clicked Main Menu button");
+        // Calculate the maximum change allowed this frame
+        float maxChange = ANIMATION_SPEED * deltaTime * 100f; // Scale by 100 since progress is 0-100
+        
+        // Interpolate fire progress
+        if (currentFireProgress < targetFire) {
+            currentFireProgress = Math.Min(currentFireProgress + maxChange, targetFire);
+        } else if (currentFireProgress > targetFire) {
+            currentFireProgress = Math.Max(currentFireProgress - maxChange, targetFire);
         }
-
-        ImGui.Spacing();
-        ImGui.SetCursorPosX(cursorPosX);
-        if (ImGui.ImageButton("QuitGame", quitTex, buttonSize))
-        {
-            Logger.Leroy("UI").Information("clicked quit game button");
-            FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
-            GameState.GetGameStateFSM().Fire(EGameTrigger.QuitGame);
+        
+        // Interpolate water progress
+        if (currentWaterProgress < targetWater) {
+            currentWaterProgress = Math.Min(currentWaterProgress + maxChange, targetWater);
+        } else if (currentWaterProgress > targetWater) {
+            currentWaterProgress = Math.Max(currentWaterProgress - maxChange, targetWater);
         }
-
-        ImGui.End();
     }
 
-    ImGui.PopStyleColor(3);
+    private void DrawProgressbar()
+    {
+        // Use the interpolated values instead of the raw values from HUDDataCollector
+        float fireProgress = currentFireProgress;
+        float waterProgress = currentWaterProgress;
+        
+        float screenWidth = DX11Params.Singleton.Width;
+        float screenHeight = DX11Params.Singleton.Height;
+        
+        // Reference resolution (what you designed for)
+        float referenceWidth = 1920f;
+        float referenceHeight = 1000f;
+        
+        // Calculate scale factors for width and height
+        float scaleX = screenWidth / referenceWidth;
+        float scaleY = screenHeight / referenceHeight;
+
+        // Load textures
+        var emptyBarTex = AssetLoader.Singleton.GetImGuiPointer("HUDBar");
+        var blueBarTex = AssetLoader.Singleton.GetImGuiPointer("HUDBlueBar");
+        var redBarTex = AssetLoader.Singleton.GetImGuiPointer("HUDRedBar");
+        
+        // Scale the UI elements
+        Vector2 baseImageSize = new Vector2(600, 40); // Original size
+        Vector2 imageSize = new Vector2(baseImageSize.X * scaleX, baseImageSize.Y * scaleY);
+        ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
+                                       ImGuiWindowFlags.NoResize |
+                                       ImGuiWindowFlags.NoMove |
+                                       ImGuiWindowFlags.NoBackground |
+                                       ImGuiWindowFlags.NoScrollbar |
+                                       ImGuiWindowFlags.NoNavInputs;
+
+        // --- Left (normal) ---
+        float leftX = 10f * scaleX;
+        float bottomY = screenHeight - imageSize.Y - (35f * scaleY);
+
+        ImGui.SetNextWindowPos(new Vector2(leftX, bottomY), ImGuiCond.Always);
+        ImGui.SetNextWindowSize(imageSize, ImGuiCond.Always);
+
+        ImGui.Begin("LeftProgressBar", windowFlags);
+        ImGui.Image(
+            emptyBarTex,
+            imageSize,
+            new Vector2(0, 0),  // UV Min (normal)
+            new Vector2(1, 1)   // UV Max (normal)
+        );
+
+        ImGui.End();
+
+        ImGui.SetNextWindowPos(new Vector2(leftX, bottomY), ImGuiCond.Always);
+        ImGui.SetNextWindowSize(imageSize, ImGuiCond.Always);
+
+        ImGui.Begin("BlueProgressBar", windowFlags);
+
+        // Calculate new size based on water progress
+        float progressRatioWater = Math.Clamp(waterProgress / 100f, 0f, 1f); // Clamp to 0..1 just to be safe
+        Vector2 blueBarSize = new Vector2(imageSize.X * progressRatioWater, imageSize.Y - 1);
+
+        ImGui.Image(
+            blueBarTex,
+            blueBarSize,        // Use scaled size
+            new Vector2(0, 0),  // UV Min (normal)
+            new Vector2(progressRatioWater, 1) // UV Max (scale UVs too so the texture doesn't get stretched weirdly)
+        );
+
+        ImGui.End();
+
+        // --- Right (mirrored) ---
+        float rightX = screenWidth - imageSize.X - (22f * scaleX);
+
+        ImGui.SetNextWindowPos(new Vector2(rightX, bottomY), ImGuiCond.Always);
+        ImGui.SetNextWindowSize(imageSize, ImGuiCond.Always);
+
+        ImGui.Begin("RightProgressBar", windowFlags);
+
+        ImGui.Image(
+            emptyBarTex,
+            imageSize,
+            new Vector2(0, 0),  // UV Min (flipped horizontally)
+            new Vector2(1, 1)   // UV Max (flipped horizontally)
+        );
+
+        ImGui.End();
+
+        // --- Right (red progress fill, mirrored) ---
+        ImGui.SetNextWindowPos(new Vector2(rightX, bottomY), ImGuiCond.Always);
+        ImGui.SetNextWindowSize(imageSize, ImGuiCond.Always);
+
+        // Calculate new size based on fire progress
+        float progressRatioFire = Math.Clamp(fireProgress / 100f, 0f, 1f);
+        float filledWidth = imageSize.X * progressRatioFire;
+        Vector2 redBarSize = new Vector2(filledWidth, imageSize.Y - 1);
+
+        // Move drawing start to the right side, minus the filled width
+        Vector2 redBarPos = new Vector2(rightX + (imageSize.X - filledWidth), bottomY);
+
+        ImGui.SetNextWindowPos(redBarPos, ImGuiCond.Always);
+        ImGui.SetNextWindowSize(redBarSize, ImGuiCond.Always);
+        ImGui.Begin("RedProgressBar", windowFlags);
+
+        // UVs flipped for right-to-left fill
+        ImGui.Image(
+            redBarTex,
+            redBarSize,
+            new Vector2(1 - progressRatioFire, 0),
+            new Vector2(1, 1)
+        );
+
+        ImGui.End();
     }
     private void DrawUI(){
         // Set up window parameters
