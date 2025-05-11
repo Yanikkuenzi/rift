@@ -7,6 +7,7 @@ using Vector2 = System.Numerics.Vector2;
 using Vector4 = System.Numerics.Vector4;
 using Rift.Loaders;
 using Rift.AudioSystem;
+using System;
 
 public class PauseScreen : IScreenBase
 {
@@ -34,76 +35,78 @@ public class PauseScreen : IScreenBase
     {
         if (!IsActive) return;
         DrawUI();
+        DrawControllerOverlay();
      
     }
 
-    private void DrawUI(){
-        // Set up window parameters
-        float screenWidth = DX11Params.Singleton.Width;
-        float screenHeight = DX11Params.Singleton.Height;
+    private void DrawUI()
+{
+    // Set up window parameters
+    float screenWidth = DX11Params.Singleton.Width;
+    float screenHeight = DX11Params.Singleton.Height;
 
-        float referenceWidth = 1920f;
-        float referenceHeight = 1000f;
+    float referenceWidth = 1920f;
+    float referenceHeight = 1000f;
 
-        float scaleX = screenWidth / referenceWidth;
-        float scaleY = screenHeight / referenceHeight;
+    float scaleX = screenWidth / referenceWidth;
+    float scaleY = screenHeight / referenceHeight;
 
-        float windowWidth = screenWidth / 5.0f;
-        float windowHeight = screenHeight / 1.5f;
-        Vector2 buttonSize = new Vector2(windowWidth * 0.88f, windowHeight * 0.175f);
+    float windowWidth = screenWidth / 5.0f;
+    float windowHeight = screenHeight / 1.5f;
+    Vector2 buttonSize = new Vector2(windowWidth * 0.88f, windowHeight * 0.175f);
 
-        // Draw background
-        var backgroundTex = AssetLoader.Singleton.GetImGuiPointer("BackgroundMain");
-        ImGui.GetBackgroundDrawList().AddImage(
-            backgroundTex,
-            new Vector2(0, 0),
-            new Vector2(screenWidth, screenHeight)
-        );
+    // Draw solid black background
+    ImGui.GetBackgroundDrawList().AddRectFilled(
+        new Vector2(0, 0),
+        new Vector2(screenWidth, screenHeight),
+        ImGui.GetColorU32(new Vector4(0f, 0f, 0f, 0.7f)) // Solid black
+    );
 
-        // Configure window
-        ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar | 
-                                      ImGuiWindowFlags.NoResize | 
-                                      ImGuiWindowFlags.NoMove | 
-                                      ImGuiWindowFlags.NoBackground |
-                                      ImGuiWindowFlags.NoScrollbar;
+    // Configure window
+    ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar | 
+                                   ImGuiWindowFlags.NoResize | 
+                                   ImGuiWindowFlags.NoMove | 
+                                   ImGuiWindowFlags.NoBackground |
+                                   ImGuiWindowFlags.NoScrollbar;
+    
+    ImGui.SetNextWindowPos(new Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
+    ImGui.SetNextWindowSize(new Vector2(windowWidth, windowHeight));
+    
+    // Critical: Set all outline sizes to zero
+    ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0.0f);
+    ImGui.PushStyleVar(ImGuiStyleVar.ChildBorderSize, 0.0f);
+    ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0.0f);
+    ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0.0f);
+    ImGui.PushStyleVar(ImGuiStyleVar.TabBorderSize, 0.0f);
+
+    // Make all possible borders transparent
+    ImGui.PushStyleColor(ImGuiCol.Border, new Vector4(0, 0, 0, 0));
+    ImGui.PushStyleColor(ImGuiCol.BorderShadow, new Vector4(0, 0, 0, 0));
+
+    if (ImGui.Begin("PauseMenu", windowFlags))
+    {
+        // Handle navigation
+        HandleNavigation();
         
-        ImGui.SetNextWindowPos(new Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
-        ImGui.SetNextWindowSize(new Vector2(windowWidth, windowHeight));
+        // Draw all menu buttons
+        float cursorPosX = (ImGui.GetWindowWidth() - buttonSize.X) * 0.5f;
+        DrawMenuButtons(cursorPosX, buttonSize);
         
-        // Critical: Set all outline sizes to zero
-        ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0.0f);
-        ImGui.PushStyleVar(ImGuiStyleVar.ChildBorderSize, 0.0f);
-        ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0.0f);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0.0f);
-        ImGui.PushStyleVar(ImGuiStyleVar.TabBorderSize, 0.0f);
-
-        // Make all possible borders transparent
-        ImGui.PushStyleColor(ImGuiCol.Border, new Vector4(0, 0, 0, 0));
-        ImGui.PushStyleColor(ImGuiCol.BorderShadow, new Vector4(0, 0, 0, 0));
-
-        if (ImGui.Begin("PauseMenu", windowFlags))
-        {
-            // Handle navigation
-            HandleNavigation();
-            
-            // Draw all menu buttons
-            float cursorPosX = (ImGui.GetWindowWidth() - buttonSize.X) * 0.5f;
-            DrawMenuButtons(cursorPosX, buttonSize);
-            
-            ImGui.End();
-        }
-
-        // Pop all style modifications
-        ImGui.PopStyleColor(2);
-        ImGui.PopStyleVar(5);
-
-        // Handle action if triggered
-        if (_isActionTriggered)
-        {
-            HandleButtonAction((MenuOption)_selectedIndex);
-            _isActionTriggered = false;
-        }
+        ImGui.End();
     }
+
+    // Pop all style modifications
+    ImGui.PopStyleColor(2);
+    ImGui.PopStyleVar(5);
+
+    // Handle action if triggered
+    if (_isActionTriggered)
+    {
+        HandleButtonAction((MenuOption)_selectedIndex);
+        _isActionTriggered = false;
+    }
+}
+
 
      private void HandleNavigation()
     {
@@ -270,6 +273,43 @@ public class PauseScreen : IScreenBase
     {
         FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.NavigationClick);
     }
+
+   private void DrawControllerOverlay()
+{
+    var controller = AssetLoader.Singleton.GetImGuiPointer("ControllerText");
+
+    ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
+                                    ImGuiWindowFlags.NoResize |
+                                    ImGuiWindowFlags.NoMove |
+                                    ImGuiWindowFlags.NoBackground |
+                                    ImGuiWindowFlags.NoScrollbar |
+                                    ImGuiWindowFlags.NoInputs;
+
+    float referenceWidth = 1920f;
+    float referenceHeight = 1000f;
+
+    float screenWidth = DX11Params.Singleton.Width;
+    float screenHeight = DX11Params.Singleton.Height;
+    float scaleX = screenWidth / referenceWidth;
+    float scaleY = screenHeight / referenceHeight;
+    float scale = Math.Min(scaleX, scaleY);
+
+    Vector2 baseImageSize = new Vector2(1024, 1024); // Original image size
+    Vector2 imageSize = new Vector2(baseImageSize.X * scale, baseImageSize.Y * scale);
+
+    // Position it on the right side of the screen with some padding
+    Vector2 imagePos = new Vector2(screenWidth - imageSize.X - 30 * scale, screenHeight * 0.5f - imageSize.Y * 0.5f);
+
+    ImGui.SetNextWindowPos(imagePos);
+    ImGui.SetNextWindowSize(imageSize);
+
+    if (ImGui.Begin("ControllerOverlay", windowFlags))
+    {
+        ImGui.Image(controller, imageSize);
+        ImGui.End();
+    }
+}
+
 
 
     

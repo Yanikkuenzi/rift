@@ -297,6 +297,13 @@
             "Type": "dds",
             "UI": true,
             "AddToArray": false
+        },
+        {
+            "Key": "ControllerText",
+            "Path": "ControllerText.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
         }
 
 
