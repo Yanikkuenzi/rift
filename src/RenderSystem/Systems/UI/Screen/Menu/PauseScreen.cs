@@ -34,8 +34,8 @@ public class PauseScreen : IScreenBase
     public override void Draw(GameTime gameTime)
     {
         if (!IsActive) return;
-        DrawUI();
-        DrawControllerOverlay();
+       DrawControllerOverlay(); // Move this first
+    DrawUI();
      
     }
 
