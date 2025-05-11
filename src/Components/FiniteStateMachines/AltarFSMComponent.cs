@@ -3,35 +3,40 @@ using Microsoft.Xna.Framework;
 using Rift.Components;
 using Rift.Config;
 using Rift.AudioSystem;
+using DefaultEcs;
 
 namespace Rift.Components.FiniteStateMachines
 {
-     public enum AltarState { Empty, Phase1Water, Phase1Fire, Phase2Water, Phase2Fire, Phase3Water, Phase3Fire, Phase4Water, Phase4Fire, Full}
-     public enum AltarTrigger { OfferFire, OfferWater, DebuffWater, DebuffFire, Reset}
+    public enum AltarState { Empty, Phase1Water, Phase1Fire, Phase2Water, Phase2Fire, Phase3Water, Phase3Fire, Phase4Water, Phase4Fire, Full }
+    public enum AltarTrigger { OfferFire, OfferWater, DebuffWater, DebuffFire, Reset }
 
-     public class AltarStateMachineComponent : StateMachineComponent<AltarState, AltarTrigger>
-     {
+    public class AltarStateMachineComponent : StateMachineComponent<AltarState, AltarTrigger>
+    {
+        private World _world;
         private AltarState _previousState;
         private bool _fireLeading = false;
 
-        public AltarStateMachineComponent() : base(AltarState.Empty)
+        public AltarStateMachineComponent(World world) : base(AltarState.Empty)
         {
+            _world = world;
             _previousState = AltarState.Empty;
 
             _stateMachine.Configure(AltarState.Empty)
                 .Permit(AltarTrigger.OfferWater, AltarState.Phase1Water)
                 .Permit(AltarTrigger.OfferFire, AltarState.Phase1Fire)
-                .OnEntry(() => {
+                .OnEntry(() =>
+                {
                     Logger.Leroy("Altar").Information("Entered empty state");
                     FMODMusicSystem.Instance.UpdateGameplayParameters("Start", _fireLeading);
                 });
-            
+
             _stateMachine.Configure(AltarState.Phase1Water)
                 .Permit(AltarTrigger.OfferWater, AltarState.Phase2Water)
                 .Permit(AltarTrigger.OfferFire, AltarState.Phase2Fire)
                 .Permit(AltarTrigger.DebuffWater, AltarState.Empty)
                 .Permit(AltarTrigger.DebuffFire, AltarState.Empty)
-                .OnEntry(() => {
+                .OnEntry(() =>
+                {
                     Logger.Leroy("Altar").Information("Entered Phase1 Water state");
                     FMODMusicSystem.Instance.UpdateGameplayParameters("Phase1", _fireLeading);
                 });
@@ -41,7 +46,8 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(AltarTrigger.OfferFire, AltarState.Phase2Fire)
                 .Permit(AltarTrigger.DebuffWater, AltarState.Empty)
                 .Permit(AltarTrigger.DebuffFire, AltarState.Empty)
-                .OnEntry(() => {
+                .OnEntry(() =>
+                {
                     Logger.Leroy("Altar").Information("Entered Phase1 Fire state");
                     FMODMusicSystem.Instance.UpdateGameplayParameters("Phase1", _fireLeading);
                 });
@@ -51,7 +57,8 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(AltarTrigger.OfferFire, AltarState.Phase3Fire)
                 .Permit(AltarTrigger.DebuffWater, AltarState.Phase1Water)
                 .Permit(AltarTrigger.DebuffFire, AltarState.Phase1Fire)
-                .OnEntry(() => {
+                .OnEntry(() =>
+                {
                     Logger.Leroy("Altar").Information("Entered Phase2 Water state");
                     FMODMusicSystem.Instance.UpdateGameplayParameters("Phase2", _fireLeading);
                 });
@@ -61,7 +68,8 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(AltarTrigger.OfferFire, AltarState.Phase3Fire)
                 .Permit(AltarTrigger.DebuffWater, AltarState.Phase1Water)
                 .Permit(AltarTrigger.DebuffFire, AltarState.Phase1Fire)
-                .OnEntry(() => {
+                .OnEntry(() =>
+                {
                     Logger.Leroy("Altar").Information("Entered Phase2 Fire state");
                     FMODMusicSystem.Instance.UpdateGameplayParameters("Phase2", _fireLeading);
                 });
@@ -71,7 +79,8 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(AltarTrigger.OfferFire, AltarState.Phase4Fire)
                 .Permit(AltarTrigger.DebuffWater, AltarState.Phase2Water)
                 .Permit(AltarTrigger.DebuffFire, AltarState.Phase2Fire)
-                .OnEntry(() => {
+                .OnEntry(() =>
+                {
                     Logger.Leroy("Altar").Information("Entered Phase3 Water state");
                     FMODMusicSystem.Instance.UpdateGameplayParameters("Phase3", _fireLeading);
                 });
@@ -81,7 +90,8 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(AltarTrigger.OfferFire, AltarState.Phase4Fire)
                 .Permit(AltarTrigger.DebuffWater, AltarState.Phase2Water)
                 .Permit(AltarTrigger.DebuffFire, AltarState.Phase2Fire)
-                .OnEntry(() => {
+                .OnEntry(() =>
+                {
                     Logger.Leroy("Altar").Information("Entered Phase3 Fire state");
                     FMODMusicSystem.Instance.UpdateGameplayParameters("Phase3", _fireLeading);
                 });
@@ -91,7 +101,8 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(AltarTrigger.OfferFire, AltarState.Full)
                 .Permit(AltarTrigger.DebuffWater, AltarState.Phase3Water)
                 .Permit(AltarTrigger.DebuffFire, AltarState.Phase3Fire)
-                .OnEntry(() => {
+                .OnEntry(() =>
+                {
                     Logger.Leroy("Altar").Information("Entered Phase4 Water state");
                     FMODMusicSystem.Instance.UpdateGameplayParameters("Phase4", _fireLeading);
                 });
@@ -101,7 +112,8 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(AltarTrigger.OfferFire, AltarState.Full)
                 .Permit(AltarTrigger.DebuffWater, AltarState.Phase3Water)
                 .Permit(AltarTrigger.DebuffFire, AltarState.Phase3Fire)
-                .OnEntry(() => {
+                .OnEntry(() =>
+                {
                     Logger.Leroy("Altar").Information("Entered Phase4 Fire state");
                     FMODMusicSystem.Instance.UpdateGameplayParameters("Phase4", _fireLeading);
                 });
@@ -110,19 +122,23 @@ namespace Rift.Components.FiniteStateMachines
                 .Permit(AltarTrigger.Reset, AltarState.Empty)
                 .Permit(AltarTrigger.DebuffWater, AltarState.Phase4Water)
                 .Permit(AltarTrigger.DebuffFire, AltarState.Phase4Fire)
-                .OnEntry(() => {
+                .OnEntry(() =>
+                {
                     Logger.Leroy("Altar").Information("Entered Full state");
-                                        
-                    if (_fireLeading) {
+
+                    if (_fireLeading)
+                    {
                         FMODMusicSystem.Instance.ChangeMusic(EGameState.VictoryFire);
-                    } else {
+                    }
+                    else
+                    {
                         FMODMusicSystem.Instance.ChangeMusic(EGameState.VictoryWater);
                     }
                 });
         }
 
         public void UpdateState(AltarComponent altarComponent)
-        {   
+        {
             int ThresholdPhase1 = GameConfig.Altar.ThresholdPhase1;
             int ThresholdPhase2 = GameConfig.Altar.ThresholdPhase2;
             int ThresholdPhase3 = GameConfig.Altar.ThresholdPhase3;
@@ -207,17 +223,23 @@ namespace Rift.Components.FiniteStateMachines
                     altarComponent.FireProgress = 0;
                     altarComponent.WaterProgress = 0;
 
+                    foreach (Entity playerEntity in _world.GetEntities()
+                      .With<PlayerStateMachineComponent>().AsEnumerable())
+                    {
+                        playerEntity.Get<VibrationStateMachineComponent>().Fire(VibrationTrigger.Stop);
+                    }
+
                     Fire(AltarTrigger.Reset);
 
-                    if(fireProgress >= ThresholdFull && fireProgress > waterProgress)
+                    if (fireProgress >= ThresholdFull && fireProgress > waterProgress)
                     {
                         GameState.GetGameStateFSM().Fire(EGameTrigger.FireWins);
                     }
-                    else if(waterProgress >= ThresholdFull && waterProgress > fireProgress)
+                    else if (waterProgress >= ThresholdFull && waterProgress > fireProgress)
                     {
                         GameState.GetGameStateFSM().Fire(EGameTrigger.WaterWins);
                     }
-                break;
+                    break;
             }
         }
 
@@ -247,6 +269,6 @@ namespace Rift.Components.FiniteStateMachines
             return fire >= water ? AltarTrigger.DebuffFire : AltarTrigger.DebuffWater;
         }
 
-    
+
     }
 }
