@@ -144,7 +144,7 @@ namespace Rift.UpdateSystem.Systems
             Teams team = characterComponent.Team;
             PlayerStateMachineComponent playerFSMComponent = character.Get<PlayerStateMachineComponent>();
             bool depositedSmallOrb = itemComponent.ItemType == ItemTypes.OrbSmall;
-            HUDDataCollector.Singleton.TrackEffects(characterComponent, depositedSmallOrb);
+            HUDDataCollector.Singleton.TrackEffects(characterComponent, itemComponent.ItemType);
 
             // If diamond is deposited, activate 2x small + 1x large effect
             if (itemComponent.ItemType == ItemTypes.Diamond) {
