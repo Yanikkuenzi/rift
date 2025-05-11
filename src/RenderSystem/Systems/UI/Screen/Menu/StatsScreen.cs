@@ -5,6 +5,9 @@ using Rift.Loaders;
 using Rift.RenderSystem.Utils;
 using System;
 using Vector2 = System.Numerics.Vector2;
+using Rift.Enums;
+
+using Rift.UpdateSystem.Systems;
 
 
 
@@ -76,12 +79,14 @@ public class StatsScreen : IScreenBase{
 
     if (ImGui.BeginTable("PlayerStatsTable", statsArray.Length, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg, new System.Numerics.Vector2(tableWidth, 0)))
     {
-        // Header row - player names
+        // Header row - player names with their team
         ImGui.TableNextRow();
         for (int i = 0; i < statsArray.Length; i++)
         {
             ImGui.TableSetColumnIndex(i);
-            ImGui.Text(statsArray[i].Name);
+            // Get the team of the player using GetCharacterComponent method
+            var characterComponent = PlayerServices.Singleton.GetCharacterComponent((Rift.Enums.Players)i); 
+            ImGui.Text($"{statsArray[i].Name} ({characterComponent.Team})");
         }
 
         void AddRow(string label, Func<PlayerStats, int> statGetter)
@@ -95,8 +100,6 @@ public class StatsScreen : IScreenBase{
         }
 
         // Stats rows
-        //AddRow("Bombs Thrown", ps => ps.BombsThrown);
-        //AddRow("Bombs Hit", ps => ps.BombsHit);
         AddRow("Small Orbs", ps => ps.SmallOrbs);
         AddRow("Large Orbs", ps => ps.LargeOrbs);
         AddRow("Small Effects", ps => ps.SmallEffects);
@@ -109,7 +112,6 @@ public class StatsScreen : IScreenBase{
     ImGui.SetWindowFontScale(1.0f);
     ImGui.End();
 }
-
 
 
 
