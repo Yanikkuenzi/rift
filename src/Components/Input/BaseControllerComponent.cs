@@ -87,7 +87,7 @@ public abstract class BaseControllerComponent
                 pos,
                 "item",
                 "DarkGreenGlow",
-                Enums.ItemTypes.OrbSmall,
+                Enums.ItemTypes.OrbLarge,
                 renderComponent
             );
 

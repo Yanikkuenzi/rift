@@ -79,14 +79,14 @@ public class StatsScreen : IScreenBase{
 
     if (ImGui.BeginTable("PlayerStatsTable", statsArray.Length, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg, new System.Numerics.Vector2(tableWidth, 0)))
     {
-        // Header row - player names with their team
+        // Header row - player names with their team on a new line
         ImGui.TableNextRow();
         for (int i = 0; i < statsArray.Length; i++)
         {
             ImGui.TableSetColumnIndex(i);
-            // Get the team of the player using GetCharacterComponent method
-            var characterComponent = PlayerServices.Singleton.GetCharacterComponent((Rift.Enums.Players)i); 
-            ImGui.Text($"{statsArray[i].Name} ({characterComponent.Team})");
+            var characterComponent = PlayerServices.Singleton.GetCharacterComponent((Rift.Enums.Players)i);
+            ImGui.Text(statsArray[i].Name);
+            ImGui.Text(characterComponent.Team.ToString());
         }
 
         void AddRow(string label, Func<PlayerStats, int> statGetter)
@@ -112,6 +112,7 @@ public class StatsScreen : IScreenBase{
     ImGui.SetWindowFontScale(1.0f);
     ImGui.End();
 }
+
 
 
 
