@@ -140,14 +140,14 @@ namespace Rift.DataStructures
             return terrainGenerator.GenerateTerrain(Grid, multiCellMap, AreaType, GameConfig.Area.TerrainFillFactor);
         }
 
-        public Vector3[] GenerateNewTerrain(int stage = 0)
+        public Vector3[] GenerateNewTerrain(int minAmount, int maxAmount, int stage = 0)
         {
             TerrainGenerator terrainGenerator = TerrainGenerator.Singleton;
             Random random = new Random();
 
             if (stage == 0)
             {
-                int rockAmount = random.Next(4, 8);
+                int rockAmount = random.Next(minAmount, maxAmount);
                 return terrainGenerator.GenerateRandomTerrain(Grid, multiCellMap, AreaType, rockAmount);
             }
             return new Vector3[0];
