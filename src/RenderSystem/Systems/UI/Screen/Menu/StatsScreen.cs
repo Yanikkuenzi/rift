@@ -8,6 +8,7 @@ using Vector2 = System.Numerics.Vector2;
 using Rift.Enums;
 
 using Rift.UpdateSystem.Systems;
+using System.Collections.Generic;
 
 
 
@@ -71,31 +72,41 @@ public class StatsScreen : IScreenBase{
 
     ImGui.SetWindowFontScale(fontScale);
 
-    var statsArray = HUDDataCollector.Singleton.PlayerStatsArray;
+    var fullStatsArray = HUDDataCollector.Singleton.PlayerStatsArray;
+    var filteredStats = new List<(PlayerStats stats, Rift.Enums.Teams team)>();
+
+    for (int i = 0; i < fullStatsArray.Length; i++)
+    {
+        var characterComponent = PlayerServices.Singleton.GetCharacterComponent((Rift.Enums.Players)i);
+        if (characterComponent.Team != Rift.Enums.Teams.Unassigned)
+        {
+            filteredStats.Add((fullStatsArray[i], characterComponent.Team));
+        }
+    }
+
     float tableWidth = screenWidth * 0.85f;
     float centerX = (screenWidth - tableWidth) / 2f;
 
     ImGui.SetCursorPos(new System.Numerics.Vector2(centerX, screenHeight * 0.2f));
 
-    if (ImGui.BeginTable("PlayerStatsTable", statsArray.Length, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg, new System.Numerics.Vector2(tableWidth, 0)))
+    if (ImGui.BeginTable("PlayerStatsTable", filteredStats.Count, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg, new System.Numerics.Vector2(tableWidth, 0)))
     {
         // Header row - player names with their team on a new line
         ImGui.TableNextRow();
-        for (int i = 0; i < statsArray.Length; i++)
+        for (int i = 0; i < filteredStats.Count; i++)
         {
             ImGui.TableSetColumnIndex(i);
-            var characterComponent = PlayerServices.Singleton.GetCharacterComponent((Rift.Enums.Players)i);
-            ImGui.Text(statsArray[i].Name);
-            ImGui.Text(characterComponent.Team.ToString());
+            ImGui.Text(filteredStats[i].stats.Name);
+            ImGui.Text(filteredStats[i].team.ToString());
         }
 
         void AddRow(string label, Func<PlayerStats, int> statGetter)
         {
             ImGui.TableNextRow();
-            for (int i = 0; i < statsArray.Length; i++)
+            for (int i = 0; i < filteredStats.Count; i++)
             {
                 ImGui.TableSetColumnIndex(i);
-                ImGui.Text($"{label}: {statGetter(statsArray[i])}");
+                ImGui.Text($"{label}: {statGetter(filteredStats[i].stats)}");
             }
         }
 
@@ -112,6 +123,7 @@ public class StatsScreen : IScreenBase{
     ImGui.SetWindowFontScale(1.0f);
     ImGui.End();
 }
+
 
 
 
