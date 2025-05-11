@@ -193,11 +193,12 @@ namespace Rift.Components.FiniteStateMachines
         {
             if (IsCarrying)
             {
-                if (Player.Item.HasValue && Player.Item.Value.Has<TransformComponent>()) {
+                if (Player.Item.HasValue && Player.Item.Value.Has<TransformComponent>())
+                {
                     Vector3 pos = Player.Item.Value.Get<TransformComponent>().Position;
                     pos.Y = 1;
                     Player.Item.Value.Get<TransformComponent>().Position = pos;
-                } 
+                }
                 Player.Item = null;
                 Player.Bomb = null;
                 _isBomb = false;
@@ -293,7 +294,7 @@ namespace Rift.Components.FiniteStateMachines
                 case PlayerState.Walking:
                     if (controllerComponent.WasDashPressed && _canDash)
                     {
-                        playerEntity.Get<VibrationStateMachineComponent>().Vibrate(GameConfig.Player.DashDuration);
+                        playerEntity.Get<VibrationStateMachineComponent>().Vibrate(0.1);
                         Fire(PlayerTrigger.StartDash);
                         if (playerEntity.Get<CharacterComponent>().Team == Teams.FireTeam) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.DashFire, playerEntity.Get<TransformComponent>().Position);
                         else FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.DashWater, playerEntity.Get<TransformComponent>().Position);

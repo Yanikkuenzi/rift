@@ -51,7 +51,7 @@ public static class MeshHitboxUtils
             );
         }
 
-        Logger.Aimen("Hitbox").Information($"MeshHitbox: Created mesh collider with {vertices.Length} vertices and {triangleCount} triangles.");
+        //Logger.Aimen("Hitbox").Information($"MeshHitbox: Created mesh collider with {vertices.Length} vertices and {triangleCount} triangles.");
 
         // Create and return the mesh
         return new Mesh(triangleBuffer, Vector3.One, pool);

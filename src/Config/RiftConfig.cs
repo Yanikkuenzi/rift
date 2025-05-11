@@ -55,31 +55,36 @@ namespace Rift.Config
         {
             // Number of seconds an item stays on the map before it disappears
             public static float DefaultItemDuration = 30.0f;
-            public static float TerrainDropChance = 1f; // Chance of dropping an item when terrain is destroyed
+            public static float TerrainDropChance = 0.4f; // Chance of dropping an item when terrain is destroyed
+
+            // Probability mass from which item is spawned
+            // Same order as in the enum, higher value means that
+            public static double[] ProbabilityTerrainItem = [2, 2, 2, 4, 2];
+
 
             public static class Coal
             {
                 public static float SpawnChance = 1f;
-                public static float ItemDuration = 30.0f;
+                public static float ItemDuration = 50.0f;
             }
             public static class Iron
             {
                 public static float SpawnChance = 1f;
-                public static float ItemDuration = 30.0f;
+                public static float ItemDuration = 50.0f;
             }
             public static class CrystalWeak
             {
-                public static float SpawnChance = 0.7f;
+                public static float SpawnChance = 0.5f;
                 public static float ItemDuration = 30.0f;
             }
             public static class CrystalStrong
             {
-                public static float SpawnChance = 0.3f;
+                public static float SpawnChance = 0.2f;
                 public static float ItemDuration = 30.0f;
             }
             public static class Diamond
             {
-                public static float SpawnChance = 0.1f;
+                public static float SpawnChance = 0f;
                 public static float ItemDuration = 30.0f;
             }
         }
@@ -87,7 +92,7 @@ namespace Rift.Config
         public static class Input
         {
             public const float GamepadDeadzone = 0.15f; // ie avoid small movements around center of joystick
-            public const float ControllerVibrationIntensity = 0.5f; 
+            public const float ControllerVibrationIntensity = 0.5f;
         }
 
         public static class Map
@@ -112,11 +117,15 @@ namespace Rift.Config
             public const int MiddleAreaGridRows = 40;
             public const int MiddleAreaGridCols = 10;
 
-            public const float TerrainFillFactor = 0.7f;
-            public static float SpawnInterval = 10f;
+            public const float TerrainFillFactor = 0.5f; // Doesnt work properly yet
+            public static float SpawnInterval = 5f;
 
             public static float RockSpawnInterval = 10f;
             public static float RockSpawnChance = 1f;
+
+            public static int RockSpawnAmountMax = 8;
+
+            public static int RockSpawnAmountMin = 4;
         }
 
         public static class Crystal
@@ -145,7 +154,7 @@ namespace Rift.Config
 
             public static float StandardBombRadius = 10.0f;
             public static float RiverBombRadius = 5.0f;
-            public static float TerrainDestructionRadius = 4.0f; // Radius of the terrain destruction effect
+            public static float TerrainDestructionRadius = 5.0f; // Radius of the terrain destruction effect
 
             public static float ExplosionDuration = 0.5f; // Same for both types of bombs
 
@@ -153,7 +162,9 @@ namespace Rift.Config
             public static float RiverBombEffectDuration = 20.0f;
             public static float AimingSpeed = 25.0f; // How fast does the target move while aiming
             //public static float ThrowHeight = 4.0f; // How fast does the target move while aiming
-            public static float LaunchSpeed = 25.0f; // How fast does the bomb fly
+            public static float LaunchSpeed = 30.0f; // How fast does the bomb fly
+
+            public static float Impulse = 300.0f;
 
             public static float CameraShakeDuration = 0.5f; // Duration of the camera shake effect
             public static float CameraShakeIntensity = 0.5f;
@@ -233,12 +244,12 @@ namespace Rift.Config
             // FreezeRiver, IncreasedPlayerSpeed, DecreasedPlayerSpeed, IncreasedCraftingSpeed,
             // DeductPoints, DestroyItems, InvertControls
             public static double[] ProbabilityMassOrbSmall = [2, 3, 3, 2, 1, 0, 3];
-            public static double[] ProbabilityMassOrbLarge = [0, 0, 0, 0, 4, 1, 0];
+            public static double[] ProbabilityMassOrbLarge = [0, 0, 0, 1, 2, 2, 1];
             // Change in crafting speed and duration of the effect
             public static float CraftingSpeedChangeDuration = 30f;
             public static float CraftingSpeedMultiplier = 3.0f;
             // Number of points deducted from the other team
-            public static int PointsDeducted = 20;
+            public static int PointsDeducted = 10;
             // Time the inversion of the control lasts in seconds
             public static float InvertDuration = 20f;
         }
