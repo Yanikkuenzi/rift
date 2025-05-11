@@ -182,7 +182,15 @@ namespace Rift.UpdateSystem.Systems
 
         public void SpawnRocks(AreaComponent area, Random random)
         {
-            Vector3[] positions = area._itemGrid.GenerateNewTerrain();
+            int maxAmount = GameConfig.Area.RockSpawnAmountMax;
+            int minAmount = GameConfig.Area.RockSpawnAmountMin;
+            if (area._area_type == Enums.Areas.Middle)
+            {
+                minAmount = minAmount / 2;
+                maxAmount = maxAmount / 2;
+            }
+
+            Vector3[] positions = area._itemGrid.GenerateNewTerrain(minAmount,maxAmount);
             for (int i = 0; i < positions.Length; i++)
             {
                 Vector3 position = positions[i];

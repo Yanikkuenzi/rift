@@ -7,6 +7,7 @@ using Rift.Components.FiniteStateMachines;
 using Vector3 = System.Numerics.Vector3;
 using Matrix = System.Numerics.Matrix4x4;
 using Quaternion = System.Numerics.Quaternion;
+using MathNet.Numerics.Distributions;
 
 using Rift.Components.Render;
 using Rift.RenderSystem.Buffers;
@@ -19,9 +20,14 @@ namespace Rift.UpdateSystem.Systems
 {
     public class TerrainSystem : AEntitySetSystem<GameTime>
     {
+
+        private Categorical _itemSpawnDist;
+
         public TerrainSystem(World world)
             : base(world.GetEntities().With<TerrainComponent>().With<TerrainStateMachineComponent>().AsSet())
         {
+            Random random = new Random();
+            _itemSpawnDist = new Categorical(Config.GameConfig.Item.ProbabilityTerrainItem, random);
             Logger.Aimen("Terrain").Information("TerrainSystem created");
         }
 
@@ -55,15 +61,10 @@ namespace Rift.UpdateSystem.Systems
 
                     if (terrainComponent.TerrainType == Enums.Terrain.HasItem)
                     {
-
                         AreaComponent area = AreaComponent.GetAreaetAreaOfGlobalPosition(terrainComponent.Position);
-                        var material = "RedCrystal";
-                        var itemType = Enums.ItemTypes.CrystalStrong;
 
-                        int crystalIndex2 = random.Next(1, 7);
-                        var meshKey = $"crystal{crystalIndex2}";
-                        RenderComponent renderComponent = new RenderComponent(meshKey, "MatBlinn");
-
+                        int itemIndex = _itemSpawnDist.Sample();
+                        var itemType = (Enums.ItemTypes)itemIndex;
 
                         Entity item = EntityFactory.CreateItem(
                         transformComponent.Position,
@@ -71,9 +72,9 @@ namespace Rift.UpdateSystem.Systems
                             transformComponent.Scale,
                             transformComponent.Position,
                             "item",
-                            material,
+                            "",
                             itemType,
-                            renderComponent
+                            null
                         );
 
                         (bool placed, _) = area._itemGrid.PlaceEntity(item, transformComponent.Position);

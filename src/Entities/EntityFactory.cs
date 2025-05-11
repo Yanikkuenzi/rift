@@ -26,6 +26,8 @@ public static class EntityFactory
 
     private static World _world;
 
+    private static Random random = new Random();
+
     private static bool _isInit = false;
     public static void Initialize(World world)
     {
@@ -147,11 +149,62 @@ public static class EntityFactory
 
     public static Entity CreateItem(Vector3 position, Matrix4x4 rotation, Vector3 scale, Vector3 physicsPos, string physicsShapeKey, string material, Rift.Enums.ItemTypes itemType, RenderComponent renderComponent)
     {
+
+        material = "Red";
+        string meshKey = "cube";
+        scale = new Vector3(0.7f);
+
+        switch (itemType)
+        {
+            case ItemTypes.Coal:
+                material = "CharcoalGrey";
+                int rockIndex = random.Next(1, 6);
+
+                meshKey = $"rock{rockIndex}";
+                break;
+            case ItemTypes.Iron:
+                meshKey = "metal";
+                material = "MediumGrey";
+
+                break;
+            case ItemTypes.CrystalWeak:
+                material = "BlueCrystal";
+                int crystalIndex = random.Next(1, 7);
+                meshKey = $"crystal{crystalIndex}";
+                scale = new Vector3(scale.X * 2f, scale.Y * 2f, scale.Z * 2f);
+                break;
+            case ItemTypes.CrystalStrong:
+                material = "RedCrystal";
+                int crystalIndex2 = random.Next(1, 7);
+                meshKey = $"crystal{crystalIndex2}";
+                scale = new Vector3(scale.X * 2.2f, scale.Y * 2.2f, scale.Z * 2.2f);
+                break;
+            case ItemTypes.Diamond:
+                material = "DiamondCrystal";
+                meshKey = "diamond";
+                break;
+            case ItemTypes.OrbSmall:
+                material = "DarkGreenGlow";
+                meshKey = "orb1";
+                scale = new Vector3(0.3f);
+                break;
+            case ItemTypes.OrbLarge:
+                material = "GreenGlow";
+                meshKey = "orb1";
+                scale = new Vector3(0.5f);
+                break;
+            default:
+                break;
+        }
+
         var physicsSimulation = PhysicsSimulation.Singleton;
         if (!physicsSimulation.hasShape(physicsShapeKey))
         {
             throw new Exception($"No physics Object with key '{physicsShapeKey}' in physics simulation");
         }
+
+        renderComponent = new RenderComponent(meshKey, "MatBlinn");
+
         var entity = CreateEmptyEntity();
         var transformComponent = new TransformComponent(position, rotation, scale);
         var renderInstanceComponent = new RenderInstanceComponent(renderComponent, material);

@@ -52,7 +52,7 @@ public class TerrainGenerator
         else if (area == Rift.Enums.Areas.Middle)
         {
             // Reserve the first two rows for the spawn area
-            for (int x = 12; x < 28; x++)
+            for (int x = 15; x < 25; x++)
                 for (int y = 0; y < cols; y++)
                     used[x, y] = true;
         }
@@ -60,7 +60,7 @@ public class TerrainGenerator
         return used;
     }
 
-    public Vector3[] GenerateTerrain(Cell[,] grid, Dictionary<(int, int), List<(int, int)>> multiCellMap, Rift.Enums.Areas area, float fillFactor = 0.8f, int treeCount = 30, int maxBranchLength = 10)
+    public Vector3[] GenerateTerrain(Cell[,] grid, Dictionary<(int, int), List<(int, int)>> multiCellMap, Rift.Enums.Areas area, float fillFactor = GameConfig.Area.TerrainFillFactor, int maxtreeCount = 40, int maxBranchLength = 15)
     {
         int rows = grid.GetLength(0);
         int cols = grid.GetLength(1);
@@ -78,9 +78,9 @@ public class TerrainGenerator
         int maxTerrainCells = (int)(totalCells * fillFactor);
         int terrainPlaced = 0;
 
-        for (int t = 0; t < treeCount && terrainPlaced < maxTerrainCells; t++)
+        for (int t = 0; t < maxtreeCount && terrainPlaced < maxTerrainCells; t++)
         {
-            //Logger.Aimen("Terrain").Information($"Generating tree {t + 1} of {treeCount}");
+            Logger.Aimen("Terrain").Information($"Generating tree {t + 1} of {maxtreeCount}");
             Point root = GetRandomFreeCell(grid, used);
             if (root == Point.Zero) continue;
 
