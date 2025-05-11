@@ -660,7 +660,7 @@ namespace Rift.Components
             );
 
             AltarComponent altarComponent = new AltarComponent();
-            AltarStateMachineComponent altarFSM = new AltarStateMachineComponent();
+            AltarStateMachineComponent altarFSM = new AltarStateMachineComponent(_world);
             RenderInstanceComponent altarRenderInstanceComponent = new RenderInstanceComponent(altarRenderComponent, "White");
 
             entityAltar.Set(altarRenderInstanceComponent);
