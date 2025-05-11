@@ -24,6 +24,8 @@ public class StatsScreen : IScreenBase{
     {
         DrawBackground();
         DrawStatsOverlay();
+        DrawStartGameButton();
+    
     }
 
     public override void Update(GameTime gameTime)
@@ -123,6 +125,60 @@ public class StatsScreen : IScreenBase{
     ImGui.SetWindowFontScale(1.0f);
     ImGui.End();
 }
+
+private void DrawStartGameButton()
+{
+    var startTex = AssetLoader.Singleton.GetImGuiPointer("Start");
+
+    ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
+                                    ImGuiWindowFlags.NoResize |
+                                    ImGuiWindowFlags.NoMove |
+                                    ImGuiWindowFlags.NoBackground |
+                                    ImGuiWindowFlags.NoScrollbar |
+                                    ImGuiWindowFlags.NoInputs;
+
+    // Define reference resolution
+    float referenceWidth = 1920f;
+    float referenceHeight = 1080f;
+
+    // Get current screen resolution
+    float screenWidth = DX11Params.Singleton.Width;
+    float screenHeight = DX11Params.Singleton.Height;
+
+    // Uniform scaling to maintain consistency across aspect ratios
+    float uniformScale = Math.Min(screenWidth / referenceWidth, screenHeight / referenceHeight);
+
+    // Button size at reference scale
+    float referenceImageWidth = 274f;
+    float referenceImageHeight = 117f;
+
+    // Scaled size
+    float imageSizeWidth = referenceImageWidth * uniformScale;
+    float imageSizeHeight = referenceImageHeight * uniformScale;
+
+    // Optional margin from bottom
+    float bottomMargin = 50f * uniformScale;
+
+    // Center-bottom position
+    float posX = (screenWidth - imageSizeWidth) / 2f;
+    float posY = screenHeight - imageSizeHeight - bottomMargin;
+
+    Vector2 position = new Vector2(posX, posY);
+
+    ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0, 0));
+    ImGui.SetNextWindowPos(position, ImGuiCond.Always);
+    ImGui.SetNextWindowSize(new Vector2(imageSizeWidth, imageSizeHeight), ImGuiCond.Always);
+    ImGui.Begin("StartGameButton", windowFlags);
+    ImGui.Image(startTex, new Vector2(imageSizeWidth, imageSizeHeight));
+    ImGui.End();
+    ImGui.PopStyleVar();
+}
+
+
+
+
+
+
 
 
 

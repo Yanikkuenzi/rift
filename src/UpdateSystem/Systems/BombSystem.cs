@@ -20,9 +20,12 @@ namespace Rift.UpdateSystem.Systems
     public class BombSystem : AEntitySetSystem<GameTime>
     {
 
+        private readonly World _world;
+
         public BombSystem(World world)
        : base(world.GetEntities().With<BombComponent>().With<BombStateMachineComponent>().AsSet(), false)
         {
+            _world = world;
             Logger.Maddie("Bomb").Information("Bomb System Created");
         }
 
@@ -168,6 +171,7 @@ namespace Rift.UpdateSystem.Systems
                 {
                     var playerFSM = nearbyEntity.entity.Get<PlayerStateMachineComponent>();
                     playerFSM.Stun();
+                    nearbyEntity.entity.Get<VibrationStateMachineComponent>().Vibrate(1);
                     HUDDataCollector.Singleton.TrackStunned(nearbyEntity.entity.Get<CharacterComponent>());
                     Logger.Aimen("Bomb").Information($"Player stunned!");
                 }
@@ -204,6 +208,11 @@ namespace Rift.UpdateSystem.Systems
                 }
             }
 
+            foreach (Entity playerEntity in _world.GetEntities()
+                       .With<PlayerStateMachineComponent>().AsEnumerable())
+            {
+                playerEntity.Get<VibrationStateMachineComponent>().Vibrate(0.2f);
+            }
         }
 
 
@@ -211,7 +220,7 @@ namespace Rift.UpdateSystem.Systems
         {
             var bombPosition = entity.Get<TransformComponent>().Position;
             float explosionRadius = bomb.ExplosionRadius; // How far the shockwave reaches
-            float maxImpulse = 200f; // Maximum force applied at center
+            float maxImpulse = GameConfig.Bomb.Impulse;// Maximum force applied at center
 
             var nearbyCharacters = physicsSimulation.GetAllNearbyEntitiesSphere(
                 bombPosition,

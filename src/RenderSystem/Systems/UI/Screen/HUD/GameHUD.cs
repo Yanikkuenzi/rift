@@ -196,11 +196,18 @@ private void DrawEffectIcons()
     float scaleY = screenHeight / referenceHeight;
     float scale = Math.Min(scaleX, scaleY);
 
-    Vector2 iconSize = new Vector2(40, 40) * scale;
+    // Clamp icon size to whole pixels to avoid blurriness and off-by-one rendering
+    Vector2 iconSize = new Vector2(
+        (float)Math.Floor(40 * scale),
+        (float)Math.Floor(40 * scale)
+    );
 
     const int SPRITES_PER_ROW = 7;
-    const float ICON_WIDTH_UV = 1f / SPRITES_PER_ROW;
+    const float ICON_WIDTH_UV = 0.142857f;
     const float ICON_HEIGHT_UV = 0.5f;
+
+    // Tiny offset to avoid bleeding or cutting
+    const float epsilon = 0.001f;
 
     // Shared height positioning with progress bar
     Vector2 baseImageSize = new Vector2(600, 40);
@@ -211,15 +218,18 @@ private void DrawEffectIcons()
     float waterBarX = 10f * scaleX;
     float waterIconStartX = waterBarX + imageSize.X + (10f * scaleX);
 
-    ImGui.SetNextWindowPos(new Vector2(waterIconStartX, barY + 5f * scaleY), ImGuiCond.Always); // slightly raised
+    ImGui.SetNextWindowPos(new Vector2(waterIconStartX, barY + 5f * scaleY), ImGuiCond.Always);
     ImGui.Begin("WaterIcons", windowFlags);
 
     for (int i = 0; i < HUDDataCollector.Singleton.ActiveEffectsWater.Count; i++)
     {
         int index = (int)HUDDataCollector.Singleton.ActiveEffectsWater[i].X;
 
-        Vector2 uv0 = new Vector2(index * ICON_WIDTH_UV, 0f);
-        Vector2 uv1 = new Vector2((index + 1) * ICON_WIDTH_UV, ICON_HEIGHT_UV);
+        float u0 = index * ICON_WIDTH_UV + epsilon;
+        float u1 = (index + 1) * ICON_WIDTH_UV - epsilon;
+
+        Vector2 uv0 = new Vector2(u0, 0f + epsilon);
+        Vector2 uv1 = new Vector2(u1, ICON_HEIGHT_UV - epsilon);
 
         ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
         ImGui.Image(spriteSheet, iconSize, uv0, uv1);
@@ -238,8 +248,11 @@ private void DrawEffectIcons()
     {
         int index = (int)HUDDataCollector.Singleton.ActiveEffectsFire[i].X;
 
-        Vector2 uv0 = new Vector2(index * ICON_WIDTH_UV, ICON_HEIGHT_UV);
-        Vector2 uv1 = new Vector2((index + 1) * ICON_WIDTH_UV, 1f);
+        float u0 = index * ICON_WIDTH_UV + epsilon;
+        float u1 = (index + 1) * ICON_WIDTH_UV - epsilon;
+
+        Vector2 uv0 = new Vector2(u0, ICON_HEIGHT_UV + epsilon);
+        Vector2 uv1 = new Vector2(u1, 1f - epsilon);
 
         ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
         ImGui.Image(spriteSheet, iconSize, uv0, uv1);
@@ -247,6 +260,7 @@ private void DrawEffectIcons()
 
     ImGui.End();
 }
+
 
 
 

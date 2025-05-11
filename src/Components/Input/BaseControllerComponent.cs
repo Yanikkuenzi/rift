@@ -164,10 +164,9 @@ public abstract class BaseControllerComponent
             if (characterItem.HasValue && !characterBomb.HasValue)
             {
                 forgeFSM.updateForgeInputInteraction(character, characterComponent, stateMachine, forge.Value, forgeComponent);
+                stateMachine.PlayerEntity.Get<VibrationStateMachineComponent>().Vibrate(.1);
                 if (characterItem.Value.Get<ItemStateMachineComponent>().lockedForge) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PlaceInForge, forge.Value.Get<TransformComponent>().Position);
             }
-
-            /// What about bombs ? why are we checking the existence of forge again 
         }
     }
 
@@ -183,10 +182,10 @@ public abstract class BaseControllerComponent
             {
                 if (!forgeComponent.IsOutputBufferEmpty(0) || !forgeComponent.IsOutputBufferEmpty(1))
                 {
+                    stateMachine.PlayerEntity.Get<VibrationStateMachineComponent>().Vibrate(.1);
                     forgeFSM.updateForgeOutputInteraction(character, forgeComponent, stateMachine, forgeFSM, deposit);
                 }
             }
-            /// What about bombs ? why are we checking the existence of forge again 
         }
     }
 

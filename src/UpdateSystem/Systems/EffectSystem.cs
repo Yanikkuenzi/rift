@@ -24,6 +24,7 @@ namespace Rift.UpdateSystem.Systems
         private World _world;
         private Categorical _smallOrbEffectDist;
         private Categorical _largeOrbEffectDist;
+        private Categorical _diamondEffectDist;
         private int _n_effects = Enum.GetNames(typeof(Enums.Effects)).Length;
         private float[,] _effectTimers;
         private Dictionary<int, int> _effectToOffset = new Dictionary<int, int> {
@@ -114,6 +115,7 @@ namespace Rift.UpdateSystem.Systems
             {
                 case ItemTypes.OrbSmall:
                 case ItemTypes.OrbLarge:
+                case ItemTypes.Diamond:
                     ProcessCrystalDeposit(ref character, effectStationEntity);
                     break;
                 default:
@@ -123,18 +125,15 @@ namespace Rift.UpdateSystem.Systems
 
         private bool CharacterIsInteracting(ref Entity character)
         {
-            if (character.Has<GamepadControllerComponent>())
-            {
+            if (character.Has<GamepadControllerComponent>()) {
                 var gamepadControllerComponent = character.Get<GamepadControllerComponent>();
                 return gamepadControllerComponent.IsForgeInteractPressed;
             }
 
-            if (character.Has<KeyboardControllerComponent>())
-            {
+            if (character.Has<KeyboardControllerComponent>()) {
                 var keyboardControllerComponent = character.Get<KeyboardControllerComponent>();
                 return keyboardControllerComponent.IsForgeInteractPressed;
             }
-
             return false;
         }
 
@@ -145,10 +144,16 @@ namespace Rift.UpdateSystem.Systems
             Teams team = characterComponent.Team;
             PlayerStateMachineComponent playerFSMComponent = character.Get<PlayerStateMachineComponent>();
             bool depositedSmallOrb = itemComponent.ItemType == ItemTypes.OrbSmall;
-            HUDDataCollector.Singleton.TrackEffects(characterComponent, depositedSmallOrb);
+            HUDDataCollector.Singleton.TrackEffects(characterComponent, itemComponent.ItemType);
 
-            ApplyEffect(GetEffectType(depositedSmallOrb), character);
-           ;
+            // If diamond is deposited, activate 2x small + 1x large effect
+            if (itemComponent.ItemType == ItemTypes.Diamond) {
+                ApplyEffect(GetEffectType(true), character);
+                ApplyEffect(GetEffectType(true), character);
+                ApplyEffect(GetEffectType(false), character);
+            } else {
+                ApplyEffect(GetEffectType(depositedSmallOrb), character);
+            }
 
             // Visualize using particles
             EntityFactory.CreateParticleSystem(effectStationEntity.Get<TransformComponent>().Position + Vector3.UnitY/* pos */,
@@ -164,10 +169,10 @@ namespace Rift.UpdateSystem.Systems
             playerFSMComponent.DropItem();
         }
 
-        private Effects GetEffectType(bool isSmallOrb)
+        private Effects GetEffectType(bool depositedSmallOrb)
         {
             // Return a random effect based on orb type
-            if (isSmallOrb) return (Effects)_smallOrbEffectDist.Sample();
+            if (depositedSmallOrb) return (Effects)_smallOrbEffectDist.Sample();
             else return (Effects)_largeOrbEffectDist.Sample();
         }
 

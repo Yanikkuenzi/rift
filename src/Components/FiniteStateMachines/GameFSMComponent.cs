@@ -12,7 +12,7 @@ using Rift.Config;
 
 namespace Rift.Components.FiniteStateMachines
 {
-     public enum EGameState { Menu, TeamChoice, CharacterChoice, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Stats, Final, ExitGame}
+     public enum EGameState { Menu, TeamChoice, TeamChoiceTut, CharacterChoice, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Stats, Final, ExitGame}
      public enum EGameTrigger { StartTutorial, LoadGame, StartGame, FireWins, WaterWins, LoadMenu, QuitGame, LoadFinal, Pause, Unpause, LoadSettings, QuitSettings, UnpauseTutorial}
 
      public class GameStateMachineComponent : StateMachineComponent<EGameState, EGameTrigger>
@@ -31,7 +31,7 @@ namespace Rift.Components.FiniteStateMachines
 
                _stateMachine.Configure(EGameState.Menu)
                     .Permit(EGameTrigger.LoadGame, EGameState.TeamChoice)
-                    .Permit(EGameTrigger.StartTutorial, EGameState.Tutorial)
+                    .Permit(EGameTrigger.StartTutorial, EGameState.TeamChoiceTut)
                     .Permit(EGameTrigger.LoadSettings, EGameState.Settings)
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
                     .Permit(EGameTrigger.LoadFinal, EGameState.Stats)
@@ -47,6 +47,12 @@ namespace Rift.Components.FiniteStateMachines
                     .Permit(EGameTrigger.StartGame, EGameState.CharacterChoice)
                     .OnEntry(() => {
                          Logger.Leroy("Game").Information("Entered TeamChoice State");
+                         });
+
+               _stateMachine.Configure(EGameState.TeamChoiceTut)
+                    .Permit(EGameTrigger.StartTutorial, EGameState.Tutorial)
+                    .OnEntry(() => {
+                         Logger.Leroy("Game").Information("Entered TeamChoiceTut State");
                          });
 
 
@@ -153,6 +159,15 @@ namespace Rift.Components.FiniteStateMachines
                          if(CheckInputPressedAllPlayers(Keys.Space, Buttons.Start) && PlayerServices.Singleton.CanStartGame())
                          {
                               Fire(EGameTrigger.StartGame);
+                         }
+
+                    break;
+
+                    case EGameState.TeamChoiceTut:
+                         if(CheckInputPressedAllPlayers(Keys.Space, Buttons.Start) && PlayerServices.Singleton.CanStartGame())
+                         {
+                              Fire(EGameTrigger.StartTutorial);
+                              GameState.GetTutorialStateFSM().Fire(TutorialTrigger.Next);
                          }
 
                     break;

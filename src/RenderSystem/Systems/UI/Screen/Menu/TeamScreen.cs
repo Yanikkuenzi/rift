@@ -55,7 +55,8 @@ public class TeamScreen : IScreenBase{
     public override void Update(GameTime gameTime)
     {   
 
-        if (GameState.GetGameStateFSM().CurrentState == EGameState.TeamChoice)
+        if (GameState.GetGameStateFSM().CurrentState == EGameState.TeamChoice ||
+            GameState.GetGameStateFSM().CurrentState == EGameState.TeamChoiceTut)
         {
             IsActive = true;
 
