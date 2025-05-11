@@ -18,6 +18,8 @@ namespace Rift.Components.FiniteStateMachines
 
         private bool playedSFX = false;
 
+        private bool firstfall = true;
+
         private float Epsilon = 0.0001f;
 
         public TerrainStateMachineComponent(TerrainState startState) : base(startState)
@@ -48,7 +50,11 @@ namespace Rift.Components.FiniteStateMachines
             {
                 if (!playedSFX)
                 {
-                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.RocksFall, 0.2f);
+                    if (firstfall) {
+                        FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.RocksFallStart);
+                        firstfall = false;
+                    }
+                    else FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.RocksFall);
                     playedSFX = true;
                 }
 

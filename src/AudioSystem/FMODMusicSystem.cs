@@ -24,6 +24,8 @@ namespace Rift.AudioSystem
         private Dictionary<EGameState, string> _musicEventPaths;
         
         private EGameState _currentGameState;
+
+        private string _currentEventPath;
         
         public static void Initialize(World world, FMOD.Studio.System studioSystem)
         {
@@ -49,8 +51,8 @@ namespace Rift.AudioSystem
                 { EGameState.Tutorial, "event:/Music/Tutorial Music" },
                 { EGameState.Playing, "event:/Music/Gameplay Music" },
                 //{ EGameState.Pausing, "event:/Music/UI Screens" },
-                //{ EGameState.VictoryFire, "event:/Music/Gameplay Music" }, // Added victory music events
-                //{ EGameState.VictoryWater, "event:/Music/Gameplay Music" }, // Added victory music events
+                { EGameState.VictoryFire, "event:/Music/Fire Victory" }, // Added victory music events
+                { EGameState.VictoryWater, "event:/Music/Water Victory" }, // Added victory music events
                 { EGameState.Final, "event:/Music/UI Screens" }
             };
             
@@ -73,19 +75,24 @@ namespace Rift.AudioSystem
                 _currentGameState = gameState;
             }
             
-            // Update any music parameters here if needed
-            // For example, you might want to adjust music intensity based on gameplay factors
         }
         
         public void ChangeMusic(EGameState gameState)
         {
             if (_musicEventPaths.TryGetValue(gameState, out string eventPath))
             {
-                PlayMusic(eventPath);
+                if (eventPath != _currentEventPath)
+                {
+                    PlayMusic(eventPath);
+                }
+                else
+                {
+                    Logger.Maddie("Audio").Information($"Music event {eventPath} is already playing, not restarting");
+                }
             }
-            else
+        else
             {
-                Logger.Maddie("Audio").Warning($"No music event path defined for game state: {gameState}");
+            Logger.Maddie("Audio").Warning($"No music event path defined for game state: {gameState}");
             }
         }
         
@@ -93,29 +100,39 @@ namespace Rift.AudioSystem
         {
             try
             {
+                _currentEventPath = eventPath;
+        
                 if (_currentMusicInstance.handle != IntPtr.Zero)
                 {
+                    _currentMusicInstance.getDescription(out EventDescription currentDesc);
+            
+                    currentDesc.getPath(out string currentPath);
+            
+                    if (currentPath == eventPath)
+                    {
+                    Logger.Maddie("Audio").Information($"Music event {eventPath} is already playing, not restarting");
+                    return true;
+                    }
+            
                     _currentMusicInstance.stop(STOP_MODE.ALLOWFADEOUT);
                     _currentMusicInstance.release();
                 }
-                
+        
                 if (!_eventDescriptions.TryGetValue(eventPath, out EventDescription eventDesc))
                 {
-                    RESULT result = _studioSystem.getEvent(eventPath, out eventDesc);
-                    if (result != RESULT.OK)
+                            RESULT result = _studioSystem.getEvent(eventPath, out eventDesc);
+                            if (result != RESULT.OK)
                     {
                         Logger.Maddie("Audio").Error($"Failed to get FMOD event '{eventPath}': {result}");
                         return false;
                     }
                     _eventDescriptions[eventPath] = eventDesc;
                 }
-                
-                // Create the event instance
+        
                 eventDesc.createInstance(out _currentMusicInstance);
-                
-                // Start the music
+        
                 _currentMusicInstance.start();
-                
+        
                 Logger.Maddie("Audio").Information($"Playing FMOD music: {eventPath}");
                 return true;
             }
@@ -124,7 +141,7 @@ namespace Rift.AudioSystem
                 Logger.Maddie("Audio").Error($"Error playing FMOD music: {ex.Message}");
                 return false;
             }
-        }
+}
         
         public void SetParameter(string parameterName, int value)
         {

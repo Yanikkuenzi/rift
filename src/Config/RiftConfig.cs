@@ -115,7 +115,7 @@ namespace Rift.Config
             public const float TerrainFillFactor = 0.7f;
             public static float SpawnInterval = 10f;
 
-            public static float RockSpawnInterval = 10f;
+            public static float RockSpawnInterval = 30f;
             public static float RockSpawnChance = 1f;
         }
 
@@ -188,7 +188,8 @@ namespace Rift.Config
             public static string DashWater = "event:/SFX/Player/DashWater";
 
             // Rock sounds
-            public static string RocksFall = "event:/SFX/Rocks/RocksFall";
+            public static string RocksFallStart = "event:/SFX/Rocks/RocksFall";
+            public static string RocksFall = "event:/SFX/Rocks/RocksFallStandard";
             public static string RocksExplode = "event:/SFX/Rocks/RocksExplode";
 
             //DebuffStatios

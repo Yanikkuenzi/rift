@@ -208,6 +208,7 @@ namespace Rift.UpdateSystem.Systems
                 case Effects.DestroyItems:
                     DestroyItems(oppTeam);
                     _effectTimers[(int)oppTeam,(int)effectType] += 5f;
+                    FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.Debuff, characterEntity.Get<TransformComponent>().Position);
                     break;
                 case Effects.InvertControls:
                     InvertControls(oppTeam);
