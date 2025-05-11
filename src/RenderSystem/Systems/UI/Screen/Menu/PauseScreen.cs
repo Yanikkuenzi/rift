@@ -59,7 +59,7 @@ public class PauseScreen : IScreenBase
     ImGui.GetBackgroundDrawList().AddRectFilled(
         new Vector2(0, 0),
         new Vector2(screenWidth, screenHeight),
-        ImGui.GetColorU32(new Vector4(0f, 0f, 0f, 0.7f)) // Solid black
+        ImGui.GetColorU32(new Vector4(0f, 0f, 0f, 0.85f)) // Solid black
     );
 
     // Configure window
