@@ -15,7 +15,7 @@ namespace Rift.Components.FiniteStateMachines
     {
 
         public bool convertToStatic = false;
-        
+
         private bool playedSFX = false;
 
         private float Epsilon = 0.0001f;
@@ -46,7 +46,7 @@ namespace Rift.Components.FiniteStateMachines
 
             if (CurrentState == TerrainState.Falling)
             {
-                if (!playedSFX) 
+                if (!playedSFX)
                 {
                     FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.RocksFall, 0.2f);
                     playedSFX = true;
@@ -60,8 +60,6 @@ namespace Rift.Components.FiniteStateMachines
 
                 var bodyHandle = physics.Body.Handle;
                 var bodyReference = physicsSimulation.PhysicsSim.Bodies.GetBodyReference(bodyHandle);
-
-                Logger.Aimen("Terrain").Information("Speed of terrain: " + bodyReference.Velocity.Linear.Y);
 
                 if (/* (Math.Abs(bodyReference.Velocity.Linear.Y) < Epsilon && transformComponent.Position.Y < 10f) || */ transformComponent.Position.Y < 2f) // happens when terrain is on the ground
                 {

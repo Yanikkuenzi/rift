@@ -193,7 +193,7 @@ namespace Rift.Components
                 );
 
                 Entity item = EntityFactory.CreateTerrain(terrainTransformComponent.Position, Matrix.Identity,
-                                                 terrainTransformComponent.Scale, terrainRenderComponent, renderInstanceComponent, false);
+                                                 terrainTransformComponent.Scale, terrainRenderComponent, renderInstanceComponent, true);
             }
         }
         /* private void CreatePlayers()

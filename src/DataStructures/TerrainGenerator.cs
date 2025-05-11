@@ -137,7 +137,33 @@ public class TerrainGenerator
         return terrain.ToArray();
     }
 
-    private Point GetRandomFreeCell(Cell[,] grid, bool[,] used)
+    public Vector3[] GenerateRandomTerrain(Cell[,] grid, Dictionary<(int, int), List<(int, int)>> multiCellMap, Rift.Enums.Areas area, int numberOfCells = 10)
+    {
+        int rows = grid.GetLength(0);
+        int cols = grid.GetLength(1);
+        List<Vector3> terrain = new List<Vector3>();
+
+        // Reserve the first two rows for the spawn area
+        bool[,] used = ReserveCells(rows, cols, area);
+
+        for (int t = 0; t < numberOfCells; t++)
+        {
+            Point root = GetRandomFreeCell(grid, used, false);
+            if (root == Point.Zero) continue;
+
+            // Place terrain
+            used[root.X, root.Y] = true;
+            grid[root.X, root.Y].isOccupied = true;
+            multiCellMap[(root.X, root.Y)] = new List<(int, int)> { (root.X, root.Y) };
+
+            Cell newCell = grid[root.X, root.Y];
+            terrain.Add(new Vector3(newCell.x_pos, 0, newCell.y_pos));
+        }
+
+        return terrain.ToArray();
+    }
+
+    private Point GetRandomFreeCell(Cell[,] grid, bool[,] used, bool withSpace = true)
     {
         List<Point> free = new List<Point>();
         for (int x = 0; x < grid.GetLength(0); x++)
@@ -145,10 +171,14 @@ public class TerrainGenerator
                 if (!grid[x, y].isOccupied && !used[x, y])
                 {
 
-                    if (x > 0 && grid[x - 1, y].isOccupied) continue;
-                    if (x < grid.GetLength(0) - 1 && grid[x + 1, y].isOccupied) continue;
-                    if (y > 0 && grid[x, y - 1].isOccupied) continue;
-                    if (y < grid.GetLength(1) - 1 && grid[x, y + 1].isOccupied) continue;
+                    if (withSpace)
+                    {
+                        // Check if the cell has space around it
+                        if (x > 0 && grid[x - 1, y].isOccupied) continue;
+                        if (x < grid.GetLength(0) - 1 && grid[x + 1, y].isOccupied) continue;
+                        if (y > 0 && grid[x, y - 1].isOccupied) continue;
+                        if (y < grid.GetLength(1) - 1 && grid[x, y + 1].isOccupied) continue;
+                    }
 
                     free.Add(new Point(x, y));
                 }

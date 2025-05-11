@@ -187,10 +187,20 @@ namespace Rift.UpdateSystem.Systems
             {
                 if (nearbyEntity.entity.Has<TerrainStateMachineComponent>())
                 {
+                    FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.RocksExplode, nearbyEntity.entity.Get<TransformComponent>().Position, 0.5f);
+
                     var terrainFSM = nearbyEntity.entity.Get<TerrainStateMachineComponent>();
-                    terrainFSM.Fire(TerrainTrigger.Destroy);
-                    FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.RocksExplode, nearbyEntity.entity.Get<TransformComponent>().Position,0.5f);
-                    Logger.Aimen("Bomb").Information($"Terrain Destroyed!");
+                    var terrainTransformComponent = nearbyEntity.entity.Get<TransformComponent>();
+                    var area = AreaComponent.GetAreaetAreaOfGlobalPosition(terrainTransformComponent.Position);
+
+                    if ((area._area_type == Enums.Areas.Water && bomb.Team == Enums.Teams.FireTeam) || (area._area_type == Enums.Areas.Fire && bomb.Team == Enums.Teams.WaterTeam))
+                    {
+                        Logger.Aimen("Bomb").Information($"Terrain not destroyed because of opposite team!");
+                    }
+                    else
+                    {
+                        terrainFSM.Fire(TerrainTrigger.Destroy);
+                    }
                 }
             }
 
