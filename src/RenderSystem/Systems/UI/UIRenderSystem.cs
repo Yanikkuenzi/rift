@@ -34,6 +34,8 @@ namespace Rift.RenderSystem.Systems.UI
 
         private StatsScreen _statsScreen;
 
+        private StoryScreen _storyScreen;
+
 
         public UIRenderSystem()
         {
@@ -49,6 +51,7 @@ namespace Rift.RenderSystem.Systems.UI
             _teamScreen = new TeamScreen();
             _characterScreen = new CharacterScreen();
             _statsScreen = new StatsScreen();
+            _storyScreen = new StoryScreen();
 
             
         }
@@ -68,6 +71,7 @@ namespace Rift.RenderSystem.Systems.UI
             _characterScreen.Update(gameTime);
             _teamScreen.Update(gameTime);
             _statsScreen.Update(gameTime);
+            _storyScreen.Update(gameTime);
             
 
             ImGuiManager.Singleton.AfterUpdate(gameTime);
@@ -119,6 +123,10 @@ namespace Rift.RenderSystem.Systems.UI
 
             if(_statsScreen.IsActive){
                 _statsScreen.Draw(gameTime);
+            }
+
+            if(_storyScreen.IsActive){
+                _storyScreen.Draw(gameTime);
             }
 
             //DebugScreen.Singleton.Draw(gameTime);

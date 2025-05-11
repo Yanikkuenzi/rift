@@ -12,8 +12,8 @@ using Rift.Config;
 
 namespace Rift.Components.FiniteStateMachines
 {
-     public enum EGameState { Menu, TeamChoice, TeamChoiceTut, CharacterChoice, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Stats, Final, ExitGame}
-     public enum EGameTrigger { StartTutorial, LoadGame, StartGame, FireWins, WaterWins, LoadMenu, QuitGame, LoadFinal, Pause, Unpause, LoadSettings, QuitSettings, UnpauseTutorial}
+     public enum EGameState { Menu, Story, TeamChoice, TeamChoiceTut, CharacterChoice, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Stats, Final, ExitGame}
+     public enum EGameTrigger { StartTutorial, LoadStory, LoadGame, StartGame, FireWins, WaterWins, LoadMenu, QuitGame, LoadFinal, Pause, Unpause, LoadSettings, QuitSettings, UnpauseTutorial}
 
      public class GameStateMachineComponent : StateMachineComponent<EGameState, EGameTrigger>
      {
@@ -35,6 +35,7 @@ namespace Rift.Components.FiniteStateMachines
                     .Permit(EGameTrigger.LoadSettings, EGameState.Settings)
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
                     .Permit(EGameTrigger.LoadFinal, EGameState.Stats)
+                    .Permit(EGameTrigger.LoadStory, EGameState.Story)
                     .OnEntry(() => {
                          Logger.Leroy("Game").Information("Entered Menu State");
                          GameState.Singleton.ResetGame();
@@ -42,6 +43,13 @@ namespace Rift.Components.FiniteStateMachines
                     .OnExit(() => {
                          previousState = CurrentState;
                     });
+               _stateMachine.Configure(EGameState.Story)
+                    .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
+                    .OnEntry(() => {
+                         Logger.Leroy("Game").Information("Entered Story State");
+                        
+                    });
+                    
 
                _stateMachine.Configure(EGameState.TeamChoice)
                     .Permit(EGameTrigger.StartGame, EGameState.CharacterChoice)
@@ -153,6 +161,17 @@ namespace Rift.Components.FiniteStateMachines
                     break;
 
                     case EGameState.Loading:
+                    break;
+
+                    case EGameState.Story:
+                         if(CheckInputPressedAllPlayers(Keys.Space, Buttons.Start)
+                         || CheckInputPressedAllPlayers(Keys.Escape, Buttons.B)
+                         || CheckInputPressedAllPlayers(Keys.Escape, Buttons.Y)
+                         || CheckInputPressedAllPlayers(Keys.Escape, Buttons.X))
+                         {
+                              Fire(EGameTrigger.LoadMenu);
+                              
+                         }
                     break;
 
                     case EGameState.TeamChoice:
