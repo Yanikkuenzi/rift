@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using Stateless;
 using Rift.Config;
 using Rift.Enums;
@@ -147,7 +148,7 @@ namespace Rift.Components.FiniteStateMachines
         {
             if (CanPickupItem())
             {
-
+                PlayerEntity.Get<VibrationStateMachineComponent>().Vibrate(.1);
                 if (!isBomb)
                 {
                     _isBomb = false;
@@ -292,6 +293,7 @@ namespace Rift.Components.FiniteStateMachines
                 case PlayerState.Walking:
                     if (controllerComponent.WasDashPressed && _canDash)
                     {
+                        playerEntity.Get<VibrationStateMachineComponent>().Vibrate(GameConfig.Player.DashDuration);
                         Fire(PlayerTrigger.StartDash);
                         if (playerEntity.Get<CharacterComponent>().Team == Teams.FireTeam) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.DashFire, playerEntity.Get<TransformComponent>().Position);
                         else FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.DashWater, playerEntity.Get<TransformComponent>().Position);

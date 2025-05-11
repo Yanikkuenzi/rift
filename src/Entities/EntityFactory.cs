@@ -83,7 +83,9 @@ public static class EntityFactory
                 playerIndex = PlayerIndex.Four;
             }
             var controller = new GamepadControllerComponent(playerIndex);
+            var vibration = new VibrationStateMachineComponent(playerIndex);
             entity.Set(controller);
+            entity.Set(vibration);
         }
         else
         {

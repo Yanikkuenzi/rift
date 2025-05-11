@@ -69,18 +69,14 @@ namespace Rift.UpdateSystem.Systems
 
         private void ProcessCharacterInteraction(ref Entity character, CharacterComponent characterComponent, Entity item, AltarComponent altarComponent)
         {
-
-
             if (!item.Has<ItemComponent>()) return;
             var itemComponent = item.Get<ItemComponent>();
             var itemFsm = item.Get<ItemStateMachineComponent>();
             var playerFSMComponent = character.Get<PlayerStateMachineComponent>();
             Logger.Leroy("AltarSystem").Information($"Character {characterComponent.Team} is trying to deposit item {itemComponent.ItemType}");
 
-            // Check if player is trying to interact
-
             if (!CharacterIsInteracting(ref character)) return;
-            ProcessCrystalDeposit(characterComponent, itemComponent, item, playerFSMComponent, altarComponent);
+            ProcessCrystalDeposit(character, itemComponent, item, playerFSMComponent, altarComponent);
         }
 
         private bool CharacterIsInteracting(ref Entity character)
@@ -98,10 +94,11 @@ namespace Rift.UpdateSystem.Systems
             return false;
         }
 
-        private void ProcessCrystalDeposit(CharacterComponent characterComponent, ItemComponent itemComponent,
+        private void ProcessCrystalDeposit(Entity playerEntity, ItemComponent itemComponent,
                                          Entity item, PlayerStateMachineComponent playerFSMComponent,
                                          AltarComponent altarComponent)
         {
+            CharacterComponent characterComponent = playerEntity.Get<CharacterComponent>();
             Teams team = characterComponent.Team;
             ItemTypes itemType = itemComponent.ItemType;
             
@@ -113,12 +110,14 @@ namespace Rift.UpdateSystem.Systems
                 progressPoints = GameConfig.Crystal.WeakPoints;
                 HUDDataCollector.Singleton.TrackSmallOrbs(characterComponent);
                 FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardOrb);
+                playerEntity.Get<VibrationStateMachineComponent>().Vibrate(.3);
             }
             else if (itemType == ItemTypes.OrbLarge)
             {
                 progressPoints = GameConfig.Crystal.StrongPoints;
                 HUDDataCollector.Singleton.TrackLargeOrbs(characterComponent);
                 FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.LargeOrb);
+                playerEntity.Get<VibrationStateMachineComponent>().Vibrate(.5);
             }
             else
             {
@@ -150,8 +149,6 @@ namespace Rift.UpdateSystem.Systems
             playerFSMComponent.DropItem();
             EntityFactory.DestoryItem(item);
         }
-
-
 
     }
 
