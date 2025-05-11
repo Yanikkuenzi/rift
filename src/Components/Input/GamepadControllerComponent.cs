@@ -7,20 +7,20 @@ namespace Rift.Components;
 
 public class GamepadControllerComponent : BaseControllerComponent
 {
-    private PlayerIndex _playerIndex;
+    public PlayerIndex PlayerIndex;
     private GamePadState _previousState;
 
     public GamepadControllerComponent(PlayerIndex playerIndex = PlayerIndex.One) : base()
     {
-        _playerIndex = playerIndex;
-        _previousState = GamePad.GetState(_playerIndex);
+        PlayerIndex = playerIndex;
+        _previousState = GamePad.GetState(PlayerIndex);
     }
 
     public override void Update()
     {
         base.Reset();
 
-        GamePadState state = GamePad.GetState(_playerIndex);
+        GamePadState state = GamePad.GetState(PlayerIndex);
 
         if (!state.IsConnected)
             return;

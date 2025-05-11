@@ -87,7 +87,7 @@ namespace Rift.Config
         public static class Input
         {
             public const float GamepadDeadzone = 0.15f; // ie avoid small movements around center of joystick
-            public const float ControllerVibrationIntensity = 0.5f; // for future use ? could be cool to add
+            public const float ControllerVibrationIntensity = 0.5f; 
         }
 
         public static class Map
