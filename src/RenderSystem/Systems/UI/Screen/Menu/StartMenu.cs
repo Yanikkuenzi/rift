@@ -227,7 +227,6 @@ public class StartMenu : IScreenBase
                 
             case MenuOption.Tutorial:
                 GameState.GetGameStateFSM().Fire(EGameTrigger.StartTutorial);
-                GameState.GetTutorialStateFSM().Fire(TutorialTrigger.Next);
                 Logger.Leroy("UI").Information("clicked Tutorial button");
                 break;
                 

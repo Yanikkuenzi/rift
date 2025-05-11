@@ -17,7 +17,7 @@ namespace Rift.Components.FiniteStateMachines
         private KeyboardState previousKeyboardState;
 
         private double inputCooldownTimer = 0;
-        private const double inputCooldownDuration = 5.0; // 2 seconds cooldown between state changes
+        private const double inputCooldownDuration = 3.0; // 2 seconds cooldown between state changes
 
         public TutorialStateMachineComponent(): base(TutorialState.Inactive){
 

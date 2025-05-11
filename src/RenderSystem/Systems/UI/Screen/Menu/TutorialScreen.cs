@@ -384,7 +384,7 @@ public class TutorialScreen : IScreenBase{
             case MenuOption.MainMenu:
                 GameState.GetGameStateFSM().Fire(EGameTrigger.LoadMenu);
                 Logger.Leroy("UI").Information("clicked Main Menu button");
-                GameState.GetTutorialStateFSM().Fire(TutorialTrigger.SetInactive);
+                GameState.Singleton.ResetGame();
                 break;
                 
                 
