@@ -7,7 +7,7 @@ using Rift.Config;
 
 namespace Rift.Components.FiniteStateMachines
 {
-    public enum TutorialState { Inactive, Loading, Movement, ItemInteraction, ForgeInteraction, CraftingInteraction, BombsInteraction, RiverBombsInteraction, AltarInteraction, Completed, RestartMenu }
+    public enum TutorialState { Inactive, Loading, Intro, Movement, Item, Stations, Recipe, Crafting, Altar, Effect, Diamond, Bombs, Rock, Final, RestartMenu }
     public enum TutorialTrigger { Next, Previous, SetInactive}
 
     public class TutorialStateMachineComponent : StateMachineComponent<TutorialState, TutorialTrigger>
@@ -28,80 +28,107 @@ namespace Rift.Components.FiniteStateMachines
                     });
 
             _stateMachine.Configure(TutorialState.Loading)
-                .Permit(TutorialTrigger.Next, TutorialState.Movement)
+                .Permit(TutorialTrigger.Next, TutorialState.Intro)
                 .OnEntry(() => {
                     Logger.Leroy("Tutorial").Information("Entered Loading State");
                     MapServices.Singleton.BuildMap();
                     Fire(TutorialTrigger.Next);}
                 );
-
-            _stateMachine.Configure(TutorialState.Movement)
-                .Permit(TutorialTrigger.Next, TutorialState.ItemInteraction)
+            _stateMachine.Configure(TutorialState.Intro)
+                .Permit(TutorialTrigger.Next, TutorialState.Movement)
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
-                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Movement State");
-                    TutorialServices.InitializeMovement();
-                
+                .OnEntry(() => {
+                    Logger.Leroy("Tutorial").Information("Entered Intro State");
                 });
 
-            _stateMachine.Configure(TutorialState.ItemInteraction)
-                .Permit(TutorialTrigger.Next, TutorialState.ForgeInteraction)
-                .Permit(TutorialTrigger.Previous, TutorialState.Movement)
+            _stateMachine.Configure(TutorialState.Movement)
+                .Permit(TutorialTrigger.Next, TutorialState.Item)
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
-                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered ItemInteraction State");
+                 .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Item State");
                     TutorialServices.InitializeItemInteraction();
                     FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
                 });
 
-            _stateMachine.Configure(TutorialState.ForgeInteraction)
-                .Permit(TutorialTrigger.Next, TutorialState.CraftingInteraction)
-                .Permit(TutorialTrigger.Previous, TutorialState.ItemInteraction)
+            _stateMachine.Configure(TutorialState.Item)
+                .Permit(TutorialTrigger.Next, TutorialState.Stations)
+                .Permit(TutorialTrigger.Previous, TutorialState.Movement)
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
-                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered ForgeInteraction State");
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Item State");
+                    TutorialServices.InitializeItemInteraction();
+                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
+                });
+
+            _stateMachine.Configure(TutorialState.Stations)
+                .Permit(TutorialTrigger.Next, TutorialState.Recipe)
+                .Permit(TutorialTrigger.Previous, TutorialState.Item)
+                .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Stations State");
                     TutorialServices.InitializeForgeInteraction();
                     FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
                 });
 
-            _stateMachine.Configure(TutorialState.CraftingInteraction)
-                .Permit(TutorialTrigger.Next, TutorialState.AltarInteraction)
-                .Permit(TutorialTrigger.Previous, TutorialState.ForgeInteraction)
-                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered CraftingInteraction State");
+            _stateMachine.Configure(TutorialState.Recipe)
+                .Permit(TutorialTrigger.Next, TutorialState.Crafting)
+                .Permit(TutorialTrigger.Previous, TutorialState.Stations)
+                .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Recipe State");
+                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
+                });
+
+            _stateMachine.Configure(TutorialState.Crafting)
+                .Permit(TutorialTrigger.Next, TutorialState.Altar)
+                .Permit(TutorialTrigger.Previous, TutorialState.Recipe)
+                .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Crafting State");
                     TutorialServices.InitializeCraftingInteraction();
                     FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
                 });
 
-                _stateMachine.Configure(TutorialState.AltarInteraction)
-                .Permit(TutorialTrigger.Next, TutorialState.BombsInteraction)
-                .Permit(TutorialTrigger.Previous, TutorialState.CraftingInteraction)
+            _stateMachine.Configure(TutorialState.Altar)
+                .Permit(TutorialTrigger.Next, TutorialState.Effect)
+                .Permit(TutorialTrigger.Previous, TutorialState.Crafting)
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
-                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered AltarInteraction State");
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Altar State");
                     TutorialServices.InitializeAltarInteraction();
                     FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
                 });
 
-            _stateMachine.Configure(TutorialState.BombsInteraction)
-                .Permit(TutorialTrigger.Next, TutorialState.RiverBombsInteraction)
-                .Permit(TutorialTrigger.Previous, TutorialState.AltarInteraction)
+            _stateMachine.Configure(TutorialState.Effect)
+                .Permit(TutorialTrigger.Next, TutorialState.Diamond)
+                .Permit(TutorialTrigger.Previous, TutorialState.Altar)
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
-                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered BombsInteraction State");
-                    TutorialServices.InitializeBombsInteraction();
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Effect State");
                     FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
                 });
 
-            _stateMachine.Configure(TutorialState.RiverBombsInteraction)
-                .Permit(TutorialTrigger.Next, TutorialState.Completed)
-                .Permit(TutorialTrigger.Previous, TutorialState.BombsInteraction)
+            _stateMachine.Configure(TutorialState.Diamond)
+                .Permit(TutorialTrigger.Next, TutorialState.Bombs)
+                .Permit(TutorialTrigger.Previous, TutorialState.Effect)
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
-                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered RiverBombsInteraction State");
-                    TutorialServices.InitializeRiverBombsInteraction();
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Diamond State");
                     FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
                 });
 
-        
-            _stateMachine.Configure(TutorialState.Completed)
+            _stateMachine.Configure(TutorialState.Bombs)
+                .Permit(TutorialTrigger.Next, TutorialState.Rock)
+                .Permit(TutorialTrigger.Previous, TutorialState.Diamond)
+                .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Bombs State");
+                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
+                });
+            _stateMachine.Configure(TutorialState.Rock)
+                .Permit(TutorialTrigger.Next, TutorialState.Final)
+                .Permit(TutorialTrigger.Previous, TutorialState.Bombs)
+                .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Rock State");
+                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
+                });
+
+            _stateMachine.Configure(TutorialState.Final)
                 .Permit(TutorialTrigger.Next, TutorialState.RestartMenu)
-                 .Permit(TutorialTrigger.Previous, TutorialState.RiverBombsInteraction)
-                .OnEntry(() => {
-                    Logger.Leroy("Tutorial").Information("Entered Completed State");
+                .Permit(TutorialTrigger.Previous, TutorialState.Rock)
+                .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
+                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Final State");
                     FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
                 });
 
@@ -127,14 +154,18 @@ namespace Rift.Components.FiniteStateMachines
                     case TutorialState.Inactive:
                     break;
                     case TutorialState.Loading:
+                    case TutorialState.Intro:
                     case TutorialState.Movement:
-                    case TutorialState.ItemInteraction:
-                    case TutorialState.ForgeInteraction:
-                    case TutorialState.CraftingInteraction:
-                    case TutorialState.AltarInteraction:
-                    case TutorialState.BombsInteraction:
-                    case TutorialState.RiverBombsInteraction:
-                    case TutorialState.Completed:
+                    case TutorialState.Item:
+                    case TutorialState.Stations:
+                    case TutorialState.Recipe:
+                    case TutorialState.Crafting:
+                    case TutorialState.Altar:
+                    case TutorialState.Effect:
+                    case TutorialState.Diamond:
+                    case TutorialState.Bombs:
+                    case TutorialState.Rock:
+                    case TutorialState.Final:
                         if (CheckInputPressed(Keys.N, Buttons.Y))
                         {
                             Fire(TutorialTrigger.Next);

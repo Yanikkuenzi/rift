@@ -144,57 +144,85 @@
             "AddToArray": false
         },
         {
-            "Key": "TUT1Mov",
-            "Path": "TUT1Mov.dds",
+            "Key": "TUT1Intro",
+            "Path": "TUT1Intro.dds",
             "Type": "dds",
             "UI": true,
             "AddToArray": false
         },
         {
-            "Key": "TUT2Item",
-            "Path": "TUT2Item.dds",
+            "Key": "TUT2Mov",
+            "Path": "TUT2Mov.dds",
             "Type": "dds",
             "UI": true,
             "AddToArray": false
         },
         {
-            "Key": "TUT3Forge",
-            "Path": "TUT3Forge.dds",
+            "Key": "TUT3Item",
+            "Path": "TUT3Item.dds",
             "Type": "dds",
             "UI": true,
             "AddToArray": false
         },
         {
-            "Key": "TUT4Crafting",
-            "Path": "TUT4Crafting.dds",
+            "Key": "TUT4Stations",
+            "Path": "TUT4Stations.dds",
             "Type": "dds",
             "UI": true,
             "AddToArray": false
         },
         {
-            "Key": "TUT5Altar",
-            "Path": "TUT5Altar.dds",
+            "Key": "TUT5Recipe",
+            "Path": "TUT5Recipe.dds",
             "Type": "dds",
             "UI": true,
             "AddToArray": false
         },
         {
-            "Key": "TUT6Bomb",
-            "Path": "TUT6Bomb.dds",
+            "Key": "TUT6Crafting",
+            "Path": "TUT6Crafting.dds",
             "Type": "dds",
             "UI": true,
             "AddToArray": false
         },
         {
-            "Key": "TUT7River",
-            "Path": "TUT7River.dds",
+            "Key": "TUT7Altar",
+            "Path": "TUT7Altar.dds",
             "Type": "dds",
             "UI": true,
             "AddToArray": false
         },
         {
-            "Key": "TUT8Final",
-            "Path": "TUT8Final.dds",
+            "Key": "TUT8Effects",
+            "Path": "TUT8Effects.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "TUT9Diamond",
+            "Path": "TUT9Diamond.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "TUT10Bomb",
+            "Path": "TUT10Bomb.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "TUT11Rocks",
+            "Path": "TUT11Rocks.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "TUT12Final",
+            "Path": "TUT12Final.dds",
             "Type": "dds",
             "UI": true,
             "AddToArray": false
