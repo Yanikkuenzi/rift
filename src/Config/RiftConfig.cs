@@ -24,7 +24,7 @@ namespace Rift.Config
         public static class Player
         {
             public static float DashDuration = 0.5f;
-            public static float StunDuration = 5f;
+            public static float StunDuration = 8f;
 
             public static float BaseMovementSpeed = 10.0f;
             public static float DashSpeed = 20.0f;
@@ -32,12 +32,12 @@ namespace Rift.Config
             public static double DashCoolDown = 3;
             public static float CarryingSpeedMultiplier = 0.7f;
             // Parameters for speed change effect
-            public static float SlowSpeedMultiplier = 0.3f;
+            public static float SlowSpeedMultiplier = 0.5f;
             public static float FastSpeedMultiplier = 2.0f;
 
             public static float SpeedChangeDuration = 20f;
 
-            public static float RespawnDuration = 5f;
+            public static float RespawnDuration = 7f;
         }
 
         public static class Forge
@@ -59,7 +59,7 @@ namespace Rift.Config
 
             // Probability mass from which item is spawned
             // Same order as in the enum, higher value means that
-            public static double[] ProbabilityTerrainItem = [2, 2, 2, 4, 2];
+            public static double[] ProbabilityTerrainItem = [2, 2, 2, 4, 1];
 
 
             public static class Coal
@@ -149,10 +149,10 @@ namespace Rift.Config
 
         public static class Bomb
         {
-            public static float StandardBombCountdown = 3.0f;
+            public static float StandardBombCountdown = 2.0f;
             public static float RiverBombCountdown = 2.0f;
 
-            public static float StandardBombRadius = 10.0f;
+            public static float StandardBombRadius = 13.0f;
             public static float RiverBombRadius = 5.0f;
             public static float TerrainDestructionRadius = 5.0f; // Radius of the terrain destruction effect
 
@@ -160,7 +160,7 @@ namespace Rift.Config
 
             public static float StandardBombEffectDuration = 3.0f;
             public static float RiverBombEffectDuration = 20.0f;
-            public static float AimingSpeed = 25.0f; // How fast does the target move while aiming
+            public static float AimingSpeed = 30.0f; // How fast does the target move while aiming
             //public static float ThrowHeight = 4.0f; // How fast does the target move while aiming
             public static float LaunchSpeed = 30.0f; // How fast does the bomb fly
 
