@@ -198,8 +198,8 @@ private void DrawEffectIcons()
 
     // Clamp icon size to whole pixels to avoid blurriness and off-by-one rendering
     Vector2 iconSize = new Vector2(
-        (float)Math.Floor(40 * scale),
-        (float)Math.Floor(40 * scale)
+        (float)Math.Floor(64 * scale),
+        (float)Math.Floor(64 * scale)
     );
 
     const int SPRITES_PER_ROW = 7;
@@ -214,60 +214,44 @@ private void DrawEffectIcons()
     Vector2 imageSize = new Vector2(baseImageSize.X * scaleX, baseImageSize.Y * scaleY);
     float barY = screenHeight - imageSize.Y - (35f * scaleY);
 
-    // --- Water Team (left side) ---
-    float waterBarX = 10f * scaleX;
-    float waterIconStartX = waterBarX + imageSize.X + (10f * scaleX);
+   // --- Water Team (top-left corner) ---
+float waterIconStartX = 10f * scaleX;
+float waterIconStartY = 10f * scaleY;
 
-    ImGui.SetNextWindowPos(new Vector2(waterIconStartX, barY + 5f * scaleY), ImGuiCond.Always);
-    ImGui.Begin("WaterIcons", windowFlags);
+ImGui.SetNextWindowPos(new Vector2(waterIconStartX, waterIconStartY), ImGuiCond.Always);
+ImGui.Begin("WaterIcons", windowFlags);
 
-    for (int i = 0; i < HUDDataCollector.Singleton.ActiveEffectsWater.Count; i++)
-    {
-        int index = (int)HUDDataCollector.Singleton.ActiveEffectsWater[i].X;
+for (int i = 0; i < HUDDataCollector.Singleton.ActiveEffectsWater.Count; i++)
+{
+    int index = (int)HUDDataCollector.Singleton.ActiveEffectsWater[i].X;
+    var iconName = getWaterIcon(index);
+    var icon = AssetLoader.Singleton.GetImGuiPointer(iconName);
 
-        /* float u0 = index * ICON_WIDTH_UV + epsilon;
-        float u1 = (index + 1) * ICON_WIDTH_UV - epsilon;
+    ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
+    ImGui.Image(icon, iconSize);
+}
 
-        Vector2 uv0 = new Vector2(u0, 0f + epsilon);
-        Vector2 uv1 = new Vector2(u1, ICON_HEIGHT_UV - epsilon);
- */
-        var iconName = getWaterIcon(index);
-        var icon = AssetLoader.Singleton.GetImGuiPointer(iconName);
+ImGui.End();
 
-        ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
-        ImGui.Image(icon, iconSize);
-    }
+// --- Fire Team (top-right corner) ---
+float fireIconStartX = screenWidth - (HUDDataCollector.Singleton.ActiveEffectsFire.Count * (iconSize.X + 4f)) - (10f * scaleX);
+float fireIconStartY = 10f * scaleY;
 
-    ImGui.End();
+ImGui.SetNextWindowPos(new Vector2(fireIconStartX, fireIconStartY), ImGuiCond.Always);
+ImGui.Begin("FireIcons", windowFlags);
 
-    // --- Fire Team (right side) ---
-    float fireBarX = screenWidth - imageSize.X - (22f * scaleX);
-    float fireIconStartX = fireBarX - (HUDDataCollector.Singleton.ActiveEffectsFire.Count * (iconSize.X + 4f)) - (10f * scaleX);
+for (int i = 0; i < HUDDataCollector.Singleton.ActiveEffectsFire.Count; i++)
+{
+    int index = (int)HUDDataCollector.Singleton.ActiveEffectsFire[i].X;
+    var iconName = getFireIcon(index);
+    var icon = AssetLoader.Singleton.GetImGuiPointer(iconName);
 
-    ImGui.SetNextWindowPos(new Vector2(fireIconStartX, barY + 5 * scaleY), ImGuiCond.Always);
-    ImGui.Begin("FireIcons", windowFlags);
+    ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
+    ImGui.Image(icon, iconSize);
+}
 
-    for (int i = 0; i < HUDDataCollector.Singleton.ActiveEffectsFire.Count; i++)
-    {
-        int index = (int)HUDDataCollector.Singleton.ActiveEffectsFire[i].X;
+ImGui.End();
 
-        /* float u0 = index * ICON_WIDTH_UV + epsilon;
-        float u1 = (index + 1) * ICON_WIDTH_UV - epsilon;
-
-        Vector2 uv0 = new Vector2(u0, ICON_HEIGHT_UV + epsilon);
-        Vector2 uv1 = new Vector2(u1, 1f - epsilon);
- */
-        var iconName = getFireIcon(index);
-        var icon = AssetLoader.Singleton.GetImGuiPointer(iconName);
-
-        ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
-        ImGui.Image(icon, iconSize);
-
-        ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
-        ImGui.Image(icon, iconSize);
-    }
-
-    ImGui.End();
 }
 
 private string getFireIcon(int index){
