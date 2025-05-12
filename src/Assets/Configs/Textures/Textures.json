@@ -395,6 +395,55 @@
             "Type": "dds",
             "UI": true,
             "AddToArray": false
+        },
+        {
+            "Key": "FireIcon0",
+            "Path": "FireIcon0.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "FireIcon1",
+            "Path": "FireIcon1.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "FireIcon2",
+            "Path": "FireIcon2.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "FireIcon3",
+            "Path": "FireIcon3.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "FireIcon4",
+            "Path": "FireIcon4.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "FireIcon5",
+            "Path": "FireIcon5.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "FireIcon6",
+            "Path": "FireIcon6.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
         }
         
 

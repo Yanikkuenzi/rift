@@ -257,7 +257,7 @@ private void DrawEffectIcons()
         Vector2 uv0 = new Vector2(u0, ICON_HEIGHT_UV + epsilon);
         Vector2 uv1 = new Vector2(u1, 1f - epsilon);
  */
-        var iconName = getWaterIcon(index);
+        var iconName = getFireIcon(index);
         var icon = AssetLoader.Singleton.GetImGuiPointer(iconName);
 
         ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
