@@ -98,6 +98,7 @@ public class RestartScreen : IScreenBase{
             
             // Draw all menu buttons
             float cursorPosX = (ImGui.GetWindowWidth() - buttonSize.X) * 0.5f;
+            ImGui.Dummy(new Vector2(0, windowHeight * 0.15f));
             DrawMenuButtons(cursorPosX, buttonSize);
             
             ImGui.End();
@@ -161,6 +162,7 @@ public class RestartScreen : IScreenBase{
 
     private void DrawMenuButtons(float cursorPosX, Vector2 buttonSize)
     {
+        
         // Draw each menu button
         for (int i = 0; i < _buttonLabels.Length; i++)
         {

@@ -298,6 +298,7 @@ public class TutorialScreen : IScreenBase{
         {
             // Handle navigation
             HandleNavigation();
+            ImGui.Dummy(new Vector2(0, windowHeight * 0.15f));
             
             // Draw all menu buttons
             float cursorPosX = (ImGui.GetWindowWidth() - buttonSize.X) * 0.5f;
@@ -483,6 +484,6 @@ public class TutorialScreen : IScreenBase{
 
     private void PlayNavigationSound()
     {
-        FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
+        FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.NavigationClick);
     }
 }
