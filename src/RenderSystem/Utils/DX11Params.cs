@@ -234,9 +234,9 @@ namespace Rift.RenderSystem.Utils
         }
 
         public bool IsFullScreen 
-{ 
-    get { return isFullScreen; }
-}
+        { 
+            get { return isFullScreen; }
+        }
 
     public void ToggleFullScreen()
     {
@@ -308,102 +308,89 @@ namespace Rift.RenderSystem.Utils
         }
     }
 
-public void ResetResolution(int newWidth, int newHeight)
-{
-    try
+    public void ResetResolution(int newWidth, int newHeight)
     {
-        // Log current state
-        Logger.Maddie("DirectX").Information($"Resetting resolution to {newWidth}x{newHeight}");
-        Logger.Maddie("DirectX").Information($"Current fullscreen state: {isFullScreen}");
-        
-        // Get actual window/display info
-        if (windowHandle != IntPtr.Zero)
+        try
         {
-            GetClientRect(windowHandle, out RECT rect);
-            Logger.Maddie("DirectX").Information($"Client rect: {rect.Left},{rect.Top} to {rect.Right},{rect.Bottom}");
-            Logger.Maddie("DirectX").Information($"Client size: {rect.Right - rect.Left}x{rect.Bottom - rect.Top}");
-        }
+            Logger.Maddie("DirectX").Information($"Resetting resolution to {newWidth}x{newHeight}");
+            Logger.Maddie("DirectX").Information($"Current fullscreen state: {isFullScreen}");
         
-        // Get DPI scale
-        var dpiScale = GetCurrentDpiScale();
-        Logger.Maddie("DirectX").Information($"DPI Scale: {dpiScale.X}, {dpiScale.Y}");
-        
-        MonogameDeviceManager.PreferredBackBufferWidth = newWidth;
-        MonogameDeviceManager.PreferredBackBufferHeight = newHeight;
-        MonogameDeviceManager.ApplyChanges();
-
-        Width = (uint)newWidth;
-        Height = (uint)newHeight;
-        AspectRatio = (float)Width / (float)Height;
-        CameraBuffer.Singleton.OnResolutionChanged();
-
-        Context.OMSetRenderTargets(Array.Empty<ID3D11RenderTargetView>(), null);
-        
-        BackBufferRTV?.Dispose();
-        BackBufferTexture?.Dispose();
-        
-        Context.Flush();
-
-        var result = SwapChain.ResizeBuffers(
-            0,           // Use existing buffer count
-            Width,       // New width
-            Height,      // New height
-            Format.Unknown,  // Preserve existing format
-            SwapChainFlags.AllowModeSwitch
-        );
-
-        if (result.Failure)
-        {
-            Logger.Maddie("DirectX").Error($"Failed to resize buffers: {result}");
-        }
-
-        // Recreate render target view
-        BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
-        BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
-        
-        // Get actual back buffer dimensions
-        var textureDesc = BackBufferTexture.Description;
-        Logger.Maddie("DirectX").Information($"Back buffer actual size: {textureDesc.Width}x{textureDesc.Height}");
-        
-        // Update viewport with actual dimensions
-        var viewport = new Viewport(0, 0, (int)textureDesc.Width, (int)textureDesc.Height, 0.0f, 1.0f);
-        Context.RSSetViewport(viewport);
-        Logger.Maddie("DirectX").Information($"Viewport set to: 0,0,{textureDesc.Width},{textureDesc.Height}");
-        
-        // Set the render target
-        Context.OMSetRenderTargets(new[] { BackBufferRTV }, null);
-        
-        // Clear to ensure we see something (use a different color for debugging)
-        Context.ClearRenderTargetView(BackBufferRTV, new Vortice.Mathematics.Color4(0.2f, 0.1f, 0.1f, 1.0f));
-        
-        // Force immediate present to verify it's working
-        SwapChain.Present(0, PresentFlags.None);
-
-        // Reset render target manager
-        RenderTargetManager.Singleton?.Reset();
-
-        // Update ImGui
-        var io = ImGui.GetIO();
-        io.DisplaySize = new System.Numerics.Vector2(Width, Height);
-        
-        // Force a frame update
-        Context.Flush();
-        
-        // Update resolution tracking
-        for (int i = 0; i < CurrentResolutions.Count; i++)
-        {
-            if (CurrentResolutions[i].Item1 == newWidth && CurrentResolutions[i].Item2 == newHeight)
+            if (windowHandle != IntPtr.Zero)
             {
+                GetClientRect(windowHandle, out RECT rect);
+                Logger.Maddie("DirectX").Information($"Client rect: {rect.Left},{rect.Top} to {rect.Right},{rect.Bottom}");
+                Logger.Maddie("DirectX").Information($"Client size: {rect.Right - rect.Left}x{rect.Bottom - rect.Top}");
+            }
+        
+            var dpiScale = GetCurrentDpiScale();
+            Logger.Maddie("DirectX").Information($"DPI Scale: {dpiScale.X}, {dpiScale.Y}");
+        
+            MonogameDeviceManager.PreferredBackBufferWidth = newWidth;
+            MonogameDeviceManager.PreferredBackBufferHeight = newHeight;
+            MonogameDeviceManager.ApplyChanges();
+
+            Width = (uint)newWidth;
+            Height = (uint)newHeight;
+            AspectRatio = (float)Width / (float)Height;
+            CameraBuffer.Singleton.OnResolutionChanged();
+
+            Context.OMSetRenderTargets(Array.Empty<ID3D11RenderTargetView>(), null);
+        
+            BackBufferRTV?.Dispose();
+            BackBufferTexture?.Dispose();
+        
+            Context.Flush();
+
+            var result = SwapChain.ResizeBuffers(
+            0,           
+            Width,     
+            Height,      
+            Format.Unknown,  
+            SwapChainFlags.AllowModeSwitch
+            );
+
+            if (result.Failure)
+            {
+            Logger.Maddie("DirectX").Error($"Failed to resize buffers: {result}");
+            }
+
+            BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
+            BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
+        
+            var textureDesc = BackBufferTexture.Description;
+            Logger.Maddie("DirectX").Information($"Back buffer actual size: {textureDesc.Width}x{textureDesc.Height}");
+        
+            var viewport = new Viewport(0, 0, (int)textureDesc.Width, (int)textureDesc.Height, 0.0f, 1.0f);
+            Context.RSSetViewport(viewport);
+            Logger.Maddie("DirectX").Information($"Viewport set to: 0,0,{textureDesc.Width},{textureDesc.Height}");
+        
+            Context.OMSetRenderTargets(new[] { BackBufferRTV }, null);
+        
+            Context.ClearRenderTargetView(BackBufferRTV, new Vortice.Mathematics.Color4(0.2f, 0.1f, 0.1f, 1.0f));
+        
+            SwapChain.Present(0, PresentFlags.None);
+
+            RenderTargetManager.Singleton?.Reset();
+
+            var io = ImGui.GetIO();
+            io.DisplaySize = new System.Numerics.Vector2(Width, Height);
+        
+            Context.Flush();
+        
+            for (int i = 0; i < CurrentResolutions.Count; i++)
+            {
+                if (CurrentResolutions[i].Item1 == newWidth && CurrentResolutions[i].Item2 == newHeight)
+                {
                 CurrentResolutionIndex = i;
                 break;
+                }
             }
         }
-    }
-    catch (Exception ex)
-    {
+        catch (Exception ex)
+        {
         Logger.Maddie("DirectX").Error($"Error resetting resolution: {ex.Message}");
+        }
     }
-}
 
         [DllImport("user32.dll")]
         private static extern IntPtr GetActiveWindow();
