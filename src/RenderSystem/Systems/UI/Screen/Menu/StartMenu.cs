@@ -11,7 +11,6 @@ using Vector4 = System.Numerics.Vector4;
 
 public class StartMenu : IScreenBase
 {
-    // Menu options
     private enum MenuOption
     {
         StartGame = 0,
@@ -22,7 +21,7 @@ public class StartMenu : IScreenBase
     }
 
     private readonly string[] _buttonLabels = { "StartGame", "Tutorial", "Story", "Settings", "QuitGame" };
-    private int _selectedIndex = 0; // Initialize to first option
+    private int _selectedIndex = 0;
     private bool _isActionTriggered = false;
 
     public override void Update(GameTime gameTime)
@@ -34,21 +33,19 @@ public class StartMenu : IScreenBase
     {
         if (!IsActive) return;
 
-        // Set up window parameters
         float screenWidth = DX11Params.Singleton.Width;
         float screenHeight = DX11Params.Singleton.Height;
 
         float referenceWidth = 1920f;
-        float referenceHeight = 1000f;
+        float referenceHeight = 1080f;
 
         float scaleX = screenWidth / referenceWidth;
         float scaleY = screenHeight / referenceHeight;
 
         float windowWidth = screenWidth / 5.0f;
         float windowHeight = screenHeight / 1.5f;
-        Vector2 buttonSize = new Vector2(windowWidth * 0.88f, windowHeight * 0.175f);
+        Vector2 buttonSize = new Vector2(windowWidth * 0.7f, windowHeight * 0.155f);
 
-        // Draw background
         var backgroundTex = AssetLoader.Singleton.GetImGuiPointer("BackgroundMain");
         ImGui.GetBackgroundDrawList().AddImage(
             backgroundTex,
@@ -56,7 +53,6 @@ public class StartMenu : IScreenBase
             new Vector2(screenWidth, screenHeight)
         );
 
-        // Configure window
         ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar | 
                                       ImGuiWindowFlags.NoResize | 
                                       ImGuiWindowFlags.NoMove | 
@@ -66,34 +62,31 @@ public class StartMenu : IScreenBase
         ImGui.SetNextWindowPos(new Vector2((screenWidth - windowWidth) * 0.5f, (screenHeight - windowHeight) * 0.5f));
         ImGui.SetNextWindowSize(new Vector2(windowWidth, windowHeight));
         
-        // Critical: Set all outline sizes to zero
         ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0.0f);
         ImGui.PushStyleVar(ImGuiStyleVar.ChildBorderSize, 0.0f);
         ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0.0f);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0.0f);
         ImGui.PushStyleVar(ImGuiStyleVar.TabBorderSize, 0.0f);
 
-        // Make all possible borders transparent
         ImGui.PushStyleColor(ImGuiCol.Border, new Vector4(0, 0, 0, 0));
         ImGui.PushStyleColor(ImGuiCol.BorderShadow, new Vector4(0, 0, 0, 0));
 
         if (ImGui.Begin("StartMenu", windowFlags))
         {
-            // Handle navigation
             HandleNavigation();
             
-            // Draw all menu buttons
             float cursorPosX = (ImGui.GetWindowWidth() - buttonSize.X) * 0.5f;
+            
+            ImGui.Dummy(new Vector2(0, windowHeight * 0.15f));
+            
             DrawMenuButtons(cursorPosX, buttonSize);
             
             ImGui.End();
         }
 
-        // Pop all style modifications
         ImGui.PopStyleColor(2);
         ImGui.PopStyleVar(5);
 
-        // Handle action if triggered
         if (_isActionTriggered)
         {
             HandleButtonAction((MenuOption)_selectedIndex);
@@ -105,7 +98,6 @@ public class StartMenu : IScreenBase
     {
         bool navActive = ImGui.GetIO().NavActive;
         
-        // Handle controller/keyboard navigation
         if (navActive)
         {
             bool upPressed = ImGui.IsKeyPressed(ImGuiKey.GamepadDpadUp) || ImGui.IsKeyPressed(ImGuiKey.UpArrow);
@@ -115,7 +107,6 @@ public class StartMenu : IScreenBase
             
             if (upPressed)
             {
-                // Navigate up with wrap-around
                 int previousIndex = _selectedIndex;
                 _selectedIndex = (_selectedIndex - 1 + _buttonLabels.Length) % _buttonLabels.Length;
                 
@@ -126,7 +117,6 @@ public class StartMenu : IScreenBase
             }
             else if (downPressed)
             {
-                // Navigate down with wrap-around
                 int previousIndex = _selectedIndex;
                 _selectedIndex = (_selectedIndex + 1) % _buttonLabels.Length;
                 
@@ -136,7 +126,6 @@ public class StartMenu : IScreenBase
                 }
             }
             
-            // Check for selection input
             if (selectPressed)
             {
                 _isActionTriggered = true;
@@ -147,38 +136,28 @@ public class StartMenu : IScreenBase
 
     private void DrawMenuButtons(float cursorPosX, Vector2 buttonSize)
     {
-        // Draw each menu button
         for (int i = 0; i < _buttonLabels.Length; i++)
         {
             MenuOption option = (MenuOption)i;
             
-            // Add spacing between buttons (but not before the first one)
             if (i > 0) ImGui.Spacing();
             
-            // Set position for this button
             ImGui.SetCursorPosX(cursorPosX);
             
-            // Push unique ID for this button
             ImGui.PushID(_buttonLabels[i]);
             
-            // Determine if this button is the current selection
             bool isSelected = _selectedIndex == i;
             
-            // Get the appropriate texture based on selection state
             string textureName = GetButtonTexture(option, isSelected);
             var buttonTexture = AssetLoader.Singleton.GetImGuiPointer(textureName);
             
-            // Save cursor position before invisible button
             Vector2 buttonPos = ImGui.GetCursorPos();
             
-            // Create invisible button for mouse interaction (same size as image)
             ImGui.InvisibleButton(_buttonLabels[i], buttonSize);
             
-            // Draw the image at the original saved position
             ImGui.SetCursorPos(buttonPos);
             ImGui.Image(buttonTexture, buttonSize);
             
-            // Handle mouse hover and click
             if (ImGui.IsItemHovered() && _selectedIndex != i)
             {
                 _selectedIndex = i;
@@ -197,7 +176,6 @@ public class StartMenu : IScreenBase
 
     private string GetButtonTexture(MenuOption option, bool isSelected)
     {
-        // Return the appropriate texture name based on the button and selection state
         switch (option)
         {
             case MenuOption.StartGame:

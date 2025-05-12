@@ -340,6 +340,13 @@
             "Type": "dds",
             "UI": true,
             "AddToArray": false
+        },
+        {
+            "Key": "story",
+            "Path": "story.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
         }
 
 

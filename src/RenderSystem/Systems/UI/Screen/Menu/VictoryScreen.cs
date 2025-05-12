@@ -220,7 +220,7 @@ public class VictoryScreen : IScreenBase
                          
         ImGui.Begin("Victory!", windowFlags);
        
-        string winnerText = _winner == EGameState.VictoryFire ? "Ignis has emprisonned Abyssos for all enternity" : "Abyssos has been liberated and is ready for vengeance";
+        string winnerText = _winner == EGameState.VictoryFire ? "Fire wins" : "Water wins";
         
         if (!_isAnimating || _animationTime > ANIMATION_DURATION * 0.8f)
         {

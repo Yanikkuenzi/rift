@@ -186,10 +186,11 @@ namespace Rift.Components
                 else if (_area_type == Areas.Water) materials = [.. materials, "VividBlue"];
                 RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(terrainRenderComponent, materials[random.Next(materials.Length)]);
                 Vector3 position = positions[i];
+                float scaleY = (float)( 0.95 + (random.NextDouble() * (1.05-0.95)));
                 TransformComponent terrainTransformComponent = new TransformComponent(
                             new Vector3(position.X + _position_offset.X, position.Y + _position_offset.Y, position.Z + _position_offset.Z),
                             Matrix.Identity,
-                            new Vector3(0.60f, 2.5f, 0.60f)
+                            new Vector3(0.60f, 2.5f*scaleY, 0.60f)
                 );
 
                 Entity item = EntityFactory.CreateTerrain(terrainTransformComponent.Position, Matrix.Identity,
