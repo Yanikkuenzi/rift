@@ -59,20 +59,25 @@ public abstract class BaseControllerComponent
         }
 
         // Invert direction if effect is applied
-        if (InvertDirectionTimer > 0) {
+        if (InvertDirectionTimer > 0)
+        {
             InvertDirectionTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             Direction *= -1;
         }
 
-        if (movementComponent.isDashing) {
+        if (movementComponent.isDashing)
+        {
             movementComponent.Velocity = transform.Forward * movementComponent.Speed;
-        } else {
+        }
+        else
+        {
             movementComponent.Velocity = Direction * movementComponent.Speed;
         }
 
 
         // Cheat bombs debugging. Remove later
-        if (WasCheatBombsPressed) {
+        if (false)
+        {
             RenderComponent renderComponent = new RenderComponent("orb1", "MatBlinn");
             Vector3 pos = new Vector3(0f, 2f, 23f);
 
@@ -114,7 +119,8 @@ public abstract class BaseControllerComponent
 
     public void Update(PlayerStateMachineComponent stateMachine, ItemStateMachineComponent itemState, Entity itemId, Vector3 position)
     {
-        if (WasInteractPressed) {
+        if (WasInteractPressed)
+        {
             itemState.Update(stateMachine, itemId);
             if (stateMachine.IsCarrying) FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PickUp, position);
         }
