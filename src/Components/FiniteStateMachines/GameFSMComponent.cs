@@ -31,6 +31,7 @@ namespace Rift.Components.FiniteStateMachines
           private bool onceEntry = false;
           public GameStateMachineComponent(World world) : base(EGameState.Menu)
           {
+               _world = world;
 
                _stateMachine.Configure(EGameState.Menu)
                     .Permit(EGameTrigger.LoadGame, EGameState.TeamChoice)
@@ -187,7 +188,7 @@ namespace Rift.Components.FiniteStateMachines
                          {
                               onceEntry = true;
                               Logger.Leroy("Game").Information("Entered Menu State");
-                              DX11Params.Singleton.ToggleFullScreen();
+                              //DX11Params.Singleton.ToggleFullScreen();
                          }
 
                          break;
