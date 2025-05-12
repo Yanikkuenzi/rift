@@ -196,62 +196,120 @@ private void DrawEffectIcons()
     float scaleY = screenHeight / referenceHeight;
     float scale = Math.Min(scaleX, scaleY);
 
-    // Clamp icon size to whole pixels to avoid blurriness and off-by-one rendering
+    // Add DPI scaling check 
+    float dpiScale = ImGui.GetIO().FontGlobalScale;
+    if (dpiScale <= 0) dpiScale = 1.0f;
+    
+    // Apply additional scaling for high DPI displays
+    scale *= dpiScale;
+
+    // More conservative icon sizing with max size limit
+    float baseIconSize = 64f;
+    float scaledIconSize = baseIconSize * scale;
+    
+    // Limit maximum icon size to prevent oversizing on high DPI
+    scaledIconSize = Math.Min(scaledIconSize, baseIconSize * 2f);
+    
+    // Ensure minimum size for visibility
+    scaledIconSize = Math.Max(scaledIconSize, 32f);
+    
+    // Round to whole pixels to avoid rendering issues
     Vector2 iconSize = new Vector2(
-        (float)Math.Floor(64 * scale),
-        (float)Math.Floor(64 * scale)
+        (float)Math.Round(scaledIconSize),
+        (float)Math.Round(scaledIconSize)
     );
 
-    const int SPRITES_PER_ROW = 7;
-    const float ICON_WIDTH_UV = 0.142857f;
-    const float ICON_HEIGHT_UV = 0.5f;
+    // Increase padding for safety
+    float basePadding = 20f;
+    float padding = basePadding * scale;
+    float iconSpacing = 4f * scale;
 
-    // Tiny offset to avoid bleeding or cutting
-    const float epsilon = 0.001f;
+    // --- Water Team (top-left corner) ---
+    float waterIconStartX = padding;
+    float waterIconStartY = padding;
 
-    // Shared height positioning with progress bar
-    Vector2 baseImageSize = new Vector2(600, 40);
-    Vector2 imageSize = new Vector2(baseImageSize.X * scaleX, baseImageSize.Y * scaleY);
-    float barY = screenHeight - imageSize.Y - (35f * scaleY);
+    // Add window padding to ensure content isn't clipped
+    ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(5, 5));
+    ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
+    
+    // Set window size with extra margin
+    Vector2 waterWindowSize = new Vector2(
+        HUDDataCollector.Singleton.ActiveEffectsWater.Count * (iconSize.X + iconSpacing) + 10,
+        iconSize.Y + 10
+    );
 
-   // --- Water Team (top-left corner) ---
-float waterIconStartX = 10f * scaleX;
-float waterIconStartY = 10f * scaleY;
+    ImGui.SetNextWindowPos(new Vector2(waterIconStartX, waterIconStartY), ImGuiCond.Always);
+    ImGui.SetNextWindowSize(waterWindowSize, ImGuiCond.Always);
+    
+    ImGui.Begin("WaterIcons", windowFlags);
 
-ImGui.SetNextWindowPos(new Vector2(waterIconStartX, waterIconStartY), ImGuiCond.Always);
-ImGui.Begin("WaterIcons", windowFlags);
+    for (int i = 0; i < HUDDataCollector.Singleton.ActiveEffectsWater.Count; i++)
+    {
+        int index = (int)HUDDataCollector.Singleton.ActiveEffectsWater[i].X;
+        var iconName = getWaterIcon(index);
+        var icon = AssetLoader.Singleton.GetImGuiPointer(iconName);
 
-for (int i = 0; i < HUDDataCollector.Singleton.ActiveEffectsWater.Count; i++)
-{
-    int index = (int)HUDDataCollector.Singleton.ActiveEffectsWater[i].X;
-    var iconName = getWaterIcon(index);
-    var icon = AssetLoader.Singleton.GetImGuiPointer(iconName);
+        // Use actual padding instead of SetCursorPos for more reliable rendering
+        if (i > 0) ImGui.SameLine(0, iconSpacing);
+        
+        // Add clipping rectangle to ensure icon doesn't exceed bounds
+        Vector2 pos = ImGui.GetCursorScreenPos();
+        ImGui.GetWindowDrawList().PushClipRect(
+            pos, 
+            new Vector2(pos.X + iconSize.X, pos.Y + iconSize.Y), 
+            true
+        );
+        
+        ImGui.Image(icon, iconSize);
+        
+        ImGui.GetWindowDrawList().PopClipRect();
+    }
 
-    ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
-    ImGui.Image(icon, iconSize);
-}
+    ImGui.End();
+    ImGui.PopStyleVar(2);
 
-ImGui.End();
+    // --- Fire Team (top-right corner) ---
+    // Calculate total width needed for fire icons
+    float fireIconsTotalWidth = HUDDataCollector.Singleton.ActiveEffectsFire.Count * (iconSize.X + iconSpacing);
+    float fireIconStartX = Math.Max(padding, screenWidth - fireIconsTotalWidth - padding);
+    float fireIconStartY = padding;
 
-// --- Fire Team (top-right corner) ---
-float fireIconStartX = screenWidth - (HUDDataCollector.Singleton.ActiveEffectsFire.Count * (iconSize.X + 4f)) - (10f * scaleX);
-float fireIconStartY = 10f * scaleY;
+    ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(5, 5));
+    ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
+    
+    Vector2 fireWindowSize = new Vector2(
+        fireIconsTotalWidth + 10,
+        iconSize.Y + 10
+    );
 
-ImGui.SetNextWindowPos(new Vector2(fireIconStartX, fireIconStartY), ImGuiCond.Always);
-ImGui.Begin("FireIcons", windowFlags);
+    ImGui.SetNextWindowPos(new Vector2(fireIconStartX, fireIconStartY), ImGuiCond.Always);
+    ImGui.SetNextWindowSize(fireWindowSize, ImGuiCond.Always);
+    
+    ImGui.Begin("FireIcons", windowFlags);
 
-for (int i = 0; i < HUDDataCollector.Singleton.ActiveEffectsFire.Count; i++)
-{
-    int index = (int)HUDDataCollector.Singleton.ActiveEffectsFire[i].X;
-    var iconName = getFireIcon(index);
-    var icon = AssetLoader.Singleton.GetImGuiPointer(iconName);
+    for (int i = 0; i < HUDDataCollector.Singleton.ActiveEffectsFire.Count; i++)
+    {
+        int index = (int)HUDDataCollector.Singleton.ActiveEffectsFire[i].X;
+        var iconName = getFireIcon(index);
+        var icon = AssetLoader.Singleton.GetImGuiPointer(iconName);
 
-    ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
-    ImGui.Image(icon, iconSize);
-}
+        if (i > 0) ImGui.SameLine(0, iconSpacing);
+        
+        // Add clipping rectangle
+        Vector2 pos = ImGui.GetCursorScreenPos();
+        ImGui.GetWindowDrawList().PushClipRect(
+            pos, 
+            new Vector2(pos.X + iconSize.X, pos.Y + iconSize.Y), 
+            true
+        );
+        
+        ImGui.Image(icon, iconSize);
+        
+        ImGui.GetWindowDrawList().PopClipRect();
+    }
 
-ImGui.End();
-
+    ImGui.End();
+    ImGui.PopStyleVar(2);
 }
 
 private string getFireIcon(int index){
