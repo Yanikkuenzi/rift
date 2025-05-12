@@ -238,58 +238,50 @@ namespace Rift.RenderSystem.Utils
     get { return isFullScreen; }
 }
 
-public void ToggleFullScreen()
-{
-    try
+    public void ToggleFullScreen()
     {
-        // Release all render targets before changing display mode
-        Context.OMSetRenderTargets(Array.Empty<ID3D11RenderTargetView>(), null);
-        Context.Flush();
-        
-        if (!isFullScreen)
+        try
         {
-            // Store window position for later
+            Context.OMSetRenderTargets(Array.Empty<ID3D11RenderTargetView>(), null);
+            Context.Flush();
+        
+            if (!isFullScreen)
+            {
             lastPosition = _window.Position;
             
-            // First set the resolution for fullscreen
-            Width = 3840;
-            Height = 2400;
-            AspectRatio = (float)Width / (float)Height;
+            int currentWidth = (int)Width;
+            int currentHeight = (int)Height;
             
-            // Configure for fullscreen
             _window.IsBorderless = true;
             _window.Position = Point.Zero;
-            MonogameDeviceManager.PreferredBackBufferWidth = (int)Width;
-            MonogameDeviceManager.PreferredBackBufferHeight = (int)Height;
+            MonogameDeviceManager.PreferredBackBufferWidth = currentWidth;
+            MonogameDeviceManager.PreferredBackBufferHeight = currentHeight;
             MonogameDeviceManager.HardwareModeSwitch = false;
             MonogameDeviceManager.IsFullScreen = true;
             MonogameDeviceManager.ApplyChanges();
             
-            // Wait for window update
             System.Threading.Thread.Sleep(100);
             
-            // Set fullscreen state
             SwapChain.SetFullscreenState(true);
             isFullScreen = true;
             
-            // Now reset resolution with proper viewport
-            ResetResolution((int)Width, (int)Height);
+            ResetResolution(currentWidth, currentHeight);
         }
         else
         {
-            // Exit fullscreen first
+            int currentFullscreenWidth = (int)Width;
+            int currentFullscreenHeight = (int)Height;
+
             SwapChain.SetFullscreenState(false);
             isFullScreen = false;
             
-            // Wait for mode switch
             System.Threading.Thread.Sleep(100);
+            Width = (uint)currentFullscreenWidth;
+            Height = (uint)currentFullscreenHeight;
             
-            // Set windowed resolution
-            Width = 1920;
-            Height = 1080;
+            
             AspectRatio = (float)Width / (float)Height;
             
-            // Restore window settings
             _window.IsBorderless = false;
             _window.Position = lastPosition;
             MonogameDeviceManager.PreferredBackBufferWidth = (int)Width;
@@ -297,25 +289,24 @@ public void ToggleFullScreen()
             MonogameDeviceManager.IsFullScreen = false;
             MonogameDeviceManager.ApplyChanges();
             
-            // Reset resolution
-            ResetResolution((int)Width, (int)Height);
-        }
-    }
-    catch (Exception ex)
-    {
-        Logger.Maddie("DirectX").Error($"Error toggling fullscreen: {ex.Message}");
         
-        // Force windowed mode on error
-        try
-        {
-            SwapChain.SetFullscreenState(false);
-            isFullScreen = false;
-            MonogameDeviceManager.IsFullScreen = false;
-            MonogameDeviceManager.ApplyChanges();
+                ResetResolution((int)Width, (int)Height);
+            }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Logger.Maddie("DirectX").Error($"Error toggling fullscreen: {ex.Message}");
+        
+            try
+            {
+                SwapChain.SetFullscreenState(false);
+                isFullScreen = false;
+                MonogameDeviceManager.IsFullScreen = false;
+                MonogameDeviceManager.ApplyChanges();
+            }
+            catch { }
+        }
     }
-}
 
 public void ResetResolution(int newWidth, int newHeight)
 {

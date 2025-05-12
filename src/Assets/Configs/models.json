@@ -261,76 +261,6 @@
 
       },
       { 
-        "Key": "stalagmite_low1",
-        "Path": "Decorations/stalagmite_Low1.obj",
-        "Animation": false,
-        "Skeletal": false
-
-      },
-      { 
-        "Key": "stalagmite_low2",
-        "Path": "Decorations/stalagmite_Low2.obj",
-        "Animation": false,
-        "Skeletal": false
-
-      },
-      { 
-        "Key": "stalagmite_low3",
-        "Path": "Decorations/stalagmite_Low3.obj",
-        "Animation": false,
-        "Skeletal": false
-
-      },
-      { 
-        "Key": "stalagmite_low4",
-        "Path": "Decorations/stalagmite_Low4.obj",
-        "Animation": false,
-        "Skeletal": false
-
-      },
-      { 
-        "Key": "stalagmite_low5",
-        "Path": "Decorations/stalagmite_Low5.obj",
-        "Animation": false,
-        "Skeletal": false
-
-      },
-      { 
-        "Key": "stalagmite_high1",
-        "Path": "Decorations/stalagmite_High1.obj",
-        "Animation": false,
-        "Skeletal": false
-
-      },
-      { 
-        "Key": "stalagmite_high2",
-        "Path": "Decorations/stalagmite_High2.obj",
-        "Animation": false,
-        "Skeletal": false
-
-      },
-      { 
-        "Key": "stalagmite_high3",
-        "Path": "Decorations/stalagmite_High3.obj",
-        "Animation": false,
-        "Skeletal": false
-
-      },
-      { 
-        "Key": "stalagmite_high4",
-        "Path": "Decorations/stalagmite_High4.obj",
-        "Animation": false,
-        "Skeletal": false
-
-      },
-      { 
-        "Key": "stalagmite_high5",
-        "Path": "Decorations/stalagmite_High5.obj",
-        "Animation": false,
-        "Skeletal": false
-
-      },
-      { 
         "Key": "river",
         "Path": "river.obj",
         "Animation": false,
@@ -402,36 +332,6 @@
       { 
         "Key": "corner_rock2",
         "Path": "Decorations/corner_rock2.obj",
-        "Animation": false,
-        "Skeletal": false
-      },
-      { 
-        "Key": "abyssos_head",
-        "Path": "Decorations/abyssos_head.obj",
-        "Animation": false,
-        "Skeletal": false
-      },
-      { 
-        "Key": "ignis_head",
-        "Path": "Decorations/ignis_head.obj",
-        "Animation": false,
-        "Skeletal": false
-      },
-      { 
-        "Key": "ignis_flames",
-        "Path": "Decorations/ignis_head_flames.obj",
-        "Animation": false,
-        "Skeletal": false
-      },
-      { 
-        "Key": "abyssos_water",
-        "Path": "Decorations/abyssos_head_water.obj",
-        "Animation": false,
-        "Skeletal": false
-      },
-      { 
-        "Key": "floor",
-        "Path": "floor.obj",
         "Animation": false,
         "Skeletal": false
       },
