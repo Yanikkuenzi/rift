@@ -13,6 +13,7 @@ using Vortice.Win32;
 using Viewport = Vortice.Mathematics.Viewport;
 using ResultCode = Vortice.DXGI.ResultCode;
 using Rift.Config;
+using Rift.RenderSystem.Buffers;
 
 namespace Rift.RenderSystem.Utils
 {
@@ -102,7 +103,23 @@ namespace Rift.RenderSystem.Utils
         {
             Logger.Maddie("DirectX").Information("Initializing DirectX");
 
-            factory = DXGI.CreateDXGIFactory2<IDXGIFactory6>(debug: false);
+            try
+            {
+                factory = DXGI.CreateDXGIFactory2<IDXGIFactory6>(debug: true);
+            }
+            catch (Exception ex)
+            {
+                Logger.Maddie("DirectX").Error($"Couldn't create DXGI Factory 2: {ex.Message}");
+            }
+
+            try
+            {
+                factory = DXGI.CreateDXGIFactory1<IDXGIFactory6>();
+            }
+            catch (Exception ex)
+            {
+                Logger.Maddie("DirectX").Error($"Couldn't create DXGI Factory: {ex.Message}");
+            }
 
             var swapChainDesc = new SwapChainDescription1
             {
@@ -216,71 +233,186 @@ namespace Rift.RenderSystem.Utils
 
         }
 
-        public void ToggleFullScreen()
+        public bool IsFullScreen 
+{ 
+    get { return isFullScreen; }
+}
+
+public void ToggleFullScreen()
+{
+    try
+    {
+        // Release all render targets before changing display mode
+        Context.OMSetRenderTargets(Array.Empty<ID3D11RenderTargetView>(), null);
+        Context.Flush();
+        
+        if (!isFullScreen)
         {
-            if (!isFullScreen)
-            {
-                lastPosition = _window.Position;
-                _window.IsBorderless = true;
-                _window.Position = Point.Zero;
-                MonogameDeviceManager.ApplyChanges();
-                ResetResolution(3840, 2400);
-                SwapChain.SetFullscreenState(true);
-                isFullScreen = true;
-            }
-            else
-            {
-                _window.Position = lastPosition;
-                _window.IsBorderless = false;
-                MonogameDeviceManager.ApplyChanges();
-                SwapChain.SetFullscreenState(false);
-                ResetResolution(1920, 1080);
-                isFullScreen = false;
-            }
-
-        }
-
-
-        public void ResetResolution(int newWidth, int NewHeigt)
-        {
-            MonogameDeviceManager.PreferredBackBufferWidth = newWidth;
-            MonogameDeviceManager.PreferredBackBufferHeight = NewHeigt;
-
-            // Apply the changes
-            MonogameDeviceManager.ApplyChanges();
-
-            Width = (uint)MonogameDeviceManager.PreferredBackBufferWidth;
-            Height = (uint)MonogameDeviceManager.PreferredBackBufferHeight;
+            // Store window position for later
+            lastPosition = _window.Position;
+            
+            // First set the resolution for fullscreen
+            Width = 3840;
+            Height = 2400;
             AspectRatio = (float)Width / (float)Height;
+            
+            // Configure for fullscreen
+            _window.IsBorderless = true;
+            _window.Position = Point.Zero;
+            MonogameDeviceManager.PreferredBackBufferWidth = (int)Width;
+            MonogameDeviceManager.PreferredBackBufferHeight = (int)Height;
+            MonogameDeviceManager.HardwareModeSwitch = false;
+            MonogameDeviceManager.IsFullScreen = true;
+            MonogameDeviceManager.ApplyChanges();
+            
+            // Wait for window update
+            System.Threading.Thread.Sleep(100);
+            
+            // Set fullscreen state
+            SwapChain.SetFullscreenState(true);
+            isFullScreen = true;
+            
+            // Now reset resolution with proper viewport
+            ResetResolution((int)Width, (int)Height);
+        }
+        else
+        {
+            // Exit fullscreen first
+            SwapChain.SetFullscreenState(false);
+            isFullScreen = false;
+            
+            // Wait for mode switch
+            System.Threading.Thread.Sleep(100);
+            
+            // Set windowed resolution
+            Width = 1920;
+            Height = 1080;
+            AspectRatio = (float)Width / (float)Height;
+            
+            // Restore window settings
+            _window.IsBorderless = false;
+            _window.Position = lastPosition;
+            MonogameDeviceManager.PreferredBackBufferWidth = (int)Width;
+            MonogameDeviceManager.PreferredBackBufferHeight = (int)Height;
+            MonogameDeviceManager.IsFullScreen = false;
+            MonogameDeviceManager.ApplyChanges();
+            
+            // Reset resolution
+            ResetResolution((int)Width, (int)Height);
+        }
+    }
+    catch (Exception ex)
+    {
+        Logger.Maddie("DirectX").Error($"Error toggling fullscreen: {ex.Message}");
+        
+        // Force windowed mode on error
+        try
+        {
+            SwapChain.SetFullscreenState(false);
+            isFullScreen = false;
+            MonogameDeviceManager.IsFullScreen = false;
+            MonogameDeviceManager.ApplyChanges();
+        }
+        catch { }
+    }
+}
 
+public void ResetResolution(int newWidth, int newHeight)
+{
+    try
+    {
+        // Log current state
+        Logger.Maddie("DirectX").Information($"Resetting resolution to {newWidth}x{newHeight}");
+        Logger.Maddie("DirectX").Information($"Current fullscreen state: {isFullScreen}");
+        
+        // Get actual window/display info
+        if (windowHandle != IntPtr.Zero)
+        {
+            GetClientRect(windowHandle, out RECT rect);
+            Logger.Maddie("DirectX").Information($"Client rect: {rect.Left},{rect.Top} to {rect.Right},{rect.Bottom}");
+            Logger.Maddie("DirectX").Information($"Client size: {rect.Right - rect.Left}x{rect.Bottom - rect.Top}");
+        }
+        
+        // Get DPI scale
+        var dpiScale = GetCurrentDpiScale();
+        Logger.Maddie("DirectX").Information($"DPI Scale: {dpiScale.X}, {dpiScale.Y}");
+        
+        MonogameDeviceManager.PreferredBackBufferWidth = newWidth;
+        MonogameDeviceManager.PreferredBackBufferHeight = newHeight;
+        MonogameDeviceManager.ApplyChanges();
 
-            // IMPORTANT WHEN RESIZING SWAPCHAIN
-            BackBufferTexture?.Dispose();
-            BackBufferRTV?.Dispose();
+        Width = (uint)newWidth;
+        Height = (uint)newHeight;
+        AspectRatio = (float)Width / (float)Height;
+        CameraBuffer.Singleton.OnResolutionChanged();
 
-            var Result = SwapChain.ResizeBuffers(3, 0, 0, Format.Unknown, SwapChainFlags.AllowModeSwitch);
+        Context.OMSetRenderTargets(Array.Empty<ID3D11RenderTargetView>(), null);
+        
+        BackBufferRTV?.Dispose();
+        BackBufferTexture?.Dispose();
+        
+        Context.Flush();
 
-            if (Result.Failure)
-            {
-                Logger.Maddie("Viewport").Information($"{Result.ToString()}");
-            }
+        var result = SwapChain.ResizeBuffers(
+            0,           // Use existing buffer count
+            Width,       // New width
+            Height,      // New height
+            Format.Unknown,  // Preserve existing format
+            SwapChainFlags.AllowModeSwitch
+        );
 
-            BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
-            BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
-
-
-            RenderTargetManager.Singleton.Reset();
-
-            var viewport = new Viewport(0, 0, (int)Width, (int)Height, 0.0f, 1.0f);
-            Context.RSSetViewport(viewport);
-
-            var io = ImGui.GetIO();
-            io.DisplaySize = new System.Numerics.Vector2(Width, Height);
-            // io.FontGlobalScale *= 2.5f;
-            // ImGui.GetStyle().ScaleAllSizes(5);
-            Context.RSSetViewport(0, 0, Width, Height, 0.0f, 1.0f);
+        if (result.Failure)
+        {
+            Logger.Maddie("DirectX").Error($"Failed to resize buffers: {result}");
         }
 
+        // Recreate render target view
+        BackBufferTexture = SwapChain.GetBuffer<ID3D11Texture2D>(0);
+        BackBufferRTV = Device.CreateRenderTargetView(BackBufferTexture);
+        
+        // Get actual back buffer dimensions
+        var textureDesc = BackBufferTexture.Description;
+        Logger.Maddie("DirectX").Information($"Back buffer actual size: {textureDesc.Width}x{textureDesc.Height}");
+        
+        // Update viewport with actual dimensions
+        var viewport = new Viewport(0, 0, (int)textureDesc.Width, (int)textureDesc.Height, 0.0f, 1.0f);
+        Context.RSSetViewport(viewport);
+        Logger.Maddie("DirectX").Information($"Viewport set to: 0,0,{textureDesc.Width},{textureDesc.Height}");
+        
+        // Set the render target
+        Context.OMSetRenderTargets(new[] { BackBufferRTV }, null);
+        
+        // Clear to ensure we see something (use a different color for debugging)
+        Context.ClearRenderTargetView(BackBufferRTV, new Vortice.Mathematics.Color4(0.2f, 0.1f, 0.1f, 1.0f));
+        
+        // Force immediate present to verify it's working
+        SwapChain.Present(0, PresentFlags.None);
+
+        // Reset render target manager
+        RenderTargetManager.Singleton?.Reset();
+
+        // Update ImGui
+        var io = ImGui.GetIO();
+        io.DisplaySize = new System.Numerics.Vector2(Width, Height);
+        
+        // Force a frame update
+        Context.Flush();
+        
+        // Update resolution tracking
+        for (int i = 0; i < CurrentResolutions.Count; i++)
+        {
+            if (CurrentResolutions[i].Item1 == newWidth && CurrentResolutions[i].Item2 == newHeight)
+            {
+                CurrentResolutionIndex = i;
+                break;
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        Logger.Maddie("DirectX").Error($"Error resetting resolution: {ex.Message}");
+    }
+}
 
         [DllImport("user32.dll")]
         private static extern IntPtr GetActiveWindow();

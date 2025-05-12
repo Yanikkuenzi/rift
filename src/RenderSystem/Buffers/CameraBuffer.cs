@@ -119,10 +119,6 @@ namespace Rift.RenderSystem.Buffers
                 100f
             );
 
-
-
-
-
             Matrix4x4 viewProjection = Matrix4x4.Transpose(ViewMatrix * ProjectionMatrix);
             Matrix4x4 cameraWorld = Matrix4x4.Transpose(CameraWorldMatrix);
 
@@ -130,6 +126,24 @@ namespace Rift.RenderSystem.Buffers
             BufferManager.Singleton.UpdateConstantBuffer(context, "cameraWorld", cameraWorld);
             BufferManager.Singleton.UpdateConstantBuffer(context, "cameraPosition", new Vector4(finalCameraPosition, 0));
         }
+
+        public void OnResolutionChanged()
+        {
+            _aspectRatio = (float)DX11Params.Singleton.Width / (float)DX11Params.Singleton.Height;
+    
+            ProjectionMatrix = Matrix4x4.CreatePerspectiveFieldOfView(
+                (float)Math.PI / 4.0f,
+                _aspectRatio,
+                0.1f,
+                100f
+            );
+    
+            ViewMatrix = Matrix4x4.CreateLookAt(CameraPosition, _cameraTarget, _cameraUp);
+            //ViewProjectionMatrix =  ViewMatrix * ProjectionMatrix;
+            Matrix4x4.Invert(ViewMatrix, out var camWorld);
+            CameraWorldMatrix = camWorld;
+        }
+
 
         private void InitializeConstantBuffer(ID3D11Device device)
         {

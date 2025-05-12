@@ -72,6 +72,7 @@ namespace Rift.RenderSystem
 
             float width = DX11Params.Singleton.Width;
             float height = DX11Params.Singleton.Height;
+
             context.RSSetViewport(0, 0, width,height, 0.0f, 1.0f);
         }   
 
