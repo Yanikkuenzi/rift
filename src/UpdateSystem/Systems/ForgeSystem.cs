@@ -335,6 +335,7 @@ namespace Rift.UpdateSystem.Systems
         private void UpdateStatusBar(StatusBarComponent statusBarComponent, ForgeStateMachineComponent stateMachine, ForgeComponent forge, float timer)
         {
             bool switchOres = (((int)(timer / 1.5f)) & 1) == 0;
+            bool switchCoal = (((int)(timer / 0.8f)) & 1) == 0;
 
             //int totalFramesCoal = 6; // ignore empty sprite
             int totalFramesCrafting = 7;
@@ -379,8 +380,10 @@ namespace Rift.UpdateSystem.Systems
                     statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 0);
                     statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 1);
                     statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 2);
+                    statusBarComponent.StatusBars[6].SpriteIndex = new Vector2(1, 3);
                 } else if (!forge.IsItemBufferFull()) {
                     statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(0, 5);
+                    statusBarComponent.StatusBars[6].SpriteIndex = new Vector2(1, 3);
 
                     var ore = forge.HasItem(Enums.ItemTypes.Iron)        ? Enums.ItemTypes.Iron
                             : forge.HasItem(Enums.ItemTypes.CrystalWeak)   ? Enums.ItemTypes.CrystalWeak
@@ -394,20 +397,36 @@ namespace Rift.UpdateSystem.Systems
                 } else {
                     var (t1, t2) = forge.GetItemBufferTypes();
 
+                    statusBarComponent.StatusBars[6].SpriteIndex = new Vector2(1, 3);
+
                     Vector2 oreType1 = GetOrePrimaryIndex((Enums.ItemTypes)t1);
                     Vector2 oreType2 = GetOrePrimaryIndex((Enums.ItemTypes)t2);
 
                     statusBarComponent.StatusBars[3].SpriteIndex = oreType1;
                     statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(0, 5);
                     statusBarComponent.StatusBars[5].SpriteIndex = oreType2;
+
+                    if (stateMachine.CurrentState == ForgeState.Cold) {
+                        statusBarComponent.StatusBars[6].IsActive = true;
+                        statusBarComponent.StatusBars[6].SpriteIndex = switchCoal ? new Vector2(0, 3) : new Vector2(1, 3);
+                    }
                 }
             } else {
                 if (forge.IsItemBufferEmpty()) {
                     //statusBarComponent.StatusBars[3].SpriteIndex = new Vector2(1, 3);
                     statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(1, 0);
                     //statusBarComponent.StatusBars[5].SpriteIndex = new Vector2(1, 4);
+                    statusBarComponent.StatusBars[6].SpriteIndex = new Vector2(0, 3);
+                    statusBarComponent.StatusBars[6].SpriteIndex = new Vector2(1, 3);
                 } else {
                     statusBarComponent.StatusBars[4].SpriteIndex = new Vector2(0, 0);
+
+                    statusBarComponent.StatusBars[6].SpriteIndex = new Vector2(1, 3);
+
+                    if (stateMachine.CurrentState == ForgeState.Cold) {
+                        statusBarComponent.StatusBars[6].IsActive = true;
+                        statusBarComponent.StatusBars[6].SpriteIndex = switchCoal ? new Vector2(0, 3) : new Vector2(1, 3);
+                    }
 
                     /*var ore = forge.HasItem(Enums.ItemTypes.Iron)        ? Enums.ItemTypes.Iron
                             : forge.HasItem(Enums.ItemTypes.CrystalWeak)   ? Enums.ItemTypes.CrystalWeak
@@ -431,12 +450,12 @@ namespace Rift.UpdateSystem.Systems
             }
 
             // Recompute sprite transform, 2 is speech bubble
-            statusBarComponent.StatusBars[0].SetLocalTransform();
-            statusBarComponent.StatusBars[1].SetLocalTransform();
+            // statusBarComponent.StatusBars[0].SetLocalTransform();
+            // statusBarComponent.StatusBars[1].SetLocalTransform();
 
-            statusBarComponent.StatusBars[3].SetLocalTransform();
-            statusBarComponent.StatusBars[4].SetLocalTransform();
-            statusBarComponent.StatusBars[5].SetLocalTransform();
+            // statusBarComponent.StatusBars[3].SetLocalTransform();
+            // statusBarComponent.StatusBars[4].SetLocalTransform();
+            // statusBarComponent.StatusBars[5].SetLocalTransform();
         }
 
         private (Vector2 idx3, Vector2 idx5A, Vector2 idx5B) GetBasicForgeOreCombos(Enums.ItemTypes ore)
