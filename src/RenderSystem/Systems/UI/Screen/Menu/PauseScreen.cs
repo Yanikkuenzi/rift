@@ -18,11 +18,10 @@ public class PauseScreen : IScreenBase
     {
         Resume = 0,
         MainMenu = 1,
-        Settings = 2,
-        QuitGame = 3
+        QuitGame = 2
     }
 
-    private readonly string[] _buttonLabels = { "Resume", "MainMenu", "Settings", "QuitGame" };
+    private readonly string[] _buttonLabels = { "Resume", "MainMenu", "QuitGame" };
     private int _selectedIndex = 0; // Initialize to first option
     private bool _isActionTriggered = false;
 
@@ -213,9 +212,6 @@ public class PauseScreen : IScreenBase
             case MenuOption.MainMenu:
                 return isSelected ? "UIFMainMenu" : "UIMainMenu";
                 
-            case MenuOption.Settings:
-                return isSelected ? "UIFSettings" : "UISettings";
-                
             case MenuOption.QuitGame:
                 return isSelected ? "UIFQuitGame" : "UIQuitGame";
                 
@@ -249,12 +245,6 @@ public class PauseScreen : IScreenBase
                 Logger.Leroy("UI").Information("clicked Main Menu button");
                 break;
                 
-            case MenuOption.Settings:
-                settingsFlag = !settingsFlag;
-                GameState.GetGameStateFSM().Fire(EGameTrigger.LoadSettings);
-                PlayClickSound();
-                Logger.Leroy("UI").Information("clicked options button");
-                break;
                 
             case MenuOption.QuitGame:
                 Logger.Leroy("UI").Information("clicked quit game button");
