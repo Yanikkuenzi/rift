@@ -333,7 +333,56 @@
             "Type": "dds",
             "UI": true,
             "AddToArray": false
+        },
+        {
+            "Key": "WaterIcon0",
+            "Path": "WaterIcon0.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "WaterIcon1",
+            "Path": "WaterIcon1.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },{
+            "Key": "WaterIcon2",
+            "Path": "WaterIcon2.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "WaterIcon3",
+            "Path": "WaterIcon3.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "WaterIcon4",
+            "Path": "WaterIcon4.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "WaterIcon5",
+            "Path": "WaterIcon5.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "WaterIcon6",
+            "Path": "WaterIcon6.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
         }
+        
 
 
 

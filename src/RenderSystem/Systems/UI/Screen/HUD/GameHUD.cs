@@ -225,14 +225,17 @@ private void DrawEffectIcons()
     {
         int index = (int)HUDDataCollector.Singleton.ActiveEffectsWater[i].X;
 
-        float u0 = index * ICON_WIDTH_UV + epsilon;
+        /* float u0 = index * ICON_WIDTH_UV + epsilon;
         float u1 = (index + 1) * ICON_WIDTH_UV - epsilon;
 
         Vector2 uv0 = new Vector2(u0, 0f + epsilon);
         Vector2 uv1 = new Vector2(u1, ICON_HEIGHT_UV - epsilon);
+ */
+        var iconName = getWaterIcon(index);
+        var icon = AssetLoader.Singleton.GetImGuiPointer(iconName);
 
         ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
-        ImGui.Image(spriteSheet, iconSize, uv0, uv1);
+        ImGui.Image(icon, iconSize);
     }
 
     ImGui.End();
@@ -248,20 +251,70 @@ private void DrawEffectIcons()
     {
         int index = (int)HUDDataCollector.Singleton.ActiveEffectsFire[i].X;
 
-        float u0 = index * ICON_WIDTH_UV + epsilon;
+        /* float u0 = index * ICON_WIDTH_UV + epsilon;
         float u1 = (index + 1) * ICON_WIDTH_UV - epsilon;
 
         Vector2 uv0 = new Vector2(u0, ICON_HEIGHT_UV + epsilon);
         Vector2 uv1 = new Vector2(u1, 1f - epsilon);
+ */
+        var iconName = getWaterIcon(index);
+        var icon = AssetLoader.Singleton.GetImGuiPointer(iconName);
 
         ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
-        ImGui.Image(spriteSheet, iconSize, uv0, uv1);
+        ImGui.Image(icon, iconSize);
+
+        ImGui.SetCursorPos(new Vector2(i * (iconSize.X + 4f), 0f));
+        ImGui.Image(icon, iconSize);
     }
 
     ImGui.End();
 }
 
+private string getFireIcon(int index){
+    switch (index)
+    {
+        case 0:
+            return "FireIcon0";
+        case 1:
+            return "FireIcon1";
+        case 2:
+            return "FireIcon2";
+        case 3:
+            return "FireIcon3";
+        case 4:
+            return "FireIcon4";
+        case 5:
+            return "FireIcon5";
+        case 6:
+            return "FireIcon6";
 
+        default:
+            throw new ArgumentOutOfRangeException(nameof(index), "Invalid index for fire icon.");
+    }
+}
+
+private string getWaterIcon(int index){
+    switch (index)
+    {
+        case 0:
+            return "WaterIcon0";
+        case 1:
+            return "WaterIcon1";
+        case 2:
+            return "WaterIcon2";
+        case 3:
+            return "WaterIcon3";
+        case 4:
+            return "WaterIcon4";
+        case 5:
+            return "WaterIcon5";
+        case 6:
+            return "WaterIcon6";
+
+        default:
+            throw new ArgumentOutOfRangeException(nameof(index), "Invalid index for water icon.");
+    }
+}
 
 
 

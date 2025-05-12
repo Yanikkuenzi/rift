@@ -246,7 +246,7 @@ namespace Rift.Config
             // DeductPoints, DestroyItems, Inver
             // tControls
             public static double[] ProbabilityMassOrbSmall = [2, 3, 3, 2, 1, 0, 3];
-            public static double[] ProbabilityMassOrbLarge = [0, 0, 0, 1, 2, 2, 1];
+            public static double[] ProbabilityMassOrbLarge = [1, 1, 1, 1, 1, 1, 1];
             // Change in crafting speed and duration of the effect
             public static float CraftingSpeedChangeDuration = 30f;
             public static float CraftingSpeedMultiplier = 3.0f;
