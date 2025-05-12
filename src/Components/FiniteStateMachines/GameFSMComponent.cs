@@ -13,8 +13,8 @@ using Rift.RenderSystem.Utils;
 
 namespace Rift.Components.FiniteStateMachines
 {
-     public enum EGameState { Menu, Story, TeamChoice, TeamChoiceTut, CharacterChoice, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Stats, Final, ExitGame}
-     public enum EGameTrigger { StartTutorial, LoadStory, LoadGame, StartGame, FireWins, WaterWins, LoadMenu, QuitGame, LoadFinal, Pause, Unpause, LoadSettings, QuitSettings, UnpauseTutorial}
+     public enum EGameState { Menu, Story, TeamChoice, TeamChoiceTut, CharacterChoice, Loading, Tutorial, Pausing, Settings, VictoryFire, VictoryWater, Playing, Stats, Final, ExitGame }
+     public enum EGameTrigger { StartTutorial, LoadStory, LoadGame, StartGame, FireWins, WaterWins, LoadMenu, QuitGame, LoadFinal, Pause, Unpause, LoadSettings, QuitSettings, UnpauseTutorial }
 
      public class GameStateMachineComponent : StateMachineComponent<EGameState, EGameTrigger>
      {
@@ -39,59 +39,69 @@ namespace Rift.Components.FiniteStateMachines
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
                     .Permit(EGameTrigger.LoadFinal, EGameState.Stats)
                     .Permit(EGameTrigger.LoadStory, EGameState.Story)
-                    .OnEntry(() => {
+                    .OnEntry(() =>
+                    {
                          Logger.Leroy("Game").Information("Entered Menu State");
                          GameState.Singleton.ResetGame();
                     })
-                    .OnExit(() => {
+                    .OnExit(() =>
+                    {
                          previousState = CurrentState;
                     });
                _stateMachine.Configure(EGameState.Story)
                     .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
-                    .OnEntry(() => {
+                    .OnEntry(() =>
+                    {
                          Logger.Leroy("Game").Information("Entered Story State");
-                        
+
                     });
-                    
+
 
                _stateMachine.Configure(EGameState.TeamChoice)
                     .Permit(EGameTrigger.StartGame, EGameState.CharacterChoice)
-                    .OnEntry(() => {
+                    .OnEntry(() =>
+                    {
                          Logger.Leroy("Game").Information("Entered TeamChoice State");
-                         });
+                    });
 
                _stateMachine.Configure(EGameState.TeamChoiceTut)
                     .Permit(EGameTrigger.StartTutorial, EGameState.Tutorial)
-                    .OnEntry(() => {
+                    .OnEntry(() =>
+                    {
                          Logger.Leroy("Game").Information("Entered TeamChoiceTut State");
-                         });
+                    });
 
 
                _stateMachine.Configure(EGameState.CharacterChoice)
                     .Permit(EGameTrigger.StartGame, EGameState.Loading)
-                    .OnEntry(() => {
+                    .OnEntry(() =>
+                    {
                          Logger.Leroy("Game").Information("Entered Character State");
                          FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.StandardClick);
-                         Fire(EGameTrigger.StartGame);});
+                         Fire(EGameTrigger.StartGame);
+                    });
 
-               
+
                _stateMachine.Configure(EGameState.Loading)
                     .Permit(EGameTrigger.StartGame, EGameState.Playing)
-                    .OnEntry(() => {
+                    .OnEntry(() =>
+                    {
                          Logger.Leroy("Game").Information("Entered Loading State");
                          Fire(EGameTrigger.StartGame);
                          MapServices.Singleton.BuildMap();
-                         });
+                    });
 
                _stateMachine.Configure(EGameState.Tutorial)
                     .Permit(EGameTrigger.LoadGame, EGameState.Loading)
                     .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
                     .Permit(EGameTrigger.Pause, EGameState.Pausing)
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
-                    .OnEntry(() => {
+                    .OnEntry(() =>
+                    {
                          Logger.Leroy("Game").Information("Entered Tutorial State");
                     })
-                    .OnExit(() => {
+                    .OnExit(() =>
+                    {
                          previousState = CurrentState;
                     });
 
@@ -100,13 +110,20 @@ namespace Rift.Components.FiniteStateMachines
                     .Permit(EGameTrigger.FireWins, EGameState.VictoryFire)
                     .Permit(EGameTrigger.Pause, EGameState.Pausing)
                     .OnEntry(() => Logger.Leroy("Game").Information("Entered Playing State"))
-                    .OnExit(() => {
+                    .OnExit(() =>
+                    {
+                         foreach (Entity playerEntity in _world.GetEntities()
+                      .With<PlayerStateMachineComponent>().AsEnumerable())
+                         {
+                              playerEntity.Get<VibrationStateMachineComponent>().Fire(VibrationTrigger.Stop);
+                         }
                          previousState = CurrentState;
                     });
 
                _stateMachine.Configure(EGameState.VictoryWater)
                     .Permit(EGameTrigger.LoadFinal, EGameState.Stats)
-                    .OnEntry(() => {
+                    .OnEntry(() =>
+                    {
                          ItemServices.Singleton.DestroyAll();
                          Logger.Leroy("Game").Information("Entered VictoryWater State");
                     });
@@ -114,10 +131,11 @@ namespace Rift.Components.FiniteStateMachines
                _stateMachine.Configure(EGameState.VictoryFire)
                     .Permit(EGameTrigger.LoadFinal, EGameState.Stats)
                     .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
-                    .OnEntry(() => {
+                    .OnEntry(() =>
+                    {
                          ItemServices.Singleton.DestroyAll();
                          Logger.Leroy("Game").Information("Entered VictoryFire State");
-                         });
+                    });
 
                _stateMachine.Configure(EGameState.Pausing)
                     .Permit(EGameTrigger.Unpause, EGameState.Playing)
@@ -126,195 +144,203 @@ namespace Rift.Components.FiniteStateMachines
                     .Permit(EGameTrigger.LoadSettings, EGameState.Settings)
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
                     .OnEntry(() => Logger.Leroy($"Game").Information("Entered Game Pausing State"))
-                    .OnExit(() => {
+                    .OnExit(() =>
+                    {
                          previousState = CurrentState;
                     });
-               
+
                _stateMachine.Configure(EGameState.Final)
                     .Permit(EGameTrigger.LoadGame, EGameState.TeamChoice)
                     .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
                     .Permit(EGameTrigger.QuitGame, EGameState.ExitGame)
-                    .OnEntry(() => {
+                    .OnEntry(() =>
+                    {
                          Logger.Leroy("Game").Information("Entered Final State");
                     });
-               
+
                _stateMachine.Configure(EGameState.Stats)
                     .Permit(EGameTrigger.LoadFinal, EGameState.Final)
-                    .OnEntry(() => {
+                    .OnEntry(() =>
+                    {
                          Logger.Leroy("Game").Information("Entered Stats State");
                          GameState.Singleton.DestroyMap();
                     });
-               
+
                _stateMachine.Configure(EGameState.ExitGame)
                     .OnEntry(() => System.Environment.Exit(0));
 
                _stateMachine.Configure(EGameState.Settings)
                     .Permit(EGameTrigger.QuitSettings, EGameState.Pausing)
                     .Permit(EGameTrigger.LoadMenu, EGameState.Menu)
-                    .OnEntry(() => {
+                    .OnEntry(() =>
+                    {
                          Logger.Leroy("Game").Information("Entered Settings State");
                     });
           }
 
           public void UpdateState(GameTime gameTime)
           {
-               switch(CurrentState)
+               switch (CurrentState)
                {
                     case EGameState.Menu:
-                    if(!onceEntry){
-                         onceEntry = true;
-                         Logger.Leroy("Game").Information("Entered Menu State");
-                         DX11Params.Singleton.ToggleFullScreen();
-                    }
+                         if (!onceEntry)
+                         {
+                              onceEntry = true;
+                              Logger.Leroy("Game").Information("Entered Menu State");
+                              DX11Params.Singleton.ToggleFullScreen();
+                         }
 
-                    break;
+                         break;
 
                     case EGameState.Loading:
-                    break;
+                         break;
 
                     case EGameState.Story:
-                         if(CheckInputPressedAllPlayers(Keys.Space, Buttons.Start)
+                         if (CheckInputPressedAllPlayers(Keys.Space, Buttons.Start)
                          || CheckInputPressedAllPlayers(Keys.Escape, Buttons.B)
                          || CheckInputPressedAllPlayers(Keys.Escape, Buttons.Y)
                          || CheckInputPressedAllPlayers(Keys.Escape, Buttons.X))
                          {
                               Fire(EGameTrigger.LoadMenu);
-                              
+
                          }
-                    break;
+                         break;
 
                     case EGameState.TeamChoice:
-                         if(CheckInputPressedAllPlayers(Keys.Space, Buttons.Start) && PlayerServices.Singleton.CanStartGame())
+                         if (CheckInputPressedAllPlayers(Keys.Space, Buttons.Start) && PlayerServices.Singleton.CanStartGame())
                          {
                               Fire(EGameTrigger.StartGame);
                          }
 
-                    break;
+                         break;
 
                     case EGameState.TeamChoiceTut:
-                         if(CheckInputPressedAllPlayers(Keys.Space, Buttons.Start) && PlayerServices.Singleton.CanStartGame())
+                         if (CheckInputPressedAllPlayers(Keys.Space, Buttons.Start) && PlayerServices.Singleton.CanStartGame())
                          {
                               Fire(EGameTrigger.StartTutorial);
                               GameState.GetTutorialStateFSM().Fire(TutorialTrigger.Next);
                          }
 
-                    break;
+                         break;
 
                     case EGameState.CharacterChoice:
-                    break;
+                         break;
 
-                    
+
 
                     case EGameState.Tutorial:
 
-                    if(CheckInputPressedAllPlayers(Keys.P, Buttons.Start))
-                    {
-                         Fire(EGameTrigger.Pause);
-                         GameState.Singleton.Pause();
-                         Logger.Leroy("Game").Information("Paused Game");
-                    }
-                    break;
+                         if (CheckInputPressedAllPlayers(Keys.P, Buttons.Start))
+                         {
+                              Fire(EGameTrigger.Pause);
+                              GameState.Singleton.Pause();
+                              Logger.Leroy("Game").Information("Paused Game");
+                         }
+                         break;
 
                     case EGameState.Playing:
 
-                    if(CheckInputPressedAllPlayers(Keys.P, Buttons.Start))
-                    {
-                         Fire(EGameTrigger.Pause);
-                         GameState.Singleton.Pause();
-                         Logger.Leroy("Game").Information("Paused Game");
-                    }
-                    break;
+                         if (CheckInputPressedAllPlayers(Keys.P, Buttons.Start))
+                         {
+                              Fire(EGameTrigger.Pause);
+                              GameState.Singleton.Pause();
+                              Logger.Leroy("Game").Information("Paused Game");
+                         }
+                         break;
 
                     case EGameState.VictoryFire:
-                     if(CheckInputPressedAllPlayers(Keys.P, Buttons.Start)){
-                         Fire(EGameTrigger.LoadFinal);
-                    }
-                    break;
+                         if (CheckInputPressedAllPlayers(Keys.P, Buttons.Start))
+                         {
+                              Fire(EGameTrigger.LoadFinal);
+                         }
+                         break;
 
                     case EGameState.VictoryWater:
-                    if(CheckInputPressedAllPlayers(Keys.P, Buttons.Start)){
-                         Fire(EGameTrigger.LoadFinal);
-                    }
-                    break;
+                         if (CheckInputPressedAllPlayers(Keys.P, Buttons.Start))
+                         {
+                              Fire(EGameTrigger.LoadFinal);
+                         }
+                         break;
 
                     case EGameState.Pausing:
 
-                    if(CheckInputPressedAllPlayers(Keys.P, Buttons.Start))
-                    {
-                         if(previousState == EGameState.Playing)
-                              Fire(EGameTrigger.Unpause);
-                         else
-                              Fire(EGameTrigger.UnpauseTutorial);
-                         GameState.Singleton.Unpause();
-                    }                   
-                    break;
+                         if (CheckInputPressedAllPlayers(Keys.P, Buttons.Start))
+                         {
+                              if (previousState == EGameState.Playing)
+                                   Fire(EGameTrigger.Unpause);
+                              else
+                                   Fire(EGameTrigger.UnpauseTutorial);
+                              GameState.Singleton.Unpause();
+                         }
+                         break;
 
                     case EGameState.Settings:
 
-                     if(CheckInputPressedAllPlayers(Keys.Escape, Buttons.B))
-                    {
-                         if (previousState == EGameState.Menu)
-                              Fire(EGameTrigger.LoadMenu);
-                         else
-                              Fire(EGameTrigger.QuitSettings);
+                         if (CheckInputPressedAllPlayers(Keys.Escape, Buttons.B))
+                         {
+                              if (previousState == EGameState.Menu)
+                                   Fire(EGameTrigger.LoadMenu);
+                              else
+                                   Fire(EGameTrigger.QuitSettings);
 
-                         Logger.Leroy("Game").Information("Quit Settings Menu");
-                    }
-                    break;
+                              Logger.Leroy("Game").Information("Quit Settings Menu");
+                         }
+                         break;
 
-                     case EGameState.Stats:
-                     if(CheckInputPressedAllPlayers(Keys.P, Buttons.Start)){
-                         Fire(EGameTrigger.LoadFinal);
-                    }
-                    break;
+                    case EGameState.Stats:
+                         if (CheckInputPressedAllPlayers(Keys.P, Buttons.Start))
+                         {
+                              Fire(EGameTrigger.LoadFinal);
+                         }
+                         break;
 
-               
+
 
                }
 
           }
 
-          
 
-         private bool CheckInputPressedAllPlayers(Keys keyboardKey, Buttons gamepadButton)
+
+          private bool CheckInputPressedAllPlayers(Keys keyboardKey, Buttons gamepadButton)
           {
-          var keyboardState = Keyboard.GetState();
-          bool isKeyPressed = keyboardState.IsKeyDown(keyboardKey);
-          bool wasKeyPreviouslyPressed = previousKeyboardState.IsKeyDown(keyboardKey);
-          bool inputPressed = false;
+               var keyboardState = Keyboard.GetState();
+               bool isKeyPressed = keyboardState.IsKeyDown(keyboardKey);
+               bool wasKeyPreviouslyPressed = previousKeyboardState.IsKeyDown(keyboardKey);
+               bool inputPressed = false;
 
-          if (isKeyPressed && !wasKeyPreviouslyPressed)
-          {
-               inputPressed = true;
-          }
-
-          foreach (PlayerIndex playerIndex in Enum.GetValues(typeof(PlayerIndex)))
-          {
-               var gamepad = GamePad.GetState(playerIndex);
-
-               if (!gamepad.IsConnected)
-                    continue;
-
-               bool isCurrentlyPressed = gamepad.IsButtonDown(gamepadButton);
-               bool wasPreviouslyPressed = previousButtonStates.TryGetValue(playerIndex, out bool prevState) && prevState;
-
-               if (isCurrentlyPressed && !wasPreviouslyPressed)
+               if (isKeyPressed && !wasKeyPreviouslyPressed)
                {
                     inputPressed = true;
                }
 
-               previousButtonStates[playerIndex] = isCurrentlyPressed;
+               foreach (PlayerIndex playerIndex in Enum.GetValues(typeof(PlayerIndex)))
+               {
+                    var gamepad = GamePad.GetState(playerIndex);
+
+                    if (!gamepad.IsConnected)
+                         continue;
+
+                    bool isCurrentlyPressed = gamepad.IsButtonDown(gamepadButton);
+                    bool wasPreviouslyPressed = previousButtonStates.TryGetValue(playerIndex, out bool prevState) && prevState;
+
+                    if (isCurrentlyPressed && !wasPreviouslyPressed)
+                    {
+                         inputPressed = true;
+                    }
+
+                    previousButtonStates[playerIndex] = isCurrentlyPressed;
+               }
+
+               previousKeyboardState = keyboardState;
+
+               return inputPressed;
           }
 
-          previousKeyboardState = keyboardState;
-
-          return inputPressed;
-          }
-
-         
 
 
-          
+
+
 
 
      }
