@@ -87,7 +87,7 @@ public class GameHUD : IScreenBase {
         var redBarTex = AssetLoader.Singleton.GetImGuiPointer("HUDRedBar");
         
         // Scale the UI elements
-        Vector2 baseImageSize = new Vector2(600, 40); // Original size
+        Vector2 baseImageSize = new Vector2(750, 40); // Original size
         Vector2 imageSize = new Vector2(baseImageSize.X * scaleX, baseImageSize.Y * scaleY);
         ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
                                        ImGuiWindowFlags.NoResize |
