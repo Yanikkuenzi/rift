@@ -277,6 +277,7 @@ public class PauseScreen : IScreenBase
    private void DrawControllerOverlay()
 {
     var controller = AssetLoader.Singleton.GetImGuiPointer("ControllerText");
+    var iconLegend = AssetLoader.Singleton.GetImGuiPointer("IconLegend");
 
     ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
                                     ImGuiWindowFlags.NoResize |
@@ -294,18 +295,39 @@ public class PauseScreen : IScreenBase
     float scaleY = screenHeight / referenceHeight;
     float scale = Math.Min(scaleX, scaleY);
 
-    Vector2 baseImageSize = new Vector2(1024, 1024); // Original image size
-    Vector2 imageSize = new Vector2(baseImageSize.X * scale, baseImageSize.Y * scale);
+    float sizeMultiplier = 0.25f; 
+    Vector2 baseImageSize = new Vector2(2830, 1649); 
+    Vector2 imageSize = new Vector2(baseImageSize.X * scale * sizeMultiplier, baseImageSize.Y * scale * sizeMultiplier);
 
-    // Position it on the right side of the screen with some padding
-    Vector2 imagePos = new Vector2(screenWidth - imageSize.X - 30 * scale, screenHeight * 0.5f - imageSize.Y * 0.5f);
+    Vector2 controllerPos = new Vector2(
+        screenWidth - imageSize.X - 30 * scale, 
+        (screenHeight - imageSize.Y) * 0.35f  
+    );
 
-    ImGui.SetNextWindowPos(imagePos);
+    ImGui.SetNextWindowPos(controllerPos);
     ImGui.SetNextWindowSize(imageSize);
 
     if (ImGui.Begin("ControllerOverlay", windowFlags))
     {
         ImGui.Image(controller, imageSize);
+        ImGui.End();
+    }
+
+    sizeMultiplier = 0.2f; 
+    baseImageSize = new Vector2(3780, 2664); 
+    imageSize = new Vector2(baseImageSize.X * scale * sizeMultiplier, baseImageSize.Y * scale * sizeMultiplier);
+
+    Vector2 iconLegendPos = new Vector2(
+        30 * scale,  
+        (screenHeight - imageSize.Y) * 0.3f  
+    );
+
+    ImGui.SetNextWindowPos(iconLegendPos);
+    ImGui.SetNextWindowSize(imageSize);
+
+    if (ImGui.Begin("IconLegendOverlay", windowFlags))
+    {
+        ImGui.Image(iconLegend, imageSize);
         ImGui.End();
     }
 }
