@@ -107,7 +107,7 @@ namespace Rift.UpdateSystem.Systems
                     foreach (Entity playerEntity in _world.GetEntities()
                                          .With<PlayerStateMachineComponent>().AsEnumerable())
                     {
-                        playerEntity.Get<VibrationStateMachineComponent>().Vibrate(0.2f);
+                        playerEntity.Get<VibrationStateMachineComponent>().Vibrate(0.3f);
                     }
                     stateMachine.convertToStatic = false;
                 }

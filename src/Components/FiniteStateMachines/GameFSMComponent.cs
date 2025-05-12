@@ -188,7 +188,7 @@ namespace Rift.Components.FiniteStateMachines
                          {
                               onceEntry = true;
                               Logger.Leroy("Game").Information("Entered Menu State");
-                              //DX11Params.Singleton.ToggleFullScreen();
+                              DX11Params.Singleton.ToggleFullScreen();
                          }
 
                          break;
