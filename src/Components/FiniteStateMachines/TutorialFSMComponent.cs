@@ -94,20 +94,14 @@ namespace Rift.Components.FiniteStateMachines
                 });
 
             _stateMachine.Configure(TutorialState.Effect)
-                .Permit(TutorialTrigger.Next, TutorialState.Diamond)
+                .Permit(TutorialTrigger.Next, TutorialState.Bombs)
                 .Permit(TutorialTrigger.Previous, TutorialState.Altar)
                 .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
                 .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Effect State");
                     FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
                 });
 
-            _stateMachine.Configure(TutorialState.Diamond)
-                .Permit(TutorialTrigger.Next, TutorialState.Bombs)
-                .Permit(TutorialTrigger.Previous, TutorialState.Effect)
-                .Permit(TutorialTrigger.SetInactive, TutorialState.Inactive)
-                .OnEntry(() => {Logger.Leroy("Tutorial").Information("Entered Diamond State");
-                    FMODSoundEffectsSystem.Instance.PlaySound(GameConfig.Audio.TutorialClick);
-                });
+        
 
             _stateMachine.Configure(TutorialState.Bombs)
                 .Permit(TutorialTrigger.Next, TutorialState.Rock)

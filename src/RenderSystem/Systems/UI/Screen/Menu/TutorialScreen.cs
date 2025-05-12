@@ -41,7 +41,14 @@ public class TutorialScreen : IScreenBase{
     public override void Draw(GameTime gameTime)
     {
         currentTutorialState = GameState.GetTutorialStateFSM().CurrentState;
-        DrawProgressbar();
+
+        if (currentTutorialState != TutorialState.RestartMenu)
+        {
+            // Draw the tutorial image
+              DrawProgressbar();
+        }
+        
+     
 
         
 
@@ -79,9 +86,6 @@ public class TutorialScreen : IScreenBase{
                 break;
             case TutorialState.Effect:
                 DrawTutorialImage("TUT8Effects");
-                break;
-            case TutorialState.Diamond:
-                DrawTutorialImage("TUT9Diamond");
                 break;
             case TutorialState.Bombs:
                 DrawTutorialImage("TUT10Bomb");
