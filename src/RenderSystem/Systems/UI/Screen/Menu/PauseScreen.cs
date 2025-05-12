@@ -33,7 +33,7 @@ public class PauseScreen : IScreenBase
     public override void Draw(GameTime gameTime)
     {
         if (!IsActive) return;
-       DrawControllerOverlay(); // Move this first
+       DrawControllerOverlay(); 
     DrawUI();
      
     }
@@ -268,53 +268,71 @@ public class PauseScreen : IScreenBase
 {
     var controller = AssetLoader.Singleton.GetImGuiPointer("ControllerText");
     var iconLegend = AssetLoader.Singleton.GetImGuiPointer("IconLegend");
-
     ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
                                     ImGuiWindowFlags.NoResize |
                                     ImGuiWindowFlags.NoMove |
                                     ImGuiWindowFlags.NoBackground |
                                     ImGuiWindowFlags.NoScrollbar |
                                     ImGuiWindowFlags.NoInputs;
-
     float referenceWidth = 1920f;
-    float referenceHeight = 1000f;
-
+    float referenceHeight = 1080f;
     float screenWidth = DX11Params.Singleton.Width;
     float screenHeight = DX11Params.Singleton.Height;
     float scaleX = screenWidth / referenceWidth;
     float scaleY = screenHeight / referenceHeight;
     float scale = Math.Min(scaleX, scaleY);
-
-    float sizeMultiplier = 0.25f; 
-    Vector2 baseImageSize = new Vector2(2830, 1649); 
+    
+    float sizeMultiplier = 0.25f;
+    Vector2 baseImageSize = new Vector2(2830, 1649);
     Vector2 imageSize = new Vector2(baseImageSize.X * scale * sizeMultiplier, baseImageSize.Y * scale * sizeMultiplier);
-
+    
+    float padding = 50 * scale; 
+    float maxX = screenWidth - imageSize.X - padding;
+    float minX = padding;
+    
+    float controllerX = Math.Max(minX, Math.Min(maxX, screenWidth - imageSize.X - padding));
+    
+    if (imageSize.X > screenWidth - (2 * padding))
+    {
+        float maxWidth = screenWidth - (2 * padding);
+        float reductionFactor = maxWidth / imageSize.X;
+        imageSize *= reductionFactor;
+    }
+    
     Vector2 controllerPos = new Vector2(
-        screenWidth - imageSize.X - 30 * scale, 
+        controllerX,
         (screenHeight - imageSize.Y) * 0.35f  
     );
-
+    
     ImGui.SetNextWindowPos(controllerPos);
     ImGui.SetNextWindowSize(imageSize);
-
     if (ImGui.Begin("ControllerOverlay", windowFlags))
     {
         ImGui.Image(controller, imageSize);
         ImGui.End();
     }
-
-    sizeMultiplier = 0.2f; 
-    baseImageSize = new Vector2(3780, 2664); 
+    
+    // Icon legend overlay
+    sizeMultiplier = 0.2f;
+    baseImageSize = new Vector2(3780, 2664);
     imageSize = new Vector2(baseImageSize.X * scale * sizeMultiplier, baseImageSize.Y * scale * sizeMultiplier);
-
+    
+    // Apply similar safety checks for icon legend
+    float iconLegendX = padding;
+    if (imageSize.X > screenWidth - (2 * padding))
+    {
+        float maxWidth = screenWidth - (2 * padding);
+        float reductionFactor = maxWidth / imageSize.X;
+        imageSize *= reductionFactor;
+    }
+    
     Vector2 iconLegendPos = new Vector2(
-        30 * scale,  
+        iconLegendX,  
         (screenHeight - imageSize.Y) * 0.3f  
     );
-
+    
     ImGui.SetNextWindowPos(iconLegendPos);
     ImGui.SetNextWindowSize(imageSize);
-
     if (ImGui.Begin("IconLegendOverlay", windowFlags))
     {
         ImGui.Image(iconLegend, imageSize);
