@@ -8,6 +8,7 @@ using DefaultEcs;
 using Rift.UpdateSystem.Systems;
 using Rift.AudioSystem;
 using Rift.Config;
+using Rift.RenderSystem.Utils;
 
 
 namespace Rift.Components.FiniteStateMachines
@@ -26,6 +27,8 @@ namespace Rift.Components.FiniteStateMachines
 
           public AltarState waterAltarState = AltarState.Empty;
           public AltarState fireAltarState = AltarState.Empty;
+
+          private bool onceEntry = false;
           public GameStateMachineComponent(World world) : base(EGameState.Menu)
           {
 
@@ -158,6 +161,12 @@ namespace Rift.Components.FiniteStateMachines
                switch(CurrentState)
                {
                     case EGameState.Menu:
+                    if(!onceEntry){
+                         onceEntry = true;
+                         Logger.Leroy("Game").Information("Entered Menu State");
+                         DX11Params.Singleton.ToggleFullScreen();
+                    }
+
                     break;
 
                     case EGameState.Loading:
