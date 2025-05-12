@@ -329,7 +329,21 @@
         },
         {
             "Key": "ControllerText",
-            "Path": "ControllerText.dds",
+            "Path": "Controller2.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "IconLegend",
+            "Path": "IconLegend.dds",
+            "Type": "dds",
+            "UI": true,
+            "AddToArray": false
+        },
+        {
+            "Key": "story",
+            "Path": "story.dds",
             "Type": "dds",
             "UI": true,
             "AddToArray": false

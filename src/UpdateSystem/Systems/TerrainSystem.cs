@@ -23,9 +23,11 @@ namespace Rift.UpdateSystem.Systems
 
         private Categorical _itemSpawnDist;
 
+        private readonly World _world;
         public TerrainSystem(World world)
             : base(world.GetEntities().With<TerrainComponent>().With<TerrainStateMachineComponent>().AsSet())
         {
+            _world = world;
             Random random = new Random();
             _itemSpawnDist = new Categorical(Config.GameConfig.Item.ProbabilityTerrainItem, random);
             Logger.Aimen("Terrain").Information("TerrainSystem created");
@@ -102,6 +104,11 @@ namespace Rift.UpdateSystem.Systems
                     var camera = CameraBuffer.Singleton;
                     camera.ShakeCameraEffect(GameConfig.Bomb.CameraShakeIntensity, GameConfig.Bomb.CameraShakeDuration);
 
+                    foreach (Entity playerEntity in _world.GetEntities()
+                                         .With<PlayerStateMachineComponent>().AsEnumerable())
+                    {
+                        playerEntity.Get<VibrationStateMachineComponent>().Vibrate(0.2f);
+                    }
                     stateMachine.convertToStatic = false;
                 }
 

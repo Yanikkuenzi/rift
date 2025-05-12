@@ -482,6 +482,12 @@
         "Path": "Decorations/fire_staff.obj",
         "Animation": false,
         "Skeletal": false
+      },
+      { 
+        "Key": "coal",
+        "Path": "Items/coal.obj",
+        "Animation": false,
+        "Skeletal": false
       }
       
       

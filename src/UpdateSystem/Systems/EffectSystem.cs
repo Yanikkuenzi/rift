@@ -36,7 +36,7 @@ namespace Rift.UpdateSystem.Systems
             {5,5},
             {6,1},
         };
-        
+
         public EffectSystem(World world) : base(world.GetEntities()
                                                     .With<EffectStateMachineComponent>()
                                                     .With<EffectComponent>()
@@ -55,7 +55,7 @@ namespace Rift.UpdateSystem.Systems
         protected override void Update(GameTime gameTime, ReadOnlySpan<Entity> entities)
         {
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
-            
+
             foreach (var effectStationEntity in entities)
             {
                 if (!effectStationEntity.IsAlive) continue;
@@ -63,20 +63,22 @@ namespace Rift.UpdateSystem.Systems
             }
 
             // Update remaining effect lifetime
-            for (int i = 0; i < 2; ++i) {
+            for (int i = 0; i < 2; ++i)
+            {
                 // Select and clear the correct list
-                var effectList = i == (int)Enums.Teams.WaterTeam ? 
-                                        ref HUDDataCollector.Singleton.ActiveEffectsWater : 
+                var effectList = i == (int)Enums.Teams.WaterTeam ?
+                                        ref HUDDataCollector.Singleton.ActiveEffectsWater :
                                         ref HUDDataCollector.Singleton.ActiveEffectsFire;
                 effectList.Clear();
-                for (int j = 0; j < _n_effects; ++j) {
-                    _effectTimers[i,j] = MathF.Max(_effectTimers[i,j] - deltaTime, 0);
-                        if (_effectTimers[i, j] > 0)
-                        {
-                            //Logger.Leroy("Effect").Information($"Effect {i} {j} is active for {_effectTimers[i,j]} seconds");
-                            //Logger.Leroy("Effect").Information($"effecttooffset {j} is {_effectToOffset[j]}");
-                            effectList.Add(new Vector2(_effectToOffset[j], i));
-                        }
+                for (int j = 0; j < _n_effects; ++j)
+                {
+                    _effectTimers[i, j] = MathF.Max(_effectTimers[i, j] - deltaTime, 0);
+                    if (_effectTimers[i, j] > 0)
+                    {
+                        //Logger.Leroy("Effect").Information($"Effect {i} {j} is active for {_effectTimers[i,j]} seconds");
+                        //Logger.Leroy("Effect").Information($"effecttooffset {j} is {_effectToOffset[j]}");
+                        effectList.Add(new Vector2(_effectToOffset[j], i));
+                    }
                 }
             }
         }
@@ -125,12 +127,14 @@ namespace Rift.UpdateSystem.Systems
 
         private bool CharacterIsInteracting(ref Entity character)
         {
-            if (character.Has<GamepadControllerComponent>()) {
+            if (character.Has<GamepadControllerComponent>())
+            {
                 var gamepadControllerComponent = character.Get<GamepadControllerComponent>();
                 return gamepadControllerComponent.IsForgeInteractPressed;
             }
 
-            if (character.Has<KeyboardControllerComponent>()) {
+            if (character.Has<KeyboardControllerComponent>())
+            {
                 var keyboardControllerComponent = character.Get<KeyboardControllerComponent>();
                 return keyboardControllerComponent.IsForgeInteractPressed;
             }
@@ -141,17 +145,21 @@ namespace Rift.UpdateSystem.Systems
         {
             CharacterComponent characterComponent = character.Get<CharacterComponent>();
             ItemComponent itemComponent = characterComponent.Item.Value.Get<ItemComponent>();
+            character.Get<VibrationStateMachineComponent>().Vibrate(0.1f);
             Teams team = characterComponent.Team;
             PlayerStateMachineComponent playerFSMComponent = character.Get<PlayerStateMachineComponent>();
             bool depositedSmallOrb = itemComponent.ItemType == ItemTypes.OrbSmall;
             HUDDataCollector.Singleton.TrackEffects(characterComponent, itemComponent.ItemType);
 
             // If diamond is deposited, activate 2x small + 1x large effect
-            if (itemComponent.ItemType == ItemTypes.Diamond) {
+            if (itemComponent.ItemType == ItemTypes.Diamond)
+            {
                 ApplyEffect(GetEffectType(true), character);
                 ApplyEffect(GetEffectType(true), character);
                 ApplyEffect(GetEffectType(false), character);
-            } else {
+            }
+            else
+            {
                 ApplyEffect(GetEffectType(depositedSmallOrb), character);
             }
 
@@ -187,43 +195,44 @@ namespace Rift.UpdateSystem.Systems
             {
                 case Effects.FreezeRiver:
                     FreezeRiver(oppTeam);
-                    _effectTimers[(int)oppTeam,(int)effectType] = GameConfig.Bomb.RiverBombEffectDuration;
+                    _effectTimers[(int)oppTeam, (int)effectType] = GameConfig.Bomb.RiverBombEffectDuration;
                     FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.Debuff, characterEntity.Get<TransformComponent>().Position);
                     break;
                 case Effects.DecreasePlayerSpeed:
                     DecreasePlayerSpeed(oppTeam);
-                    _effectTimers[(int)oppTeam,(int)effectType] += GameConfig.Player.SpeedChangeDuration;
+                    _effectTimers[(int)oppTeam, (int)effectType] += GameConfig.Player.SpeedChangeDuration;
                     FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.Debuff, characterEntity.Get<TransformComponent>().Position);
                     break;
                 case Effects.IncreasePlayerSpeed:
                     IncreasePlayerSpeed(ownTeam);
-                    _effectTimers[(int)ownTeam,(int)effectType] += GameConfig.Player.SpeedChangeDuration;
+                    _effectTimers[(int)ownTeam, (int)effectType] += GameConfig.Player.SpeedChangeDuration;
                     FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PowerUp, characterEntity.Get<TransformComponent>().Position);
                     break;
                 case Effects.IncreaseCraftingSpeed:
                     FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.PowerUp, characterEntity.Get<TransformComponent>().Position);
                     IncreasedCraftingSpeed(ownTeam);
-                    _effectTimers[(int)ownTeam,(int)effectType] += GameConfig.Effects.CraftingSpeedChangeDuration;
+                    _effectTimers[(int)ownTeam, (int)effectType] += GameConfig.Effects.CraftingSpeedChangeDuration;
                     break;
                 case Effects.DeductPoints:
                     DeductPoints(oppTeam);
-                    _effectTimers[(int)oppTeam,(int)effectType] += 5f;
+                    _effectTimers[(int)oppTeam, (int)effectType] += 5f;
                     FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.Debuff, characterEntity.Get<TransformComponent>().Position);
                     break;
                 case Effects.DestroyItems:
                     DestroyItems(oppTeam);
-                    _effectTimers[(int)oppTeam,(int)effectType] += 5f;
+                    _effectTimers[(int)oppTeam, (int)effectType] += 5f;
                     FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.Debuff, characterEntity.Get<TransformComponent>().Position);
                     break;
                 case Effects.InvertControls:
                     InvertControls(oppTeam);
-                    _effectTimers[(int)oppTeam,(int)effectType] += GameConfig.Effects.InvertDuration;
+                    _effectTimers[(int)oppTeam, (int)effectType] += GameConfig.Effects.InvertDuration;
                     FMODSoundEffectsSystem.Instance.PlaySpatialSound(GameConfig.Audio.Debuff, characterEntity.Get<TransformComponent>().Position);
                     break;
             }
         }
 
-        private void InvertControls(Teams team) {
+        private void InvertControls(Teams team)
+        {
             foreach (Entity entity in _world.GetEntities()
                             .With<CharacterComponent>().AsEnumerable())
             {
@@ -251,7 +260,8 @@ namespace Rift.UpdateSystem.Systems
             }
         }
 
-        private void IncreasePlayerSpeed(Teams team) {
+        private void IncreasePlayerSpeed(Teams team)
+        {
             foreach (Entity entity in _world.GetEntities()
                             .With<CharacterComponent>().AsEnumerable())
             {
@@ -262,7 +272,8 @@ namespace Rift.UpdateSystem.Systems
             Logger.Yanik("Effect").Information($"Increased own speed!");
         }
 
-        private void DecreasePlayerSpeed(Teams team) {
+        private void DecreasePlayerSpeed(Teams team)
+        {
             foreach (Entity entity in _world.GetEntities()
                             .With<CharacterComponent>().AsEnumerable())
             {
@@ -273,30 +284,34 @@ namespace Rift.UpdateSystem.Systems
             Logger.Yanik("Effect").Information($"Decreased opponent speed!");
         }
 
-        private void DeductPoints(Teams team) {
-                foreach (Entity entity in _world.GetEntities()
-                                .With<AltarComponent>().AsEnumerable()) {
-                    int pointsDeducted;
-                    switch (team) {
-                        // Reduce the other team's points, don't go below 0
-                        case Teams.FireTeam:
-                            pointsDeducted = -Math.Min(entity.Get<AltarComponent>().FireProgress,
-                                                        Config.GameConfig.Effects.PointsDeducted);
-                            entity.Get<AltarComponent>().FireProgress += pointsDeducted;
-                            HUDDataCollector.Singleton.UpdateFireProgress(pointsDeducted);
-                            Logger.Yanik("Effect").Information($"Deducted points from Fire team!");
-                            break;
-                        case Teams.WaterTeam:
-                            pointsDeducted = -Math.Min(entity.Get<AltarComponent>().WaterProgress,
-                                                        Config.GameConfig.Effects.PointsDeducted);
-                            entity.Get<AltarComponent>().WaterProgress += pointsDeducted;
-                            HUDDataCollector.Singleton.UpdateWaterProgress(pointsDeducted);
-                            Logger.Yanik("Effect").Information($"Deducted points from Water team!");
-                            break;
-                        }
-                    }
+        private void DeductPoints(Teams team)
+        {
+            foreach (Entity entity in _world.GetEntities()
+                            .With<AltarComponent>().AsEnumerable())
+            {
+                int pointsDeducted;
+                switch (team)
+                {
+                    // Reduce the other team's points, don't go below 0
+                    case Teams.FireTeam:
+                        pointsDeducted = -Math.Min(entity.Get<AltarComponent>().FireProgress,
+                                                    Config.GameConfig.Effects.PointsDeducted);
+                        entity.Get<AltarComponent>().FireProgress += pointsDeducted;
+                        HUDDataCollector.Singleton.UpdateFireProgress(pointsDeducted);
+                        Logger.Yanik("Effect").Information($"Deducted points from Fire team!");
+                        break;
+                    case Teams.WaterTeam:
+                        pointsDeducted = -Math.Min(entity.Get<AltarComponent>().WaterProgress,
+                                                    Config.GameConfig.Effects.PointsDeducted);
+                        entity.Get<AltarComponent>().WaterProgress += pointsDeducted;
+                        HUDDataCollector.Singleton.UpdateWaterProgress(pointsDeducted);
+                        Logger.Yanik("Effect").Information($"Deducted points from Water team!");
+                        break;
+                }
+            }
         }
-        private void IncreasedCraftingSpeed(Teams team) {
+        private void IncreasedCraftingSpeed(Teams team)
+        {
             foreach (Entity entity in _world.GetEntities()
                             .With<ForgeStateMachineComponent>()
                             .With<ForgeComponent>().AsEnumerable())
@@ -308,11 +323,13 @@ namespace Rift.UpdateSystem.Systems
             Logger.Yanik("Effect").Information($"Increased crafting speed");
         }
 
-        private void DestroyItems(Teams team) {
+        private void DestroyItems(Teams team)
+        {
             // Make opponents drop items
             foreach (Entity entity in _world.GetEntities()
                         .With<CharacterComponent>()
-                        .With<PlayerStateMachineComponent>().AsEnumerable()) {
+                        .With<PlayerStateMachineComponent>().AsEnumerable())
+            {
                 // Don't affect own team
                 CharacterComponent character = entity.Get<CharacterComponent>();
                 PlayerStateMachineComponent fsm = entity.Get<PlayerStateMachineComponent>();
@@ -333,7 +350,8 @@ namespace Rift.UpdateSystem.Systems
 
             // Destroy all items in the opposing team's area
             foreach (Entity entity in _world.GetEntities()
-                            .With<ItemComponent>().AsEnumerable()) {
+                            .With<ItemComponent>().AsEnumerable())
+            {
                 if (!entity.IsAlive) continue;
                 // Don't destroy items in the forge
                 if (entity.Get<ItemStateMachineComponent>().lockedForge) continue;

@@ -158,9 +158,10 @@ public static class EntityFactory
         {
             case ItemTypes.Coal:
                 material = "CharcoalGrey";
-                int rockIndex = random.Next(1, 6);
+                int rockIndex = random.Next(1, 5);
 
                 meshKey = $"rock{rockIndex}";
+                //meshKey = "coal";
                 break;
             case ItemTypes.Iron:
                 meshKey = "metal";
@@ -181,7 +182,10 @@ public static class EntityFactory
                 break;
             case ItemTypes.Diamond:
                 material = "DiamondCrystal";
-                meshKey = "diamond";
+                int crystalIndex3 = random.Next(1, 7);
+                meshKey = $"crystal{crystalIndex3}";
+                scale = new Vector3(scale.X * 2.4f, scale.Y * 2.4f, scale.Z * 2.4f);
+                //meshKey = "diamond";
                 break;
             case ItemTypes.OrbSmall:
                 material = "DarkGreenGlow";
