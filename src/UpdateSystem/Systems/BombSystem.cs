@@ -183,6 +183,12 @@ namespace Rift.UpdateSystem.Systems
                     Logger.Aimen("Bomb").Information($"Item Destroyed!");
                 }
 
+                if (nearbyEntity.entity.Has<BombStateMachineComponent>()) 
+                {   //hide target if it was active
+                    var bombHit = nearbyEntity.entity.Get<BombStateMachineComponent>();
+                    bombHit.Fire(BombTrigger.Drop);
+                }
+
             }
 
             var terrainEntities = physicsSimulation.GetAllNearbyEntitiesSphere(bombPosition, bomb.TerrainDestructionRadius);
