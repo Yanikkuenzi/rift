@@ -60,7 +60,7 @@ public class TerrainGenerator
         return used;
     }
 
-    public Vector3[] GenerateTerrain(Cell[,] grid, Dictionary<(int, int), List<(int, int)>> multiCellMap, Rift.Enums.Areas area, float fillFactor = GameConfig.Area.TerrainFillFactor, int maxtreeCount = 40, int maxBranchLength = 15)
+    public Vector3[] GenerateTerrain(Cell[,] grid, Dictionary<(int, int), List<(int, int)>> multiCellMap, Rift.Enums.Areas area, float fillFactor = GameConfig.Area.TerrainFillFactor, int maxtreeCount = 35, int maxBranchLength = 15)
     {
         int rows = grid.GetLength(0);
         int cols = grid.GetLength(1);

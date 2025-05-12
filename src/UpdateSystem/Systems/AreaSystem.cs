@@ -40,6 +40,11 @@ namespace Rift.UpdateSystem.Systems
                 lastSpawnTime = currentTime;
             }
 
+            if (GameState.GetGameStateFSM().CurrentState == EGameState.Tutorial)
+            {
+                return;
+            }
+
             if (currentTime - lastRockSpawnTime >= GameConfig.Area.RockSpawnInterval)
             {
                 foreach (var entity in entities)
@@ -190,7 +195,7 @@ namespace Rift.UpdateSystem.Systems
                 maxAmount = maxAmount / 2;
             }
 
-            Vector3[] positions = area._itemGrid.GenerateNewTerrain(minAmount,maxAmount);
+            Vector3[] positions = area._itemGrid.GenerateNewTerrain(minAmount, maxAmount);
             for (int i = 0; i < positions.Length; i++)
             {
                 Vector3 position = positions[i];
