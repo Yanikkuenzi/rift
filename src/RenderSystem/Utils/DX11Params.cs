@@ -41,6 +41,8 @@ namespace Rift.RenderSystem.Utils
             _window = window;
             MonogameDeviceManager = monogameDeviceManager;
             isFullScreen = window.IsBorderless || monogameDeviceManager.IsFullScreen;
+            // oldWindowWidth = width;
+            // oldWindowHeight = height;
         }
         public static void Initialize(IntPtr hwnd, uint height, uint width, GameWindow window, GraphicsDeviceManager monogameDeviceManager)
         {
@@ -67,6 +69,8 @@ namespace Rift.RenderSystem.Utils
                 if (!char.IsControl(args.Character))
                     ImGui.GetIO().AddInputCharacter(args.Character);
             };
+
+
         }
 
         private GameWindow _window;
@@ -90,6 +94,9 @@ namespace Rift.RenderSystem.Utils
         bool isFullScreen;
         private Point lastPosition;
         public float AspectRatio;
+
+        // private uint oldWindowWidth;
+        // private uint oldWindowHeight;
         public void Dispose()
         {
             BackBufferRTV?.Dispose();
@@ -227,9 +234,15 @@ namespace Rift.RenderSystem.Utils
             result.Add((2560, 1440));
             result.Add((3840, 2160));
             result.Add((3840, 2400));
+            (int, int) resolution = GetCurrentScreenResolution();
 
-
+            if (!result.Contains(resolution)){
+               result.Add(resolution);
+            }
             CurrentResolutions = result.ToList();
+
+
+
 
         }
 
@@ -237,6 +250,8 @@ namespace Rift.RenderSystem.Utils
         {
             get { return isFullScreen; }
         }
+
+
 
         public void ToggleFullScreen()
         {
@@ -247,50 +262,68 @@ namespace Rift.RenderSystem.Utils
 
                 if (!isFullScreen)
                 {
+
+
                     lastPosition = _window.Position;
 
-                    int currentWidth = (int)Width;
-                    int currentHeight = (int)Height;
+                    (int newWidth, int newHeight) = GetCurrentScreenResolution();
+                    Logger.Bruce("Resolution").Information($"width {newWidth} height {newHeight}");
+
+                    if (CurrentResolutions.Contains((newWidth, newHeight))){
+                        CurrentResolutionIndex = CurrentResolutions.IndexOf((newWidth, newHeight));
+                    }else{
+                        CurrentResolutions.Add((newWidth, newHeight));
+                        CurrentResolutionIndex = CurrentResolutions.Count - 1;
+                    }
+
+                    int currentWidth = newWidth;
+                    int currentHeight = newHeight;
+
 
                     _window.IsBorderless = true;
                     _window.Position = Point.Zero;
                     MonogameDeviceManager.PreferredBackBufferWidth = currentWidth;
                     MonogameDeviceManager.PreferredBackBufferHeight = currentHeight;
-                    MonogameDeviceManager.HardwareModeSwitch = false;
-                    MonogameDeviceManager.IsFullScreen = true;
                     MonogameDeviceManager.ApplyChanges();
 
                     System.Threading.Thread.Sleep(100);
-
-                    SwapChain.SetFullscreenState(true);
                     isFullScreen = true;
 
+
                     ResetResolution(currentWidth, currentHeight);
+
+
+                 
                 }
                 else
                 {
                     int currentFullscreenWidth = (int)Width;
                     int currentFullscreenHeight = (int)Height;
 
-                    SwapChain.SetFullscreenState(false);
+                    if (CurrentResolutions.Contains((currentFullscreenWidth, currentFullscreenHeight))){
+                        CurrentResolutionIndex = CurrentResolutions.Count-1;
+                    }else{
+                        CurrentResolutions.Add((currentFullscreenWidth, currentFullscreenHeight));
+                        CurrentResolutionIndex = CurrentResolutions.Count - 1;
+                    }
+
+
+
                     isFullScreen = false;
 
                     System.Threading.Thread.Sleep(100);
-                    Width = (uint)currentFullscreenWidth;
-                    Height = (uint)currentFullscreenHeight;
 
 
                     AspectRatio = (float)Width / (float)Height;
-
                     _window.IsBorderless = false;
                     _window.Position = lastPosition;
                     MonogameDeviceManager.PreferredBackBufferWidth = (int)Width;
                     MonogameDeviceManager.PreferredBackBufferHeight = (int)Height;
-                    MonogameDeviceManager.IsFullScreen = false;
                     MonogameDeviceManager.ApplyChanges();
 
-
                     ResetResolution((int)Width, (int)Height);
+
+
                 }
             }
             catch (Exception ex)
@@ -375,7 +408,7 @@ namespace Rift.RenderSystem.Utils
                 var io = ImGui.GetIO();
                 io.DisplaySize = new System.Numerics.Vector2(Width, Height);
 
-                Context.Flush();
+                // Context.Flush();
 
                 for (int i = 0; i < CurrentResolutions.Count; i++)
                 {
@@ -398,6 +431,14 @@ namespace Rift.RenderSystem.Utils
         [DllImport("user32.dll")]
         private static extern uint GetDpiForWindow(IntPtr hwnd);
 
+        [DllImport("user32.dll", SetLastError = true)]
+        static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
+
+        [DllImport("user32.dll")]
+        static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
 
         [StructLayout(LayoutKind.Sequential)]
         public struct RECT
@@ -407,11 +448,14 @@ namespace Rift.RenderSystem.Utils
             public int Right;
             public int Bottom;
         }
-
-        [DllImport("user32.dll", SetLastError = true)]
-        static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
-
-
+        [StructLayout(LayoutKind.Sequential)]
+        public struct MONITORINFO
+        {
+            public int cbSize;
+            public RECT rcMonitor;
+            public RECT rcWork;
+            public uint dwFlags;
+        }
 
         public Vector2 GetCurrentDpiScale()
         {
@@ -429,6 +473,24 @@ namespace Rift.RenderSystem.Utils
             {
                 return Vector2.One;
             }
+        }
+
+        private (int width, int height) GetCurrentScreenResolution()
+        {
+            const uint MONITOR_DEFAULTTONEAREST = 2;
+            IntPtr hMonitor = MonitorFromWindow(windowHandle, MONITOR_DEFAULTTONEAREST);
+
+            MONITORINFO mi = new MONITORINFO();
+            mi.cbSize = Marshal.SizeOf(typeof(MONITORINFO));
+            if (GetMonitorInfo(hMonitor, ref mi))
+            {
+                int width = mi.rcMonitor.Right - mi.rcMonitor.Left;
+                int height = mi.rcMonitor.Bottom - mi.rcMonitor.Top;
+                return (width, height);
+            }
+
+            // Fallback if it fails
+            return ((int)Width, (int)Height);
         }
 
     }

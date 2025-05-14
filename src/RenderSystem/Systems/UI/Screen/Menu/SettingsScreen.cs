@@ -126,26 +126,35 @@ public class SettingsScreen : IScreenBase
             }
             
             ImGui.SetNextItemWidth(windowWidth * 0.8f);
-            if (ImGui.BeginCombo("Resolution", ResolutionNames[CurrentResolutionIndex]))
+            if (!DX11Params.Singleton.IsFullScreen)
             {
-                _isComboOpen = true;
-                for (int i = 0; i < ResolutionNames.Length; i++)
+                if (ImGui.BeginCombo("Resolution", ResolutionNames[CurrentResolutionIndex]))
                 {
-                    bool isSelected = (i == CurrentResolutionIndex);
-                    if (ImGui.Selectable(ResolutionNames[i], isSelected))
+                    _isComboOpen = true;
+                    for (int i = 0; i < ResolutionNames.Length; i++)
                     {
-                        CurrentResolutionIndex = i;
-                        PlayClickSound();
+                        bool isSelected = (i == CurrentResolutionIndex);
+                        if (ImGui.Selectable(ResolutionNames[i], isSelected))
+                        {
+                            CurrentResolutionIndex = i;
+                            PlayClickSound();
+                        }
+                        if (isSelected)
+                            ImGui.SetItemDefaultFocus();
                     }
-                    if (isSelected)
-                        ImGui.SetItemDefaultFocus();
+                    ImGui.EndCombo();
                 }
-                ImGui.EndCombo();
+                else
+                {
+                    _isComboOpen = false;
+                }
             }
             else
             {
-                _isComboOpen = false;
+                // Draw disabled combo text
+                ImGui.TextColored(new Vector4(0.5f, 0.5f, 0.5f, 1.0f), ResolutionNames[CurrentResolutionIndex]);
             }
+
             
             if (isResolutionSelected)
             {
@@ -289,6 +298,8 @@ public class SettingsScreen : IScreenBase
                 RefreshResolutionData();
             }
         }
+
+        RefreshResolutionData();
     }
     
     private void ExitSettings()
