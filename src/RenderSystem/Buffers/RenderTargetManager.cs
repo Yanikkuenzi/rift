@@ -401,8 +401,8 @@ class RenderTargetManager{
     }
 
     public void Reset(){
-        string [] srvKeys = new [] { "lightIndirect", "lightDirect", "shadowMap", "shadowMapDebug",};
-        string [] rtvKeys = new [] { "lightIndirect", "lightDirect", "shadowMapDebug",};
+        string [] srvKeys = new [] { "lightIndirect", "lightDirect", "shadowMap", "shadowMapDebug", "baseEffects", "bloomEffectsPass", "postProcessing"};
+        string [] rtvKeys = new [] { "lightIndirect", "lightDirect", "shadowMapDebug","baseEffects", "bloomEffectsPass", "postProcessing"};
         string [] dsvKeys = new [] { "shadowMap",};
 
         RemoveDepthStencil(dsvKeys);
@@ -411,6 +411,18 @@ class RenderTargetManager{
         gBuffer.ResetBuffer();
         InializeLightPassRTV();
         InitializeShadowMap();
+
+        int width = (int)DX11Params.Singleton.Width;
+        int height = (int)DX11Params.Singleton.Height;
+
+        RenderTargetManager.Singleton.CreateRenderTarget("baseEffects",
+            width, height, Format.R16G16B16A16_Float);
+
+        RenderTargetManager.Singleton.CreateRenderTarget("bloomEffectsPass",
+            width / 4, height / 4, Format.R16G16B16A16_Float);
+
+        RenderTargetManager.Singleton.CreateRenderTarget("postProcessing",
+            width, height, Format.R16G16B16A16_Float);
     }
 
     /// Dictionaries 
