@@ -38,7 +38,7 @@ namespace Rift.RenderSystem.Buffers
         public Matrix4x4 ViewProjectionMatrix => ViewMatrix * ProjectionMatrix;
         public Matrix4x4 CameraWorldMatrix { get; private set; }
 
-        public Vector3 CameraPosition { get; private set; } = new Vector3(30, 53, 0); // Initial position
+        public Vector3 CameraPosition { get; private set; } = new Vector3(20, 45, 0); // Initial position
         private Vector3 _cameraTarget = new Vector3(0, 0, 0);
         private Vector3 _cameraUp = Vector3.UnitY;
         private float _cameraSpeed = 10.0f;
@@ -130,14 +130,14 @@ namespace Rift.RenderSystem.Buffers
         public void OnResolutionChanged()
         {
             _aspectRatio = (float)DX11Params.Singleton.Width / (float)DX11Params.Singleton.Height;
-    
+
             ProjectionMatrix = Matrix4x4.CreatePerspectiveFieldOfView(
                 (float)Math.PI / 4.0f,
                 _aspectRatio,
                 0.1f,
                 100f
             );
-    
+
             ViewMatrix = Matrix4x4.CreateLookAt(CameraPosition, _cameraTarget, _cameraUp);
             //ViewProjectionMatrix =  ViewMatrix * ProjectionMatrix;
             Matrix4x4.Invert(ViewMatrix, out var camWorld);

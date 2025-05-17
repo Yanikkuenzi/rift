@@ -44,7 +44,7 @@ public class TerrainGenerator
             for (int x = 0; x < rows; x++)
                 for (int y = 0; y < cols; y++)
 
-                    if (x < 3 || (x > 17 && x < 23 && y > 10 && y < 20))
+                    if (x < 3 || (x > 13 && x < 17 && y > 10 && y < 15))
                     {
                         used[x, y] = true;
                     }
@@ -52,15 +52,15 @@ public class TerrainGenerator
         else if (area == Rift.Enums.Areas.Middle)
         {
             // Reserve the first two rows for the spawn area
-            for (int x = 15; x < 25; x++)
-                for (int y = 0; y < cols; y++)
+            for (int x = 13; x < 17 && x < rows; x++)
+                for (int y = 2; y < 6 && y < cols; y++)
                     used[x, y] = true;
         }
 
         return used;
     }
 
-    public Vector3[] GenerateTerrain(Cell[,] grid, Dictionary<(int, int), List<(int, int)>> multiCellMap, Rift.Enums.Areas area, float fillFactor = GameConfig.Area.TerrainFillFactor, int maxtreeCount = 35, int maxBranchLength = 15)
+    public Vector3[] GenerateTerrain(Cell[,] grid, Dictionary<(int, int), List<(int, int)>> multiCellMap, Rift.Enums.Areas area, float fillFactor = GameConfig.Area.TerrainFillFactor, int maxtreeCount = 20, int maxBranchLength = 15)
     {
         int rows = grid.GetLength(0);
         int cols = grid.GetLength(1);
@@ -71,7 +71,7 @@ public class TerrainGenerator
 
         if (area == Rift.Enums.Areas.Middle)
         {
-            fillFactor = fillFactor / 6; // Middle area has less fill factor
+            fillFactor = fillFactor / 4; // Middle area has less fill factor
         }
 
         int totalCells = rows * cols;

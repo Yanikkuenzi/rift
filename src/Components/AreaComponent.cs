@@ -186,11 +186,11 @@ namespace Rift.Components
                 else if (_area_type == Areas.Water) materials = [.. materials, "VividBlue"];
                 RenderInstanceComponent renderInstanceComponent = new RenderInstanceComponent(terrainRenderComponent, materials[random.Next(materials.Length)]);
                 Vector3 position = positions[i];
-                float scaleY = (float)( 0.95 + (random.NextDouble() * (1.05-0.95)));
+                float scaleY = (float)(0.95 + (random.NextDouble() * (1.05 - 0.95)));
                 TransformComponent terrainTransformComponent = new TransformComponent(
                             new Vector3(position.X + _position_offset.X, position.Y + _position_offset.Y, position.Z + _position_offset.Z),
                             Matrix.Identity,
-                            new Vector3(0.60f, 2.5f*scaleY, 0.60f)
+                            new Vector3(0.60f, 2.5f * scaleY, 0.60f)
                 );
 
                 Entity item = EntityFactory.CreateTerrain(terrainTransformComponent.Position, Matrix.Identity,
@@ -286,8 +286,8 @@ namespace Rift.Components
                 "MatBlinn"
             );
 
-            var player1Pos = _itemGrid.GetCoordinates(20, 13);
-            var player2Pos = _itemGrid.GetCoordinates(20, 17);
+            var player1Pos = _itemGrid.GetCoordinates(15, 11);
+            var player2Pos = _itemGrid.GetCoordinates(15, 13);
 
             TransformComponent playerTransformComponent1 = new TransformComponent(
                 new Vector3(_position_offset.X + player1Pos.X, _position_offset.Y + player1Pos.Y + 4, _position_offset.Z + player1Pos.Z),
@@ -658,7 +658,7 @@ namespace Rift.Components
 
             var entityAltar = _world.CreateEntity();
 
-            var altarPos = _itemGrid.PlaceEntity(entityAltar, position, 8, 8).Item2;
+            var altarPos = _itemGrid.PlaceEntity(entityAltar, position, 2, 2).Item2;
 
             TransformComponent transformComponentAltar = new TransformComponent(
                         position,
@@ -745,7 +745,7 @@ namespace Rift.Components
             Entity effectStation = _world.CreateEntity();
             //Vector3 effectStationPos = _itemGrid.PlaceEntity(effectStation, _itemGrid.Rows - 2, _area_type == Areas.Water ? (int)(_itemGrid.Cols / 2f - 2f) : (int)(_itemGrid.Cols / 2f + 1)).Item2 + Vector3.UnitY;
 
-            Vector3 effectStationPos = _itemGrid.GetCoordinates(20, 15);
+            Vector3 effectStationPos = _itemGrid.GetCoordinates(15, 12);
             // This is hella nasty but there is a bug in the itemgrid system that fuckes up the positioning
             // In a perfect world, I would've fixed the bug but here we are...
             effectStationPos.Z *= 2.5f;
