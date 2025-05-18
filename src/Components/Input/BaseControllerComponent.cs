@@ -161,9 +161,8 @@ public abstract class BaseControllerComponent
 
     public void UpdateForge(CharacterComponent characterComponent, PlayerStateMachineComponent stateMachine, in Entity character, ForgeComponent forgeComponent, ForgeStateMachineComponent forgeFSM, Entity? forge)
     {
-        if (WasForgeInteractPressed)
+        if (WasForgeInteractPressed && stateMachine.CurrentState != PlayerState.Stunned)
         {
-
             Entity? characterItem = characterComponent.Item;
             Entity? characterBomb = characterComponent.Bomb;
 
@@ -178,7 +177,7 @@ public abstract class BaseControllerComponent
 
     public void UpdateDeposit(CharacterComponent characterComponent, PlayerStateMachineComponent stateMachine, in Entity character, ForgeComponent forgeComponent, ForgeStateMachineComponent forgeFSM, Entity? deposit)
     {
-        if (WasForgeInteractPressed)
+        if (WasForgeInteractPressed && stateMachine.CurrentState != PlayerState.Stunned)
         {
             Entity? characterItem = characterComponent.Item;
             Entity? characterBomb = characterComponent.Bomb;
