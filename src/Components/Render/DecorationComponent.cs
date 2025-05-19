@@ -355,16 +355,19 @@ namespace Rift.Components.Render
             }
         }
 
-        private void AddCornerBoulders() {
+        private void AddCornerBoulders()
+        {
             float mapWidth = GameConfig.Map.MapDepth;
             float mapDepth = GameConfig.Map.MapWidth;
 
             float margin = 7f;
 
-            Vector3 leftCorner = new Vector3(- mapWidth/2 - margin , 0, mapDepth/2 + margin + 4f);
-            Vector3 rightCorner = new Vector3(- mapWidth/2 - margin, 0, - mapDepth/2 - margin - 4f);
-            Vector3 leftCorner2 = new Vector3(- mapWidth/2 - margin , 0, mapDepth/2 + margin + 7f);
-            Vector3 rightCorner2 = new Vector3(- mapWidth/2 - margin + 3, 0, - mapDepth/2 - margin - 8f);
+            Vector3 leftCorner = new Vector3(-mapWidth / 2 - margin, 0, mapDepth / 2 + margin + 4f);
+            Vector3 rightCorner = new Vector3(-mapWidth / 2 - margin, 0, -mapDepth / 2 - margin - 4f);
+            Vector3 leftCorner2 = new Vector3(-mapWidth / 2 - margin, 0, mapDepth / 2 + margin + 7f);
+            Vector3 rightCorner2 = new Vector3(-mapWidth / 2 - margin + 3, 0, -mapDepth / 2 - margin - 8f);
+            Vector3 bottomleftCorner = new Vector3(mapWidth / 2 + 2f , -3, mapDepth / 2 +  1f);
+            Vector3 bottomrightCorner = new Vector3(mapWidth / 2 + 2f , -3, -mapDepth / 2 -  1f);
 
             RenderComponent leftBoulder = new RenderComponent("corner_rock2", "MatBlinn");
             RenderComponent rightBoulder = new RenderComponent("corner_rock1", "MatBlinn");
@@ -391,6 +394,16 @@ namespace Rift.Components.Render
                             Matrix.Identity,
                             new Vector3(0.5f)
                         );
+            TransformComponent bottomLeftTransform = new TransformComponent(
+                            bottomleftCorner,
+                            Matrix.Identity,
+                            new Vector3(0.5f)
+                        );
+            TransformComponent bottomRightTransform = new TransformComponent(
+                            bottomrightCorner,
+                            Matrix.Identity,
+                            new Vector3(0.5f)
+                        );
             var left = _world.CreateEntity();
             left.Set(leftTransform);
             left.Set(leftInstance);
@@ -398,7 +411,11 @@ namespace Rift.Components.Render
             var left2 = _world.CreateEntity();
             left2.Set(leftTransform2);
             left2.Set(leftInstance);
-                        
+
+            var bottomLeft = _world.CreateEntity();
+            bottomLeft.Set(bottomLeftTransform);
+            bottomLeft.Set(leftInstance);
+
             var renderKeyLeft = new RenderKeyComponent();
             renderKeyLeft.renderComponent = leftBoulder;
             left.Set(renderKeyLeft);
@@ -407,6 +424,10 @@ namespace Rift.Components.Render
             renderKeyLeft2.renderComponent = leftBoulder;
             left2.Set(renderKeyLeft2);
 
+            var renderKeyLeftBottom = new RenderKeyComponent();
+            renderKeyLeftBottom.renderComponent = leftBoulder;
+            bottomLeft.Set(renderKeyLeftBottom);
+
             var right = _world.CreateEntity();
             right.Set(rightTransform);
             right.Set(rightInstance);
@@ -414,7 +435,11 @@ namespace Rift.Components.Render
             var right2 = _world.CreateEntity();
             right2.Set(rightTransform2);
             right2.Set(rightInstance);
-                        
+
+            var bottomRight = _world.CreateEntity();
+            bottomRight.Set(bottomRightTransform);
+            bottomRight.Set(rightInstance);
+
             var renderKeyRight = new RenderKeyComponent();
             renderKeyRight.renderComponent = rightBoulder;
             right.Set(renderKeyRight);
@@ -422,6 +447,10 @@ namespace Rift.Components.Render
             var renderKeyRight2 = new RenderKeyComponent();
             renderKeyRight2.renderComponent = rightBoulder;
             right2.Set(renderKeyRight2);
+            
+            var renderKeyRightBottom = new RenderKeyComponent();
+            renderKeyRightBottom.renderComponent = rightBoulder;
+            bottomRight.Set(renderKeyRightBottom);
 
         }
 
