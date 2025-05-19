@@ -526,26 +526,40 @@ namespace Rift.Components
            );
 
 
-            var deposit_orb1 = Vector3.Zero;
-            var deposit_orb2 = Vector3.Zero;
-            var deposit_bomb1 = Vector3.Zero;
-            var deposit_bomb2 = Vector3.Zero;
+           
+            float forge1GridCol = (float)(_area_type == Areas.Fire ? 
+                GameConfig.Area.TeamAreaWidth * 0.23 : 
+                GameConfig.Area.TeamAreaWidth * 0.77);
+    
+            float forge2GridCol = (float)(_area_type == Areas.Fire ? 
+                GameConfig.Area.TeamAreaWidth * 0.77 : 
+                GameConfig.Area.TeamAreaWidth * 0.23);
+
+            float minCol = Math.Min(forge1GridCol, forge2GridCol);
+            float maxCol = Math.Max(forge1GridCol, forge2GridCol);
+            float range = maxCol - minCol;
+            float step = range / 5;
+
+            float col1 = minCol + step;
+            float col2 = minCol + 2 * step;
+            float col3 = minCol + 3 * step;
+            float col4 = minCol + 4 * step;
+
+            Vector3 deposit_orb1, deposit_orb2, deposit_bomb1, deposit_bomb2;
 
             if (_area_type == Areas.Fire)
             {
-                deposit_orb1 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.35)).Item2;
-                deposit_orb2 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.45)).Item2;
-                deposit_bomb1 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.55)).Item2;
-                deposit_bomb2 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.65)).Item2;
-
+                deposit_orb1 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb1, 0, (int)col1).Item2;
+                deposit_orb2 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb2, 0, (int)col2-1).Item2;
+                deposit_bomb1 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb1, 0, (int)col3+1).Item2;
+                deposit_bomb2 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb2, 0, (int)col4).Item2;
             }
-            else if (_area_type == Areas.Water)
+            else
             {
-                deposit_orb1 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.65)).Item2;
-                deposit_orb2 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.55)).Item2;
-                deposit_bomb1 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb1, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.45)).Item2;
-                deposit_bomb2 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb2, 0, (int)(GameConfig.Area.TeamAreaWidth * 0.35)).Item2;
-
+                deposit_bomb2 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb2, 0, (int)col1).Item2;
+                deposit_bomb1 = _itemGrid.PlaceSecondaryEntity(entityDepositBomb1, 0, (int)col2-1).Item2;
+                deposit_orb2 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb2, 0, (int)col3+1).Item2;
+                deposit_orb1 = _itemGrid.PlaceSecondaryEntity(entityDepositOrb1, 0, (int)col4).Item2;
             }
 
             TransformComponent transformDepositOrb1 = new TransformComponent(

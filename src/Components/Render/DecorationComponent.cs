@@ -38,8 +38,8 @@ namespace Rift.Components.Render
         }
 
         public void AddTorchesAndDecoration() {
-            AddTorchesAlongPath((-GameConfig.Map.MapDepth+ 7)/2f, 1f, -(GameConfig.Map.MapWidth + 5) / 2f, 5, "RedFire", new Vector3(1.0f, 0.3f, 0.3f));
-            AddTorchesAlongPath((-GameConfig.Map.MapDepth + 7)/2f , 1f, (GameConfig.Map.MapWidth + 5) / 2f, 5, "BlueFire", new Vector3(0.3f, 0.3f, 1.0f));
+            AddTorchesAlongPath((-GameConfig.Map.MapDepth + 5)/2f,0.5f, -(GameConfig.Map.MapWidth + 5) / 2f, 5, "RedFire", new Vector3(1.0f, 0.3f, 0.3f));
+            AddTorchesAlongPath((-GameConfig.Map.MapDepth + 5)/2f , 0.5f, (GameConfig.Map.MapWidth + 5) / 2f, 5, "BlueFire", new Vector3(0.3f, 0.3f, 1.0f));
         }
 
         private void AddTorchesAlongPath(float startX, float y, float startZ, int count, string materialColor, Vector3 color)
@@ -208,7 +208,7 @@ namespace Rift.Components.Render
                 
                 Random random = new Random();
                 
-                int numberOfRocks = 4000; 
+                int numberOfRocks = 5000; 
                 
                 float marginDistance = 5f;
                 
@@ -219,7 +219,7 @@ namespace Rift.Components.Render
                     float maxHeight = 12f;     
                     float rampDistance = 20f; 
                     
-                    int wall = random.Next(3);
+                    int wall = random.Next(4);
                     
                     switch (wall)
                     {
@@ -232,13 +232,14 @@ namespace Rift.Components.Render
                                 y = baseY + maxHeight * (t * t); 
                             }
                             break;
-                        /**
-                        case 1: // South wall
-                            x = mapWidth/2 + marginDistance + random.Next(20); // Outside the map
+                        
+                        case 1: // South wall -- in front !!
+                            x = mapWidth/2f-1f + random.Next(3); 
                             z = (float)(random.NextDouble() * mapDepth) - mapDepth/2;
+                            y = -7f;
                             break;
-                        **/
-                        case 1: // West wall
+                        
+                        case 2: // West wall
                             x = (float)(random.NextDouble() * mapWidth) - mapWidth/2;
                             z = mapDepth/2 + marginDistance + random.Next(20); 
                             {
@@ -247,7 +248,7 @@ namespace Rift.Components.Render
                                 y = baseY + maxHeight * (t * t);
                             }
                             break;
-                        case 2: // North wall
+                        case 3: // North wall
                         default:
                             x = -mapWidth/2 - marginDistance - random.Next(20); 
                             z = (float)(random.NextDouble() * mapDepth) - mapDepth/2;
@@ -486,10 +487,12 @@ namespace Rift.Components.Render
         private void AddFountainHead() {
             float mapWidth = GameConfig.Map.MapDepth;
 
-            float margin = 5.8f;
+            float margin = GameConfig.Area.MiddleAreaWidth/2f + 1;
+            float depth_margin = 1f;// might wanna toggle medium or small map here and change the
+            //float scaleFactorX = GameConfig.Map.MapDepth / 40f;
 
-            Vector3 abyssosPos = new Vector3(-mapWidth/2f , 6.5f,+margin);
-            Vector3 ignisPos = new Vector3(-mapWidth/2f , 6.5f, -margin);
+            Vector3 abyssosPos = new Vector3(-mapWidth/2f - depth_margin, 6.5f,+margin);
+            Vector3 ignisPos = new Vector3(-mapWidth/2f - depth_margin , 6.5f, -margin);
 
             RenderComponent fountainHeadRender = new RenderComponent("fountain_head", "MatBlinn");
             RenderInstanceComponent fountainHeadInstance = new RenderInstanceComponent(fountainHeadRender, "DarkGrey");
