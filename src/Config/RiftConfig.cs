@@ -99,7 +99,7 @@ namespace Rift.Config
 
         {
             public const float MapWidth = Area.TeamAreaWidth * 2 + Area.MiddleAreaWidth + 2 * RiverWidth;
-            public const float MapDepth = 30f;
+            public const float MapDepth = 24f;
             public const float RiverWidth = 2f;
             public const float WallWidth = 1f;
             // padding around the map where items can spawn
@@ -107,15 +107,15 @@ namespace Rift.Config
 
         public static class Area
         {
-            public const float TeamAreaWidth = 25f;
+            public const float TeamAreaWidth = 20f;
             public const float TeamAreaDepth = Map.MapDepth;
-            public const int TeamGridRows = 30;
-            public const int TeamGridCols = 25;
+            public const int TeamGridRows = 24;
+            public const int TeamGridCols = 20;
 
-            public const float MiddleAreaWidth = 8f;
+            public const float MiddleAreaWidth = 6f;
             public const float MiddleAreaDepth = Map.MapDepth;
-            public const int MiddleAreaGridRows = 30;
-            public const int MiddleAreaGridCols = 8;
+            public const int MiddleAreaGridRows = 24;
+            public const int MiddleAreaGridCols = 6;
 
             public const float TerrainFillFactor = 0.5f; // Doesnt work properly yet
             public static float SpawnInterval = 5f;
@@ -152,7 +152,7 @@ namespace Rift.Config
             public static float StandardBombCountdown = 2.0f;
             public static float RiverBombCountdown = 2.0f;
 
-            public static float StandardBombRadius = 13.0f;
+            public static float StandardBombRadius = 10.0f;
             public static float RiverBombRadius = 5.0f;
             public static float TerrainDestructionRadius = 5.0f; // Radius of the terrain destruction effect
 
@@ -162,7 +162,7 @@ namespace Rift.Config
             public static float RiverBombEffectDuration = 20.0f;
             public static float AimingSpeed = 30.0f; // How fast does the target move while aiming
             //public static float ThrowHeight = 4.0f; // How fast does the target move while aiming
-            public static float LaunchSpeed = 30.0f; // How fast does the bomb fly
+            public static float LaunchSpeed = 25.0f; // How fast does the bomb fly
 
             public static float Impulse = 200.0f;
 
