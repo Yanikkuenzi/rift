@@ -120,7 +120,7 @@ namespace Rift.Config
             public const float TerrainFillFactor = 0.5f; // Doesnt work properly yet
             public static float SpawnInterval = 5f;
 
-            public static float RockSpawnInterval = 30f;
+            public static float RockSpawnInterval = 20f;
             public static float RockSpawnChance = 1f;
 
             public static int RockSpawnAmountMax = 8;
@@ -162,7 +162,7 @@ namespace Rift.Config
             public static float RiverBombEffectDuration = 20.0f;
             public static float AimingSpeed = 30.0f; // How fast does the target move while aiming
             //public static float ThrowHeight = 4.0f; // How fast does the target move while aiming
-            public static float LaunchSpeed = 25.0f; // How fast does the bomb fly
+            public static float LaunchSpeed = 30.0f; // How fast does the bomb fly
 
             public static float Impulse = 200.0f;
 

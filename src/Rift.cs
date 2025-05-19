@@ -108,7 +108,7 @@ public class Rift : Game
             CubeMapLoader.Initialize();
         }
 
-       
+
         GameState.Initialize(World);
 
         //DebugScreen.Initialize(_world); // must be done before all other render systems
@@ -123,7 +123,7 @@ public class Rift : Game
         _physicsSimulation = PhysicsSimulation.Singleton;
 
         CameraBuffer.Initialize(_dx11Params.Device, GraphicsDevice.Viewport.AspectRatio);
-         TextureLoader.Initialize();
+        TextureLoader.Initialize();
         MaterialLoaderNew.Initialize();
 
         MaterialLoader.Initialize();
@@ -132,7 +132,7 @@ public class Rift : Game
 
     private void InitializeAimen()
     {
-        Logger.SetActiveUser("Leroy");
+        Logger.SetActiveUser("Aimen");
 
         _graphics.IsFullScreen = false;
         _graphics.PreferredBackBufferWidth = (int)GameConfig.Graphics.screenWidthDefault;

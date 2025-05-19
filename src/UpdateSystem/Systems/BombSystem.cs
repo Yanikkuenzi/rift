@@ -183,7 +183,7 @@ namespace Rift.UpdateSystem.Systems
                     Logger.Aimen("Bomb").Information($"Item Destroyed!");
                 }
 
-                if (nearbyEntity.entity.Has<BombStateMachineComponent>()) 
+                if (nearbyEntity.entity.Has<BombStateMachineComponent>())
                 {   //hide target if it was active
                     var bombHit = nearbyEntity.entity.Get<BombStateMachineComponent>();
                     bombHit.Fire(BombTrigger.Drop);
@@ -355,7 +355,6 @@ namespace Rift.UpdateSystem.Systems
             Vector3 displacement = target - start;
             Vector3 displacementXZ = new Vector3(displacement.X, 0, displacement.Z);
             float horizontalDistance = displacementXZ.Length();
-            float verticalDistance = displacement.Y;
 
             if (horizontalDistance < 0.01f)
                 return false; // No meaningful horizontal distance
@@ -363,12 +362,13 @@ namespace Rift.UpdateSystem.Systems
             float speedSquared = launchSpeed * launchSpeed;
             float gravityTimesDistance = gravityMagnitude * horizontalDistance;
 
-            float insideSqrt = speedSquared * speedSquared - gravityMagnitude * (gravityMagnitude * horizontalDistance * horizontalDistance + 2f * verticalDistance * speedSquared);
+            float insideSqrt = speedSquared * speedSquared - gravityTimesDistance * gravityTimesDistance;
 
             if (insideSqrt < 0)
             {
                 // No solution: the target is too far or launch speed is too small
                 // increase the launch speed
+                Logger.Aimen("Bomb").Information($"Target too far, increasing launch speed");
                 ComputeBallisticVelocityConstantSpeed(start, target, gravityMagnitude, launchSpeed * 1.5f, out launchVelocity);
                 return true;
             }

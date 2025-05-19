@@ -135,15 +135,15 @@ public class MapServices
         );
 
         TransformComponent waterRiverTransformComponent = new TransformComponent(
-                          new Vector3(-5f, -1f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Map.RiverWidth / 2),
+                          new Vector3(-3f, -1f, GameConfig.Area.MiddleAreaWidth / 2 + GameConfig.Map.RiverWidth / 2),
                           Matrix.Identity,
-                          new Vector3(0.5f, 0.4f, 0.4f)
+                          new Vector3(0.5f * 0.75f, 0.4f, 0.43f)
         );
 
         TransformComponent lavaRiverTranformComponent = new TransformComponent(
-                          new Vector3(-5f, -1f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Map.RiverWidth / 2),
+                          new Vector3(-3f, -1f, -GameConfig.Area.MiddleAreaWidth / 2 - GameConfig.Map.RiverWidth / 2),
                           Matrix.Identity,
-                          new Vector3(0.5f, 0.4f, 0.4f)
+                          new Vector3(0.5f * 0.75f, 0.4f, 0.43f)
         );
 
 
