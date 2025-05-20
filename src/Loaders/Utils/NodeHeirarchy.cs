@@ -12,7 +12,7 @@ public class MyScene {
 
     public string RootNode; 
 
-    public Dictionary<string, SceneNode> sceneNodes = new();
+    public Dictionary<string, MyNode> sceneNodes = new();
 
     public Dictionary<string, NodeAnimationChannel> AnimationChannels = new();
 
@@ -148,7 +148,7 @@ public class MyScene {
         foreach (Node child in node.Children){
             children.Add(ConstructNodes(child, boneIdToIndex, boneIndexToName));
         }
-        var sceneNode = new SceneNode(nodeName, node.Transform, children);
+        var sceneNode = new MyNode(nodeName, node.Transform, children);
         sceneNodes.Add(nodeName, sceneNode);
         return nodeName;
     }
@@ -189,14 +189,14 @@ public class MyScene {
 
 }
 
-public class SceneNode{
+public class MyNode{
 
     public string Name;
     public Matrix4x4 BaseTransform;
 
     public List<string> Children;
 
-    public SceneNode(string name, Matrix4x4 baseTransform, List<string> children){
+    public MyNode(string name, Matrix4x4 baseTransform, List<string> children){
         Name = name;
         BaseTransform = baseTransform;
         Children = children;
