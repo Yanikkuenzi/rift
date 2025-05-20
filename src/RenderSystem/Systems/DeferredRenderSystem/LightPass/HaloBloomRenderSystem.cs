@@ -16,7 +16,7 @@ public class HaloBloomRenderSystem : ISystem<GameTime>
     private string _vertexShader = "FullScreenQuad";
     private string _inputLayout = "FullScreenQuad";
     
-    public bool IsEnabled { get; set; } = true;
+    public bool IsEnabled { get; set; } = false;
     
     public void Update(GameTime state)
     {

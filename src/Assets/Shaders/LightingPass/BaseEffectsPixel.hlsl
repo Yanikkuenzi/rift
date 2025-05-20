@@ -157,5 +157,5 @@ float4 PS(PS_INPUT input) : SV_Target
 
 
     
-    return float4(baseColor + lightShaft, 1.0);
+    return float4(baseColor, 1.0);
 }
