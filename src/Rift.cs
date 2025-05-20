@@ -42,7 +42,7 @@ public class Rift : Game
 
     private PhysicsSimulation _physicsSimulation;
 
-
+    private CameraController _cameraController;
     public Rift()
     {
         _graphics = new GraphicsDeviceManager(this)
@@ -76,6 +76,7 @@ public class Rift : Game
            (GameState.GetGameStateFSM().CurrentState == EGameState.Tutorial &&
            GameState.GetTutorialStateFSM().CurrentState != TutorialState.RestartMenu))
         {
+            _cameraController.Update(gameTime);
             _movementSystem.MovementUpdateSystem.Update(gameTime);
         }
 
@@ -144,6 +145,7 @@ public class Rift : Game
         InitializeSingletons();
 
         _camera = CameraBuffer.Singleton;
+        _cameraController = new CameraController(_camera, PlayerIndex.One);
         _renderSystem = new FullPassRenderer(World, _camera);
         _movementSystem = new MovementSystemManager(World);
 

@@ -1,8 +1,12 @@
 ﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using Rift.RenderSystem.Utils;
 using System;
 using System.Numerics;
+using System.Reflection.Metadata.Ecma335;
 using Vortice.Direct3D11;
+using Vector2 = System.Numerics.Vector2;
+
 using Vector3 = System.Numerics.Vector3;
 using Vector4 = System.Numerics.Vector4;
 
@@ -41,7 +45,7 @@ namespace Rift.RenderSystem.Buffers
         public Vector3 CameraPosition { get; private set; } = new Vector3(30, 53, 0); // Initial position
         private Vector3 _cameraTarget = new Vector3(0, 0, 0);
         private Vector3 _cameraUp = Vector3.UnitY;
-        private float _cameraSpeed = 10.0f;
+        public float _cameraSpeed {get; private set;} = 10.0f;
 
         private float _shakeIntensity = 0.7f;
         private float _shakeDuration = 1f;
@@ -50,6 +54,10 @@ namespace Rift.RenderSystem.Buffers
         private float _breathingTime = 0f;
         private float _breathingAmplitude = 0.2f;
         private float _breathingSpeed = 0.8f; // slower = more natural
+
+
+        private bool _breathingEnabled = true;
+        private bool _shakeEnabled = true;
 
         private Random _rng = new Random();
 
@@ -87,25 +95,32 @@ namespace Rift.RenderSystem.Buffers
         {
             Vector3 finalCameraPosition = CameraPosition;
 
-            if (_shakeTimer < _shakeDuration)
-            {
-                float offsetX = ((float)_rng.NextDouble() * 2 - 1) * _shakeIntensity;
-                float offsetY = ((float)_rng.NextDouble() * 2 - 1) * _shakeIntensity;
-                float offsetZ = ((float)_rng.NextDouble() * 2 - 1) * _shakeIntensity;
 
-                finalCameraPosition += new Vector3(offsetX, offsetY, offsetZ);
-                _shakeTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (_shakeEnabled){
+                if (_shakeTimer < _shakeDuration)
+                {
+                    float offsetX = ((float)_rng.NextDouble() * 2 - 1) * _shakeIntensity;
+                    float offsetY = ((float)_rng.NextDouble() * 2 - 1) * _shakeIntensity;
+                    float offsetZ = ((float)_rng.NextDouble() * 2 - 1) * _shakeIntensity;
+
+                    finalCameraPosition += new Vector3(offsetX, offsetY, offsetZ);
+                    _shakeTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
+                }
             }
 
-            _breathingTime += (float)gameTime.ElapsedGameTime.TotalSeconds;
+           
+            if (_breathingEnabled){
+                _breathingTime += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-            // Subtle sine wave offset
-            float breatheOffsetX = (float)Math.Sin(_breathingTime * _breathingSpeed * 0.5f) * _breathingAmplitude;
-            float breatheOffsetY = (float)Math.Sin(_breathingTime * _breathingSpeed) * _breathingAmplitude * 0.5f;
-            float breatheOffsetZ = (float)Math.Cos(_breathingTime * _breathingSpeed * 0.75f) * _breathingAmplitude;
+                // Subtle sine wave offset
+                float breatheOffsetX = (float)Math.Sin(_breathingTime * _breathingSpeed * 0.5f) * _breathingAmplitude;
+                float breatheOffsetY = (float)Math.Sin(_breathingTime * _breathingSpeed) * _breathingAmplitude * 0.5f;
+                float breatheOffsetZ = (float)Math.Cos(_breathingTime * _breathingSpeed * 0.75f) * _breathingAmplitude;
 
 
-            finalCameraPosition += new Vector3(breatheOffsetX, breatheOffsetY, breatheOffsetZ);
+                finalCameraPosition += new Vector3(breatheOffsetX, breatheOffsetY, breatheOffsetZ);
+            }
+           
 
 
             ViewMatrix = Matrix4x4.CreateLookAt(finalCameraPosition, _cameraTarget, _cameraUp);
@@ -167,5 +182,27 @@ namespace Rift.RenderSystem.Buffers
             _shakeDuration = duration;
             _shakeTimer = 0f;
         }
+
+    public void toggleBreathing(){
+        _breathingEnabled = !_breathingEnabled;
+    }
+
+    public void toggleShake(){
+        _shakeEnabled = !_shakeEnabled;
+    }
+
+    public void SetCameraUp(ref Vector3 cameraUp){
+        _cameraUp = cameraUp;
+    }
+
+    public void SetCameraPosition(ref Vector3 position){
+        CameraPosition = position;
+    }
+
+    public void SetCameraTarget(ref Vector3 target){
+        _cameraTarget = target;
+    }
+
+
     }
 }

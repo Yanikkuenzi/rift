@@ -56,7 +56,7 @@ namespace Rift.RenderSystem
             _deferredRenderSystem.Update(gameTime);
             // _textureRenderer.Draw();
 
-            _statusBarRenderSystem.Update(gameTime);
+            // _statusBarRenderSystem.Update(gameTime);
 
            //_debugRenderSystem.Draw(gameTime);
             _uiRenderSystem.Draw(gameTime);
