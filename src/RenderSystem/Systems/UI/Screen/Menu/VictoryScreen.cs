@@ -172,7 +172,6 @@ public class VictoryScreen : IScreenBase
                     
                     ImDrawListPtr drawList = ImGui.GetBackgroundDrawList();
                     
-                    // physical rotation to the vertices
                     float sinRot = (float)Math.Sin(finalRotation);
                     float cosRot = (float)Math.Cos(finalRotation);
                     
@@ -201,10 +200,18 @@ public class VictoryScreen : IScreenBase
                     );
                 }
                 
+                float adjustedWidth = screenWidth;
+                float adjustedHeight = screenHeight;
+                if (_winner == EGameState.VictoryFire)
+                {
+                    adjustedWidth = screenWidth + 5f;
+                    adjustedHeight = screenHeight + 5f;
+                }
+
                 ImGui.GetBackgroundDrawList().AddImage(
                     victoryImage,
                     new Vector2(0, 0),
-                    new Vector2(screenWidth, screenHeight),
+                    new Vector2(adjustedWidth, adjustedHeight),
                     new Vector2(0, 0),
                     new Vector2(1, 1),
                     ImGui.ColorConvertFloat4ToU32(new Vector4(1, 1, 1, victoryAlpha))
@@ -269,8 +276,6 @@ public class VictoryScreen : IScreenBase
         ImGui.End();
 
         DrawStartGameButton();
-
-
     }
 
     public override void Update(GameTime gameTime)
@@ -318,57 +323,43 @@ public class VictoryScreen : IScreenBase
     }
 
     private void DrawStartGameButton()
-{
-    var startTex = AssetLoader.Singleton.GetImGuiPointer("Start");
+    {
+        var startTex = AssetLoader.Singleton.GetImGuiPointer("Start");
 
-    ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
-                                    ImGuiWindowFlags.NoResize |
-                                    ImGuiWindowFlags.NoMove |
-                                    ImGuiWindowFlags.NoBackground |
-                                    ImGuiWindowFlags.NoScrollbar |
-                                    ImGuiWindowFlags.NoInputs;
+        ImGuiWindowFlags windowFlags = ImGuiWindowFlags.NoTitleBar |
+                                        ImGuiWindowFlags.NoResize |
+                                        ImGuiWindowFlags.NoMove |
+                                        ImGuiWindowFlags.NoBackground |
+                                        ImGuiWindowFlags.NoScrollbar |
+                                        ImGuiWindowFlags.NoInputs;
 
-    // Define reference resolution
-    float referenceWidth = 1920f;
-    float referenceHeight = 1080f;
+        float referenceWidth = 1920f;
+        float referenceHeight = 1080f;
 
-    // Get current screen resolution
-    float screenWidth = DX11Params.Singleton.Width;
-    float screenHeight = DX11Params.Singleton.Height;
+        float screenWidth = DX11Params.Singleton.Width;
+        float screenHeight = DX11Params.Singleton.Height;
 
-    // Uniform scaling to maintain consistency across aspect ratios
-    float uniformScale = Math.Min(screenWidth / referenceWidth, screenHeight / referenceHeight);
+        float uniformScale = Math.Min(screenWidth / referenceWidth, screenHeight / referenceHeight);
 
-    // Button size at reference scale
-    float referenceImageWidth = 274f;
-    float referenceImageHeight = 117f;
+        float referenceImageWidth = 274f;
+        float referenceImageHeight = 117f;
 
-    // Scaled size
-    float imageSizeWidth = referenceImageWidth * uniformScale;
-    float imageSizeHeight = referenceImageHeight * uniformScale;
+        float imageSizeWidth = referenceImageWidth * uniformScale;
+        float imageSizeHeight = referenceImageHeight * uniformScale;
 
-    // Optional margin from bottom
-    float bottomMargin = 50f * uniformScale;
+        float bottomMargin = 50f * uniformScale;
 
-    // Center-bottom position
-    float posX = (screenWidth - imageSizeWidth) / 2f;
-    float posY = screenHeight - imageSizeHeight - bottomMargin;
+        float posX = (screenWidth - imageSizeWidth) / 2f;
+        float posY = screenHeight - imageSizeHeight - bottomMargin;
 
-    Vector2 position = new Vector2(posX, posY);
+        Vector2 position = new Vector2(posX, posY);
 
-    ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0, 0));
-    ImGui.SetNextWindowPos(position, ImGuiCond.Always);
-    ImGui.SetNextWindowSize(new Vector2(imageSizeWidth, imageSizeHeight), ImGuiCond.Always);
-    ImGui.Begin("StartGameButton", windowFlags);
-    ImGui.Image(startTex, new Vector2(imageSizeWidth, imageSizeHeight));
-    ImGui.End();
-    ImGui.PopStyleVar();
-}
-
-
-
-
-
-
-
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0, 0));
+        ImGui.SetNextWindowPos(position, ImGuiCond.Always);
+        ImGui.SetNextWindowSize(new Vector2(imageSizeWidth, imageSizeHeight), ImGuiCond.Always);
+        ImGui.Begin("StartGameButton", windowFlags);
+        ImGui.Image(startTex, new Vector2(imageSizeWidth, imageSizeHeight));
+        ImGui.End();
+        ImGui.PopStyleVar();
+    }
 }
