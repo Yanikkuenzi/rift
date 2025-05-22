@@ -90,12 +90,12 @@ public class HUDDataCollector{
 
         public void TrackSmallOrbs(CharacterComponent characterComponent){
             PlayerStats playerStats = findPlayerStats(characterComponent);
-            playerStats.SmallOrbs += GameConfig.Crystal.WeakPoints;
+            playerStats.SmallOrbs ++;
         }
 
         public void TrackLargeOrbs(CharacterComponent characterComponent){
             PlayerStats playerStats = findPlayerStats(characterComponent);
-            playerStats.LargeOrbs += GameConfig.Crystal.StrongPoints;
+            playerStats.LargeOrbs ++;
         }
         public void TrackStunned(CharacterComponent characterComponent){
             PlayerStats playerStats = findPlayerStats(characterComponent);

@@ -131,9 +131,9 @@ namespace Rift.Config
         public static class Crystal
         {
             // Amount of Points that a Crystal adds to Altar
-            public static int StrongPoints = 20;
+            public static int StrongPoints = 16;
 
-            public static int WeakPoints = 10;
+            public static int WeakPoints = 8;
         }
 
         public static class Altar
@@ -251,9 +251,9 @@ namespace Rift.Config
             public static float CraftingSpeedChangeDuration = 30f;
             public static float CraftingSpeedMultiplier = 3.0f;
             // Number of points deducted from the other team
-            public static int PointsDeducted = 10;
+            public static int PointsDeducted = 20;
             // Time the inversion of the control lasts in seconds
-            public static float InvertDuration = 20f;
+            public static float InvertDuration = 15f;
         }
     }
 }
