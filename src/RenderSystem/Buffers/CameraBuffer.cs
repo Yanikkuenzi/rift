@@ -96,7 +96,8 @@ namespace Rift.RenderSystem.Buffers
             Vector3 finalCameraPosition = CameraPosition;
 
 
-            if (_shakeEnabled){
+            if (_shakeEnabled)
+            {
                 if (_shakeTimer < _shakeDuration)
                 {
                     float offsetX = ((float)_rng.NextDouble() * 2 - 1) * _shakeIntensity;
@@ -108,8 +109,9 @@ namespace Rift.RenderSystem.Buffers
                 }
             }
 
-           
-            if (_breathingEnabled){
+
+            if (_breathingEnabled)
+            {
                 _breathingTime += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
                 // Subtle sine wave offset
@@ -120,7 +122,7 @@ namespace Rift.RenderSystem.Buffers
 
                 finalCameraPosition += new Vector3(breatheOffsetX, breatheOffsetY, breatheOffsetZ);
             }
-           
+
 
 
             ViewMatrix = Matrix4x4.CreateLookAt(finalCameraPosition, _cameraTarget, _cameraUp);
@@ -140,6 +142,9 @@ namespace Rift.RenderSystem.Buffers
             BufferManager.Singleton.UpdateConstantBuffer(context, "cameraProjection", viewProjection);
             BufferManager.Singleton.UpdateConstantBuffer(context, "cameraWorld", cameraWorld);
             BufferManager.Singleton.UpdateConstantBuffer(context, "cameraPosition", new Vector4(finalCameraPosition, 0));
+            Matrix4x4.Invert(ViewMatrix * ProjectionMatrix, out Matrix4x4 invViewProj);
+            invViewProj = Matrix4x4.Transpose(invViewProj); // transpose for shader
+            BufferManager.Singleton.UpdateConstantBuffer(context, "cameraInversProjection", invViewProj);
         }
 
         public void OnResolutionChanged()
@@ -174,6 +179,7 @@ namespace Rift.RenderSystem.Buffers
             BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "cameraProjection", bufferDesc);
             BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "cameraWorld", bufferDesc);
             BufferManager.Singleton.createConstantBuffer<Vector4>(device, "cameraPosition", bufferDesc); // bytewidth must be aligned
+            BufferManager.Singleton.createConstantBuffer<Matrix4x4>(device, "cameraInversProjection", bufferDesc);
         }
 
         public void ShakeCameraEffect(float intensity, float duration)

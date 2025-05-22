@@ -24,7 +24,7 @@ float4 PS(PS_INPUT input) : SV_Target
     // VIGNETTE
     float2 uv = input.TexCoords * 2.0 - 1.0;
     float vignette = 1.0 - dot(uv, uv) * 0.3;
-    float3 color_with_vignette = finalColor * vignette;
+    float3 color_with_vignette = finalColor;
     // END VIGNETTE
    
     // COLOR GRADING with hardcoded parameters

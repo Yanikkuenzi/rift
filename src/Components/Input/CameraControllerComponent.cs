@@ -16,6 +16,7 @@ public class CameraController
 
     private CameraBuffer _cameraBuffer;
 
+    private Vector3 _initPosition = new Vector3(20, 5, 0);
     private float _yaw;
     private float _pitch;
     private float sensitivity = 2.0f;
@@ -39,8 +40,13 @@ public class CameraController
         PlayerIndex = playerIndex;
         _previousState = GamePad.GetState(PlayerIndex);
         _cameraBuffer = cameraBuffer;
+        _cameraBuffer.SetCameraPosition(ref _initPosition);
     }
 
+    public int cameraMode = 0;
+
+    bool wasDpadLeftPressed = false;
+    bool wasDpadRightPressed = false;
     public void Update(GameTime gameTime)
     {
 
@@ -49,7 +55,24 @@ public class CameraController
         if (!pad.IsConnected)
             return;
 
-           bool rtPressed = pad.Triggers.Right > 0.5f;
+        bool dpadLeftPressed = pad.IsButtonDown(Buttons.DPadLeft);
+        if (dpadLeftPressed && !wasDpadLeftPressed)
+        {
+            cameraMode = (cameraMode + 1) % 3;
+        }
+        wasDpadLeftPressed = dpadLeftPressed;
+
+
+        bool dpadRightPressed = pad.IsButtonDown(Buttons.DPadRight);
+        if (dpadRightPressed && !wasDpadRightPressed)
+        {
+            cameraMode = (cameraMode - 1) % 3;
+        }
+        wasDpadRightPressed = dpadRightPressed;
+
+
+
+        bool rtPressed = pad.Triggers.Right > 0.5f;
         if (rtPressed && !_rtWasPressed)
             _cameraBuffer.toggleBreathing();
         _rtWasPressed = rtPressed;
@@ -61,27 +84,34 @@ public class CameraController
         _ltWasPressed = ltPressed;
 
         bool targetLockedPressed = pad.IsButtonDown(Buttons.B);
-        if(targetLockedPressed && !wasTargetLockedPressed){
+        if (targetLockedPressed && !wasTargetLockedPressed)
+        {
             targetLocked = !targetLocked;
         }
         wasTargetLockedPressed = targetLockedPressed;
 
         bool toggleCreativePressed = pad.IsButtonDown(Buttons.Y);
-        if(toggleCreativePressed && !wasToggleCreativePressed){
+        if (toggleCreativePressed && !wasToggleCreativePressed)
+        {
             creativeMode = !creativeMode;
         }
         wasToggleCreativePressed = toggleCreativePressed;
 
-
-        if (creativeMode){
-            UpdateCreativeMode(gameTime);
-        }else{
-            UpdateSurvivalMode(gameTime);
-
+        switch (cameraMode)
+        {
+            case 0:
+                UpdateOrbitMode(gameTime);
+                break;
+            case 1:
+                UpdateSurvivalMode(gameTime);
+                break;
+            case 2:
+                UpdateCreativeMode(gameTime);
+                break;
+            default:
+                UpdateSurvivalMode(gameTime);
+                break;
         }
-
-        
-     
 
     }
 
@@ -149,8 +179,62 @@ if (pad.IsButtonDown(Buttons.LeftShoulder))
         
        
     }
+private Vector3 _orbitTarget = new Vector3(0, 0, 0);
+private float _orbitRadius = 10f;
+private float _orbitYaw = 0f;
+private float _cameraHeightOffset = 0f; // Y offset for camera relative to target
+float radiusSpeed = 5.0f;
 
-    public void UpdateCreativeMode(GameTime gameTime){
+    public void UpdateOrbitMode(GameTime gameTime)
+    {
+        GamePadState pad = GamePad.GetState(PlayerIndex.One);
+        if (!pad.IsConnected)
+            return;
+
+        float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+        // === Orbit Yaw Control ===
+        float orbitInput = pad.ThumbSticks.Left.Y;
+        float orbitSpeed = 0.5f; // radians/sec
+        _orbitYaw += orbitInput * orbitSpeed * dt;
+        _orbitYaw = (_orbitYaw + MathF.PI * 2) % (MathF.PI * 2); // wrap around
+
+        // === Target Up/Down (Shoulders) ===
+        float targetMoveSpeed = 5.0f;
+        if (pad.IsButtonDown(Buttons.RightShoulder))
+            _orbitTarget.Y += targetMoveSpeed * dt;
+        if (pad.IsButtonDown(Buttons.LeftShoulder))
+            _orbitTarget.Y -= targetMoveSpeed * dt;
+
+        // === Camera Up/Down (Triggers) ===
+        float triggerDelta = pad.Triggers.Right - pad.Triggers.Left;
+        _cameraHeightOffset += triggerDelta * targetMoveSpeed * dt;
+        
+        if (pad.DPad.Down == ButtonState.Pressed)
+            _orbitRadius += radiusSpeed * dt;
+        if (pad.DPad.Up == ButtonState.Pressed)
+            _orbitRadius -= radiusSpeed * dt;
+        _orbitRadius = MathF.Max(1.0f, _orbitRadius);
+
+
+        // === Compute Camera Position ===
+        Vector3 offsetXZ = new Vector3(
+            _orbitRadius * MathF.Sin(_orbitYaw),
+            0f,
+            _orbitRadius * MathF.Cos(_orbitYaw)
+        );
+
+        Vector3 cameraPos = _orbitTarget + offsetXZ + new Vector3(0, _cameraHeightOffset, 0);
+
+        // === Look At Target ===
+        Vector3 up = Vector3.UnitY;
+        _cameraBuffer.SetCameraPosition(ref cameraPos);
+        _cameraBuffer.SetCameraTarget(ref _orbitTarget);
+        _cameraBuffer.SetCameraUp(ref up);
+    }
+
+    public void UpdateCreativeMode(GameTime gameTime)
+    {
         GamePadState pad = GamePad.GetState(PlayerIndex.One);
 
         if (!pad.IsConnected)
@@ -180,13 +264,13 @@ if (pad.IsButtonDown(Buttons.LeftShoulder))
         Vector3 up = Vector3.Normalize(Vector3.Cross(right, forward));
         _cameraBuffer.SetCameraUp(ref up);
 
-         // === Movement ===
+        // === Movement ===
         Vector2 moveStick = new Vector2(pad.ThumbSticks.Left.X, pad.ThumbSticks.Left.Y);
         Vector3 move = Vector3.Zero;
         move += forward * moveStick.Y;
         move += right * moveStick.X;
 
-         // === Up/Down movement via Shoulders ===
+        // === Up/Down movement via Shoulders ===
         if (pad.IsButtonDown(Buttons.RightShoulder))
             move += Vector3.UnitY;
         if (pad.IsButtonDown(Buttons.LeftShoulder))
@@ -204,6 +288,7 @@ if (pad.IsButtonDown(Buttons.LeftShoulder))
         }
 
         Vector3 newTarget = _cameraBuffer.CameraPosition + forward;
+
 
         _cameraBuffer.SetCameraTarget(ref newTarget);
 

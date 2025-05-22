@@ -38,7 +38,7 @@ public class SkyBoxRenderSystem : ISystem<GameTime> {
 
     }
 
-    public bool IsEnabled { get; set; } = false;
+    public bool IsEnabled { get; set; } = true;
 
     public void PreUpdate(GameTime state){
         ID3D11DeviceContext context = DX11Params.Singleton.Context;
@@ -68,23 +68,22 @@ public class SkyBoxRenderSystem : ISystem<GameTime> {
 
         
         // **Set Pipeline States**
-         assetLoader.SetInputLayout(context, _inputLayout);
+        assetLoader.SetInputLayout(context, _inputLayout);
          
-         context.IASetVertexBuffer(0, _vertexBuffer, (uint)Marshal.SizeOf<VertexData>());
-         context.IASetIndexBuffer(_indexBuffer, Format.R32_UInt, 0);
-         context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-         assetLoader.SetVertexShader(context, _vertexShader);
-         assetLoader.SetPixelShader(context, _pixelShader);
+        assetLoader.SetVertexBuffer(context, "FullScreenQuad", 0);
+        assetLoader.SetIndexBuffer(context, "FullScreenQuad", 0);
+        context.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+        assetLoader.SetVertexShader(context, _vertexShader);
+        assetLoader.SetPixelShader(context, _pixelShader);
         
-
-        BufferManager.Singleton.VSSetConstantBuffer(context, "cameraProjection", 0);
+        BufferManager.Singleton.VSSetConstantBuffer(context, "cameraInversProjection", 0);
         BufferManager.Singleton.VSSetConstantBuffer(context, "SkyboxWorld", 1);
 
         AssetLoader.Singleton.PSSetCubeMap(context, GameConfig.Graphics.skyBoxName, 0);
         // AssetLoader.Singleton.PSSetPreFilteredEnv(context, "Sky", 0);
         // AssetLoader.Singleton.PSSetIrradianceMap(context, "Sky",0);
 
-        context.DrawIndexed(_indexCount, 0, 0);
+        context.DrawIndexed(assetLoader.GetIndexCount("FullScreenQuad"), 0, 0);
     
     }
 
