@@ -266,21 +266,22 @@ public class PauseScreen : IScreenBase
         float referenceHeight = 1080f;
         float screenWidth = DX11Params.Singleton.Width;
         float screenHeight = DX11Params.Singleton.Height;
-        float scaleX = screenWidth / referenceWidth;
-        float scaleY = screenHeight / referenceHeight;
+        float scaleX = screenWidth / referenceWidth * 1.5f;
+        float scaleY = screenHeight / referenceHeight * 1.5f;
         float scale = Math.Min(scaleX, scaleY);
-        
+
         float sizeMultiplier = 0.15f;
-        Vector2 baseImageSize = new Vector2(2830, 1649);
+        Vector2 baseImageSize = new Vector2(2830, 1700);
         Vector2 imageSize = new Vector2(baseImageSize.X * scale * sizeMultiplier, baseImageSize.Y * scale * sizeMultiplier);
-        
+
         float padding = 50 * scale;
-        
+
         Vector2 controllerPos = new Vector2(
             screenWidth - imageSize.X - padding,
             screenHeight - imageSize.Y - padding
         );
-        
+
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0, 0));
         ImGui.SetNextWindowPos(controllerPos);
         ImGui.SetNextWindowSize(imageSize);
         if (ImGui.Begin("ControllerOverlay", windowFlags))
@@ -288,16 +289,19 @@ public class PauseScreen : IScreenBase
             ImGui.Image(controller, imageSize);
             ImGui.End();
         }
-        
+
+        ImGui.PopStyleVar();
+
         sizeMultiplier = 0.12f;
         baseImageSize = new Vector2(3780, 2664);
         imageSize = new Vector2(baseImageSize.X * scale * sizeMultiplier, baseImageSize.Y * scale * sizeMultiplier);
-        
+
         Vector2 iconLegendPos = new Vector2(
             padding,
             screenHeight - imageSize.Y - padding
         );
-        
+
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0, 0));
         ImGui.SetNextWindowPos(iconLegendPos);
         ImGui.SetNextWindowSize(imageSize);
         if (ImGui.Begin("IconLegendOverlay", windowFlags))
@@ -305,5 +309,6 @@ public class PauseScreen : IScreenBase
             ImGui.Image(iconLegend, imageSize);
             ImGui.End();
         }
+        ImGui.PopStyleVar();
     }
 }
